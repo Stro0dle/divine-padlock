@@ -37,10 +37,7 @@ export function promptDialog(message: string, options: PromptOptions = {}): Prom
         input.type = "text";
         input.value = options.value ?? "";
         if (options.maxLength) input.maxLength = options.maxLength;
-        Object.assign(input.style, {
-            width: "100%", padding: "10px 12px", fontSize: "16px", borderRadius: "6px",
-            border: "2px solid #1f2937", outline: "none", boxSizing: "border-box"
-        });
+        input.className = "up-input";
         const submit = () => resolve(input.value.trim());
         input.addEventListener("keydown", (event) => {
             if (event.key !== "Enter") return;
@@ -49,7 +46,6 @@ export function promptDialog(message: string, options: PromptOptions = {}): Prom
             closeModal(); // its "dismiss" resolution comes second and is ignored
         });
         const label = document.createElement("p");
-        label.style.margin = "0";
         label.textContent = message;
         showModal({
             title,

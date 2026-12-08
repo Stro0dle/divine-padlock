@@ -3,6 +3,7 @@
  * A group name belongs to at most one synced configuration.
  */
 import { cloneDeep, isEqual } from "lodash-es";
+import { BaseLock, KeyHolderRole } from "./roles";
 import type { PadlockConfig, SyncedConfig } from "./types";
 
 type Group = AssetGroupItemName;
@@ -76,7 +77,25 @@ export function publicConfig<T extends PadlockConfig>(config: T): T {
     return { ...config, combination: { type: config.combination.type } };
 }
 
-/** Whether `group` is synced with a config equal to `config` (secrets ignored). */
+/**
+ * The config with every unset option replaced by the value it means (no note = "", no role =
+ * Public, ...), so two configs that behave the same compare equal. Secrets are removed.
+ */
+export function comparableConfig(config: PadlockConfig): PadlockConfig {
+    const comparable: PadlockConfig = {
+        baseLock: config.baseLock ?? BaseLock.EXCLUSIVE,
+        minimumRole: config.minimumRole ?? KeyHolderRole.PUBLIC,
+        memberNumbers: [...(config.memberNumbers ?? [])].sort((a, b) => a - b),
+        note: config.note ?? "",
+        preventCheatCommands: config.preventCheatCommands === true,
+        preventCheatButtons: config.preventCheatButtons === true,
+        unlockTime: config.unlockTime || undefined
+    };
+    if (config.combination?.type) comparable.combination = { type: config.combination.type };
+    return comparable;
+}
+
+/** Whether `group` is synced with a config equivalent to `config` (secrets ignored). */
 export function isGroupSyncedWith(
     list: readonly SyncedConfig[] | undefined,
     group: Group,
@@ -84,5 +103,5 @@ export function isGroupSyncedWith(
 ): boolean {
     const synced = findSyncedConfig(list, group);
     if (!synced) return false;
-    return isEqual(publicConfig(synced), publicConfig(config));
+    return isEqual(comparableConfig(synced), comparableConfig(config));
 }

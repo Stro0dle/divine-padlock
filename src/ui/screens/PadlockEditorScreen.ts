@@ -1,9 +1,13 @@
 /**
  * Padlock editor, used in two modes:
  * - "inspect": a worn padlock (own or another player's), opened from the item menu;
- * - "profile": a saved profile, opened from the Profiles menu.
+ * - "profile": a saved profile, opened from the Profiles page.
  */
 import { cloneDeep } from "lodash-es";
+import {
+    createElement, BookmarkPlus, Check, KeyRound, Layers, LockKeyhole, ScrollText, Shield, ShieldCheck,
+    ListChecks, StickyNote, Timer, Unlock, UserRound, Users, X
+} from "lucide";
 import { LIMITS } from "@/config";
 import type { CombinationType } from "@/core/combination";
 import {
@@ -43,13 +47,15 @@ import { t } from "@/i18n";
 import { findCharacter, itemDisplayName, nickname } from "@/sdk/characters";
 import { possessive, sendAction } from "@/sdk/messaging";
 import { confirmDialog, promptDialog } from "@/sdk/ui/dialogs";
-import { Screen, type Tab } from "@/sdk/ui/screen";
+import { checkIcon, el, Screen, type NavItem } from "@/sdk/ui/screen";
 import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, saveStorage, storageOf } from "@/storage";
 import { renderMemberNumbersEditor, type MemberNumbersEditor } from "../components/memberNumbersEditor";
 import { baseLockLabel, roleLabel } from "../labels";
+import { SyncSelection, zoneClassNames, type SyncZone, type ZoneStatus } from "../syncSelection";
 
 type Group = AssetGroupItemName;
+type ZonedGroup = AssetGroup & { Name: Group; Zone: [number, number, number, number][] };
 
 export type PadlockEditorArgs =
     | { mode: "inspect"; group: AssetItemGroup; target: Character }
@@ -58,18 +64,24 @@ export type PadlockEditorArgs =
 /** Editable padlock options (the item snapshot is not edited here). */
 type EditableSettings = PadlockConfig & { owner: number };
 
-const ZONE = {
-    synced: { border: "#0066ffff", fill: "#0066ff2a" },
-    canSync: { border: "#00FF7F", fill: "#99ffcc50" },
-    toSync: { border: "#00C9D5", fill: "#a2faff3f" },
-    limited: { border: "#ff0000ff", fill: "#ff00002a" }
-} as const;
-
-const tx = (key: string) => t(`settings.padlock_editor.${key}`);
+const tx = (key: string, params?: Record<string, string | number>) => t(`settings.padlock_editor.${key}`, params);
 const combinationTypeLabel = (type: CombinationType) => (type === "password" ? tx("password_placeholder") : tx("pin_placeholder"));
+
+/** Where the sync page draws the character, in canvas coordinates (inside the page's right column). */
+const STAGE = { x: 1430, y: 140, width: 510, height: 830 };
+const PREVIEW = { x: STAGE.x + (STAGE.width - 400) / 2, y: 150, zoom: 0.8 };
+/** Value of the source select meaning "this padlock's own settings". */
+const CURRENT_SOURCE = "";
 
 /** Off-screen character used to draw the syncing zones; reused between openings. */
 let previewCharacter: Character | null = null;
+
+function chip(text: string, tone?: "ok" | "info" | "warn" | "danger" | "accent", icon?: SVGElement): HTMLElement {
+    const element = el("span", `up-chip${tone ? ` up-chip--${tone}` : ""}`);
+    if (icon) element.append(icon);
+    element.append(document.createTextNode(text));
+    return element;
+}
 
 export class PadlockEditorScreen extends Screen {
     private readonly mode: PadlockEditorArgs["mode"];
@@ -81,13 +93,11 @@ export class PadlockEditorScreen extends Screen {
     private readonly unlock = { value: "", correct: false };
     private readonly lock: { type: CombinationType; value: string; changed: boolean };
 
-    private saveButton: HTMLElement | null = null;
     private pinInputs: HTMLInputElement[] = [];
     private memberNumbersEditor: MemberNumbersEditor | null = null;
 
-    private readonly zonesToSync = new Set<Group>();
-    private selectedSyncProfile: PadlockProfile | null = null;
-    private selectedSyncName: string = tx("current_config");
+    private readonly selection = new SyncSelection<Group>();
+    private syncSource: string = CURRENT_SOURCE;
 
     constructor(args: PadlockEditorArgs) {
         super();
@@ -116,7 +126,18 @@ export class PadlockEditorScreen extends Screen {
     }
 
     public get title(): string {
-        return "";
+        if (!this.isInspect) return this.profileName ?? "";
+        return itemDisplayName(InventoryGet(this.target, this.group!));
+    }
+
+    protected override get subtitle(): string {
+        if (!this.isInspect) return tx("subtitle_profile");
+        const zone = AssetGroupGet(this.target.AssetFamily, this.group!)?.Description ?? this.group!;
+        return `${nickname(this.target)} (${this.target.MemberNumber}) · ${zone}`;
+    }
+
+    protected override get icon(): SVGElement {
+        return createElement(LockKeyhole);
     }
 
     private get isInspect(): boolean {
@@ -145,7 +166,10 @@ export class PadlockEditorScreen extends Screen {
             ? await checkPlayerCombination(Player.MemberNumber, this.group!, value)
             : await requestCombinationCheck(this.target, this.group!, value);
         this.unlock.correct = result === "ok";
-        for (const input of inputs) input.style.setProperty("border-color", this.unlock.correct ? "green" : "red", "important");
+        for (const input of inputs) {
+            input.classList.toggle("up-input--valid", this.unlock.correct);
+            input.classList.toggle("up-input--invalid", !this.unlock.correct);
+        }
         if (this.unlock.correct) {
             toasts.success({ message: t("toasts.correct_combination"), duration: 3000 });
         } else {
@@ -158,17 +182,14 @@ export class PadlockEditorScreen extends Screen {
     }
 
     private onPinKeyDown(event: KeyboardEvent): void {
-        if (this.pinInputs.length === 0) return;
-        if (event.key === "Backspace") {
-            const filled = [...this.pinInputs].reverse().find((input) => input.value !== "");
-            if (filled) {
-                filled.value = "";
-                filled.focus();
-            }
-            event.preventDefault();
-            return;
+        if (this.pinInputs.length === 0 || !this.pinInputs.includes(event.target as HTMLInputElement)) return;
+        if (event.key !== "Backspace") return;
+        const filled = [...this.pinInputs].reverse().find((input) => input.value !== "");
+        if (filled) {
+            filled.value = "";
+            filled.focus();
         }
-        this.pinInputs.find((input) => input.value === "")?.focus();
+        event.preventDefault();
     }
 
     /* --------------------------------- saving --------------------------------- */
@@ -192,7 +213,7 @@ export class PadlockEditorScreen extends Screen {
     private async save(): Promise<void> {
         if (!this.canEdit()) return;
         if (this.strictTarget && this.lock.changed && this.lock.value !== "" && !isStrictCombination(this.lock.type, this.lock.value)) {
-            toasts.error({ message: t("settings.padlock_editor.strict_password_hint", { min: LIMITS.strictPasswordMinLength }), duration: 5000 });
+            toasts.error({ message: tx("strict_password_hint", { min: LIMITS.strictPasswordMinLength }), duration: 5000 });
             return;
         }
         if (this.isInspect) {
@@ -253,96 +274,148 @@ export class PadlockEditorScreen extends Screen {
         this.exit();
     }
 
-    /* ---------------------------------- tabs ---------------------------------- */
+    /* -------------------------------- overview -------------------------------- */
 
-    private loadGeneralTab(): void {
-        this.listen(window, "keydown", (event) => this.onPinKeyDown(event));
-
-        this.text({
-            text: tx("protected_from_cheats"), x: 100, y: 200, width: 500, panel: true, color: "red", padding: 2, align: "center"
-        });
-        this.text({ text: `${tx("member_number_on_padlock")} ${this.settings.owner}`, x: 100, y: 400, width: 800 });
-        this.text({ text: tx("padlock_can_be_unlocked"), x: 100, y: 480, style: { fontWeight: "bold" } });
-        this.text({ text: tx("unlock_by_key_note"), x: 140, y: 540, width: 800 });
-        this.text({ text: tx("unlock_by_timer_note"), x: 140, y: 730, width: 800 });
-        this.text({ text: tx("unlock_by_code_note"), x: 140, y: 830, width: 800 });
-
-        if (this.isInspect) {
-            this.button({
-                icon: "Icons/Copy.png",
-                anchor: "bottom-right", x: 80, y: 210, width: 90, height: 90,
-                tooltip: { text: t("tooltips.export_profile"), side: "left" },
-                onClick: () => void this.exportProfile()
-            });
-        }
-
-        if (this.acceptsCombination) {
-            this.text({ text: tx("enter_combination"), anchor: "top-right", x: 400, y: 220, width: 400 });
-            if (this.settings.combination!.type === "password") {
-                const input = this.input({
-                    anchor: "top-right", x: 400, y: 280, width: 400, padding: 2,
-                    placeholder: tx("password_placeholder"),
-                    value: this.unlock.value,
-                    maxLength: LIMITS.passwordMaxLength,
-                    onChange: (value) => void this.verifyCombination(value, [input as HTMLInputElement])
-                });
-            } else {
-                this.pinInputs = [];
-                for (let i = 0; i < LIMITS.pinLength; i++) {
-                    const input = this.input({
-                        anchor: "top-right", x: 700 - i * 90, y: 320, padding: 1, width: 60, height: 80,
-                        className: "up-input--pin",
-                        value: this.unlock.value[i] ?? "",
-                        maxLength: 1,
-                        inputMode: "numeric",
-                        onInput: () => {
-                            if (input.value === "") return this.pinInputs[Math.max(0, i - 1)].focus();
-                            if (!/^\d$/.test(input.value[0])) return void (input.value = "");
-                            if (input.value.length > 1) input.value = input.value[0];
-                            const empty = this.pinInputs.find((pin) => pin.value === "");
-                            if (empty) empty.focus();
-                            else void this.verifyCombination(this.pinInputs.map((pin) => pin.value).join(""), this.pinInputs);
-                        }
-                    }) as HTMLInputElement;
-                    this.pinInputs.push(input);
-                }
-                this.onDispose(() => {
-                    this.pinInputs = [];
-                });
-            }
-            this.button({
-                text: tx("remove_padlock"), anchor: "top-right", x: 400, y: 450, padding: 2,
-                disabled: () => !this.unlock.correct,
-                onClick: () => void this.removeWithCombination()
-            });
-        }
-
-        if (this.settings.unlockTime) {
-            this.text({
-                text: `${tx("timer_expires_at")} ${new Date(this.settings.unlockTime).toUTCString()}`,
-                x: 1200, y: 600, width: 650
-            });
-        }
+    private kv(parent: HTMLElement, key: string, value: string | Node): void {
+        const row = el("div", "up-kv__row");
+        const valueElement = el("span", "up-kv__value");
+        valueElement.append(value);
+        row.append(el("span", "up-kv__key", key), valueElement);
+        parent.append(row);
     }
 
-    private loadLockingTab(): void {
-        const disabled = () => !this.canEdit();
-        this.text({ text: tx("combination"), width: 850, x: 100, y: 220, panel: true, padding: 2, style: { fontWeight: "bold" } });
+    private loadOverviewPage(page: HTMLElement): void {
+        const columns = this.container({ parent: page, className: "up-grid up-grid--2" });
+        const left = this.container({ parent: columns, className: "up-stack" });
+        const right = this.container({ parent: columns, className: "up-stack" });
 
+        const status = this.section({
+            parent: left,
+            title: tx("status"),
+            icon: createElement(LockKeyhole),
+            aside: [chip(tx("protected_from_cheats"), "ok", createElement(ShieldCheck))]
+        });
+        const list = this.container({ parent: status, className: "up-kv" });
+        const owner = findCharacter(this.settings.owner);
+        this.kv(list, tx("owner"), owner ? `${nickname(owner)} (${this.settings.owner})` : `#${this.settings.owner}`);
+        this.kv(list, tx("base_lock"), baseLockLabel(this.settings.baseLock ?? BaseLock.EXCLUSIVE));
+        this.kv(list, tx("minimum_role"), roleLabel(this.settings.minimumRole ?? KeyHolderRole.PUBLIC));
+        this.kv(list, tx("unlock_time"), this.settings.unlockTime ? new Date(this.settings.unlockTime).toLocaleString() : tx("no_timer"));
+        this.kv(list, tx("combination"), this.settings.combination?.type ? combinationTypeLabel(this.settings.combination.type) : tx("no_combination"));
+        if (this.strictTarget) this.kv(list, t("settings.padlock.strict_title"), chip(t("common.on"), "ok"));
+        this.button({
+            parent: status, text: tx("save_as_profile"), icon: createElement(BookmarkPlus),
+            onClick: () => void this.exportProfile()
+        });
+
+        const ways = this.section({ parent: right, title: tx("padlock_can_be_unlocked"), icon: createElement(Unlock) });
+        const checklist = this.mount(el("ul", "up-checklist"), { parent: ways });
+        const methods: [boolean, string][] = [
+            [true, tx("unlock_by_key_note")],
+            [!!this.settings.unlockTime, tx("unlock_by_timer_note")],
+            [!!this.settings.combination?.type, tx("unlock_by_code_note")]
+        ];
+        for (const [on, text] of methods) {
+            const item = el("li", `up-checklist__item up-checklist__item--${on ? "on" : "off"}`);
+            const mark = el("span", "up-checklist__mark");
+            mark.append(createElement(on ? Check : X));
+            item.append(mark, el("span", "", text));
+            checklist.append(item);
+        }
+
+        if (this.acceptsCombination) this.unlockSection(right);
+    }
+
+    private unlockSection(parent: HTMLElement): void {
+        const section = this.section({
+            parent,
+            title: tx("unlock_with_combination"),
+            description: this.settings.combination!.type === "pin" ? tx("unlock_with_pin_description") : tx("unlock_with_combination_description"),
+            icon: createElement(KeyRound)
+        });
+        if (this.settings.combination!.type === "password") {
+            const input = this.input({
+                parent: section,
+                type: "password",
+                placeholder: tx("password_placeholder"),
+                value: this.unlock.value,
+                maxLength: LIMITS.passwordMaxLength,
+                onChange: (value) => void this.verifyCombination(value, [input as HTMLInputElement])
+            });
+        } else {
+            this.listen(window, "keydown", (event) => this.onPinKeyDown(event));
+            const row = this.container({ parent: section, className: "up-pin" });
+            this.pinInputs = [];
+            for (let i = 0; i < LIMITS.pinLength; i++) {
+                const input = this.input({
+                    parent: row,
+                    className: "up-input--pin",
+                    value: this.unlock.value[i] ?? "",
+                    maxLength: 1,
+                    inputMode: "numeric",
+                    onInput: () => {
+                        if (input.value === "") return;
+                        if (!/^\d$/.test(input.value[0])) return void (input.value = "");
+                        if (input.value.length > 1) input.value = input.value[0];
+                        const empty = this.pinInputs.find((pin) => pin.value === "");
+                        if (empty) empty.focus();
+                        else void this.verifyCombination(this.pinInputs.map((pin) => pin.value).join(""), this.pinInputs);
+                    }
+                }) as HTMLInputElement;
+                this.pinInputs.push(input);
+            }
+            this.onDispose(() => {
+                this.pinInputs = [];
+            });
+        }
+        this.button({
+            parent: section, text: tx("remove_padlock"), icon: createElement(Unlock), variant: "danger",
+            disabled: () => !this.unlock.correct,
+            onClick: () => void this.removeWithCombination()
+        });
+    }
+
+    /* --------------------------------- locking -------------------------------- */
+
+    private loadLockingPage(page: HTMLElement): void {
+        const disabled = () => !this.canEdit();
+        const columns = this.container({ parent: page, className: "up-grid up-grid--2" });
+        const left = this.container({ parent: columns, className: "up-stack" });
+        const right = this.container({ parent: columns, className: "up-stack" });
+
+        const combinationSection = this.section({
+            parent: left, title: tx("combination"), description: tx("combination_description"), icon: createElement(KeyRound)
+        });
         if (this.strictTarget) this.lock.type = "password";
-        const typeButton = this.button({
-            text: `${tx("type_label")} ${combinationTypeLabel(this.lock.type)}`,
-            width: 850, x: 100, y: 325, padding: 2,
-            disabled: () => disabled() || this.strictTarget,
-            onClick: () => {
-                this.lock.type = this.lock.type === "password" ? "pin" : "password";
-                typeButton.querySelector(".up-button__label")!.textContent = `${tx("type_label")} ${combinationTypeLabel(this.lock.type)}`;
+        let hint: HTMLElement | null = null;
+        const hintText = () => {
+            if (this.strictTarget) return tx("strict_password_hint", { min: LIMITS.strictPasswordMinLength });
+            return this.lock.type === "pin" ? tx("pin_weak_hint") : "";
+        };
+        this.segmented<CombinationType>({
+            parent: combinationSection,
+            label: tx("combination"),
+            items: [
+                { label: tx("password_placeholder"), value: "password" },
+                { label: tx("pin_placeholder"), value: "pin" }
+            ],
+            value: () => this.lock.type,
+            isDisabled: (value) => disabled() || (this.strictTarget && value === "pin"),
+            onChange: (value) => {
+                this.lock.type = value;
+                combination.value = value === "pin" ? combination.value.replace(/\D/g, "").slice(0, LIMITS.pinLength) : combination.value;
+                this.lock.value = combination.value;
                 applyLimits();
+                if (hint) {
+                    hint.textContent = hintText();
+                    hint.hidden = hintText() === "";
+                }
             }
         });
+        const row = this.container({ parent: combinationSection, className: "up-row", style: { flexWrap: "nowrap" } });
         const combination = this.input({
-            placeholder: tx("combination_placeholder"),
-            x: 100, y: 435, width: 850, padding: 2,
+            parent: row,
+            placeholder: this.settings.combination?.type ? tx("combination_keep_placeholder") : tx("combination_placeholder"),
             value: this.lock.value,
             disabled,
             onInput: () => {
@@ -351,22 +424,8 @@ export class PadlockEditorScreen extends Screen {
                 this.lock.changed = true;
             }
         });
-        const applyLimits = () => {
-            combination.maxLength = this.lock.type === "password" ? LIMITS.passwordMaxLength : LIMITS.pinLength;
-            const minPassword = this.strictTarget ? LIMITS.strictPasswordMinLength : 1;
-            combination.setAttribute("minlength", String(this.lock.type === "password" ? minPassword : LIMITS.pinLength));
-        };
-        if (this.strictTarget) {
-            this.text({
-                text: t("settings.padlock_editor.strict_password_hint", { min: LIMITS.strictPasswordMinLength }),
-                x: 100, y: 640, width: 850, fontSize: 2.5, padding: 2
-            });
-        } else if (this.lock.type === "pin" || this.settings.combination?.type === "pin") {
-            this.text({ text: tx("pin_weak_hint"), x: 100, y: 640, width: 850, fontSize: 2.5, padding: 2 });
-        }
-        applyLimits();
         this.button({
-            text: t("common.reset"), x: 100, y: 540, padding: 2,
+            parent: row, text: t("common.reset"), variant: "ghost",
             disabled,
             onClick: () => {
                 this.lock.value = "";
@@ -375,17 +434,28 @@ export class PadlockEditorScreen extends Screen {
                 toasts.success({ message: t("toasts.combination_reset"), duration: 3500 });
             }
         });
+        const applyLimits = () => {
+            combination.maxLength = this.lock.type === "password" ? LIMITS.passwordMaxLength : LIMITS.pinLength;
+            const minPassword = this.strictTarget ? LIMITS.strictPasswordMinLength : 1;
+            combination.setAttribute("minlength", String(this.lock.type === "password" ? minPassword : LIMITS.pinLength));
+            combination.inputMode = this.lock.type === "pin" ? "numeric" : "text";
+        };
+        applyLimits();
+        hint = this.text({ parent: combinationSection, text: hintText(), tone: this.strictTarget ? "warning" : "small" });
+        hint.hidden = hintText() === "";
 
-        this.text({ text: tx("unlock_time"), x: 1050, y: 220, width: 850, panel: true, padding: 2, style: { fontWeight: "bold" } });
+        const timerSection = this.section({
+            parent: right, title: tx("unlock_time"), description: tx("timer_description"), icon: createElement(Timer)
+        });
         let localValue = "";
         if (this.settings.unlockTime) {
             const date = new Date(this.settings.unlockTime);
             localValue = new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
         }
+        const timerRow = this.container({ parent: timerSection, className: "up-row", style: { flexWrap: "nowrap" } });
         const unlockTime = this.input({
-            x: 1050, y: 325, width: 850, padding: 2,
+            parent: timerRow,
             type: "datetime-local",
-            placeholder: tx("time_placeholder"),
             value: localValue,
             disabled,
             onChange: (value) => {
@@ -393,7 +463,7 @@ export class PadlockEditorScreen extends Screen {
             }
         });
         this.button({
-            text: t("common.reset"), x: 1050, y: 430, padding: 2,
+            parent: timerRow, text: tx("clear"), variant: "ghost",
             disabled,
             onClick: () => {
                 this.settings.unlockTime = "";
@@ -402,11 +472,15 @@ export class PadlockEditorScreen extends Screen {
             }
         });
 
-        this.text({ text: tx("base_lock"), x: 100, y: 660, width: 850, panel: true, padding: 2, style: { fontWeight: "bold" } });
-        this.stepper({
-            x: 100, y: 780, width: 850, height: 80,
-            index: Math.max(0, BASE_LOCKS.indexOf(this.settings.baseLock!)),
+        const baseSection = this.section({
+            parent: right, title: tx("base_lock"), description: tx("base_lock_description"), icon: createElement(Layers)
+        });
+        this.segmented({
+            parent: baseSection,
+            vertical: true,
+            label: tx("base_lock"),
             items: BASE_LOCKS.map((lock) => ({ label: baseLockLabel(lock), value: lock })),
+            value: () => this.settings.baseLock ?? BaseLock.EXCLUSIVE,
             onChange: (value) => {
                 this.settings.baseLock = value;
                 this.settings.minimumRole = minimumRoleForBaseLock(value, this.settings.minimumRole);
@@ -415,29 +489,21 @@ export class PadlockEditorScreen extends Screen {
             isDisabled: (value) =>
                 this.isInspect && (!this.canEdit() || !canUseBaseLockOn(Player, this.target, this.settings.owner, value))
         });
-
-        this.text({
-            text: tx("additional_unlock_methods"), x: 80, y: 210, width: 400, height: 265,
-            anchor: "bottom-right", panel: true, padding: 2
-        });
-        this.text({
-            text: tx("base_lock_description"), x: 510, y: 75, width: 510, height: 350, fontSize: 3,
-            anchor: "bottom-right", panel: true, padding: 2
-        });
     }
 
-    private runLockingTab(): void {
-        this.drawArrow({ points: [{ x: 1500, y: 540 }, { x: 800, y: 540 }] });
-        this.drawArrow({ points: [{ x: 1700, y: 500 }, { x: 1700, y: 430 }] });
-        this.drawArrow({ points: [{ x: 950, y: 900 }, { x: 800, y: 900 }] });
-    }
+    /* ------------------------------- key holders ------------------------------ */
 
-    private loadKeyHoldersTab(): void {
-        this.text({ text: tx("minimum_role"), x: 100, y: 200, width: 800, align: "center" });
-        this.stepper({
-            x: 100, y: 260, width: 800, height: 80,
-            index: Math.max(0, KEY_HOLDER_ROLES.indexOf(this.settings.minimumRole!)),
+    private loadKeyHoldersPage(page: HTMLElement): void {
+        const columns = this.container({ parent: page, className: "up-grid up-grid--2" });
+        const roleSection = this.section({
+            parent: columns, title: tx("minimum_role"), description: tx("minimum_role_description"), icon: createElement(Users)
+        });
+        this.segmented({
+            parent: roleSection,
+            vertical: true,
+            label: tx("minimum_role"),
             items: KEY_HOLDER_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
+            value: () => this.settings.minimumRole ?? KeyHolderRole.PUBLIC,
             onChange: (value) => {
                 this.settings.minimumRole = value;
             },
@@ -448,7 +514,10 @@ export class PadlockEditorScreen extends Screen {
             )
         });
 
-        const container = this.container({ x: 100, y: 425, width: 800, height: 500 });
+        const membersSection = this.section({
+            parent: columns, title: tx("member_numbers"), description: tx("member_numbers_description"), icon: createElement(UserRound)
+        });
+        const container = this.container({ parent: membersSection });
         this.memberNumbersEditor = renderMemberNumbersEditor(container, {
             getNumbers: () => this.settings.memberNumbers ?? [],
             setNumbers: (numbers) => {
@@ -457,62 +526,72 @@ export class PadlockEditorScreen extends Screen {
             disabled: !this.canEdit() || this.settings.baseLock !== BaseLock.EXCLUSIVE,
             disabledReason: tx("member_numbers_exclusive_only")
         });
-
-        this.text({ x: 1200, y: 210, width: 700, height: 200, text: tx("minimum_role_description"), panel: true, padding: 2 });
-        this.text({ x: 1000, y: 450, width: 900, height: 175, text: tx("member_numbers_description"), panel: true, padding: 2 });
     }
 
-    private runKeyHoldersTab(): void {
-        this.drawArrow({ points: [{ x: 1180, y: 350 }, { x: 1100, y: 350 }, { x: 1100, y: 280 }, { x: 925, y: 280 }] });
-        this.drawArrow({ points: [{ x: 1450, y: 650 }, { x: 1450, y: 800 }, { x: 925, y: 800 }] });
-    }
+    /* ---------------------------------- note ---------------------------------- */
 
-    private loadNoteTab(): void {
+    private loadNotePage(page: HTMLElement): void {
+        const section = this.section({ parent: page, title: tx("tabs.note"), description: tx("note_description"), icon: createElement(StickyNote) });
+        const counter = el("span", "up-chip");
+        const updateCounter = () => {
+            counter.textContent = `${(this.settings.note ?? "").length} / ${LIMITS.noteMaxLength}`;
+        };
         const note = this.input({
-            x: 200, y: 200, width: 1600, height: 600,
+            parent: section,
             multiline: true,
+            style: { height: "14em" },
             value: this.settings.note,
             maxLength: LIMITS.noteMaxLength,
             placeholder: tx("note_placeholder"),
             disabled: () => !this.canEdit(),
-            onChange: () => {
+            onInput: () => {
                 this.settings.note = note.value.slice(0, LIMITS.noteMaxLength);
+                updateCounter();
             }
         });
+        updateCounter();
+        const row = this.container({ parent: section, className: "up-row up-row--end" });
+        row.append(counter);
     }
 
-    private loadAdvancedTab(): void {
-        this.checkbox({
-            label: tx("prevent_cheat_commands"), x: 100, y: 200, width: 800,
-            checked: !!this.settings.preventCheatCommands || this.strictTarget,
+    /* ------------------------------- protection ------------------------------- */
+
+    private loadProtectionPage(page: HTMLElement): void {
+        const section = this.section({
+            parent: page, title: tx("tabs.advanced"), description: tx("protection_description"), icon: createElement(Shield)
+        });
+        if (this.strictTarget) this.text({ parent: section, text: tx("strict_mode_active"), tone: "success" });
+        this.toggle({
+            parent: section,
+            label: tx("prevent_cheat_commands"),
+            description: tx("prevent_cheat_commands_description"),
+            checked: () => !!this.settings.preventCheatCommands || this.strictTarget,
             disabled: () => !this.canEdit() || this.strictTarget,
             onChange: (checked) => {
                 this.settings.preventCheatCommands = checked;
             }
         });
-        this.checkbox({
-            label: tx("prevent_cheat_buttons"), x: 100, y: 300, width: 950,
-            checked: !!this.settings.preventCheatButtons || this.strictTarget,
+        this.toggle({
+            parent: section,
+            label: tx("prevent_cheat_buttons"),
+            description: tx("prevent_cheat_buttons_description"),
+            checked: () => !!this.settings.preventCheatButtons || this.strictTarget,
             disabled: () => !this.canEdit() || this.strictTarget,
             onChange: (checked) => {
                 this.settings.preventCheatButtons = checked;
             }
         });
-        this.text({ text: tx("prevent_cheat_buttons_description"), x: 100, y: 400, width: 950, panel: true, padding: 2 });
-        if (this.strictTarget) this.text({ text: tx("strict_mode_active"), x: 1150, y: 200, width: 700, panel: true, padding: 2 });
     }
 
     /* ----------------------------------- log ----------------------------------- */
 
-    private loadLogTab(): void {
-        const list = this.container({ x: 100, y: 200, width: 1750, height: 650, scroll: "y" });
-        list.classList.add("up-event-log");
+    private loadLogPage(page: HTMLElement): void {
+        const section = this.section({ parent: page, title: tx("tabs.log"), description: tx("log_description"), icon: createElement(ScrollText) });
+        const list = this.container({ parent: section, className: "up-event-log" });
         const render = (events: readonly PadlockEvent[] | null) => {
             list.replaceChildren();
             if (events === null || events.length === 0) {
-                const empty = document.createElement("div");
-                empty.textContent = events === null ? tx("log_unavailable") : tx("log_empty");
-                list.append(empty);
+                list.append(el("div", "up-empty", events === null ? tx("log_unavailable") : tx("log_empty")));
                 return;
             }
             for (const event of [...events].reverse()) list.append(this.renderEvent(event));
@@ -521,9 +600,7 @@ export class PadlockEditorScreen extends Screen {
             render(playerEventLog());
             return;
         }
-        const loading = document.createElement("div");
-        loading.textContent = tx("log_loading");
-        list.append(loading);
+        list.append(el("div", "up-empty", tx("log_loading")));
         void fetchEventLog(this.target).then((events) => {
             if (list.isConnected) render(events);
         });
@@ -531,13 +608,8 @@ export class PadlockEditorScreen extends Screen {
 
     /** One log line, built with text nodes only (the log comes from another player). */
     private renderEvent(event: PadlockEvent): HTMLElement {
-        const row = document.createElement("div");
-        row.className = "up-event-log__row";
-        const time = document.createElement("span");
-        time.className = "up-event-log__time";
-        time.textContent = new Date(event.t).toLocaleString();
-        const text = document.createElement("span");
-        const parts = [t(`settings.padlock_editor.log_kinds.${event.kind}`)];
+        const row = el("div", "up-event-log__row");
+        const parts = [tx(`log_kinds.${event.kind}`)];
         if (event.group) {
             const group = AssetGroupGet(this.target.AssetFamily, event.group as AssetGroupName);
             parts.push(group?.Description ?? event.group);
@@ -547,8 +619,7 @@ export class PadlockEditorScreen extends Screen {
             parts.push(who ? `${nickname(who)} (${event.by})` : `#${event.by}`);
         }
         if (event.detail) parts.push(event.detail);
-        text.textContent = parts.join(" · ");
-        row.append(time, text);
+        row.append(el("span", "up-event-log__time", new Date(event.t).toLocaleString()), el("span", "", parts.join(" · ")));
         if (event.kind === "bypass_blocked" || event.kind === "clock_changed" || event.kind === "combination_lockout") {
             row.classList.add("up-event-log__row--warning");
         }
@@ -557,61 +628,43 @@ export class PadlockEditorScreen extends Screen {
 
     /* --------------------------------- syncing -------------------------------- */
 
+    private get syncProfile(): PadlockProfile | null {
+        if (this.syncSource === CURRENT_SOURCE) return null;
+        return modStorage.padlock.profiles?.find((p) => p.name === this.syncSource) ?? null;
+    }
+
     /** Config of the selected sync source, without secrets (used for display and comparison). */
-    private selectedSyncConfig(): PadlockConfig {
-        if (this.selectedSyncProfile) {
-            const { name: _name, combination, ...config } = this.selectedSyncProfile;
+    private syncConfig(): PadlockConfig {
+        const profile = this.syncProfile;
+        if (profile) {
+            const { name: _name, combination, ...config } = profile;
             return combination?.value ? { ...config, combination: { type: combination.type } } : config;
         }
         const { owner: _owner, ...config } = this.settings;
         return publicConfig(config);
     }
 
-    private canSyncZone(group: Group): boolean {
-        const config = this.selectedSyncConfig();
-        return hasKeyToPadlock(group, Player, this.target) &&
-            (config.baseLock === undefined || canUseBaseLockOn(Player, this.target, this.settings.owner, config.baseLock)) &&
-            (config.minimumRole === undefined || canSetKeyHolderRoleOn(Player, this.target, config.minimumRole));
-    }
-
-    private *padlockZones(): Generator<AssetGroup & { Zone: [number, number, number, number][] }> {
+    private padlockGroups(): ZonedGroup[] {
+        const groups: ZonedGroup[] = [];
         for (const group of AssetGroup) {
             if (!Array.isArray(group.Zone) || !group.IsItem()) continue;
             const item = InventoryGet(this.target, group.Name);
-            if (item && isUltimatePadlock(item, this.target)) yield group as AssetGroup & { Zone: [number, number, number, number][] };
+            if (item && isUltimatePadlock(item, this.target)) groups.push(group as ZonedGroup);
         }
+        return groups;
     }
 
-    private runSyncingTab(): void {
-        const preview = previewCharacter!;
-        DrawCharacter(preview, 1550, 125, 0.85, true);
-        const config = this.selectedSyncConfig();
-        for (const group of this.padlockZones()) {
-            const name = group.Name as Group;
-            let colors: { border: string; fill: string } = this.canSyncZone(name)
-                ? (this.zonesToSync.has(name) ? ZONE.toSync : ZONE.canSync)
-                : ZONE.limited;
-            if (isGroupSyncedWithConfig(this.target, name, config)) colors = ZONE.synced;
-            const thickness = name === this.group ? 3 + Math.sin(Date.now() / 200) * 0.85 : 2.5;
-            DrawAssetGroupZone(preview, group.Zone, 0.85, 1550, 125, preview.HeightRatio, colors.border, thickness, colors.fill);
-        }
-    }
-
-    private onSyncClick(): void {
-        const preview = previewCharacter!;
-        for (const group of this.padlockZones()) {
-            const name = group.Name as Group;
-            if (!this.canSyncZone(name)) continue;
-            if (DialogClickedInZone(preview, group.Zone[0], 0.8, 1550, 160, preview.HeightRatio)) {
-                if (this.zonesToSync.has(name)) this.zonesToSync.delete(name);
-                else this.zonesToSync.add(name);
-            }
-        }
+    private zoneStatus(group: Group, config: PadlockConfig): ZoneStatus {
+        const allowed = hasKeyToPadlock(group, Player, this.target) &&
+            (config.baseLock === undefined || canUseBaseLockOn(Player, this.target, this.settings.owner, config.baseLock)) &&
+            (config.minimumRole === undefined || canSetKeyHolderRoleOn(Player, this.target, config.minimumRole));
+        if (!allowed) return "limited";
+        return isGroupSyncedWithConfig(this.target, group, config) ? "synced" : "available";
     }
 
     private async syncSelectedZones(): Promise<void> {
-        if (this.zonesToSync.size === 0) return;
-        const config = this.selectedSyncConfig();
+        if (this.selection.size === 0) return;
+        const config = this.syncConfig();
         const update: PadlockUpdate = {
             baseLock: config.baseLock,
             minimumRole: config.minimumRole,
@@ -622,62 +675,173 @@ export class PadlockEditorScreen extends Screen {
             unlockTime: config.unlockTime,
             combinationToUnlock: this.unlock.value || undefined
         };
-        if (this.selectedSyncProfile?.combination?.value) {
-            update.combinationToLock = { ...this.selectedSyncProfile.combination };
-        } else if (!this.selectedSyncProfile && this.lock.changed) {
+        const profile = this.syncProfile;
+        if (profile?.combination?.value) {
+            update.combinationToLock = { ...profile.combination };
+        } else if (!profile && this.lock.changed) {
             update.combinationToLock = { type: this.lock.type, value: this.lock.value };
         }
-        // "Current config" keeps this padlock's existing combination.
-        const inheritFrom = !this.selectedSyncProfile ? this.group! : undefined;
-        const groups = [...this.zonesToSync];
+        // "This padlock's settings" keeps this padlock's existing combination.
+        const inheritFrom = !profile ? this.group! : undefined;
+        const groups = this.selection.values();
         if (this.target.IsPlayer()) await syncPlayerPadlocks(Player, groups, update, inheritFrom);
         else sendPadlockSync(this.target, groups, update, inheritFrom);
         this.exit();
         toasts.success({ message: t("toasts.profile_applied"), duration: 3000 });
     }
 
-    private loadSyncingTab(): void {
-        this.listen(window, "click", () => this.onSyncClick());
-        if (this.saveButton) {
-            this.saveButton.style.display = "none";
-            this.onDispose(() => {
-                if (this.saveButton) this.saveButton.style.display = "";
-            });
-        }
+    private loadSyncPage(page: HTMLElement): void {
+        const preview = previewCharacter!;
+        const layout = this.container({ parent: page, className: "up-sync" });
+        const left = this.container({ parent: layout, className: "up-stack" });
+        this.container({ parent: layout }); // the character is drawn on the canvas behind this column
 
-        const legend: [keyof typeof ZONE, string, number, number][] = [
-            ["canSync", "zones_you_can_sync", 220, 60],
-            ["limited", "zones_you_cant_sync", 300, 90],
-            ["toSync", "zones_to_sync", 400, 60],
-            ["synced", "zones_already_synced", 480, 60]
-        ];
-        for (const [zone, key, y, height] of legend) {
-            this.container({
-                x: 1250, y, width: 30, height: 30,
-                style: { background: ZONE[zone].border, border: "1px solid black" }
-            });
-            this.text({ text: tx(key), x: 1300, y, fontSize: 2.5, width: 280, height });
-        }
-
-        this.text({ text: tx("profile_heading"), x: 200, y: 220, width: 600, panel: true, padding: 2, style: { fontWeight: "bold" } });
-        const currentName = tx("current_config");
+        const source = this.section({ parent: left, title: tx("sync_source"), description: tx("sync_source_description"), icon: createElement(Layers) });
         this.select({
-            x: 200, y: 325, width: 600, padding: 1,
+            parent: source,
             options: [
-                { value: currentName, label: tx("current_config_description") },
+                { value: CURRENT_SOURCE, label: tx("current_config_description") },
                 ...(modStorage.padlock.profiles ?? []).map((profile) => ({ value: profile.name, label: profile.name }))
             ],
-            value: this.selectedSyncName,
-            onChange: (name) => {
-                this.selectedSyncName = name;
-                this.selectedSyncProfile = name === currentName ? null : modStorage.padlock.profiles?.find((p) => p.name === name) ?? null;
+            value: this.syncSource,
+            onChange: (value) => {
+                this.syncSource = value;
+                refresh();
             }
         });
-        this.button({
-            text: tx("sync_padlocks"), x: 200, y: 815, padding: 2,
+
+        const selectAll = el("button", "up-button up-button--ghost", tx("select_all"));
+        const selectNone = el("button", "up-button up-button--ghost", tx("select_none"));
+        for (const button of [selectAll, selectNone]) button.type = "button";
+        const zonesSection = this.section({
+            parent: left, title: tx("sync_zones"), description: tx("sync_hint"), icon: createElement(ListChecks), aside: [selectAll, selectNone]
+        });
+        const list = this.container({ parent: zonesSection, className: "up-sync__list" });
+        const legend = this.container({ parent: zonesSection, className: "up-legend" });
+        const legendItems: [string, string[]][] = [
+            [tx("legend_available"), zoneClassNames("available", false, false)],
+            [tx("legend_selected"), zoneClassNames("available", true, false)],
+            [tx("legend_synced"), zoneClassNames("synced", false, false)],
+            [tx("legend_limited"), zoneClassNames("limited", false, false)]
+        ];
+        for (const [label, classes] of legendItems) {
+            const item = el("span", "up-legend__item");
+            const swatch = el("span", [...classes, "up-legend__swatch"].join(" "));
+            item.append(swatch, document.createTextNode(label));
+            legend.append(item);
+        }
+        const syncButton = this.button({
+            parent: left, variant: "primary", className: "up-button--wide", icon: createElement(Layers),
+            text: tx("sync_count", { count: 0 }),
+            disabled: () => this.selection.size === 0,
             onClick: () => void this.syncSelectedZones()
         });
-        this.text({ text: tx("sync_description"), x: 200, y: 450, width: 800, bordered: true, padding: 2 });
+
+        this.container({ x: STAGE.x, y: STAGE.y, width: STAGE.width, height: STAGE.height, className: "up-stage" });
+
+        // One row in the list and one button per rectangle on the character, for each padlock.
+        const groups = this.padlockGroups();
+        let zones: SyncZone<Group>[] = [];
+        const rows = new Map<Group, HTMLButtonElement>();
+        const overlays = new Map<Group, HTMLElement[]>();
+        const statusChip = new Map<Group, HTMLElement>();
+
+        const toggle = (group: Group) => {
+            const zone = zones.find((z) => z.group === group);
+            if (!zone) return;
+            this.selection.toggle(zone);
+            render();
+        };
+        const hover = (group: Group, on: boolean) => {
+            rows.get(group)?.classList.toggle("up-zone-row--hover", on);
+            for (const overlay of overlays.get(group) ?? []) overlay.classList.toggle("up-zone--hover", on);
+        };
+
+        for (const group of groups) {
+            const row = el("button", "up-zone-row");
+            row.type = "button";
+            const tick = el("span", "up-zone-row__tick");
+            tick.append(checkIcon());
+            const status = el("span", "up-chip");
+            row.append(tick, el("span", "up-zone-row__name", group.Description), status);
+            if (group.Name === this.group) row.append(chip(tx("zone_current"), "accent"));
+            row.addEventListener("click", () => toggle(group.Name));
+            row.addEventListener("mouseenter", () => hover(group.Name, true));
+            row.addEventListener("mouseleave", () => hover(group.Name, false));
+            list.append(row);
+            rows.set(group.Name, row);
+            statusChip.set(group.Name, status);
+
+            const rects = group.Zone.map((zone) =>
+                DialogGetCharacterZone(preview, zone, PREVIEW.x, PREVIEW.y, PREVIEW.zoom, preview.HeightRatio));
+            overlays.set(group.Name, rects.map(([x, y, width, height]) => {
+                const overlay = this.button({ x, y, width, height, fontSize: 2.2, tooltip: { text: group.Description, side: "left" } });
+                overlay.className = "up-el up-zone";
+                overlay.addEventListener("click", () => toggle(group.Name));
+                overlay.addEventListener("mouseenter", () => hover(group.Name, true));
+                overlay.addEventListener("mouseleave", () => hover(group.Name, false));
+                return overlay;
+            }));
+        }
+        if (groups.length === 0) list.append(el("div", "up-empty", tx("sync_nothing")));
+
+        const statusLabel: Record<ZoneStatus, [string, "ok" | "info" | "danger"]> = {
+            available: [tx("zone_available"), "ok"],
+            synced: [tx("zone_synced"), "info"],
+            limited: [tx("zone_limited"), "danger"]
+        };
+        const render = () => {
+            for (const zone of zones) {
+                const selected = this.selection.has(zone.group);
+                const current = zone.group === this.group;
+                const row = rows.get(zone.group)!;
+                row.classList.toggle("up-zone-row--selected", selected);
+                row.disabled = zone.status === "limited" && !selected;
+                row.setAttribute("aria-pressed", String(selected));
+                const [label, tone] = statusLabel[zone.status];
+                const status = statusChip.get(zone.group)!;
+                status.textContent = label;
+                status.className = `up-chip up-chip--${tone}`;
+                for (const overlay of overlays.get(zone.group) ?? []) {
+                    const hovered = overlay.classList.contains("up-zone--hover");
+                    overlay.className = ["up-el", ...zoneClassNames(zone.status, selected, current), ...(hovered ? ["up-zone--hover"] : [])].join(" ");
+                }
+            }
+            const label = syncButton.querySelector(".up-button__label");
+            if (label) label.textContent = tx("sync_count", { count: this.selection.size });
+        };
+        const refresh = () => {
+            const config = this.syncConfig();
+            zones = groups.map((group) => ({ group: group.Name, status: this.zoneStatus(group.Name, config) }));
+            this.selection.retain(zones);
+            render();
+        };
+        selectAll.addEventListener("click", () => {
+            this.selection.selectAll(zones);
+            render();
+        });
+        selectNone.addEventListener("click", () => {
+            this.selection.clear();
+            render();
+        });
+        refresh();
+    }
+
+    private runSyncPage(): void {
+        const preview = previewCharacter;
+        if (!preview) return;
+        const ctx = MainCanvas;
+        if (ctx) {
+            ctx.save();
+            const cx = STAGE.x + STAGE.width / 2;
+            const glow = ctx.createRadialGradient(cx, 420, 20, cx, 420, 460);
+            glow.addColorStop(0, "rgba(235, 187, 106, 0.16)");
+            glow.addColorStop(1, "rgba(235, 187, 106, 0)");
+            ctx.fillStyle = glow;
+            ctx.fillRect(STAGE.x, STAGE.y, STAGE.width, STAGE.height);
+            ctx.restore();
+        }
+        DrawCharacter(preview, PREVIEW.x, PREVIEW.y, PREVIEW.zoom, true);
     }
 
     /* -------------------------------- lifecycle -------------------------------- */
@@ -689,38 +853,50 @@ export class PadlockEditorScreen extends Screen {
             CharacterRefresh(previewCharacter, false);
         }
 
-        this.saveButton = this.button({
-            anchor: "bottom-right", x: 80, y: 50, width: 400, padding: 4,
-            variant: "filled",
-            text: t("common.save"),
-            disabled: () => !this.canEdit(),
-            onClick: () => void this.save()
-        });
-
-        const tabs: Tab[] = [
-            { label: tx("tabs.general"), load: () => this.loadGeneralTab() },
-            { label: tx("tabs.locking"), load: () => this.loadLockingTab(), run: () => this.runLockingTab() },
+        const items: (NavItem & { footer: boolean })[] = [];
+        if (this.isInspect) items.push({ label: tx("tabs.general"), icon: createElement(LockKeyhole), footer: false, load: (page) => this.loadOverviewPage(page) });
+        items.push(
+            { label: tx("tabs.locking"), icon: createElement(KeyRound), footer: true, load: (page) => this.loadLockingPage(page) },
             {
-                label: tx("tabs.key_holders"),
-                load: () => this.loadKeyHoldersTab(),
-                run: () => this.runKeyHoldersTab(),
+                label: tx("tabs.key_holders"), icon: createElement(Users), footer: true,
+                load: (page) => this.loadKeyHoldersPage(page),
                 unload: () => {
                     this.memberNumbersEditor?.commitPending();
                     this.memberNumbersEditor = null;
                 }
             },
-            { label: tx("tabs.note"), load: () => this.loadNoteTab() },
-            { label: tx("tabs.advanced"), load: () => this.loadAdvancedTab() }
-        ];
-        if (this.isInspect) tabs.push({ label: tx("tabs.log"), load: () => this.loadLogTab() });
+            { label: tx("tabs.note"), icon: createElement(StickyNote), footer: true, load: (page) => this.loadNotePage(page) },
+            { label: tx("tabs.advanced"), icon: createElement(Shield), footer: true, load: (page) => this.loadProtectionPage(page) }
+        );
         if (this.isInspect) {
-            tabs.push({ label: tx("tabs.syncing"), load: () => this.loadSyncingTab(), run: () => this.runSyncingTab() });
+            items.push(
+                { label: tx("tabs.log"), icon: createElement(ScrollText), footer: false, load: (page) => this.loadLogPage(page) },
+                {
+                    label: tx("tabs.syncing"), icon: createElement(Layers), footer: false,
+                    load: (page) => this.loadSyncPage(page), run: () => this.runSyncPage()
+                }
+            );
         }
-        this.tabs({ x: 65, y: 60, width: 1725, tabs });
-    }
 
-    protected override onUnload(): void {
-        this.saveButton = null;
+        const footer = el("div", "up-footer");
+        const note = el("span", "up-footer__note");
+        footer.append(note);
+        const { column } = this.nav({
+            items,
+            onSelect: (index) => {
+                footer.hidden = !items[index].footer;
+            }
+        });
+        column.append(footer);
+        this.button({
+            parent: footer, text: t("common.save"), icon: createElement(Check), variant: "primary",
+            disabled: () => !this.canEdit(),
+            onClick: () => void this.save()
+        });
+        this.onRefresh(() => {
+            const text = this.canEdit() ? "" : tx("read_only");
+            if (note.textContent !== text) note.textContent = text;
+        });
     }
 
     protected override onExit(): void {

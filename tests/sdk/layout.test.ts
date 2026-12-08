@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeBox, defaultFontSize, sizeUnit, stepIndex } from "@/sdk/ui/layout";
+import { computeBox, defaultFontSize, sizeUnit } from "@/sdk/ui/layout";
 
 // Canvas drawn at half scale (1000×500), offset by (100, 50) in a 1200×700 window.
 const canvas = { left: 100, top: 50, width: 1000, height: 500 };
@@ -31,6 +31,7 @@ describe("computeBox", () => {
         expect(css.position).toBeUndefined();
         expect(css.left).toBeUndefined();
         expect(css.width).toBe("50px");
+        expect(css.fontSize).toBeUndefined();
     });
 
     it("uses size units for padding and font size", () => {
@@ -38,25 +39,5 @@ describe("computeBox", () => {
         const css = computeBox({ padding: 2, fontSize: 3 }, canvas, viewport, true);
         expect(css).toMatchObject({ padding: "10px", fontSize: "15px" });
         expect(computeBox({}, canvas, viewport, true).fontSize).toBe(`${defaultFontSize(canvas)}px`);
-    });
-});
-
-describe("stepIndex", () => {
-    const disabled = (set: number[]) => (i: number) => set.includes(i);
-
-    it("moves to the neighbour", () => {
-        expect(stepIndex(5, 2, 1, disabled([]))).toBe(3);
-        expect(stepIndex(5, 2, -1, disabled([]))).toBe(1);
-    });
-
-    it("skips disabled entries", () => {
-        expect(stepIndex(5, 0, 1, disabled([1, 2]))).toBe(3);
-        expect(stepIndex(5, 4, -1, disabled([3]))).toBe(2);
-    });
-
-    it("stays put at the ends or when everything that way is disabled", () => {
-        expect(stepIndex(5, 4, 1, disabled([]))).toBe(4);
-        expect(stepIndex(5, 0, -1, disabled([]))).toBe(0);
-        expect(stepIndex(5, 1, 1, disabled([2, 3, 4]))).toBe(1);
     });
 });

@@ -43,7 +43,7 @@ Everything runs in the wearer's browser, so nothing is 100% cheat-proof: the aim
 
 | Protection | Where |
 |---|---|
-| "Enabled" is frozen (and forced back on at load) while a padlock is worn | `ui/screens/PadlockSettingsScreen.ts`, `storage/index.ts` |
+| "Enabled" is frozen (and forced back on at load) while a padlock is worn | `ui/screens/MainScreen.ts`, `storage/index.ts` |
 | Combinations hashed with PBKDF2-SHA-256 (600k iterations); long passwords recommended over PINs | `core/combination.ts` |
 | Wrong attempts persisted per sender, lockout doubles each time (1 min → 24 h), one attempt per packet | `core/combination.ts`, `features/padlock/actions.ts` |
 | Timers use the server time (`ServerInfo` + monotonic clock), never the PC clock; no server time = timers wait | `core/trustedClock.ts`, `features/padlock/clock.ts` |
@@ -108,7 +108,7 @@ src/
       roomBadge.ts       Badge drawn above Ultimate Padlock users
     remoteControl/     /connect
     rescue.ts          Magic School teacher dialog
-  ui/                  Settings menu, screens (Main, Padlock, Profiles, Remote control, Padlock editor), components
+  ui/                  Settings menu, screens (settings window, padlock editor), sync selection, components
   i18n/                Bundled translations (en, ru)
 tests/                 Vitest
 ```
@@ -129,7 +129,7 @@ else is written here. `src/sdk/` never imports from the mod: name, key and versi
 | `messaging.ts` | `onPacket` / `sendPacket`, `request` / `onRequest` (room packets or secret beeps), `sendAction`, `sendLocal` |
 | `validation.ts` | Validates payloads against class-validator DTOs (unknown fields stripped) |
 | `characters.ts`, `async.ts`, `log.ts` | Nickname / character lookup / item names, `waitFor`, logger |
-| `ui/screen.ts` | `Screen` base class: navigation, widgets, tabs; every element and listener is released on unload |
+| `ui/screen.ts` | `Screen` base class: shell (header, side navigation, pages), widgets (switches, segmented choices, cards); every element and listener is released on unload |
 | `ui/layout.ts` | Canvas (2000×1000) → page coordinates (pure, tested) |
 | `ui/toasts.ts`, `ui/dialogs.ts`, `ui/modal.ts`, `ui/styles.ts` | Notifications, confirm / prompt, modal, stylesheet (`--up-*` CSS variables) |
 

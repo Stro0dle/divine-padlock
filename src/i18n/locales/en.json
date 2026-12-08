@@ -14,15 +14,8 @@
         "confirm_padlock_removing": "Are you sure you want to remove padlock?",
         "confirm_strict_mode": "Enable strict mode? Cheat protections will always be on, only passwords of 8+ characters will be accepted and the Magic School witch will no longer remove your padlocks. You will not be able to turn it off while you wear a padlock."
     },
-    "tooltips": {
-        "report_bug_or_suggest_feature": "Report a bug or suggest a feature",
-        "view_source_code_on_github": "View source code on GitHub",
-        "export_profile": "Export padlock's config",
-        "view_changelog": "View changelog"
-    },
     "common": {
         "padlock": "Ultimate Padlock",
-        "version": "Version",
         "minimum_roles": {
             "public": "Public",
             "friend": "Friend",
@@ -33,7 +26,9 @@
         },
         "save": "Save",
         "reset": "Reset",
-        "delete": "Delete"
+        "delete": "Delete",
+        "on": "On",
+        "off": "Off"
     },
     "settings": {
         "enabled": "Enabled",
@@ -42,20 +37,29 @@
             "description": "The padlock is made in such a way that the wearer cannot remove it on their own. In the padlock settings you can add notes and configure access rights. By default these padlocks are disabled and cannot be used on you, but you can always change it :3",
             "escape_tip": "Tip: The witch from the Magic School can help you to remove padlocks if you do not have a high difficulty mode and strict mode is off",
             "locked_while_worn": "Cannot be changed while you wear a padlock",
-            "strict_on": "Strict mode: ON",
-            "strict_off": "Strict mode: OFF",
             "strict_tooltip": "Cannot be turned off while you wear a padlock",
-            "strict_description": "Strict mode: cheat protections stay on, PINs are refused (passwords of 8+ characters only) and the Magic School witch cannot help. Tip: an Owner or Lovers base lock also keeps the item locked in BC itself."
+            "strict_description": "Strict mode: cheat protections stay on, PINs are refused (passwords of 8+ characters only) and the Magic School witch cannot help. Tip: an Owner or Lovers base lock also keeps the item locked in BC itself.",
+            "name": "Padlock",
+            "access_title": "Who can lock me",
+            "enabled_description": "Allow Ultimate Padlocks to be put on you.",
+            "strict_title": "Strict mode",
+            "strict_enable": "Enable strict mode",
+            "strict_disable": "Disable strict mode"
         },
         "profiles": {
             "name": "Profiles",
-            "profiles_empty": "No profiles yet."
+            "profiles_empty": "No profiles yet.",
+            "description": "Saved padlock settings. Save one from a padlock's Overview page, edit it here, then apply it to several padlocks at once from the Sync page.",
+            "edit": "Edit"
         },
         "remote_control": {
             "name": "Remote Control",
             "notify_others": "Notify others",
             "minimum_role_to_connect_remotely": "Minimum role to connect remotely",
-            "description": "Remote control lets allowed users to remotely change your appearance, now you don't need to be in the same room to change items of your friends. If remote control is disabled then no one can use it on you. Type \"/connect [member number]\" to connect remotely."
+            "description": "Remote control lets allowed users to remotely change your appearance, now you don't need to be in the same room to change items of your friends. If remote control is disabled then no one can use it on you. Type \"/connect [member number]\" to connect remotely.",
+            "access_title": "Access",
+            "enabled_description": "Let allowed players change your appearance from another room.",
+            "notify_others_description": "Tell the room when someone connects to you remotely."
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -64,29 +68,23 @@
                 "owner_padlock": "Owner Padlock"
             },
             "tabs": {
-                "general": "General",
-                "locking": "Locking",
+                "general": "Overview",
+                "locking": "Lock & timer",
                 "key_holders": "Key Holders",
                 "note": "Note",
-                "advanced": "Advanced",
-                "syncing": "Syncing",
+                "advanced": "Protection",
+                "syncing": "Sync",
                 "log": "Log"
             },
             "protected_from_cheats": "Protected from cheats",
-            "member_number_on_padlock": "Member number on padlock:",
-            "padlock_can_be_unlocked": "Padlock can be unlocked:",
-            "enter_combination": "Enter combination:",
+            "padlock_can_be_unlocked": "Ways to unlock",
             "password_placeholder": "Password",
             "pin_placeholder": "PIN-Code",
             "remove_padlock": "Remove Padlock",
-            "timer_expires_at": "Timer expires at:",
             "combination": "Combination",
-            "type_label": "Type:",
             "combination_placeholder": "Combination",
             "unlock_time": "Unlock Time",
-            "time_placeholder": "Time",
             "base_lock": "Base Lock",
-            "additional_unlock_methods": "In addition to the key, the padlock can be unlocked in other ways",
             "base_lock_description": "The padlock's owner (original applicator) may set the base padlock used in BC. This can reduce the triggers resulting from other users' tampering. Non-Exclusive base locks disables 'Member Numbers' keyholders & forces 'Minimum Role' to at least match the base BC lock.",
             "minimum_role": "Minimum role",
             "member_numbers": "Member numbers",
@@ -94,18 +92,10 @@
             "member_numbers_description": "Member numbers which will always have the key to the padlock. Disabled if base lock is not 'Exclusive'",
             "note_placeholder": "You can leave a note that other Ultimate Padlock users can see",
             "prevent_cheat_commands": "Prevent cheat commands executing",
-            "zones_you_can_sync": "Zones you can sync with choosen profile",
-            "zones_you_cant_sync": "Zones you can't sync with choosen profile due limits",
-            "zones_to_sync": "Zones to sync with choosen profile",
-            "zones_already_synced": "Zones already synced with choosen profile",
-            "profile_heading": "Profile",
-            "current_config": "Current Config",
-            "current_config_description": "[This Padlock Settings]",
-            "sync_padlocks": "Sync Padlocks",
-            "sync_description": "Sync specified padlocks with specified profile",
-            "unlock_by_key_note": "1. By those who have the key to this padlock (Owner of padlock, those who fit the minimum role and those whose member numbers are on padlock)",
-            "unlock_by_timer_note": "2. When the timer expires (if it is set on padlock)",
-            "unlock_by_code_note": "3. When the correct code is entered (if padlock accepts codes)",
+            "current_config_description": "This padlock's settings",
+            "unlock_by_key_note": "With the key: the padlock's owner, anyone who meets the minimum role and the listed member numbers",
+            "unlock_by_timer_note": "When the timer expires",
+            "unlock_by_code_note": "With the correct combination",
             "prevent_cheat_buttons": "Prevent cheat mod buttons & bypasses",
             "prevent_cheat_buttons_description": "Extra protection on top of automatic lock reapplying (reapplying always stays enabled). Blocks unauthorized release, unlock, item-swap, outfit-override and force-leave bypasses from external mods, while official safewords and keyholders keep working normally.",
             "wrong_combination": "Wrong combination",
@@ -136,10 +126,54 @@
                 "combination_lockout": "Too many wrong combinations, locked out",
                 "clock_changed": "Computer clock changed",
                 "strict_enabled": "Strict mode enabled"
-            }
+            },
+            "subtitle_profile": "Padlock profile",
+            "status": "Status",
+            "owner": "Placed by",
+            "no_timer": "No timer",
+            "no_combination": "None",
+            "save_as_profile": "Save as profile",
+            "unlock_with_combination": "Unlock with the combination",
+            "unlock_with_combination_description": "Type it and press Enter. The right combination lets you edit or remove the padlock.",
+            "combination_description": "Whoever knows it can open and edit the padlock without the key.",
+            "combination_keep_placeholder": "New combination (empty keeps the current one)",
+            "timer_description": "The padlock opens by itself at this time.",
+            "clear": "Clear",
+            "note_description": "Shown to other Ultimate Padlock users who inspect this padlock.",
+            "protection_description": "The padlock always puts itself back. These options also block cheat commands and buttons from other mods.",
+            "prevent_cheat_commands_description": "Blocks chat commands of other mods that would remove or unlock the item.",
+            "log_description": "What happened to the wearer's padlocks, most recent first.",
+            "sync_source": "Settings to apply",
+            "sync_source_description": "Copy this padlock's settings, or one of your profiles, onto other padlocks.",
+            "sync_zones": "Padlocks",
+            "sync_hint": "Click a padlock in the list or on the character to select it.",
+            "select_all": "Select all",
+            "select_none": "Clear",
+            "sync_count": "Apply to $count selected padlock(s)",
+            "legend_available": "Can be synced",
+            "legend_selected": "Selected",
+            "legend_synced": "Already the same",
+            "legend_limited": "Not allowed",
+            "zone_current": "This padlock",
+            "zone_available": "Different",
+            "zone_synced": "Same",
+            "zone_limited": "Not allowed",
+            "sync_nothing": "No Ultimate Padlock to sync.",
+            "read_only": "You do not hold the key to this padlock: read only.",
+            "unlock_with_pin_description": "Type the 6 digits: the PIN is checked as soon as the last one is entered. The right PIN lets you edit or remove the padlock."
         },
         "main": {
-            "show_room_indicator": "Show the Ultimate Padlock icon above players in chat rooms"
+            "show_room_indicator": "Show the Ultimate Padlock icon above players in chat rooms",
+            "subtitle": "Settings",
+            "overview": "Overview",
+            "tagline": "Padlocks that cannot be cheated: key holders, combinations, timers, a tamper log and alerts for the key holders.",
+            "worn_padlocks": "Padlocks worn",
+            "padlocks_status": "Padlocks",
+            "display": "Display",
+            "links": "Links",
+            "changelog": "Changelog",
+            "source_code": "Source code",
+            "report_bug": "Report a bug"
         }
     },
     "changelog": {

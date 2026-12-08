@@ -1,12 +1,18 @@
 /**
- * Screens drawn over BC's canvas with DOM widgets.
+ * Full-canvas screens built from DOM widgets.
+ *
+ * Every screen is a "shell" laid over BC's canvas: a header (mark, title, close button) and a
+ * body, optionally split into a side navigation and a scrolling page. Widgets flow inside the
+ * shell (`parent`), sized in `em`; the shell's font size follows the canvas, so the layout scales
+ * with the window. Widgets can still be pinned to canvas coordinates (`x` / `y`), e.g. over a
+ * character drawn on the canvas.
  *
  * A screen owns everything it creates: elements, listeners and timers are recorded in a scope
- * and released on unload (tabs get their own scope, released when switching tab). Widgets are
- * positioned in BC's 2000×1000 canvas coordinates and follow the canvas on resize.
+ * and released on unload (each navigation page gets its own scope, released when leaving it).
  */
+import { createElement, Check, X } from "lucide";
 import { logger } from "../log";
-import { computeBox, stepIndex, type Anchor, type Placement } from "./layout";
+import { CANVAS_HEIGHT, CANVAS_WIDTH, computeBox, type Anchor, type Placement } from "./layout";
 import { ensureStyles } from "./styles";
 
 /* ------------------------------ navigation ------------------------------ */
@@ -75,10 +81,29 @@ class Scope {
     }
 }
 
+/* --------------------------------- DOM ---------------------------------- */
+
+/** Creates an element; `text` is set as text, never parsed as HTML. */
+export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text?: string): HTMLElementTagNameMap[K] {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+}
+
+/** Calls `read`, treating a throw as `fallback` (state getters may run before data is ready). */
+function safely<T>(read: () => T, fallback: T): T {
+    try {
+        return read();
+    } catch {
+        return fallback;
+    }
+}
+
 /* -------------------------------- widgets ------------------------------- */
 
 export interface Box extends Placement {
-    /** Put the widget inside this element (flow layout) instead of on the canvas. */
+    /** Put the widget inside this element (flow layout) instead of pinning it on the canvas. */
     parent?: HTMLElement
     style?: Partial<CSSStyleDeclaration>
     className?: string
@@ -86,14 +111,14 @@ export interface Box extends Placement {
 
 export interface Tooltip {
     text: string
-    side?: "left" | "right"
+    side?: "left" | "right" | "top"
 }
 
 export interface ButtonOptions extends Box {
     text?: string
-    /** Image URL (e.g. "Icons/Trash.png") or an SVG element. */
+    /** Image URL or an SVG element. */
     icon?: string | SVGElement
-    variant?: "outlined" | "filled"
+    variant?: "primary" | "secondary" | "ghost" | "danger"
     tooltip?: Tooltip
     /** Opens this URL in a new tab instead of calling `onClick`. */
     href?: string
@@ -103,11 +128,9 @@ export interface ButtonOptions extends Box {
 
 export interface TextOptions extends Box {
     text: string
-    color?: string
+    tone?: "muted" | "small" | "callout" | "warning" | "danger" | "success"
+    tag?: "p" | "span" | "div"
     align?: "left" | "center" | "right"
-    /** Light panel with an accent edge. */
-    panel?: boolean
-    bordered?: boolean
 }
 
 export interface InputOptions extends Box {
@@ -124,20 +147,23 @@ export interface InputOptions extends Box {
     disabled?: () => boolean
 }
 
-export interface CheckboxOptions extends Box {
+export interface ToggleOptions extends Box {
     label: string
-    checked: boolean
+    description?: string
+    checked: boolean | (() => boolean)
     onChange?: (checked: boolean) => void
     disabled?: () => boolean
-    tooltip?: Tooltip
 }
 
-export interface StepperOptions<T> extends Box {
-    items: { label: string; value: T }[]
-    index: number
+export interface SegmentedOptions<T> extends Box {
+    items: readonly { label: string; value: T }[]
+    /** Current value; a function is re-read every frame (the value may change elsewhere). */
+    value: T | (() => T)
     onChange?: (value: T) => void
-    /** Disabled values are skipped. */
+    /** Disabled values cannot be picked; re-evaluated every frame. */
     isDisabled?: (value: T) => boolean
+    vertical?: boolean
+    label?: string
 }
 
 export interface SelectOptions extends Box {
@@ -146,63 +172,79 @@ export interface SelectOptions extends Box {
     onChange?: (value: string) => void
 }
 
-export interface Tab {
+export interface SectionOptions extends Box {
+    title: string
+    description?: string
+    icon?: SVGElement
+    /** Extra nodes shown at the right of the heading (chips, small buttons). */
+    aside?: Node[]
+}
+
+export interface NavItem {
     label: string
-    load?: () => void
+    icon?: SVGElement
+    /** Builds the page inside `page`. */
+    load: (page: HTMLElement) => void
     run?: () => void
     unload?: () => void
 }
 
-export interface TabsOptions extends Box {
-    tabs: Tab[]
+export interface NavOptions {
+    items: NavItem[]
     initial?: number
+    /** Called after a page loaded. */
+    onSelect?: (index: number) => void
+    /** Small text at the bottom of the navigation. */
+    note?: string
 }
 
-export interface ContainerOptions extends Box {
-    scroll?: "x" | "y" | "both"
+export interface NavHandle {
+    /** Column holding the page; append footers here. */
+    column: HTMLElement
+    select(index: number): void
 }
 
-export interface CardOptions extends Box {
-    label: string
-    value: string
-    icon?: SVGElement
-    /** Types the value in, one character at a time. */
-    typewriter?: boolean
-}
-
-export interface ArrowOptions {
-    points: { x: number; y: number }[]
-    color?: string
-    lineWidth?: number
-}
-
-const DISABLED = "up-disabled";
+const DISABLED_ATTR = "aria-disabled";
 
 function isDisabledElement(element: Element): boolean {
-    return element.getAttribute("aria-disabled") === "true";
+    return element.getAttribute(DISABLED_ATTR) === "true";
 }
+
+/** Font size of the shell, in size units (1 unit = 1% of the canvas' smaller side). */
+const SHELL_FONT_SIZE = 2.2;
 
 /* -------------------------------- screen -------------------------------- */
 
 export abstract class Screen {
-    /** Shown at the top-left; empty for none. */
+    /** Shown in the header. */
     public abstract get title(): string;
+    /** Smaller line under the title; empty for none. */
+    protected get subtitle(): string {
+        return "";
+    }
+    /** Icon in the header mark. */
+    protected get icon(): SVGElement | null {
+        return null;
+    }
 
     /** Screen shown again when this one exits. */
     public returnTo: Screen | null = null;
 
+    /** Body of the shell: build the screen in here. */
+    protected body!: HTMLElement;
+
     private root = new Scope();
-    /** Scope new widgets / listeners are recorded in (a tab's scope while that tab loads). */
+    /** Scope new widgets / listeners are recorded in (a page's scope while that page loads). */
     private scope = this.root;
-    /** Scope of the open tab, if any. */
-    private tabScope: Scope | null = null;
-    private tabRun: (() => void) | null = null;
+    /** Scope of the open navigation page, if any. */
+    private pageScope: Scope | null = null;
+    private pageRun: (() => void) | null = null;
 
     protected onLoad?(): void;
     protected onRun?(): void;
     protected onClick?(): void;
     protected onUnload?(): void;
-    /** Runs on Escape / the back button, before leaving. */
+    /** Runs on Escape / the close button, before leaving. */
     protected onExit?(): void;
 
     /* ---------------------------- lifecycle ---------------------------- */
@@ -211,25 +253,20 @@ export abstract class Screen {
         ensureStyles();
         this.root = new Scope();
         this.scope = this.root;
-        this.tabScope = null;
-        this.tabRun = null;
-        this.button({
-            x: 1815, y: 75, width: 90, height: 90,
-            icon: "Icons/Exit.png",
-            tooltip: { text: "Back", side: "left" },
-            onClick: () => this.exit()
-        });
-        if (this.title) this.text({ text: this.title, x: 100, y: 60, fontSize: 6, className: "up-title" });
+        this.pageScope = null;
+        this.pageRun = null;
+        this.buildShell();
         this.listen(window, "resize", () => this.relayout());
         this.onLoad?.();
     }
 
     /** Called every frame. */
     public run(): void {
+        Screen.paintBackdrop();
         for (const refresh of this.root.refreshers) refresh();
-        if (this.tabScope) for (const refresh of this.tabScope.refreshers) refresh();
+        if (this.pageScope) for (const refresh of this.pageScope.refreshers) refresh();
         this.onRun?.();
-        this.tabRun?.();
+        this.pageRun?.();
     }
 
     public click(): void {
@@ -240,15 +277,15 @@ export abstract class Screen {
         try {
             this.onUnload?.();
         } finally {
-            // Releasing the root also closes the open tab (its disposer was registered there).
+            // Releasing the root also closes the open page (its disposer was registered there).
             this.root.dispose();
             this.scope = this.root;
-            this.tabScope = null;
-            this.tabRun = null;
+            this.pageScope = null;
+            this.pageRun = null;
         }
     }
 
-    /** Leaves the screen (Escape / back button). */
+    /** Leaves the screen (Escape / close button). */
     public exit(): void {
         this.onExit?.();
         if (current === this) switchTo(this.returnTo);
@@ -259,17 +296,58 @@ export abstract class Screen {
         openScreen(screen);
     }
 
-    /** Re-applies every widget's position (window resize). */
+    /** Re-applies every pinned widget's position (window resize). */
     public relayout(): void {
         if (typeof MainCanvas === "undefined" || !MainCanvas?.canvas) return;
         const canvas = MainCanvas.canvas.getBoundingClientRect();
         const viewport = { width: window.innerWidth, height: window.innerHeight };
-        const scopes = this.tabScope ? [this.root, this.tabScope] : [this.root];
+        const scopes = this.pageScope ? [this.root, this.pageScope] : [this.root];
         for (const scope of scopes) {
             for (const { element, placement, positioned } of scope.placed) {
                 Object.assign(element.style, computeBox(placement, canvas, viewport, positioned));
             }
         }
+    }
+
+    /** Dark backdrop painted on BC's canvas under the shell (what is drawn later shows on top). */
+    private static paintBackdrop(): void {
+        if (typeof MainCanvas === "undefined" || !MainCanvas) return;
+        const ctx = MainCanvas;
+        ctx.save();
+        const base = ctx.createLinearGradient(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        base.addColorStop(0, "#1e1610");
+        base.addColorStop(1, "#0d0a07");
+        ctx.fillStyle = base;
+        ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        const glow = ctx.createRadialGradient(220, 0, 0, 220, 0, 950);
+        glow.addColorStop(0, "rgba(201, 138, 61, 0.18)");
+        glow.addColorStop(1, "rgba(201, 138, 61, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        ctx.restore();
+    }
+
+    private buildShell(): void {
+        const shell = this.mount(el("div", "up-shell"), { x: 0, y: 0, width: CANVAS_WIDTH, height: CANVAS_HEIGHT, fontSize: SHELL_FONT_SIZE });
+        const header = el("header", "up-shell__header");
+        const brand = el("div", "up-brand");
+        const mark = el("div", "up-brand__mark");
+        const icon = this.icon;
+        if (icon) mark.append(icon);
+        const texts = el("div", "up-brand__texts");
+        texts.append(el("h1", "up-brand__title", this.title));
+        if (this.subtitle) texts.append(el("p", "up-brand__subtitle", this.subtitle));
+        brand.append(mark, texts);
+
+        const close = el("button", "up-iconbtn");
+        close.type = "button";
+        close.append(createElement(X));
+        Screen.tooltip(close, { text: "Back", side: "left" });
+        close.addEventListener("click", () => this.exit());
+        header.append(brand, close);
+
+        this.body = el("div", "up-shell__body");
+        shell.append(header, this.body);
     }
 
     /* ------------------------- resource tracking ------------------------ */
@@ -287,29 +365,29 @@ export abstract class Screen {
         this.scope.disposers.push(dispose);
     }
 
+    /** Runs `refresh` every frame while the current scope lives. */
+    protected onRefresh(refresh: () => void): void {
+        this.scope.refreshers.push(refresh);
+    }
+
     private watchDisabled(element: HTMLElement, disabled: (() => boolean) | undefined, apply?: (disabled: boolean) => void): void {
         if (!disabled) return;
         let last: boolean | null = null;
         const refresh = () => {
-            let value: boolean;
-            try {
-                value = !!disabled();
-            } catch {
-                value = true;
-            }
+            const value = safely(() => !!disabled(), true);
             if (value === last) return;
             last = value;
-            element.classList.toggle(DISABLED, value);
-            element.setAttribute("aria-disabled", String(value));
+            element.setAttribute(DISABLED_ATTR, String(value));
             apply?.(value);
         };
         refresh();
         this.scope.refreshers.push(refresh);
     }
 
-    private mount<E extends HTMLElement>(element: E, box: Box): E {
+    /** Records `element` in the current scope and places it (flow child, or pinned on the canvas). */
+    protected mount<E extends HTMLElement>(element: E, box: Box): E {
         element.classList.add("up-el");
-        if (box.className) element.classList.add(...box.className.split(" "));
+        if (box.className) element.classList.add(...box.className.split(" ").filter(Boolean));
         if (box.style) Object.assign(element.style, box.style);
         (box.parent ?? document.body).append(element);
         const placed: Placed = { element, placement: box, positioned: !box.parent };
@@ -322,12 +400,9 @@ export abstract class Screen {
         return element;
     }
 
-    private static tooltip(host: HTMLElement, tooltip: Tooltip | undefined): void {
+    protected static tooltip(host: HTMLElement, tooltip: Tooltip | undefined): void {
         if (!tooltip) return;
-        const tip = document.createElement("span");
-        tip.className = `up-tooltip up-tooltip--${tooltip.side ?? "left"}`;
-        tip.textContent = tooltip.text;
-        host.append(tip);
+        host.append(el("span", `up-tooltip up-tooltip--${tooltip.side ?? "left"}`, tooltip.text));
         host.setAttribute("aria-label", tooltip.text);
     }
 
@@ -335,7 +410,7 @@ export abstract class Screen {
 
     protected button(options: ButtonOptions): HTMLElement {
         const element = document.createElement(options.href ? "a" : "button") as HTMLAnchorElement | HTMLButtonElement;
-        element.className = `up-button${options.variant === "filled" ? " up-button--filled" : ""}`;
+        element.className = `up-button up-button--${options.variant ?? "secondary"}`;
         if (element instanceof HTMLButtonElement) element.type = "button";
         else {
             element.href = options.href!;
@@ -343,25 +418,17 @@ export abstract class Screen {
             element.rel = "noopener noreferrer";
         }
         if (options.icon) {
-            const icon = document.createElement("span");
-            icon.className = "up-button__icon";
             if (typeof options.icon === "string") {
-                const img = document.createElement("img");
+                const img = el("img");
                 img.src = options.icon;
                 img.alt = "";
-                icon.append(img);
+                element.append(img);
             } else {
-                icon.append(options.icon);
+                element.append(options.icon);
             }
-            element.append(icon);
-            if (!options.text) element.classList.add("up-button--icon-only");
+            if (!options.text) element.classList.add("up-button--icon");
         }
-        if (options.text) {
-            const label = document.createElement("span");
-            label.className = "up-button__label";
-            label.textContent = options.text;
-            element.append(label);
-        }
+        if (options.text) element.append(el("span", "up-button__label", options.text));
         Screen.tooltip(element, options.tooltip);
         element.addEventListener("click", (event) => {
             if (isDisabledElement(element)) {
@@ -374,20 +441,14 @@ export abstract class Screen {
         return this.mount(element, options);
     }
 
-    protected text(options: TextOptions): HTMLParagraphElement {
-        const element = document.createElement("p");
-        element.className = "up-text";
-        if (options.panel) element.classList.add("up-text--panel");
-        if (options.bordered) element.classList.add("up-text--bordered");
-        if (options.color) element.style.color = options.color;
+    protected text(options: TextOptions): HTMLElement {
+        const element = el(options.tag ?? "p", `up-text${options.tone ? ` up-text--${options.tone}` : ""}`, options.text);
         if (options.align) element.style.textAlign = options.align;
-        element.textContent = options.text;
         return this.mount(element, options);
     }
 
     protected input(options: InputOptions): HTMLInputElement | HTMLTextAreaElement {
-        const element = options.multiline ? document.createElement("textarea") : document.createElement("input");
-        element.className = "up-input";
+        const element = options.multiline ? el("textarea", "up-input") : el("input", "up-input");
         if (element instanceof HTMLInputElement) {
             element.type = options.type ?? "text";
             if (options.inputMode) element.inputMode = options.inputMode;
@@ -404,78 +465,71 @@ export abstract class Screen {
         return this.mount(element, options);
     }
 
-    protected checkbox(options: CheckboxOptions): HTMLElement {
-        const element = document.createElement("div");
-        element.className = "up-checkbox";
-        element.setAttribute("role", "checkbox");
+    /** On / off switch with a label and an optional description. */
+    protected toggle(options: ToggleOptions): HTMLElement {
+        const element = el("div", "up-switch");
+        element.setAttribute("role", "switch");
         element.tabIndex = 0;
-        const box = document.createElement("span");
-        box.className = "up-checkbox__box";
-        const label = document.createElement("span");
-        label.textContent = options.label;
-        element.append(box, label);
-        Screen.tooltip(element, options.tooltip);
+        const texts = el("div", "up-switch__texts");
+        texts.append(el("p", "up-switch__label", options.label));
+        if (options.description) texts.append(el("p", "up-switch__description", options.description));
+        element.append(texts, el("span", "up-switch__track"));
 
-        let checked = options.checked;
+        const read = typeof options.checked === "function" ? options.checked : null;
+        let checked = read ? safely(read, false) : (options.checked as boolean);
         const render = () => {
-            element.classList.toggle("up-checkbox--checked", checked);
+            if (read) checked = safely(read, checked);
             element.setAttribute("aria-checked", String(checked));
         };
-        const toggle = () => {
+        const flip = () => {
             if (isDisabledElement(element)) return;
             checked = !checked;
-            render();
+            element.setAttribute("aria-checked", String(checked));
             options.onChange?.(checked);
         };
-        element.addEventListener("click", toggle);
+        element.addEventListener("click", flip);
         element.addEventListener("keydown", (event) => {
             if (event.key !== " " && event.key !== "Enter") return;
             event.preventDefault();
-            toggle();
+            flip();
         });
         render();
+        if (read) this.scope.refreshers.push(render);
         this.watchDisabled(element, options.disabled);
         return this.mount(element, options);
     }
 
-    protected stepper<T>(options: StepperOptions<T>): HTMLElement {
-        const { items } = options;
-        const element = document.createElement("div");
-        element.className = "up-stepper";
-        const back = document.createElement("button");
-        back.type = "button";
-        back.className = "up-stepper__arrow up-stepper__arrow--back";
-        back.setAttribute("aria-label", "Previous");
-        const next = document.createElement("button");
-        next.type = "button";
-        next.className = "up-stepper__arrow up-stepper__arrow--next";
-        next.setAttribute("aria-label", "Next");
-        const label = document.createElement("span");
-        label.className = "up-stepper__label";
-        element.append(back, label, next);
+    /** Row of mutually exclusive options; every option stays visible. */
+    protected segmented<T>(options: SegmentedOptions<T>): HTMLElement {
+        const element = el("div", `up-seg${options.vertical ? " up-seg--vertical" : ""}`);
+        element.setAttribute("role", "radiogroup");
+        if (options.label) element.setAttribute("aria-label", options.label);
+        const read = typeof options.value === "function" ? (options.value as () => T) : null;
+        let value = read ? read() : (options.value as T);
 
-        let index = Math.min(Math.max(0, options.index), Math.max(0, items.length - 1));
-        const disabledAt = (i: number) => {
-            try {
-                return !!options.isDisabled?.(items[i].value);
-            } catch {
-                return true;
-            }
-        };
+        const buttons = options.items.map((item) => {
+            const button = el("button", "up-seg__opt", item.label);
+            button.type = "button";
+            button.setAttribute("role", "radio");
+            button.addEventListener("click", () => {
+                if (button.disabled || item.value === value) return;
+                value = item.value;
+                render();
+                options.onChange?.(item.value);
+            });
+            element.append(button);
+            return button;
+        });
         const render = () => {
-            label.textContent = items[index]?.label ?? "";
-            back.disabled = stepIndex(items.length, index, -1, disabledAt) === index;
-            next.disabled = stepIndex(items.length, index, 1, disabledAt) === index;
+            if (read) value = safely(read, value);
+            buttons.forEach((button, index) => {
+                const item = options.items[index];
+                const disabled = safely(() => !!options.isDisabled?.(item.value), true);
+                if (button.disabled !== disabled) button.disabled = disabled;
+                const checked = String(item.value === value);
+                if (button.getAttribute("aria-checked") !== checked) button.setAttribute("aria-checked", checked);
+            });
         };
-        const move = (direction: 1 | -1) => {
-            const target = stepIndex(items.length, index, direction, disabledAt);
-            if (target === index) return;
-            index = target;
-            render();
-            options.onChange?.(items[index].value);
-        };
-        back.addEventListener("click", () => move(-1));
-        next.addEventListener("click", () => move(1));
         render();
         // Availability can depend on other settings: re-evaluated every frame.
         this.scope.refreshers.push(render);
@@ -483,12 +537,10 @@ export abstract class Screen {
     }
 
     protected select(options: SelectOptions): HTMLSelectElement {
-        const element = document.createElement("select");
-        element.className = "up-input";
+        const element = el("select", "up-input");
         for (const option of options.options) {
-            const node = document.createElement("option");
+            const node = el("option", "", option.label);
             node.value = option.value;
-            node.textContent = option.label;
             element.append(node);
         }
         element.value = options.value;
@@ -496,120 +548,110 @@ export abstract class Screen {
         return this.mount(element, options);
     }
 
-    protected container(options: ContainerOptions = {}): HTMLDivElement {
-        const element = document.createElement("div");
-        element.className = "up-container";
-        if (options.scroll) element.classList.add(`up-container--scroll-${options.scroll}`);
-        return this.mount(element, options);
+    protected container(options: Box = {}): HTMLDivElement {
+        return this.mount(el("div"), options);
     }
 
-    protected card(options: CardOptions): HTMLElement {
-        const element = document.createElement("div");
-        element.className = "up-card";
-        const texts = document.createElement("div");
-        const label = document.createElement("p");
-        label.className = "up-card__label";
-        label.textContent = options.label;
-        const value = document.createElement("p");
-        value.className = "up-card__value";
-        texts.append(label, value);
-        element.append(texts);
+    /** Card with a heading; returns the card's body to build into. */
+    protected section(options: SectionOptions): HTMLElement {
+        const element = el("section", "up-section");
+        const head = el("div", "up-section__head");
         if (options.icon) {
-            options.icon.classList.add("up-card__icon");
-            element.append(options.icon);
+            const icon = el("div", "up-section__icon");
+            icon.append(options.icon);
+            head.append(icon);
         }
-        const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-        if (options.typewriter && !reduceMotion) {
-            let shown = 0;
-            const timer = setInterval(() => {
-                shown++;
-                value.textContent = options.value.slice(0, shown);
-                if (shown >= options.value.length) clearInterval(timer);
-            }, Math.max(20, 850 / Math.max(1, options.value.length)));
-            this.onDispose(() => clearInterval(timer));
-        } else {
-            value.textContent = options.value;
+        const texts = el("div", "up-section__texts");
+        texts.append(el("h2", "up-section__title", options.title));
+        if (options.description) texts.append(el("p", "up-section__description", options.description));
+        head.append(texts);
+        if (options.aside?.length) {
+            const aside = el("div", "up-section__aside");
+            aside.append(...options.aside);
+            head.append(aside);
         }
-        return this.mount(element, options);
+        const body = el("div", "up-section__body");
+        element.append(head, body);
+        this.mount(element, options);
+        return body;
     }
 
-    /** Tab bar; each tab's widgets live in their own scope, released when switching. */
-    protected tabs(options: TabsOptions): HTMLElement {
-        const element = document.createElement("div");
-        element.className = "up-tabs";
-        element.setAttribute("role", "tablist");
+    /** Title and introduction at the top of a page. */
+    protected pageHead(parent: HTMLElement, title: string, text?: string): void {
+        const head = this.mount(el("div", "up-page-head"), { parent });
+        head.append(el("h2", "up-page-head__title", title));
+        if (text) head.append(el("p", "up-page-head__text", text));
+    }
+
+    /** Side navigation; each page lives in its own scope, released when leaving it. */
+    protected nav(options: NavOptions): NavHandle {
+        this.body.classList.add("up-shell__body--nav");
+        const navElement = this.mount(el("nav", "up-nav"), { parent: this.body });
+        const column = this.mount(el("div", "up-column"), { parent: this.body });
+        const page = this.mount(el("div", "up-main"), { parent: column });
         const owner = this.scope;
-        let active: { tab: Tab; scope: Scope } | null = null;
+        let active: { item: NavItem; scope: Scope } | null = null;
 
         const close = () => {
             if (!active) return;
-            const { tab, scope } = active;
+            const { item, scope } = active;
             active = null;
-            this.tabRun = null;
-            this.tabScope = null;
+            this.pageRun = null;
+            this.pageScope = null;
             try {
-                tab.unload?.();
+                item.unload?.();
             } finally {
                 scope.dispose();
+                page.replaceChildren();
             }
         };
-        const buttons = options.tabs.map((tab, index) => {
-            const button = document.createElement("button");
+        const buttons = options.items.map((item, index) => {
+            const button = el("button", "up-nav__item");
             button.type = "button";
-            button.className = "up-tabs__tab";
-            button.setAttribute("role", "tab");
-            button.textContent = tab.label;
+            if (item.icon) button.append(item.icon);
+            button.append(el("span", "", item.label));
             button.addEventListener("click", () => select(index));
-            element.append(button);
+            navElement.append(button);
             return button;
         });
+        navElement.append(el("div", "up-nav__spacer"));
+        if (options.note) navElement.append(el("p", "up-nav__note", options.note));
+
         const select = (index: number) => {
-            const tab = options.tabs[index];
-            if (!tab || active?.tab === tab) return;
+            const item = options.items[index];
+            if (!item || active?.item === item) return;
             close();
-            buttons.forEach((button, i) => button.setAttribute("aria-selected", String(i === index)));
+            buttons.forEach((button, i) => {
+                if (i === index) button.setAttribute("aria-current", "page");
+                else button.removeAttribute("aria-current");
+            });
             const scope = new Scope();
-            active = { tab, scope };
-            this.tabScope = scope;
-            // Only what the tab creates while loading belongs to it.
+            active = { item, scope };
+            this.pageScope = scope;
+            page.scrollTop = 0;
+            // Only what the page creates while loading belongs to it.
             const previous = this.scope;
             this.scope = scope;
             try {
-                tab.load?.();
+                item.load(page);
             } catch (error) {
-                logger.error(`Failed to load tab ${tab.label}:`, error);
+                logger.error(`Failed to load page ${item.label}:`, error);
             } finally {
                 this.scope = previous;
             }
-            this.tabRun = tab.run ?? null;
+            this.pageRun = item.run ?? null;
+            options.onSelect?.(index);
         };
 
         owner.disposers.push(close);
-        this.mount(element, options);
-        select(options.initial ?? 0);
-        return element;
+        select(Math.min(Math.max(0, options.initial ?? 0), options.items.length - 1));
+        return { column, select };
     }
+}
 
-    /** Draws a polyline with dots at both ends on BC's canvas (call from `onRun`). */
-    protected drawArrow({ points, color = "#1f2937", lineWidth = 2 }: ArrowOptions): void {
-        if (points.length < 2) return;
-        const ctx = MainCanvas?.canvas?.getContext("2d");
-        if (!ctx) return;
-        ctx.save();
-        ctx.strokeStyle = color;
-        ctx.fillStyle = color;
-        ctx.lineWidth = lineWidth;
-        ctx.beginPath();
-        ctx.moveTo(points[0].x, points[0].y);
-        for (const point of points.slice(1)) ctx.lineTo(point.x, point.y);
-        ctx.stroke();
-        for (const point of [points[0], points[points.length - 1]]) {
-            ctx.beginPath();
-            ctx.arc(point.x, point.y, 5, 0, Math.PI * 2);
-            ctx.fill();
-        }
-        ctx.restore();
-    }
+/** Check mark icon, for custom check boxes. */
+export function checkIcon(): SVGElement {
+    return createElement(Check);
 }
 
 export type { Anchor };

@@ -125,7 +125,7 @@ function showAlert(text: string, memberNumber: number, padlocks: { group: Group;
     for (const { group, padlock } of padlocks) {
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "up-button up-button--filled up-local__action";
+        button.className = "up-button up-button--primary up-local__action";
         button.textContent = t("ledger.relock", { item: padlock.item });
         button.addEventListener("click", () => relock(memberNumber, group, padlock));
         container.append(button);

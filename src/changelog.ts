@@ -14,6 +14,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.1.0",
+        changes: [
+            "New interface: a dark bronze window with a side menu. Padlock, Profiles and Remote control are now pages of one settings window, and the padlock editor shows the padlock's status and ways to unlock at a glance.",
+            "Syncing: padlocks can be picked from a list or on the character, every part of a zone is clickable (both arms, both hands...), the selection always stays visible, clicks on buttons no longer select zones by accident, and 'Select all' / 'Clear' were added.",
+            "Syncing: padlocks that already use the chosen settings are recognised, and zones that the chosen profile cannot be applied to are deselected.",
+            "Fixed raw <b> tags shown in the padlock editor."
+        ]
+    },
+    {
         version: "1.0.0",
         changes: [
             "First release: the Ultimate Padlock, padlock profiles & syncing, and remote control.",

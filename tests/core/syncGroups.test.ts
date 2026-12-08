@@ -7,6 +7,7 @@ import {
     withGroupsAssigned,
     withoutGroups
 } from "@/core/syncGroups";
+import { BaseLock, KeyHolderRole } from "@/core/roles";
 import type { SyncedConfig } from "@/core/types";
 
 const G = (name: string) => name as AssetGroupItemName;
@@ -62,6 +63,15 @@ describe("findSyncedConfig / isGroupSyncedWith", () => {
         expect(isGroupSyncedWith(list, G("ItemArms"), { note: "n", combination: { type: "pin" } })).toBe(true);
         expect(isGroupSyncedWith(list, G("ItemArms"), { note: "n", combination: { type: "password" } })).toBe(false);
         expect(isGroupSyncedWith(list, G("ItemLegs"), { note: "n" })).toBe(false);
+    });
+
+    it("treats unset options as their default value", () => {
+        const synced: SyncedConfig[] = [{ note: "", memberNumbers: [2, 1], preventCheatButtons: false, unlockTime: "", groupNames: [G("ItemFeet")] }];
+        expect(isGroupSyncedWith(synced, G("ItemFeet"), {
+            baseLock: BaseLock.EXCLUSIVE, minimumRole: KeyHolderRole.PUBLIC, memberNumbers: [1, 2], preventCheatCommands: false
+        })).toBe(true);
+        expect(isGroupSyncedWith(synced, G("ItemFeet"), { minimumRole: KeyHolderRole.OWNER })).toBe(false);
+        expect(isGroupSyncedWith(synced, G("ItemFeet"), { combination: { type: "pin" } })).toBe(false);
     });
 
     it("publicConfig strips hash and salt", () => {

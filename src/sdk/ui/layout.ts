@@ -61,9 +61,10 @@ export function computeBox(placement: Placement, canvas: Rect, viewport: Viewpor
     if (placement.width !== undefined) css.width = px(placement.width * scaleX);
     if (placement.height !== undefined) css.height = px(placement.height * scaleY);
     if (placement.padding !== undefined) css.padding = px(placement.padding * unit);
-    css.fontSize = px(placement.fontSize !== undefined ? placement.fontSize * unit : defaultFontSize(canvas));
-
+    if (placement.fontSize !== undefined) css.fontSize = px(placement.fontSize * unit);
+    // Children of containers inherit their font size, so `em` layouts scale with the canvas.
     if (!positioned) return css;
+    css.fontSize ??= px(defaultFontSize(canvas));
 
     if (placement.center) {
         css.position = "fixed";
@@ -83,15 +84,4 @@ export function computeBox(placement: Placement, canvas: Rect, viewport: Viewpor
     if (fromBottom) css.bottom = px(viewport.height - (canvas.top + canvas.height) + placement.y * scaleY);
     else css.top = px(canvas.top + placement.y * scaleY);
     return css;
-}
-
-/**
- * Next index when stepping through a list in `direction`, skipping disabled entries.
- * Returns the current index when nothing selectable lies that way.
- */
-export function stepIndex(length: number, index: number, direction: 1 | -1, isDisabled: (index: number) => boolean): number {
-    for (let i = index + direction; i >= 0 && i < length; i += direction) {
-        if (!isDisabled(i)) return i;
-    }
-    return index;
 }
