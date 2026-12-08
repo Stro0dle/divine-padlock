@@ -103,6 +103,15 @@ export const BLOCKED_CHEAT_COMMANDS: readonly string[] = [
     "/removelocks", "/unlockall", "/releaseall", "/leaveroom", "/forceleave"
 ];
 
+/**
+ * Cosmetic body groups that other mods legitimately animate on the wearer (BCAR ear wiggling, tail
+ * wagging, wing flapping...). They can never hold a padlock, so changing them while restrained is
+ * not treated as an "external wardrobe" bypass.
+ */
+export const WARDROBE_GUARD_IGNORED_GROUPS: readonly string[] = [
+    "HairAccessory1", "HairAccessory2", "HairAccessory3", "TailStraps", "Wings"
+];
+
 /** Item properties that must match the saved item for a padlocked slot to be considered intact. */
 export const COMPARED_ITEM_PROPERTIES: readonly string[] = [
     "TypeRecord", "LockMemberName", "OverridePriority", "PunishOrgasm", "PunishStandup", "PunishStruggle",

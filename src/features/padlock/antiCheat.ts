@@ -4,7 +4,7 @@
  * Every hook here only acts in an external context (not Ultimate Padlock itself, not an official
  * safeword, not an incoming server sync) and only for padlocks the current player has no key to.
  */
-import { BLOCKED_CHEAT_COMMANDS } from "@/config";
+import { BLOCKED_CHEAT_COMMANDS, WARDROBE_GUARD_IGNORED_GROUPS } from "@/config";
 import { remoteControlState } from "@/features/remoteControl/state";
 import { modStorage, storageOf } from "@/storage";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
@@ -125,6 +125,7 @@ function registerUnlockAndRemoveGuards(): void {
                 return InventoryGet(target, group);
             }
             if (target.IsPlayer() && ServerPlayerIsInChatRoom() && !remoteControlState.interacting &&
+                !WARDROBE_GUARD_IGNORED_GROUPS.includes(group) &&
                 hadRecentTrustedClick() && !Player.CanInteract() && hasProtectedPadlock(Player)) {
                 block("external wardrobe button", Player);
                 return InventoryGet(Player, group);
