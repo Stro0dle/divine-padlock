@@ -21,7 +21,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tests/tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "pnpm typecheck && pnpm test && pnpm build"
+    "check": "pnpm typecheck && pnpm test && pnpm build && pnpm smoke",
+    "smoke": "node ./scripts/smoke.mjs"
   },
   "keywords": [
     "bondage-club",

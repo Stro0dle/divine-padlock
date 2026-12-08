@@ -5,8 +5,21 @@
  * uses, so hooks from different mods chain instead of overwriting each other and conflicts are
  * reported. This module is the only place that talks to it.
  */
-import bcModSdk, { type GetDotedPathType, type ModSDKModAPI, type PatchHook } from "bondage-club-mod-sdk";
+import bcModSdkImport, { type GetDotedPathType, type ModSDKGlobalAPI, type ModSDKModAPI, type PatchHook } from "bondage-club-mod-sdk";
 import { logger } from "./log";
+
+/**
+ * The SDK ships as CommonJS with `exports.default`. Bundled from an ESM package, the default
+ * import is the whole `exports` object (`{ default: api }`), not the API: unwrap it.
+ */
+function resolveSdk(imported: unknown): ModSDKGlobalAPI {
+    const candidate = imported as Partial<ModSDKGlobalAPI> & { default?: ModSDKGlobalAPI };
+    if (typeof candidate?.registerMod === "function") return candidate as ModSDKGlobalAPI;
+    if (typeof candidate?.default?.registerMod === "function") return candidate.default;
+    throw new Error("bondage-club-mod-sdk could not be loaded");
+}
+
+const bcModSdk = resolveSdk(bcModSdkImport);
 
 export interface ModInfo {
     /** Display name, e.g. "Ultimate Padlock". */
