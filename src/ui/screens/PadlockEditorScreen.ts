@@ -91,7 +91,8 @@ export class PadlockEditorScreen extends Screen {
     private readonly settings: EditableSettings;
 
     private readonly unlock = { value: "", correct: false };
-    private readonly lock: { type: CombinationType; value: string; changed: boolean };
+    /** `cleared`: Reset was pressed, so an empty field removes the combination. */
+    private readonly lock: { type: CombinationType; value: string; changed: boolean; cleared: boolean };
 
     private pinInputs: HTMLInputElement[] = [];
     private memberNumbersEditor: MemberNumbersEditor | null = null;
@@ -108,14 +109,14 @@ export class PadlockEditorScreen extends Screen {
             this.profileName = null;
             const { item: _item, ...settings } = cloneDeep(getPadlockSettings(args.target, args.group.Name)!);
             this.settings = settings;
-            this.lock = { type: "password", value: "", changed: false };
+            this.lock = { type: "password", value: "", changed: false, cleared: false };
         } else {
             const { name, combination, ...config } = cloneDeep(args.profile);
             this.target = Player;
             this.group = null;
             this.profileName = name;
             this.settings = { ...config, owner: Player.MemberNumber };
-            this.lock = { type: combination?.type ?? "password", value: combination?.value ?? "", changed: false };
+            this.lock = { type: combination?.type ?? "password", value: combination?.value ?? "", changed: false, cleared: false };
         }
         this.settings.minimumRole ??= KeyHolderRole.PUBLIC;
         this.settings.memberNumbers ??= [];
@@ -421,7 +422,8 @@ export class PadlockEditorScreen extends Screen {
             onInput: () => {
                 if (this.lock.type === "pin") combination.value = combination.value.replace(/\D/g, "");
                 this.lock.value = combination.value;
-                this.lock.changed = true;
+                // A worn padlock keeps its combination when the field is left empty; only Reset removes it.
+                this.lock.changed = combination.value !== "" || this.lock.cleared || !this.isInspect;
             }
         });
         this.button({
@@ -430,6 +432,7 @@ export class PadlockEditorScreen extends Screen {
             onClick: () => {
                 this.lock.value = "";
                 this.lock.changed = true;
+                this.lock.cleared = true;
                 combination.value = "";
                 toasts.success({ message: t("toasts.combination_reset"), duration: 3500 });
             }
@@ -692,8 +695,10 @@ export class PadlockEditorScreen extends Screen {
 
     private loadSyncPage(page: HTMLElement): void {
         const preview = previewCharacter!;
+        page.classList.add("up-main--fill");
+        this.onDispose(() => page.classList.remove("up-main--fill"));
         const layout = this.container({ parent: page, className: "up-sync" });
-        const left = this.container({ parent: layout, className: "up-stack" });
+        const left = this.container({ parent: layout, className: "up-sync__side" });
         this.container({ parent: layout }); // the character is drawn on the canvas behind this column
 
         const source = this.section({ parent: left, title: tx("sync_source"), description: tx("sync_source_description"), icon: createElement(Layers) });
@@ -714,7 +719,8 @@ export class PadlockEditorScreen extends Screen {
         const selectNone = el("button", "up-button up-button--ghost", tx("select_none"));
         for (const button of [selectAll, selectNone]) button.type = "button";
         const zonesSection = this.section({
-            parent: left, title: tx("sync_zones"), description: tx("sync_hint"), icon: createElement(ListChecks), aside: [selectAll, selectNone]
+            parent: left, className: "up-sync__zones",
+            title: tx("sync_zones"), description: tx("sync_hint"), icon: createElement(ListChecks), aside: [selectAll, selectNone]
         });
         const list = this.container({ parent: zonesSection, className: "up-sync__list" });
         const legend = this.container({ parent: zonesSection, className: "up-legend" });

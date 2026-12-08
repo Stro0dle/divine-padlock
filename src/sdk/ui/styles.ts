@@ -220,6 +220,7 @@ textarea.up-input { line-height: 1.5; }
 .up-seg__opt:hover:not(:disabled) { color: var(--up-text); background: rgba(255, 255, 255, 0.05); }
 .up-seg__opt[aria-checked="true"] { background: linear-gradient(180deg, #e3ad5f, #c4843a); color: var(--up-accent-ink); }
 .up-seg__opt:disabled { opacity: 0.32; cursor: not-allowed; }
+.up-seg__opt[aria-checked="true"]:disabled { opacity: 0.75; }
 
 select.up-input { cursor: pointer; }
 select.up-input option { background: var(--up-card); color: var(--up-text); }
@@ -301,8 +302,14 @@ select.up-input option { background: var(--up-card); color: var(--up-text); }
 .up-members__empty { color: var(--up-dim); font-size: 0.85em; padding: 0.2em; }
 
 /* -------------------------------- sync ------------------------------- */
-.up-sync { display: grid; grid-template-columns: minmax(0, 1fr) 25.5em; gap: 1.2em; min-height: 100%; }
-.up-sync__list { display: flex; flex-direction: column; gap: 0.35em; }
+/* The sync page fills the page height: the padlock list scrolls inside its card, the Apply button stays visible. */
+.up-main--fill { overflow: hidden; }
+.up-sync { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 25.5em; gap: 1.2em; }
+.up-sync__side { display: flex; flex-direction: column; gap: 1em; min-height: 0; }
+.up-sync__zones { flex: 1; min-height: 0; }
+.up-sync__zones > .up-section__body { flex: 1; min-height: 0; }
+.up-sync__list { flex: 1; min-height: 4em; overflow-y: auto; display: flex; flex-direction: column; gap: 0.35em; padding-right: 0.25em; }
+.up-sync__list > * { flex-shrink: 0; }
 .up-zone-row {
     display: flex; align-items: center; gap: 0.75em; width: 100%; padding: 0.55em 0.75em; border-radius: 0.65em;
     background: var(--up-card-2); border: 1px solid var(--up-line); color: var(--up-text); font: inherit; font-size: 0.9em;
