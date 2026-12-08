@@ -1,0 +1,70 @@
+/**
+ * Player-facing changelog. Add a new entry at the top for every release.
+ */
+import { MOD_NAME, MOD_VERSION } from "@/config";
+import { t } from "@/i18n";
+import { modStorage, saveStorage } from "@/storage";
+import { showModal } from "@/sdk/ui/modal";
+import { sendLocal } from "@/sdk/messaging";
+
+export interface ChangelogEntry {
+    version: string
+    changes: string[]
+}
+
+export const CHANGELOG: readonly ChangelogEntry[] = [
+    {
+        version: "1.0.0",
+        changes: [
+            "First release: the Ultimate Padlock, padlock profiles & syncing, and remote control.",
+            "Combinations are hashed with PBKDF2 and never leave the wearer; wrong attempts lock the sender out for longer each time, even after a reload.",
+            "Timers follow the server time: changing the computer's date no longer opens them.",
+            "Protection cannot be switched off while a padlock is worn. Optional strict mode chosen by the wearer.",
+            "Keyholders keep their own record of their padlocks, can read the wearer's padlock log and are alerted (with a re-lock button) when a padlock vanishes without a recorded unlock or the wearer's mod stops answering.",
+            "Fixed the Magic School rescue dialog and the room-sync timing for Bondage Club R134."
+        ]
+    }
+];
+
+export function showChangelog(): void {
+    const body = CHANGELOG.map((entry) => {
+        const section = document.createElement("section");
+        const heading = document.createElement("h3");
+        heading.textContent = entry.version;
+        heading.style.margin = "0 0 8px";
+        const list = document.createElement("ul");
+        list.style.margin = "0";
+        list.style.paddingLeft = "20px";
+        for (const change of entry.changes) {
+            const item = document.createElement("li");
+            item.textContent = change;
+            list.append(item);
+        }
+        section.append(heading, list);
+        return section;
+    });
+    showModal({
+        title: t("changelog.title", { name: MOD_NAME }),
+        body,
+        buttons: [{ text: t("changelog.close") }]
+    });
+}
+
+/** After an update, posts a local clickable notice once the chat is available. */
+export function announceUpdateIfNeeded(): void {
+    if (modStorage.version === MOD_VERSION) return;
+    const previous = modStorage.version;
+    modStorage.version = MOD_VERSION;
+    saveStorage();
+    if (!previous) return; // fresh install, nothing to announce
+    const timer = setInterval(() => {
+        if (!document.getElementById("InputChat")) return;
+        clearInterval(timer);
+        const notice = document.createElement("p");
+        notice.style.margin = "0";
+        notice.style.cursor = "pointer";
+        notice.textContent = t("changelog.updated", { name: MOD_NAME, version: MOD_VERSION });
+        notice.onclick = showChangelog;
+        sendLocal(notice);
+    }, 1000);
+}

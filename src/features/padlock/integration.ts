@@ -1,0 +1,252 @@
+/**
+ * Integration of the padlock with Bondage Club: locking / unlocking, item menus, icons,
+ * appearance bundles and incoming room syncs.
+ */
+import { PADLOCK_ASSET_NAME } from "@/config";
+import { onRemoteStorage, saveStorage } from "@/storage";
+import { hook, hookOptional, HookPriority } from "@/utils/hooks";
+import { BaseLock } from "@/core/roles";
+import { isPadlockAsset, PADLOCK_IMAGE } from "./asset";
+import { checkPadlocks, onPlayerAppearanceChange } from "./enforcement";
+import { internalAction, serverSync } from "./guards";
+import { groupOf, hasBaseLock, isMarked, mark, unmark } from "./marker";
+import { canPutPadlockOn, getPadlockSettings, hasKeyToPadlock, isUltimatePadlock, playerLocks, registerPadlock, removePadlockEntry } from "./registry";
+import { sendPutPadlock } from "./network";
+import { remoteControlState } from "@/features/remoteControl/state";
+import { findCharacter, nickname } from "@/sdk/characters";
+
+
+/** Marks the base locks of `C` that correspond to their Ultimate Padlocks. */
+export function markRemoteLocks(C: Character | null | undefined): void {
+    if (!C || C.IsPlayer() || !C.UltimatePadlock) return;
+    const locks = C.UltimatePadlock.padlock.locks ?? {};
+    for (const item of C.Appearance) {
+        if (!hasBaseLock(item)) continue;
+        if (locks[groupOf(item)]?.item.name === item.Asset.Name) mark(item);
+    }
+}
+
+function markAllRemoteLocks(): void {
+    for (const C of ChatRoomCharacter ?? []) markRemoteLocks(C);
+}
+
+/** Member number of whoever applies a lock (InventoryLock's `AppliedBy` can take several forms). */
+function appliedByMemberNumber(appliedBy: unknown): number {
+    if (typeof appliedBy === "number" && Number.isSafeInteger(appliedBy)) return appliedBy;
+    if (typeof appliedBy === "object" && appliedBy !== null && typeof (appliedBy as Character).MemberNumber === "number") {
+        return (appliedBy as Character).MemberNumber!;
+    }
+    return Player.MemberNumber;
+}
+
+const supportsUltimatePadlock = (C: Character | null | undefined) => !!C && (C.IsPlayer() || !!C.UltimatePadlock);
+
+function registerLockHooks(): void {
+    // Applying our asset really applies an exclusive base lock, marked as Ultimate Padlock.
+    hook("InventoryLock", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const [C, itemOrGroup, lock, appliedBy] = args;
+        const lockName = typeof lock === "string" ? lock : lock?.Asset?.Name;
+        if (lockName !== PADLOCK_ASSET_NAME) return next(args);
+
+        args[2] = BaseLock.EXCLUSIVE as AssetLockType;
+        const resolveItem = () => (typeof itemOrGroup === "string" ? InventoryGet(C, itemOrGroup) : itemOrGroup);
+        const before = resolveItem();
+        if (before) mark(before);
+        const result = next(args);
+        const item = resolveItem();
+        if (!item || !C) return result;
+        mark(item);
+        const group = groupOf(item);
+        if (C.IsPlayer()) {
+            registerPadlock(group, appliedByMemberNumber(appliedBy));
+            saveStorage();
+        } else if (C.UltimatePadlock) {
+            sendPutPadlock(C, group);
+        }
+        return result;
+    });
+
+    // Only keyholders can unlock.
+    hook("DialogCanUnlock", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
+        const [target, item] = args;
+        if (!supportsUltimatePadlock(target) || !isUltimatePadlock(item, target)) return next(args);
+        const group = groupOf(item);
+        if (!getPadlockSettings(target, group)) return next(args);
+        return hasKeyToPadlock(group, Player, target);
+    });
+
+    // A legitimate unlock (keyholder / internal) drops the marker and the entry.
+    hook("InventoryUnlock", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const [target, itemOrGroup] = args;
+        const item = typeof itemOrGroup === "string" ? InventoryGet(target, itemOrGroup) : itemOrGroup;
+        if (item && isUltimatePadlock(item, target)) {
+            unmark(item);
+            const group = groupOf(item);
+            if (target?.IsPlayer() && playerLocks()[group] && (internalAction.active || hasKeyToPadlock(group, Player, Player))) {
+                // Timer, combination and rescue unlocks remove (and log) their entry before unlocking.
+                removePadlockEntry(group, internalAction.active
+                    ? { kind: "released_invalid" }
+                    : { kind: "unlocked_key", by: Player.MemberNumber });
+                saveStorage();
+            }
+        }
+        return next(args);
+    });
+}
+
+function registerBundleHooks(): void {
+    // BC strips unknown properties from outgoing bundles: keep our marker.
+    hook("ItemPropertiesCompress", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const result = next(args);
+        if (result && typeof result === "object" && isMarked(args[0])) {
+            (result as Record<string, unknown>).UltimatePadlock = true;
+        }
+        return result;
+    });
+
+    hook("ItemPropertiesDecompress", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const [item, properties] = args;
+        const result = next(args);
+        if (item?.Property && hasBaseLock(item) && (properties as Record<string, unknown> | undefined)?.UltimatePadlock === true) {
+            mark(item);
+        }
+        return result;
+    });
+}
+
+function registerMenuHooks(): void {
+    hook("DialogSetStatus", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const C = CurrentCharacter;
+        const [status] = args;
+        if (C?.FocusGroup && typeof status === "string" && status.startsWith("This looks like its locked by a") &&
+            supportsUltimatePadlock(C) && isUltimatePadlock(InventoryGet(C, C.FocusGroup.Name), C)) {
+            args[0] = C.IsPlayer()
+                ? "This looks like it's locked by an Ultimate Padlock, you are totally helpless :3"
+                : `This looks like it's locked by an Ultimate Padlock, ${nickname(C)} is totally helpless :3`;
+        }
+        return next(args);
+    });
+
+    hook("ElementButton.CreateForAsset", HookPriority.OBSERVE, (args, next) => {
+        const asset = args[1] && "Asset" in args[1] ? args[1].Asset : args[1];
+        if (isPadlockAsset(asset as Asset)) {
+            args[4] ??= {};
+            args[4].image = PADLOCK_IMAGE;
+        }
+        return next(args);
+    });
+
+    // Don't offer the padlock on players who can't receive it.
+    hook("DialogInventoryAdd", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const [C, item] = args;
+        if (isPadlockAsset(item.Asset) && !supportsUltimatePadlock(C)) return;
+        return next(args);
+    });
+
+    hook("DialogGetLockIcon", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const [item] = args;
+        const C = CurrentCharacter;
+        if (InventoryItemHasEffect(item, "Lock") && supportsUltimatePadlock(C ?? Player) && isUltimatePadlock(item, C)) {
+            return [{ name: PADLOCK_ASSET_NAME, iconSrc: PADLOCK_IMAGE, tooltipText: "Locked with an Ultimate Padlock" }] as unknown as InventoryIcon[];
+        }
+        return next(args);
+    });
+
+    hook("DrawPreviewIcons", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const icons = args[0];
+        if (Array.isArray(icons)) {
+            args[0] = icons.map((icon: InventoryIcon | { name: string }) => (typeof icon === "string" ? icon : icon.name)) as InventoryIcon[];
+        }
+        return next(args);
+    });
+
+    hook("DrawImageResize", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        if (args[0] === `Assets/Female3DCG/ItemMisc/Preview/${PADLOCK_ASSET_NAME}.png`) args[0] = PADLOCK_IMAGE;
+        return next(args);
+    });
+
+    // Permission to put the padlock is managed by Ultimate Padlock, not by BC's item permissions.
+    hook("InventoryIsPermissionBlocked", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const [C, assetName] = args;
+        if (assetName === PADLOCK_ASSET_NAME) return !canPutPadlockOn(Player, C);
+        return next(args);
+    });
+
+    hook("InventoryTogglePermission", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        if (isPadlockAsset(args[0]?.Asset)) return undefined as never;
+        return next(args);
+    });
+
+    // Players without the mod see "Ultimate Padlock" instead of an unknown asset name.
+    hook("ServerSend", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const [command, data] = args as [string, { Dictionary?: unknown[] } | undefined];
+        if (command === "ChatRoomChat" && Array.isArray(data?.Dictionary)) {
+            let changed = false;
+            const dictionary = data.Dictionary.map((entry) => {
+                const record = entry as Record<string, unknown> | null;
+                if (record && record.AssetName === PADLOCK_ASSET_NAME && typeof record.Tag === "string") {
+                    changed = true;
+                    return { Tag: record.Tag, Text: "Ultimate Padlock" };
+                }
+                return entry;
+            });
+            if (changed) (args as unknown[])[1] = { ...data, Dictionary: dictionary };
+        }
+        return next(args);
+    });
+}
+
+
+function registerSyncHooks(): void {
+    // Async in R134: run checks only once the room is fully loaded.
+    hook("ChatRoomSync", HookPriority.OBSERVE, (args, next) => {
+        const result = serverSync.run(() => next(args));
+        return Promise.resolve(result).then(() => {
+            markAllRemoteLocks();
+            checkPadlocks(Player, true);
+        });
+    });
+
+    hookOptional("ChatRoomSyncMemberJoin", HookPriority.OBSERVE, (args, next) => {
+        const result = serverSync.run(() => next(args));
+        markAllRemoteLocks();
+        return result;
+    });
+
+    hook("ChatRoomSyncItem", HookPriority.OBSERVE, (args, next) => {
+        const result = serverSync.run(() => next(args));
+        const data = args[0];
+        if (data?.Item?.Target === Player.MemberNumber) onPlayerAppearanceChange(findCharacter(data.Source) ?? null);
+        return result;
+    });
+
+    hook("ChatRoomSyncSingle", HookPriority.OBSERVE, (args, next) => {
+        const result = serverSync.run(() => next(args));
+        const data = args[0];
+        if (data?.Character?.MemberNumber === Player.MemberNumber) onPlayerAppearanceChange(findCharacter(data.SourceMemberNumber) ?? null);
+        return result;
+    });
+
+    // Changes the player makes through the item menu.
+    hook("ChatRoomCharacterItemUpdate", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const result = next(args);
+        if (!remoteControlState.interacting && args[0]?.IsPlayer()) onPlayerAppearanceChange(Player);
+        return result;
+    });
+
+    hook("ChatRoomCharacterUpdate", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const result = next(args);
+        if (!remoteControlState.interacting && !internalAction.active && args[0]?.IsPlayer()) onPlayerAppearanceChange(Player);
+        return result;
+    });
+
+    onRemoteStorage(markRemoteLocks);
+}
+
+export function registerIntegrationHooks(): void {
+    registerLockHooks();
+    registerBundleHooks();
+    registerMenuHooks();
+    registerSyncHooks();
+}
+

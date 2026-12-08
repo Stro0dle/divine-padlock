@@ -1,0 +1,163 @@
+{
+    "toasts": {
+        "mod_loaded": "$name loaded",
+        "correct_combination": "Correct combination",
+        "profile_saved": "Profile saved",
+        "combination_reset": "Combination has been reset",
+        "timer_reset": "Timer has been reset",
+        "profile_applied": "Profile applied to selected locks"
+    },
+    "dialogs": {
+        "confirm_config_deleting": "Are you sure you want to delete this config?",
+        "name_of_profile": "Name of profile",
+        "confirm_profile_overwriting": "Profile with this name already exists. Do you want to overwrite it?",
+        "confirm_padlock_removing": "Are you sure you want to remove padlock?",
+        "confirm_strict_mode": "Enable strict mode? Cheat protections will always be on, only passwords of 8+ characters will be accepted and the Magic School witch will no longer remove your padlocks. You will not be able to turn it off while you wear a padlock."
+    },
+    "tooltips": {
+        "report_bug_or_suggest_feature": "Report a bug or suggest a feature",
+        "view_source_code_on_github": "View source code on GitHub",
+        "export_profile": "Export padlock's config",
+        "view_changelog": "View changelog"
+    },
+    "common": {
+        "padlock": "Ultimate Padlock",
+        "version": "Version",
+        "minimum_roles": {
+            "public": "Public",
+            "friend": "Friend",
+            "whitelist": "Whitelist",
+            "family": "Family",
+            "lover": "Lover",
+            "owner": "Owner"
+        },
+        "save": "Save",
+        "reset": "Reset",
+        "delete": "Delete"
+    },
+    "settings": {
+        "enabled": "Enabled",
+        "padlock": {
+            "minimum_role_to_put_padlock": "Minimum role to put padlock",
+            "description": "The padlock is made in such a way that the wearer cannot remove it on their own. In the padlock settings you can add notes and configure access rights. By default these padlocks are disabled and cannot be used on you, but you can always change it :3",
+            "escape_tip": "Tip: The witch from the Magic School can help you to remove padlocks if you do not have a high difficulty mode and strict mode is off",
+            "locked_while_worn": "Cannot be changed while you wear a padlock",
+            "strict_on": "Strict mode: ON",
+            "strict_off": "Strict mode: OFF",
+            "strict_tooltip": "Cannot be turned off while you wear a padlock",
+            "strict_description": "Strict mode: cheat protections stay on, PINs are refused (passwords of 8+ characters only) and the Magic School witch cannot help. Tip: an Owner or Lovers base lock also keeps the item locked in BC itself."
+        },
+        "profiles": {
+            "name": "Profiles",
+            "profiles_empty": "No profiles yet."
+        },
+        "remote_control": {
+            "name": "Remote Control",
+            "notify_others": "Notify others",
+            "minimum_role_to_connect_remotely": "Minimum role to connect remotely",
+            "description": "Remote control lets allowed users to remotely change your appearance, now you don't need to be in the same room to change items of your friends. If remote control is disabled then no one can use it on you. Type \"/connect [member number]\" to connect remotely."
+        },
+        "padlock_editor": {
+            "base_padlocks": {
+                "exclusive_padlock": "Exclusive Padlock",
+                "lovers_padlock": "Lovers Padlock",
+                "owner_padlock": "Owner Padlock"
+            },
+            "tabs": {
+                "general": "General",
+                "locking": "Locking",
+                "key_holders": "Key Holders",
+                "note": "Note",
+                "advanced": "Advanced",
+                "syncing": "Syncing",
+                "log": "Log"
+            },
+            "protected_from_cheats": "Protected from cheats",
+            "member_number_on_padlock": "Member number on padlock:",
+            "padlock_can_be_unlocked": "Padlock can be unlocked:",
+            "enter_combination": "Enter combination:",
+            "password_placeholder": "Password",
+            "pin_placeholder": "PIN-Code",
+            "remove_padlock": "Remove Padlock",
+            "timer_expires_at": "<b>Timer expires at:</b>",
+            "combination": "<b>Combination</b>",
+            "type_label": "Type:",
+            "combination_placeholder": "Combination",
+            "unlock_time": "<b>Unlock Time</b>",
+            "time_placeholder": "Time",
+            "base_lock": "<b>Base Lock</b>",
+            "additional_unlock_methods": "In addition to the key, the padlock can be unlocked in other ways",
+            "base_lock_description": "The padlock's owner (original applicator) may set the base padlock used in BC. This can reduce the triggers resulting from other users' tampering. Non-Exclusive base locks disables 'Member Numbers' keyholders & forces 'Minimum Role' to at least match the base BC lock.",
+            "minimum_role": "Minimum role",
+            "member_numbers": "Member numbers",
+            "minimum_role_description": "The minimum role which will always have the key to the padlock. Must meet base lock minimum.",
+            "member_numbers_description": "Member numbers which will always have the key to the padlock. Disabled if base lock is not 'Exclusive'",
+            "note_placeholder": "You can leave a note that other Ultimate Padlock users can see",
+            "prevent_cheat_commands": "Prevent cheat commands executing",
+            "zones_you_can_sync": "Zones you can sync with choosen profile",
+            "zones_you_cant_sync": "Zones you can't sync with choosen profile due limits",
+            "zones_to_sync": "Zones to sync with choosen profile",
+            "zones_already_synced": "Zones already synced with choosen profile",
+            "profile_heading": "<b>Profile</b>",
+            "current_config": "Current Config",
+            "current_config_description": "[This Padlock Settings]",
+            "sync_padlocks": "Sync Padlocks",
+            "sync_description": "Sync specified padlocks with specified profile",
+            "unlock_by_key_note": "<b>1.</b> By those who have the key to this padlock (Owner of padlock, those who fit the minimum role and those whose member numbers are on padlock)",
+            "unlock_by_timer_note": "<b>2.</b> When the timer expires (if it is set on padlock)",
+            "unlock_by_code_note": "<b>3.</b> When the correct code is entered (if padlock accepts codes)",
+            "prevent_cheat_buttons": "Prevent cheat mod buttons & bypasses",
+            "prevent_cheat_buttons_description": "Extra protection on top of automatic lock reapplying (reapplying always stays enabled). Blocks unauthorized release, unlock, item-swap, outfit-override and force-leave bypasses from external mods, while official safewords and keyholders keep working normally.",
+            "wrong_combination": "Wrong combination",
+            "too_many_attempts": "Too many wrong attempts, try again later",
+            "clear_all": "Clear All",
+            "add": "Add",
+            "member_numbers_input_placeholder": "Enter member number(s) and press Enter...",
+            "member_numbers_exclusive_only": "Available only for Exclusive Padlock",
+            "member_numbers_disabled": "Disabled because Base Lock is not set to Exclusive Padlock.",
+            "member_numbers_empty": "No member numbers added yet.",
+            "member_numbers_invalid": "Please enter valid numeric member numbers only.",
+            "strict_password_hint": "Strict mode: only passwords of at least $min characters are accepted.",
+            "pin_weak_hint": "A 6-digit PIN can be guessed with enough time; a long password is much safer.",
+            "strict_mode_active": "The wearer uses strict mode: these protections are always on.",
+            "log_unavailable": "The wearer's mod did not share its log.",
+            "log_empty": "No events yet.",
+            "log_loading": "Loading the log...",
+            "log_kinds": {
+                "locked": "Padlock put",
+                "unlocked_key": "Unlocked with the key",
+                "unlocked_combination": "Unlocked with the combination",
+                "unlocked_timer": "Timer expired",
+                "unlocked_rescue": "Removed by the Magic School witch",
+                "released_invalid": "Released (base lock no longer valid)",
+                "config_changed": "Configuration changed",
+                "restored": "Padlock restored",
+                "bypass_blocked": "Cheat attempt blocked",
+                "combination_lockout": "Too many wrong combinations, locked out",
+                "clock_changed": "Computer clock changed",
+                "strict_enabled": "Strict mode enabled"
+            }
+        },
+        "main": {
+            "show_room_indicator": "Show the Ultimate Padlock icon above players in chat rooms"
+        }
+    },
+    "changelog": {
+        "title": "$name changelog",
+        "updated": "$name was updated to $version, click here to read the changelog",
+        "close": "Close"
+    },
+    "ledger": {
+        "relock": "Re-lock: $item",
+        "relock_not_here": "The wearer is not in this room.",
+        "relock_item_gone": "This item is no longer worn.",
+        "relock_already_locked": "This item is already locked.",
+        "relock_not_allowed": "You are not allowed to lock this item.",
+        "unexplained": "$name's Ultimate Padlock on $items disappeared, and their log records no unlock. Possible tampering.",
+        "no_log": "$name's Ultimate Padlock on $items disappeared, and their mod did not share its log.",
+        "disabled": "$name's Ultimate Padlocks are switched off while padlocks were worn. Possible tampering.",
+        "mod_missing": "$name wore your Ultimate Padlocks, but their mod does not answer (removed or disabled?).",
+        "mod_stopped": "$name's Ultimate Padlock mod stopped answering.",
+        "relock_sent": "Lock request sent; the wearer's game still checks your permissions."
+    }
+}

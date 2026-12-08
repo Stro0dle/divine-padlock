@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import { forgetPadlocks, observeWearer, sanitizeLedger, type LedgerState } from "@/core/ledger";
+import { BaseLock } from "@/core/roles";
+
+const arms = "ItemArms" as AssetGroupItemName;
+const legs = "ItemLegs" as AssetGroupItemName;
+
+describe("observeWearer", () => {
+    it("starts tracking padlocks we hold the key to", () => {
+        const { state, missing } = observeWearer({}, 42, "Alice", [arms], [{ group: arms, item: "Cuffs" }], 1000);
+        expect(missing).toEqual([]);
+        expect(state["42"]).toEqual({ name: "Alice", seenAt: 1000, padlocks: { ItemArms: { item: "Cuffs", baseLock: undefined, seenAt: 1000 } } });
+    });
+
+    it("reports tracked padlocks that are no longer worn", () => {
+        const first = observeWearer({}, 42, "Alice", [arms, legs], [
+            { group: arms, item: "Cuffs" },
+            { group: legs, item: "Rope", baseLock: BaseLock.OWNER }
+        ], 1000).state;
+        const { state, missing } = observeWearer(first, 42, "Alice", [arms], [{ group: arms, item: "Cuffs" }], 2000);
+        expect(missing).toEqual([{ group: legs, padlock: { item: "Rope", baseLock: BaseLock.OWNER, seenAt: 1000 } }]);
+        expect(Object.keys(state["42"].padlocks)).toEqual(["ItemArms"]);
+    });
+
+    it("does not report a padlock that is still worn but whose key we lost", () => {
+        const first = observeWearer({}, 42, "Alice", [arms], [{ group: arms, item: "Cuffs" }], 1000).state;
+        const { state, missing } = observeWearer(first, 42, "Alice", [arms], [], 2000);
+        expect(missing).toEqual([]);
+        expect(state["42"]).toBeUndefined();
+    });
+
+    it("reports everything when the wearer shows up with no padlock at all", () => {
+        const first = observeWearer({}, 42, "Alice", [arms], [{ group: arms, item: "Cuffs" }], 1000).state;
+        expect(observeWearer(first, 42, "Alice", [], [], 2000).missing).toHaveLength(1);
+    });
+
+    it("keeps only the most recently seen wearers", () => {
+        let state: LedgerState = {};
+        for (let n = 1; n <= 4; n++) state = observeWearer(state, n, `W${n}`, [arms], [{ group: arms, item: "Cuffs" }], n, 2).state;
+        expect(Object.keys(state).sort()).toEqual(["3", "4"]);
+    });
+});
+
+describe("forgetPadlocks", () => {
+    it("removes padlocks and empty wearers", () => {
+        const state = observeWearer({}, 7, "Bob", [arms], [{ group: arms, item: "Cuffs" }], 1).state;
+        expect(forgetPadlocks(state, 7, [arms])).toEqual({});
+        expect(forgetPadlocks(state, 8, [arms])).toBe(state);
+    });
+});
+
+describe("sanitizeLedger", () => {
+    it("keeps valid entries only", () => {
+        const ledger = sanitizeLedger({
+            "42": { name: "Alice", seenAt: 5, padlocks: { ItemArms: { item: "Cuffs", seenAt: 5, baseLock: "Nope" }, Bad: { item: "x", seenAt: 1 } } },
+            "x": { seenAt: 1, padlocks: {} },
+            "43": { seenAt: 1, padlocks: {} }
+        });
+        expect(ledger).toEqual({ "42": { name: "Alice", seenAt: 5, padlocks: { ItemArms: { item: "Cuffs", seenAt: 5, baseLock: undefined } } } });
+    });
+});

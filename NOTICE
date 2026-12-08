@@ -1,0 +1,15 @@
+Ultimate Padlock
+Copyright (C) the Ultimate Padlock contributors
+
+This program is a modified version of a GPL-3.0 licensed Bondage Club mod
+("Devious Obligate Great Stuff", https://github.com/FurryZoi/Devious-Obligate-Great-Stuff,
+and its fork https://github.com/AdyaAagni/Devious-Obligate-Great-Stuff).
+It was renamed, restructured and substantially modified in 2026.
+
+This program is free software: you can redistribute it and/or modify it under the terms of
+the GNU General Public License as published by the Free Software Foundation, either version 3
+of the License, or (at your option) any later version. See the LICENSE file.
+
+Third-party components bundled in the build keep their own licenses, notably:
+bondage-club-mod-sdk (MIT), class-validator (MIT), class-transformer (MIT),
+reflect-metadata (Apache-2.0), lodash-es (MIT), lucide (ISC).

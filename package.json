@@ -1,0 +1,49 @@
+{
+  "name": "ultimate-padlock",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ultimate Padlock — a Bondage Club mod adding the Ultimate Padlock (a self-restoring, keyholder-only padlock) and remote appearance control.",
+  "author": "Stro0dle",
+  "homepage": "https://github.com/Stro0dle/ultimate-padlock",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Stro0dle/ultimate-padlock.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Stro0dle/ultimate-padlock/issues"
+  },
+  "main": "src/index.ts",
+  "type": "module",
+  "scripts": {
+    "dev": "node ./scripts/dev.mjs",
+    "build": "node ./scripts/build.mjs",
+    "build:dev": "node ./scripts/build.mjs --dev",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tests/tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "pnpm typecheck && pnpm test && pnpm build"
+  },
+  "keywords": [
+    "bondage-club",
+    "mod"
+  ],
+  "license": "GPL-3.0-or-later",
+  "devDependencies": {
+    "@types/lodash-es": "^4.17.12",
+    "@types/node": "^22.20.7",
+    "chalk": "^6.0.0",
+    "esbuild": "^0.28.1",
+    "open": "^11.0.4",
+    "typescript": "^7.0.2",
+    "vitest": "^3.2.7"
+  },
+  "dependencies": {
+    "bc-stubs": "134.0.0",
+    "bondage-club-mod-sdk": "^1.2.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.4",
+    "lodash-es": "^4.18.1",
+    "lucide": "^1.29.0",
+    "reflect-metadata": "^0.2.2"
+  }
+}
