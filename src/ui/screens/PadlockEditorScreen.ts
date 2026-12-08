@@ -327,7 +327,7 @@ export class PadlockEditorScreen extends Screen {
 
     private loadLockingTab(): void {
         const disabled = () => !this.canEdit();
-        this.text({ text: tx("combination"), width: 850, x: 100, y: 220, panel: true, padding: 2 });
+        this.text({ text: tx("combination"), width: 850, x: 100, y: 220, panel: true, padding: 2, style: { fontWeight: "bold" } });
 
         if (this.strictTarget) this.lock.type = "password";
         const typeButton = this.button({
@@ -376,7 +376,7 @@ export class PadlockEditorScreen extends Screen {
             }
         });
 
-        this.text({ text: tx("unlock_time"), x: 1050, y: 220, width: 850, panel: true, padding: 2 });
+        this.text({ text: tx("unlock_time"), x: 1050, y: 220, width: 850, panel: true, padding: 2, style: { fontWeight: "bold" } });
         let localValue = "";
         if (this.settings.unlockTime) {
             const date = new Date(this.settings.unlockTime);
@@ -402,7 +402,7 @@ export class PadlockEditorScreen extends Screen {
             }
         });
 
-        this.text({ text: tx("base_lock"), x: 100, y: 660, width: 850, panel: true, padding: 2 });
+        this.text({ text: tx("base_lock"), x: 100, y: 660, width: 850, panel: true, padding: 2, style: { fontWeight: "bold" } });
         this.stepper({
             x: 100, y: 780, width: 850, height: 80,
             index: Math.max(0, BASE_LOCKS.indexOf(this.settings.baseLock!)),
@@ -659,7 +659,7 @@ export class PadlockEditorScreen extends Screen {
             this.text({ text: tx(key), x: 1300, y, fontSize: 2.5, width: 280, height });
         }
 
-        this.text({ text: tx("profile_heading"), x: 200, y: 220, width: 600, panel: true, padding: 2 });
+        this.text({ text: tx("profile_heading"), x: 200, y: 220, width: 600, panel: true, padding: 2, style: { fontWeight: "bold" } });
         const currentName = tx("current_config");
         this.select({
             x: 200, y: 325, width: 600, padding: 1,

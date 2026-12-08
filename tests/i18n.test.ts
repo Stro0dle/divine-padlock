@@ -45,6 +45,17 @@ describe("translations", () => {
         expect(extra).toEqual([]);
     });
 
+    it("contains no HTML markup (the UI renders text, not HTML)", () => {
+        const markup = /<\/?[a-z][^>]*>|&(?:[a-z]+|#\d+);/i;
+        const values = (dictionary: Dictionary, prefix = ""): [string, string][] =>
+            Object.entries(dictionary).flatMap(([key, value]) =>
+                typeof value === "string" ? [[`${prefix}${key}`, value] as [string, string]] : values(value, `${prefix}${key}.`)
+            );
+        for (const locale of [en, ru] as Dictionary[]) {
+            expect(values(locale).filter(([, value]) => markup.test(value)).map(([key]) => key)).toEqual([]);
+        }
+    });
+
     it("falls back to English for keys missing in Russian", () => {
         const t = createTranslator({ en: en as Dictionary, ru: ru as Dictionary }, "en", () => "ru");
         expect(t("settings.padlock_editor.prevent_cheat_buttons")).toBe("Prevent cheat mod buttons & bypasses");
