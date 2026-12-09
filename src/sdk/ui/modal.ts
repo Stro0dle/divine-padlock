@@ -83,7 +83,7 @@ export function showModal(options: ModalOptions): void {
     const footer = element("div", "up-modal__foot");
     for (const button of options.buttons) {
         const primary = button.variant !== "secondary";
-        const node = element("button", primary ? "up-button up-button--primary" : "up-button up-button--ghost", button.text);
+        const node = element("button", primary ? "up-button up-button--primary" : "up-button", button.text);
         node.type = "button";
         node.addEventListener("click", (event) => {
             event.preventDefault();

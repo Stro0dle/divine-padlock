@@ -31,12 +31,11 @@ const CSS = `
     --up-dim: rgba(247, 240, 225, 0.36);
     --up-accent: #d8b260;
     --up-accent-2: #f1d78f;
-    --up-accent-fill: #c99a3e;
+    --up-accent-fill: #c9a24a;
     --up-accent-ink: #2b1d06;
     --up-accent-soft: rgba(216, 178, 96, 0.18);
     /* Polished gold: light catching the top edge, deeper metal below. */
     --up-gold: linear-gradient(180deg, #f6e3a6 0%, #dcb35a 48%, #b08130 100%);
-    --up-gold-hover: linear-gradient(180deg, #fbebb8 0%, #e6c06a 48%, #bd8d38 100%);
     --up-ok: #30d158;
     --up-info: #0a84ff;
     --up-info-text: #64d2ff;
@@ -190,11 +189,8 @@ const CSS = `
 .up-button:hover { background: rgba(214, 180, 106, 0.22); }
 .up-button:active { filter: brightness(1.2); }
 .up-button svg, .up-button img { width: 1em; height: 1em; object-fit: contain; }
-.up-button--primary {
-    background: var(--up-gold); color: var(--up-accent-ink); font-weight: 600;
-    box-shadow: inset 0 1px 0 rgba(255, 250, 230, 0.6), 0 0.15em 0.5em rgba(201, 154, 62, 0.28);
-}
-.up-button--primary:hover { background: var(--up-gold-hover); }
+.up-button--primary { background: var(--up-accent-fill); color: var(--up-accent-ink); box-shadow: none; }
+.up-button--primary:hover { background: #d4ae57; }
 .up-button--ghost { background: transparent; box-shadow: none; color: var(--up-accent-2); }
 .up-button--ghost:hover { background: transparent; filter: brightness(1.15); }
 .up-button--danger { background: rgba(255, 69, 58, 0.18); color: var(--up-danger-text); }
@@ -203,7 +199,7 @@ const CSS = `
 .up-button--icon { padding: 0.4em; }
 .up-button--wide { width: 100%; padding-block: 0.55em; }
 .up-button[aria-disabled="true"], .up-button:disabled { opacity: 0.38; cursor: not-allowed; filter: none; }
-.up-button--primary[aria-disabled="true"]:hover { background: var(--up-gold); }
+.up-button--primary[aria-disabled="true"]:hover { background: var(--up-accent-fill); }
 .up-button--secondary[aria-disabled="true"]:hover { background: rgba(214, 180, 106, 0.14); }
 
 /* Full-width row that opens something, with a chevron (or an arrow for external links). */
@@ -263,7 +259,7 @@ textarea.up-input { line-height: 1.5; }
     background: #fffaf0; box-shadow: 0 0.06em 0.2em rgba(0, 0, 0, 0.35);
     transition: transform 250ms var(--up-ease);
 }
-.up-switch[aria-checked="true"] .up-switch__track { background: var(--up-gold); }
+.up-switch[aria-checked="true"] .up-switch__track { background: var(--up-accent-fill); }
 .up-switch[aria-checked="true"] .up-switch__track::after { transform: translateX(0.9em); }
 .up-switch[aria-disabled="true"] { cursor: not-allowed; }
 .up-switch[aria-disabled="true"] .up-switch__track, .up-switch[aria-disabled="true"] .up-switch__texts { opacity: 0.45; }
@@ -418,7 +414,7 @@ select.up-popup:hover:not(:disabled) { background-color: rgba(214, 180, 106, 0.2
 .up-modal__body p { margin: 0; }
 .up-modal__warning { font-weight: 600; color: var(--up-danger-text); background: rgba(255, 69, 58, 0.14); border-radius: 12px; padding: 12px 14px; }
 .up-modal__foot { display: flex; justify-content: flex-end; gap: 10px; padding: 4px 24px 22px; }
-.up-modal .up-button { font-size: 15px; padding: 9px 18px; border-radius: 10px; }
+.up-modal .up-button { font-size: 15px; padding: 7px 16px; border-radius: 7px; }
 .up-modal .up-input { font-size: 16px; }
 
 /* ----------------------------- chat notes ---------------------------- */
