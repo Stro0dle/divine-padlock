@@ -59,8 +59,10 @@ const CSS = `
 /* ------------------------------- shell ------------------------------- */
 .up-shell { display: flex; flex-direction: column; padding: 1em 1.3em 1.1em; line-height: 1.38; }
 .up-shell__header { display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: 0 0.3em; }
-/* The window's content keeps a readable width, centred on the canvas. */
-.up-shell__header, .up-shell__body { width: 100%; max-width: 60em; margin-inline: auto; }
+/* With a side navigation the shell fills the canvas: a sidebar pane on the left, the page on the right. */
+.up-shell--nav { padding: 0; position: relative; }
+.up-shell--nav .up-shell__header { position: absolute; top: 0.9em; right: 1.1em; z-index: 2; padding: 0; }
+.up-shell--nav .up-shell__body { margin-top: 0; }
 .up-brand { display: flex; align-items: center; gap: 0.85em; min-width: 0; }
 .up-brand__texts { min-width: 0; }
 .up-brand__title {
@@ -69,7 +71,12 @@ const CSS = `
 }
 .up-brand__subtitle { margin: 0.05em 0 0; font-size: 0.8em; color: var(--up-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .up-shell__body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1em; margin-top: 0.9em; }
-.up-shell__body--nav { display: grid; grid-template-columns: 11.5em minmax(0, 1fr); gap: 2em; }
+.up-shell__body--nav { display: grid; grid-template-columns: 15em minmax(0, 1fr); gap: 0; }
+.up-sidebar {
+    display: flex; flex-direction: column; gap: 1.3em; min-height: 0; padding: 1em 0.75em;
+    background: rgba(0, 0, 0, 0.22); border-right: 1px solid var(--up-hairline);
+}
+.up-sidebar .up-brand { padding: 0 0.5em; }
 
 .up-iconbtn {
     width: 1.9em; height: 1.9em; border-radius: 50%; border: none; background: var(--up-fill);
@@ -80,8 +87,7 @@ const CSS = `
 .up-iconbtn svg { width: 0.85em; height: 0.85em; }
 
 /* -------------------------------- nav -------------------------------- */
-/* A plain list as tall as its items: no panel stretched down the whole window. */
-.up-nav { display: flex; flex-direction: column; gap: 0.1em; align-self: start; max-height: 100%; min-height: 0; overflow-y: auto; }
+.up-nav { display: flex; flex-direction: column; gap: 0.1em; min-height: 0; overflow-y: auto; }
 .up-nav__item {
     display: flex; align-items: center; gap: 0.6em; width: 100%; padding: 0.32em 0.5em; border: none; border-radius: 0.45em;
     background: none; color: var(--up-text); font: inherit; font-size: 0.9em; text-align: left; cursor: pointer;
@@ -97,12 +103,15 @@ const CSS = `
 .up-nav__spacer { flex: 1; }
 .up-nav__note { padding: 0.6em 0.6em 0.2em; font-size: 0.72em; color: var(--up-dim); }
 
-.up-column { display: flex; flex-direction: column; gap: 0.8em; min-height: 0; min-width: 0; }
+.up-column { display: flex; flex-direction: column; gap: 0.8em; min-height: 0; min-width: 0; padding: 1.05em 1.6em 1em; }
 .up-main { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 1.4em; padding: 0 0.4em 1em 0; }
 /* Forms are one centred column, like the macOS settings. */
-.up-main:not(.up-main--fill) > * { flex-shrink: 0; }
+/* Rows keep a comfortable length (label and control not too far apart), centred in the page. */
+.up-main:not(.up-main--fill) > * { flex-shrink: 0; width: 100%; max-width: 62em; margin-inline: auto; }
 .up-footer {
-    display: flex; align-items: center; justify-content: flex-end; gap: 0.7em; margin-right: 0.4em;
+    display: flex; align-items: center; justify-content: flex-end; gap: 0.7em;
+    /* Lined up with the page above it, which keeps 0.4em on the right for its scrollbar. */
+    width: 100%; max-width: 62em; margin-left: max(0px, calc((100% - 62.4em) / 2));
     padding: 0.7em 0 0; border-top: 1px solid var(--up-hairline);
 }
 .up-footer__note { margin-right: auto; font-size: 0.8em; color: var(--up-muted); }

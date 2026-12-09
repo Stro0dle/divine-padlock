@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.4.1",
+        changes: [
+            "The settings window fills the whole screen again: the side menu is a full-height pane with the title, and the pages use the rest of the width while keeping rows easy to read."
+        ]
+    },
+    {
         version: "1.4.0",
         changes: [
             "The settings window is narrower and centred: the side menu is as tall as its items, and the pages sit right next to it.",

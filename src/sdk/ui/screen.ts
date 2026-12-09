@@ -255,6 +255,9 @@ export abstract class Screen {
 
     /** Body of the shell: build the screen in here. */
     protected body!: HTMLElement;
+    private shellElement!: HTMLElement;
+    /** Title block; moved into the side navigation when the screen has one. */
+    private brandElement!: HTMLElement;
 
     private root = new Scope();
     /** Scope new widgets / listeners are recorded in (a page's scope while that page loads). */
@@ -347,9 +350,13 @@ export abstract class Screen {
         const header = el("header", "up-shell__header");
         const brand = el("div", "up-brand");
         const texts = el("div", "up-brand__texts");
-        texts.append(el("h1", "up-brand__title", this.title));
+        const title = el("h1", "up-brand__title", this.title);
+        title.title = this.title;
+        texts.append(title);
         if (this.subtitle) texts.append(el("p", "up-brand__subtitle", this.subtitle));
         brand.append(texts);
+        this.shellElement = shell;
+        this.brandElement = brand;
 
         const close = el("button", "up-iconbtn");
         close.type = "button";
@@ -642,8 +649,12 @@ export abstract class Screen {
 
     /** Side navigation; each page lives in its own scope, released when leaving it. */
     protected nav(options: NavOptions): NavHandle {
+        this.shellElement.classList.add("up-shell--nav");
         this.body.classList.add("up-shell__body--nav");
-        const navElement = this.mount(el("nav", "up-nav"), { parent: this.body });
+        // Full-height pane on the left: the screen's title, then the pages.
+        const sidebar = this.mount(el("aside", "up-sidebar"), { parent: this.body });
+        sidebar.append(this.brandElement);
+        const navElement = this.mount(el("nav", "up-nav"), { parent: sidebar });
         const column = this.mount(el("div", "up-column"), { parent: this.body });
         const page = this.mount(el("div", "up-main"), { parent: column });
         const owner = this.scope;
