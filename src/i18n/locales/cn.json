@@ -12,11 +12,11 @@
         "name_of_profile": "给这个配置起个名字",
         "confirm_profile_overwriting": "已有配置使用这个名字。要替换它吗？",
         "confirm_padlock_removing": "取下这把锁？",
-        "confirm_strict_mode": "开启严格模式？防作弊保护将始终开启，其他模组的作弊指令会被拦截，只接受 8 个字符以上的密码，魔法学校的女巫不会再帮你解锁，安全词也不会解开任何东西（你身上的一切会马上恢复原样）。佩戴 Ultimate Padlock 期间，你不能把物品权限调得更严格，不能把主人或钥匙持有者加入黑名单或屏蔽名单，也不能更换服装。严格模式至少持续 7 天，并且只要你还戴着锁就会一直开启。你的 BC 主人可以开启或关闭它，也可以禁止你关闭它。",
+        "confirm_strict_mode": "开启严格模式？防作弊保护将始终开启，其他模组的作弊指令会被拦截，只接受 8 个字符以上的密码，魔法学校的女巫不会再帮你解锁，安全词也不会解开任何东西（你身上的一切会马上恢复原样）。佩戴 Divine Lockpadlock 期间，你不能把物品权限调得更严格，不能把主人或钥匙持有者加入黑名单或屏蔽名单，也不能更换服装。严格模式至少持续 7 天，并且只要你还戴着锁就会一直开启。你的 BC 主人可以开启或关闭它，也可以禁止你关闭它。",
         "confirm_strict_permanent": "将严格模式设为永久？之后再也没有人能关闭它：你不能，你的主人不能，钥匙持有者也不能。此操作无法撤销，安全词将永远无法解救你，你也不能自行解除主从关系。之后必须一直加载本模组（请用 Tampermonkey 安装）：如果你在没有模组的情况下游戏，给你上锁的人会收到警告。"
     },
     "common": {
-        "padlock": "Ultimate Padlock",
+        "padlock": "Divine Lockpadlock",
         "minimum_roles": {
             "public": "所有人",
             "friend": "好友",
@@ -39,10 +39,10 @@
             "escape_tip": "被困住了？魔法学校的女巫可以帮你移除锁，除非你使用高难度或开启了严格模式。",
             "locked_while_worn": "戴着锁时无法关闭。",
             "strict_tooltip": "戴着锁时无法关闭。",
-            "strict_description": "防作弊保护保持开启，其他模组的作弊指令被拦截，只接受 8 个字符以上的密码，魔法学校的女巫无法帮忙，安全词不会解开任何东西。佩戴 Ultimate Padlock 期间，物品权限不能调得更严格，主人和钥匙持有者不能被加入黑名单或屏蔽名单，你也不能更换服装。开启后至少持续 7 天，并且戴着锁期间一直有效。你的 BC 主人可以开启或关闭它，也可以禁止你关闭它。",
+            "strict_description": "防作弊保护保持开启，其他模组的作弊指令被拦截，只接受 8 个字符以上的密码，魔法学校的女巫无法帮忙，安全词不会解开任何东西。佩戴 Divine Lockpadlock 期间，物品权限不能调得更严格，主人和钥匙持有者不能被加入黑名单或屏蔽名单，你也不能更换服装。开启后至少持续 7 天，并且戴着锁期间一直有效。你的 BC 主人可以开启或关闭它，也可以禁止你关闭它。",
             "name": "锁",
             "access_title": "谁可以给我上锁",
-            "enabled_description": "允许别人给你戴上 Ultimate Padlock。",
+            "enabled_description": "允许别人给你戴上 Divine Lockpadlock。",
             "strict_title": "严格模式",
             "strict_enable": "开启严格模式",
             "strict_disable": "关闭严格模式",
@@ -101,7 +101,7 @@
             "combination_placeholder": "密码",
             "unlock_time": "解锁时间",
             "base_lock": "基础锁",
-            "base_lock_description": "Ultimate Padlock 下面的 BC 锁，只有上锁的玩家可以更改。主人锁和恋人锁能阻止其他玩家在 BC 本身中动手脚，但会关闭会员编号，并把最低身份提高到对应等级。",
+            "base_lock_description": "Divine Lockpadlock 下面的 BC 锁，只有上锁的玩家可以更改。主人锁和恋人锁能阻止其他玩家在 BC 本身中动手脚，但会关闭会员编号，并把最低身份提高到对应等级。",
             "minimum_role": "持有钥匙的身份",
             "member_numbers": "会员编号",
             "minimum_role_description": "拥有此身份或更高身份的人都持有钥匙。不能低于基础锁允许的等级。",
@@ -161,7 +161,7 @@
             "combination_keep_placeholder": "新密码（留空则保持不变）",
             "timer_description": "锁会在这个时间自动打开。",
             "clear": "清除",
-            "note_description": "查看这把锁的其他 Ultimate Padlock 用户可以看到。",
+            "note_description": "查看这把锁的其他 Divine Lockpadlock 用户可以看到。",
             "protection_description": "锁被移除后总会自动恢复。这些选项还能阻止其他模组移除它。",
             "prevent_cheat_commands_description": "拦截其他模组中会移除或解锁物品的聊天指令。",
             "log_description": "佩戴者的锁发生过的事情，最新的在前。",
@@ -182,7 +182,7 @@
             "zone_available": "不同",
             "zone_synced": "相同",
             "zone_limited": "不允许",
-            "sync_nothing": "没有可同步的 Ultimate Padlock。",
+            "sync_nothing": "没有可同步的 Divine Lockpadlock。",
             "read_only": "你没有这把锁的钥匙：只读。",
             "unlock_with_pin_description": "输入 6 位数字：输完最后一位会立即验证。正确的 PIN 码可以让你编辑或移除这把锁。",
             "opaque_blind": "你看不见：无法查看这把锁的设置。",
@@ -222,7 +222,7 @@
             "log_page": "第 $current / $total 页"
         },
         "main": {
-            "show_room_indicator": "在聊天室中玩家头顶显示 Ultimate Padlock 图标",
+            "show_room_indicator": "在聊天室中玩家头顶显示 Divine Lockpadlock 图标",
             "subtitle": "设置",
             "overview": "概览",
             "tagline": "无法作弊的锁：钥匙持有者、密码、计时器、篡改日志以及给钥匙持有者的警报。",
@@ -247,18 +247,18 @@
         "relock_not_here": "佩戴者不在这个房间。",
         "relock_already_locked": "这件物品已经上锁。",
         "relock_not_allowed": "你无权给这件物品上锁。",
-        "unexplained": "$name 在 $items 上的 Ultimate Padlock 消失了，而对方的日志没有记录任何解锁。可能被篡改。",
-        "no_log": "$name 在 $items 上的 Ultimate Padlock 消失了，而对方的模组没有分享日志。",
-        "disabled": "$name 在戴着锁的时候关闭了 Ultimate Padlock。可能被篡改。",
-        "mod_missing": "$name 戴着你的 Ultimate Padlock，但对方的模组没有响应（被移除或关闭了？）。",
-        "mod_stopped": "$name 的 Ultimate Padlock 模组停止响应了。",
+        "unexplained": "$name 在 $items 上的 Divine Lockpadlock 消失了，而对方的日志没有记录任何解锁。可能被篡改。",
+        "no_log": "$name 在 $items 上的 Divine Lockpadlock 消失了，而对方的模组没有分享日志。",
+        "disabled": "$name 在戴着锁的时候关闭了 Divine Lockpadlock。可能被篡改。",
+        "mod_missing": "$name 戴着你的 Divine Lockpadlock，但对方的模组没有响应（被移除或关闭了？）。",
+        "mod_stopped": "$name 的 Divine Lockpadlock 模组停止响应了。",
         "relock_sent": "已发送上锁请求；佩戴者的游戏仍会检查你的权限。",
         "relock_slot_taken": "那里现在戴着另一件物品：请先把它取下。",
         "relock_settings": "锁的设置已恢复。如果原来有密码，请重新设置：密码从不离开佩戴者。",
-        "strict_mod_missing": "$name 处于永久严格模式并戴着你的锁，但对方的 Ultimate Padlock 模组没有运行（被移除或关闭了？）。"
+        "strict_mod_missing": "$name 处于永久严格模式并戴着你的锁，但对方的 Divine Lockpadlock 模组没有运行（被移除或关闭了？）。"
     },
     "strict_control": {
-        "no_answer": "没有响应：对方可能已离线或没有使用 Ultimate Padlock。",
+        "no_answer": "没有响应：对方可能已离线或没有使用 Divine Lockpadlock。",
         "refused": "被拒绝：你现在无权这样做。",
         "done_on": "严格模式已开启",
         "done_off": "严格模式已关闭",
@@ -279,7 +279,7 @@
         "permission_kept": "严格模式：你的物品权限不能调得更严格。",
         "list_refused": "严格模式：你的主人和钥匙持有者不能被加入黑名单或屏蔽名单（$members）。",
         "ownership_locked": "永久严格模式：你不能解除主从关系。",
-        "wardrobe_locked": "严格模式：佩戴 Ultimate Padlock 期间不能更换服装。"
+        "wardrobe_locked": "严格模式：佩戴 Divine Lockpadlock 期间不能更换服装。"
     },
     "remote": {
         "updating": "正在发送你的修改……",

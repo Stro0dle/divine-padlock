@@ -22,7 +22,7 @@ function resolveSdk(imported: unknown): ModSDKGlobalAPI {
 const bcModSdk = resolveSdk(bcModSdkImport);
 
 export interface ModInfo {
-    /** Display name, e.g. "Ultimate Padlock". */
+    /** Display name, e.g. "Divine Lockpadlock". */
     name: string
     /** Storage / network key, e.g. "ULTIMATE_PADLOCK". Must be unique among mods. */
     key: string

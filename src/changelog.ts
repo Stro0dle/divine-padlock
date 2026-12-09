@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.15.0",
+        changes: [
+            "Ultimate Padlock is now Divine Lockpadlock: a new winged gold padlock, and a gold and ivory look for every screen. Your settings and padlocks are kept."
+        ]
+    },
+    {
         version: "1.14.3",
         changes: [
             "Lighter saving: unchanged data is no longer sent again to the server or to the room, and keyholder records of players not seen for 90 days are cleared."
@@ -40,8 +46,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     {
         version: "1.13.0",
         changes: [
-            "Commands (/unlock, /leave, /naked...) are only ever blocked while you wear at least one Ultimate Padlock, strict mode included.",
-            "New text when you look at an item held by an Ultimate Padlock."
+            "Commands (/unlock, /leave, /naked...) are only ever blocked while you wear at least one Divine Lockpadlock, strict mode included.",
+            "New text when you look at an item held by a Divine Lockpadlock."
         ]
     },
     {
@@ -83,14 +89,14 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
         changes: [
             "Timer: keyholders can add or remove time in one click (+1 h, +1 day, −1 h, −1 day) and hide the end date from the wearer, who then only sees that a timer runs.",
             "Cheat penalty (per padlock, Protection tab): each cheat attempt by the wearer adds 15 min to 1 day to the padlock's timer. Only on a running timer, once per attempt.",
-            "Strict mode: your item permission cannot be made stricter (the safeword's change included), your owner and the keyholders of your padlocks cannot be put on your black or ghost list, and you cannot change your own outfit while you wear an Ultimate Padlock.",
+            "Strict mode: your item permission cannot be made stricter (the safeword's change included), your owner and the keyholders of your padlocks cannot be put on your black or ghost list, and you cannot change your own outfit while you wear a Divine Lockpadlock.",
             "Permanent strict mode: you cannot break your ownership yourself. Your owner can still release you."
         ]
     },
     {
         version: "1.7.0",
         changes: [
-            "Strict mode: the safeword frees nothing. BC's safeword still runs, then everything you wore (restraints, locks, clothes, pose) is put back right away, even outside a room and even for items without an Ultimate Padlock."
+            "Strict mode: the safeword frees nothing. BC's safeword still runs, then everything you wore (restraints, locks, clothes, pose) is put back right away, even outside a room and even for items without a Divine Lockpadlock."
         ]
     },
     {
@@ -103,21 +109,21 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
         version: "1.6.0",
         changes: [
             "Strict mode blocks the cheat commands of other mods (ULTRAbc, BCAR, WCE...), even without a padlock: escaping restraints, changing the outfit, cheating stats or maps. Commands that leave the room (/leave, /quit, /wcegotoroom...) are only refused while you could not leave normally.",
-            "Ultimate Padlock can no longer be switched off in its settings while strict mode is on.",
+            "Divine Lockpadlock can no longer be switched off in its settings while strict mode is on.",
             "Permanent strict mode is now shown on your account: when you are in a room without the mod running, the other players who have it are warned."
         ]
     },
     {
         version: "1.5.2",
         changes: [
-            "Someone without Ultimate Padlock who removes a padlocked item (or its lock) no longer counts as a keyholder: the item is put back as it was, with its padlock and settings. Only keyholders running the mod can open it.",
+            "Someone without Divine Lockpadlock who removes a padlocked item (or its lock) no longer counts as a keyholder: the item is put back as it was, with its padlock and settings. Only keyholders running the mod can open it.",
             "Keyholder alert: the Re-lock button now puts the vanished item itself back (same colours and crafted item), then the padlock and its settings. The combination has to be set again, since it never leaves the wearer."
         ]
     },
     {
         version: "1.5.1",
         changes: [
-            "Fixed the Ultimate Padlock icon repeating down the screen on an item's tile at some window sizes."
+            "Fixed the Divine Lockpadlock icon repeating down the screen on an item's tile at some window sizes."
         ]
     },
     {
@@ -179,7 +185,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     {
         version: "1.0.0",
         changes: [
-            "First release: the Ultimate Padlock, padlock profiles & syncing, and remote control.",
+            "First release: the Divine Lockpadlock, padlock profiles & syncing, and remote control.",
             "Combinations are hashed with PBKDF2 and never leave the wearer; wrong attempts lock the sender out for longer each time, even after a reload.",
             "Timers follow the server time: changing the computer's date no longer opens them.",
             "Protection cannot be switched off while a padlock is worn. Optional strict mode chosen by the wearer.",

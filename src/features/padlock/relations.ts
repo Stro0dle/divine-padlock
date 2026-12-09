@@ -57,7 +57,7 @@ export function wearerLockState(wearer: Character): WearerLockState {
     };
 }
 
-/** Member number written on the BC base lock so BC's own checks agree with Ultimate Padlock. */
+/** Member number written on the BC base lock so BC's own checks agree with Divine Lockpadlock. */
 export function effectiveLockMemberNumber(wearer: Character, owner: number, baseLock: BaseLock): number {
     if (baseLock === BaseLock.LOVERS) {
         const lovers = loverMemberNumbers(wearer);

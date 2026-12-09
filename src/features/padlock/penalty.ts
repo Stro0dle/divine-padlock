@@ -65,6 +65,6 @@ export function penalizeWrongCombination(groups: readonly AssetGroupItemName[], 
     toasts.warning({ message: t("penalty.wrong_combination", { minutes: added }), duration: 8000 });
     const guesser = findCharacter(by);
     const who = guesser ? nickname(guesser) : `#${by}`;
-    sendAction(`${who} entered a wrong combination: ${added} min added to the Ultimate Padlock timer of ${nickname(Player)}`);
+    sendAction(`${who} entered a wrong combination: ${added} min added to the Divine Lockpadlock timer of ${nickname(Player)}`);
     return added;
 }

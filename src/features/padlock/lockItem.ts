@@ -1,5 +1,5 @@
 /**
- * Low-level operations on worn items: applying the BC base lock under an Ultimate Padlock,
+ * Low-level operations on worn items: applying the BC base lock under a Divine Lockpadlock,
  * rebuilding a saved item, and pushing appearance changes.
  */
 import { cloneDeep } from "lodash-es";

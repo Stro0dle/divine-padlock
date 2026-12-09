@@ -27,7 +27,7 @@ describe("blockedCommand", () => {
         expect(blockedCommand("/naked", PADLOCK, ctx)).toBeNull();
     });
 
-    it("blocks nothing while no Ultimate Padlock is worn, even in strict mode", () => {
+    it("blocks nothing while no Divine Lockpadlock is worn, even in strict mode", () => {
         const ctx = { padlockProtects: false, strict: true, wearsPadlock: false, canLeave: held };
         for (const command of ["/unlock", "/naked", "/totalrelease", "/leave", "/untie"]) {
             expect(blockedCommand(command, PADLOCK, ctx)).toBeNull();

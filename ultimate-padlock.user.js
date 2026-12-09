@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Ultimate Padlock
+// @name         Divine Lockpadlock
 // @namespace    https://github.com/Stro0dle/ultimate-padlock
-// @version      1.0.0
+// @version      1.0.1
 // @description  A keyholder-only padlock that puts itself back when removed, for Bondage Club.
 // @author       Stro0dle
 // @match        https://*.bondageprojects.elementfx.com/R*/*

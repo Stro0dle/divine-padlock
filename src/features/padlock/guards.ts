@@ -20,7 +20,7 @@ export function runInternal<T>(fn: () => T): T {
     return internalAction.run(fn);
 }
 
-/** True when the current call does not originate from Ultimate Padlock, a safeword or a server sync. */
+/** True when the current call does not originate from Divine Lockpadlock, a safeword or a server sync. */
 export function isExternalContext(): boolean {
     return !internalAction.active && !safewordAction.active && !serverSync.active;
 }
@@ -71,7 +71,7 @@ export function notifyBypassAttempt(actionLabel: string, target: Character): voi
     // The label (release button, command...) only goes to the log: the room just sees the attempt.
     sendAction(
         target.IsPlayer()
-            ? `${actor} tugs at an Ultimate Padlock, but it holds firm`
-            : `${actor} tugs at ${nickname(target)}'s Ultimate Padlock, but it holds firm`
+            ? `${actor} tugs at a Divine Lockpadlock, but it holds firm`
+            : `${actor} tugs at ${nickname(target)}'s Divine Lockpadlock, but it holds firm`
     );
 }

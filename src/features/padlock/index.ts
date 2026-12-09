@@ -1,5 +1,5 @@
 /**
- * Ultimate Padlock: a lock that only keyholders can open and that restores itself when
+ * Divine Lockpadlock: a lock that only keyholders can open and that restores itself when
  * removed without a key.
  */
 import { BaseLock } from "@/core/roles";

@@ -39,7 +39,7 @@ try {
 }
 
 const mods = sandbox.bcModSdk?.getModsInfo?.() ?? [];
-if (!mods.some((mod) => mod.name === "Ultimate Padlock")) errors.push(`mod not registered (registered: ${JSON.stringify(mods)})`);
+if (!mods.some((mod) => mod.name === "Divine Lockpadlock")) errors.push(`mod not registered (registered: ${JSON.stringify(mods)})`);
 
 if (errors.length > 0) {
     console.error(chalk.red("Bundle smoke test failed:"));

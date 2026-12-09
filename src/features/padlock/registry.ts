@@ -43,7 +43,7 @@ export function getPadlockSettings(target: Character | null | undefined, group: 
     return storage.padlock.strict ? { ...settings, preventCheatButtons: true, preventCheatCommands: true } : settings;
 }
 
-/** Whether the item carries an Ultimate Padlock (marker, or base lock matching a known entry). */
+/** Whether the item carries a Divine Lockpadlock (marker, or base lock matching a known entry). */
 export function isUltimatePadlock(item: Item | null | undefined, target?: Character | null): boolean {
     if (!item) return false;
     if (isMarked(item)) return true;

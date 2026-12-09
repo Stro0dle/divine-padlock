@@ -1,7 +1,7 @@
 /**
  * "Prevent cheat buttons & bypasses" and "prevent cheat commands" options.
  *
- * Every hook here only acts in an external context (not Ultimate Padlock itself, not an official
+ * Every hook here only acts in an external context (not Divine Lockpadlock itself, not an official
  * safeword, not an incoming server sync) and only for padlocks the current player has no key to.
  */
 import { BLOCKED_CHEAT_COMMANDS, WARDROBE_GUARD_IGNORED_GROUPS } from "@/config";
@@ -223,12 +223,12 @@ function registerCommandGuard(): void {
             padlockProtects: !!modStorage.padlock.enabled &&
                 playerLockGroups().some((group) => getPadlockSettings(Player, group)?.preventCheatCommands),
             strict: modStorage.padlock.strict === true,
-            // Nothing is blocked while no Ultimate Padlock is worn, strict mode included.
+            // Nothing is blocked while no Divine Lockpadlock is worn, strict mode included.
             wearsPadlock: playerLockGroups().length > 0,
             canLeave: playerCanLeave
         });
         if (!command) return next(args);
-        sendAction(`${nickname(Player)} tries ${command}, but the Ultimate Padlock does not let it through`);
+        sendAction(`${nickname(Player)} tries ${command}, but the Divine Lockpadlock does not let it through`);
         logPadlockEvent({ kind: "bypass_blocked", detail: command });
         penalizeCheatAttempt(command);
         ChatRoomSendLocal(t("anti_cheat.command_blocked", { command }), 10_000);

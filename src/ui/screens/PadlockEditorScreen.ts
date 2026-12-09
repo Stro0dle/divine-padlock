@@ -3,6 +3,7 @@
  * - "inspect": a worn padlock (own or another player's), opened from the item menu;
  * - "profile": a saved profile, opened from the Profiles page.
  */
+import { PADLOCK_IMAGE } from "@/features/padlock/asset";
 import { cloneDeep } from "lodash-es";
 import { faCheck, faClockRotateLeft, faKey, faLayerGroup, faLock, faNoteSticky, faShieldHalved, faUsers, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { icon } from "@/sdk/ui/icons";
@@ -168,6 +169,10 @@ export class PadlockEditorScreen extends Screen {
         return itemDisplayName(InventoryGet(this.target, this.group!));
     }
 
+    protected override get brandImage(): string {
+        return PADLOCK_IMAGE;
+    }
+
     protected override get subtitle(): string {
         if (!this.isInspect) return tx("subtitle_profile");
         const zone = AssetGroupGet(this.target.AssetFamily, this.group!)?.Description ?? this.group!;
@@ -280,7 +285,7 @@ export class PadlockEditorScreen extends Screen {
                 if (result.valid) {
                     await applyPlayerUpdate(this.group!, result.data, Player.MemberNumber);
                     const item = InventoryGet(Player, this.group!);
-                    if (item) sendAction(`${nickname(Player)} adjusts the Ultimate Padlock on ${possessive(Player)} ${itemDisplayName(item)}`);
+                    if (item) sendAction(`${nickname(Player)} adjusts the Divine Lockpadlock on ${possessive(Player)} ${itemDisplayName(item)}`);
                 }
             } else {
                 sendPadlockUpdate(this.target, this.group!, update);

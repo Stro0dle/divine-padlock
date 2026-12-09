@@ -2,6 +2,7 @@
  * The mod's settings window: one shell with a side navigation (overview, padlock, profiles,
  * remote control).
  */
+import { PADLOCK_IMAGE } from "@/features/padlock/asset";
 import { faBookmark, faGauge, faLock, faTowerBroadcast, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { icon } from "@/sdk/ui/icons";
 import { MOD_NAME, MOD_REPOSITORY_URL, MOD_VERSION } from "@/config";
@@ -62,6 +63,10 @@ let lastPage = 0;
 export class MainScreen extends Screen {
     public get title(): string {
         return MOD_NAME;
+    }
+
+    protected override get brandImage(): string {
+        return PADLOCK_IMAGE;
     }
 
     protected override get subtitle(): string {

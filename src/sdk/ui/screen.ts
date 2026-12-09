@@ -223,7 +223,7 @@ function isDisabledElement(element: Element): boolean {
 
 /** Apple system colours (dark appearance), for icon tiles. */
 export const TINT = {
-    bronze: "#c98a3d",
+    bronze: "#d1a94f",
     orange: "#ff9f0a",
     yellow: "#ffd60a",
     green: "#30d158",
@@ -235,7 +235,7 @@ export const TINT = {
 
 /** Glyph colour that stays legible on a tile of colour `tint`. */
 function tileInk(tint: string): string {
-    return tint === TINT.yellow ? "#3d3000" : "#fff";
+    return tint === TINT.yellow ? "#3d3000" : tint === TINT.bronze ? "#2b1d06" : "#fff";
 }
 
 /** Font size of the shell, in size units (1 unit = 1% of the canvas' smaller side). */
@@ -249,6 +249,10 @@ export abstract class Screen {
     /** Smaller line under the title; empty for none. */
     protected get subtitle(): string {
         return "";
+    }
+    /** Image shown before the title (a data URL); `null` for none. */
+    protected get brandImage(): string | null {
+        return null;
     }
     /** Screen shown again when this one exits. */
     public returnTo: Screen | null = null;
@@ -340,7 +344,12 @@ export abstract class Screen {
         if (typeof MainCanvas === "undefined" || !MainCanvas) return;
         const ctx = MainCanvas;
         ctx.save();
-        ctx.fillStyle = "#1e1e1e";
+        // Warm near-black with a faint golden glow from the top, like light falling on the padlock.
+        const glow = ctx.createRadialGradient(CANVAS_WIDTH / 2, -CANVAS_HEIGHT * 0.15, 0, CANVAS_WIDTH / 2, -CANVAS_HEIGHT * 0.15, CANVAS_HEIGHT * 1.25);
+        glow.addColorStop(0, "#2e2210");
+        glow.addColorStop(0.55, "#16100a");
+        glow.addColorStop(1, "#0b0805");
+        ctx.fillStyle = glow;
         ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
         ctx.restore();
     }
@@ -354,6 +363,13 @@ export abstract class Screen {
         title.title = this.title;
         texts.append(title);
         if (this.subtitle) texts.append(el("p", "up-brand__subtitle", this.subtitle));
+        const image = this.brandImage;
+        if (image) {
+            const mark = el("img", "up-brand__mark");
+            mark.src = image;
+            mark.alt = "";
+            brand.append(mark);
+        }
         brand.append(texts);
         this.shellElement = shell;
         this.brandElement = brand;

@@ -5,7 +5,7 @@
  *   cannot be put on the black or ghost list;
  * - permanent strict mode: the wearer cannot break their ownership themselves (the owner still can
  *   release them);
- * - while an Ultimate Padlock is worn, the wearer cannot change their own outfit (wardrobe,
+ * - while a Divine Lockpadlock is worn, the wearer cannot change their own outfit (wardrobe,
  *   appearance paste). Others can still dress them.
  */
 import { clampPermission, stripProtectedAdditions } from "@/core/timerRules";

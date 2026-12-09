@@ -1,5 +1,5 @@
 /**
- * Ultimate Padlock — entry point.
+ * Divine Lockpadlock — entry point.
  */
 import { MOD_KEY, MOD_NAME, MOD_REPOSITORY_URL, MOD_VERSION } from "@/config";
 import { announceUpdateIfNeeded } from "@/changelog";
@@ -18,7 +18,7 @@ function initialize(): void {
     registerSettingsMenu();
     loadRescueDialog();
     loadRemoteControl();
-    loadPadlockFeature().catch((error) => logger.error("Failed to load the Ultimate Padlock:", error));
+    loadPadlockFeature().catch((error) => logger.error("Failed to load the Divine Lockpadlock:", error));
 
     logger.log(`Ready! ${MOD_VERSION}`);
     toasts.success({ title: t("toasts.mod_loaded", { name: MOD_NAME }), message: MOD_VERSION, duration: 4000 });

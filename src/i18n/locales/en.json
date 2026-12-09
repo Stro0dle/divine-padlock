@@ -12,11 +12,11 @@
         "name_of_profile": "Give this profile a name",
         "confirm_profile_overwriting": "A profile already has this name. Replace it?",
         "confirm_padlock_removing": "Take this padlock off?",
-        "confirm_strict_mode": "Enable strict mode? Cheat protections will always be on, cheat commands of other mods will be blocked, only passwords of 8+ characters will be accepted, the Magic School witch will no longer remove your padlocks and the safeword will free nothing (everything you wore is put back right after). You will not be able to make your item permission stricter, to blacklist or ghost your owner or keyholders, or to change your outfit while you wear an Ultimate Padlock. It stays on for at least 7 days and as long as you wear a padlock. Your BC owner can turn it on and off, and keep you from turning it off.",
+        "confirm_strict_mode": "Enable strict mode? Cheat protections will always be on, cheat commands of other mods will be blocked, only passwords of 8+ characters will be accepted, the Magic School witch will no longer remove your padlocks and the safeword will free nothing (everything you wore is put back right after). You will not be able to make your item permission stricter, to blacklist or ghost your owner or keyholders, or to change your outfit while you wear a Divine Lockpadlock. It stays on for at least 7 days and as long as you wear a padlock. Your BC owner can turn it on and off, and keep you from turning it off.",
         "confirm_strict_permanent": "Make strict mode permanent? Nobody will ever be able to turn it off again: not you, not your owner, not a keyholder. This cannot be undone, the safeword will never free you again, and you will not be able to break your ownership yourself. The mod must then always be loaded (install it with Tampermonkey): when you play without it, whoever put a padlock on you is warned."
     },
     "common": {
-        "padlock": "Ultimate Padlock",
+        "padlock": "Divine Lockpadlock",
         "minimum_roles": {
             "public": "Public",
             "friend": "Friend",
@@ -39,10 +39,10 @@
             "escape_tip": "Stuck? The witch of the Magic School can remove your padlocks, unless you play on a high difficulty or use strict mode.",
             "locked_while_worn": "Cannot be turned off while you wear a padlock.",
             "strict_tooltip": "Cannot be turned off while you wear a padlock.",
-            "strict_description": "Cheat protections stay on, cheat commands of other mods are blocked, only passwords of 8 characters or more are accepted, the Magic School witch cannot help and the safeword frees nothing. Your item permission cannot be made stricter, your owner and keyholders cannot be blacklisted or ghosted, and you cannot change your outfit while you wear an Ultimate Padlock. Once on, it stays on for at least 7 days and while you wear a padlock. Your BC owner can turn it on and off, and keep you from turning it off.",
+            "strict_description": "Cheat protections stay on, cheat commands of other mods are blocked, only passwords of 8 characters or more are accepted, the Magic School witch cannot help and the safeword frees nothing. Your item permission cannot be made stricter, your owner and keyholders cannot be blacklisted or ghosted, and you cannot change your outfit while you wear a Divine Lockpadlock. Once on, it stays on for at least 7 days and while you wear a padlock. Your BC owner can turn it on and off, and keep you from turning it off.",
             "name": "Padlocks",
             "access_title": "Who can lock me",
-            "enabled_description": "Allow Ultimate Padlocks to be put on you.",
+            "enabled_description": "Allow Divine Lockpadlocks to be put on you.",
             "strict_title": "Strict mode",
             "strict_enable": "Enable strict mode",
             "strict_disable": "Disable strict mode",
@@ -101,7 +101,7 @@
             "combination_placeholder": "Combination",
             "unlock_time": "Unlock time",
             "base_lock": "Base lock",
-            "base_lock_description": "The BC lock under the Ultimate Padlock; only the player who put the padlock can change it. Owner and Lovers locks stop other players from tampering in BC itself, but turn off member numbers and raise the minimum role to match.",
+            "base_lock_description": "The BC lock under the Divine Lockpadlock; only the player who put the padlock can change it. Owner and Lovers locks stop other players from tampering in BC itself, but turn off member numbers and raise the minimum role to match.",
             "minimum_role": "Role with the key",
             "member_numbers": "Member numbers",
             "minimum_role_description": "Everyone with this role or a higher one has the key. It cannot be lower than the base lock allows.",
@@ -161,7 +161,7 @@
             "combination_keep_placeholder": "New combination (empty keeps the current one)",
             "timer_description": "The padlock opens by itself at this time.",
             "clear": "Clear",
-            "note_description": "Shown to other Ultimate Padlock users who inspect this padlock.",
+            "note_description": "Shown to other Divine Lockpadlock users who inspect this padlock.",
             "protection_description": "The padlock always puts itself back when removed. These options also stop other mods from removing it.",
             "prevent_cheat_commands_description": "Blocks chat commands of other mods that would remove or unlock the item.",
             "log_description": "What happened to the wearer's padlocks, most recent first.",
@@ -182,7 +182,7 @@
             "zone_available": "Different",
             "zone_synced": "Same",
             "zone_limited": "Not allowed",
-            "sync_nothing": "No Ultimate Padlock to sync.",
+            "sync_nothing": "No Divine Lockpadlock to sync.",
             "read_only": "You do not hold the key to this padlock: read only.",
             "unlock_with_pin_description": "Type the 6 digits: the PIN is checked as soon as the last one is entered. The right PIN lets you edit or remove the padlock.",
             "opaque_blind": "You are blind: you cannot see this padlock's settings.",
@@ -222,7 +222,7 @@
             "log_page": "Page $current of $total"
         },
         "main": {
-            "show_room_indicator": "Show the Ultimate Padlock icon above players in chat rooms",
+            "show_room_indicator": "Show the Divine Lockpadlock icon above players in chat rooms",
             "subtitle": "Settings",
             "overview": "Overview",
             "tagline": "Padlocks that cannot be cheated: key holders, combinations, timers, a tamper log and alerts for the key holders.",
@@ -247,18 +247,18 @@
         "relock_not_here": "The wearer is not in this room.",
         "relock_already_locked": "This item is already locked.",
         "relock_not_allowed": "You are not allowed to lock this item.",
-        "unexplained": "$name's Ultimate Padlock on $items disappeared, and their log records no unlock. Possible tampering.",
-        "no_log": "$name's Ultimate Padlock on $items disappeared, and their mod did not share its log.",
-        "disabled": "$name's Ultimate Padlocks are switched off while padlocks were worn. Possible tampering.",
-        "mod_missing": "$name wore your Ultimate Padlocks, but their mod does not answer (removed or disabled?).",
-        "mod_stopped": "$name's Ultimate Padlock mod stopped answering.",
+        "unexplained": "$name's Divine Lockpadlock on $items disappeared, and their log records no unlock. Possible tampering.",
+        "no_log": "$name's Divine Lockpadlock on $items disappeared, and their mod did not share its log.",
+        "disabled": "$name's Divine Lockpadlocks are switched off while padlocks were worn. Possible tampering.",
+        "mod_missing": "$name wore your Divine Lockpadlocks, but their mod does not answer (removed or disabled?).",
+        "mod_stopped": "$name's Divine Lockpadlock mod stopped answering.",
         "relock_sent": "Lock request sent; the wearer's game still checks your permissions.",
         "relock_slot_taken": "Another item is worn there now: take it off first.",
         "relock_settings": "Padlock settings restored. Set the combination again if it had one: it never leaves the wearer.",
-        "strict_mod_missing": "$name is in permanent strict mode and wears your padlocks, but their Ultimate Padlock mod is not running (removed or disabled?)."
+        "strict_mod_missing": "$name is in permanent strict mode and wears your padlocks, but their Divine Lockpadlock mod is not running (removed or disabled?)."
     },
     "strict_control": {
-        "no_answer": "No answer: the player may be offline or not using Ultimate Padlock.",
+        "no_answer": "No answer: the player may be offline or not using Divine Lockpadlock.",
         "refused": "Refused: you are not allowed to do this right now.",
         "done_on": "Strict mode turned on",
         "done_off": "Strict mode turned off",
@@ -279,7 +279,7 @@
         "permission_kept": "Strict mode: your item permission cannot be made stricter.",
         "list_refused": "Strict mode: your owner and your keyholders cannot be put on your black or ghost list ($members).",
         "ownership_locked": "Permanent strict mode: you cannot break your ownership.",
-        "wardrobe_locked": "Strict mode: you cannot change your outfit while you wear an Ultimate Padlock."
+        "wardrobe_locked": "Strict mode: you cannot change your outfit while you wear a Divine Lockpadlock."
     },
     "remote": {
         "updating": "Sending your changes…",

@@ -1,6 +1,6 @@
-# Ultimate Padlock
+# Divine Lockpadlock
 
-A [Bondage Club](https://www.bondage-europe.com/) mod (R134) that adds the **Ultimate Padlock**: a lock only its keyholders can open, which puts itself back when someone removes it without a key.
+A [Bondage Club](https://www.bondage-europe.com/) mod (R134) that adds the **Divine Lockpadlock**: a lock only its keyholders can open, which puts itself back when someone removes it without a key.
 
 ## Installation
 
@@ -8,7 +8,7 @@ A [Bondage Club](https://www.bondage-europe.com/) mod (R134) that adds the **Ult
 
 1. Install the [Tampermonkey](https://www.tampermonkey.net/) extension for your browser.
 2. Open **[ultimate-padlock.user.js](https://github.com/Stro0dle/ultimate-padlock/raw/main/ultimate-padlock.user.js)** and click **Install**.
-3. Open or reload Bondage Club. A toast confirms that Ultimate Padlock is loaded.
+3. Open or reload Bondage Club. A toast confirms that Divine Lockpadlock is loaded.
 
 ### Bookmark (no extension)
 
@@ -22,7 +22,7 @@ Do not use both at the same time.
 
 ## Features
 
-- **Ultimate Padlock**: choose it in the lock list of an item. Only keyholders can open it. If it is removed without a key, it comes back on its own. Per padlock you can set:
+- **Divine Lockpadlock**: choose it in the lock list of an item. Only keyholders can open it. If it is removed without a key, it comes back on its own. Per padlock you can set:
   - a combination (long password recommended, or a 6-digit PIN),
   - a timer that opens it at a given date (keyholders can add or remove time in one click and hide the date from the wearer),
   - a penalty: each cheat attempt by the wearer, and each wrong combination entered by anyone (the wearer included), adds time to the timer (presets or a custom duration up to 30 days),
@@ -33,7 +33,7 @@ Do not use both at the same time.
 - **Log**: the padlock's "Log" tab shows who put it, changed it or opened it (and how), restores and blocked cheat attempts.
 - **Keyholder alerts**: whoever put a padlock on is warned in their chat, with a "re-lock" button, when it vanishes without a recorded unlock (the wearer's mod tells them how it came off, even once their key is gone).
 - **Padlocks put on yourself**: you have 5 minutes to set them up (timer, keyholders, combination...); after that you cannot open or change them yourself, not even with their combination. When the wearer's mod is missing, stops answering or is switched off, only the player who put the padlock on is warned.
-- **Strict mode** (in the settings): cheat protections always on, cheat commands of other mods blocked (room-exit commands such as `/leave` only while you could not leave normally), passwords of 8+ characters only, no Magic School rescue, the mod cannot be switched off, the safeword frees nothing (BC's safeword still runs, then everything worn is put back right away), the item permission cannot be made stricter, the owner and keyholders cannot be blacklisted or ghosted, and the wearer cannot change their own outfit while wearing an Ultimate Padlock.
+- **Strict mode** (in the settings): cheat protections always on, cheat commands of other mods blocked (room-exit commands such as `/leave` only while you could not leave normally), passwords of 8+ characters only, no Magic School rescue, the mod cannot be switched off, the safeword frees nothing (BC's safeword still runs, then everything worn is put back right away), the item permission cannot be made stricter, the owner and keyholders cannot be blacklisted or ghosted, and the wearer cannot change their own outfit while wearing a Divine Lockpadlock.
   - Once turned on, it stays on for at least 7 days and while a padlock is worn.
   - The wearer can make it **permanent** at any time, even tied up or padlocked (only turning strict mode off is restricted): nobody can turn it off any more, and the wearer can no longer break their ownership (the owner can still release them). The account is then marked, and whoever put a padlock on the wearer is warned when the wearer is in a room without the mod (a web page cannot stop its own loader from being removed, so install it with Tampermonkey).
   - The wearer's BC owner can turn it on and off at any time (unless permanent), and lock it so the wearer cannot turn it off, whatever the wearer chose: padlock Overview or Protection page, or `/strict <member number> on|off|lock|unlock`.
@@ -42,7 +42,7 @@ Do not use both at the same time.
 - **Remote wardrobe**: `/connect <member number>` lets allowed players dress you from another room.
 - **Magic School rescue**: the laboratory teacher removes your padlocks for a fee (low difficulty only, not in strict mode).
 
-Settings: **Preferences → Extensions → Ultimate Padlock**. By default nobody can put a padlock on you until you enable it there.
+Settings: **Preferences → Extensions → Divine Lockpadlock**. By default nobody can put a padlock on you until you enable it there.
 
 ### Anti-cheat
 
@@ -81,7 +81,7 @@ The bundle is built and published to GitHub Pages (`https://stro0dle.github.io/u
 src/
   config.ts            Mod identity (name, key, asset/screen names), timings, limits
   index.ts             Bootstrap (own SDK, see below) and feature loading
-  sdk/                 Ultimate Padlock SDK: the mod framework (see "SDK")
+  sdk/                 Divine Lockpadlock SDK: the mod framework (see "SDK")
   core/                Pure logic, no BC globals -> unit tested in tests/core
     roles.ts           Permission rules (put / key holder / remote roles, base locks)
     combination.ts     PBKDF2 hashing, validation, persisted attempt limiter
@@ -97,7 +97,7 @@ src/
     types.ts           Storage schema
   storage/             Save/load (ExtensionSettings) and room sync of the storage
   features/
-    padlock/           The Ultimate Padlock
+    padlock/           The Divine Lockpadlock
       asset.ts           Lock asset registration
       registry.ts        Padlock entries + key / permission checks
       relations.ts       BC characters -> core relationship model
@@ -112,7 +112,7 @@ src/
       eventLog.ts        Wearer's event log
       keyholders.ts      Ledger, alerts, pings, re-lock, log requests
       inspect.ts         Custom inspect screen
-      roomBadge.ts       Badge drawn above Ultimate Padlock users
+      roomBadge.ts       Badge drawn above Divine Lockpadlock users
     remoteControl/     /connect
     rescue.ts          Magic School teacher dialog
   ui/                  Settings menu, screens (settings window, padlock editor), sync selection, components

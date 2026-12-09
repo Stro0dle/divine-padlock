@@ -1,5 +1,5 @@
 /**
- * The Magic School laboratory teacher can remove every Ultimate Padlock for a fee,
+ * The Magic School laboratory teacher can remove every Divine Lockpadlock for a fee,
  * unless the player plays on a high difficulty.
  *
  * Since R134, BC prefixes NPC dialog functions with the screen name and resolves
@@ -56,7 +56,7 @@ function dialogLines(): DialogLine[] {
         {
             Stage: "0",
             NextStage: RESCUE_STAGE,
-            Option: "Can you help me with my Ultimate Padlocks?",
+            Option: "Can you help me with my Divine Lockpadlocks?",
             Result: `(She giggles.) I see you are in trouble. I can remove them with my magic, at ${RESCUE_PRICE_PER_PADLOCK}$ per padlock. (She winks.)`,
             Function: null,
             Prerequisite: `${fn.canBeRescued}()`,
@@ -67,7 +67,7 @@ function dialogLines(): DialogLine[] {
             Stage: RESCUE_STAGE,
             NextStage: "0",
             Option: `Pay ${RESCUE_PRICE_PER_PADLOCK}$ per padlock`,
-            Result: "(She casts a spell and the Ultimate Padlocks vanish.) There you go! Be more careful next time, okay?",
+            Result: "(She casts a spell and the Divine Lockpadlocks vanish.) There you go! Be more careful next time, okay?",
             Function: `${fn.rescue}()`,
             Prerequisite: `${fn.canPay}()`,
             Group: null,

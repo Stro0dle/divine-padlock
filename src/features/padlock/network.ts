@@ -62,7 +62,7 @@ export function registerPadlockPackets(): void {
         const item = InventoryGet(Player, data.groupName);
         if (item) {
             sendAction(
-                `${nickname(sender)} adjusts the Ultimate Padlock on ${nickname(Player)}'s ${itemDisplayName(item)}`
+                `${nickname(sender)} adjusts the Divine Lockpadlock on ${nickname(Player)}'s ${itemDisplayName(item)}`
             );
         }
     });

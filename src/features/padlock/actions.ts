@@ -276,5 +276,5 @@ export function unlockPlayerPadlock(group: Group, reason: RemovalReason, announc
 /** Standard announcement when someone opens a padlock with its combination. */
 export function combinationUnlockMessage(opener: Character): (itemName: string) => string {
     return (itemName) =>
-        `${nickname(opener)} types the right combination: the Ultimate Padlock on ${nickname(Player)}'s ${itemName} comes off`;
+        `${nickname(opener)} types the right combination: the Divine Lockpadlock on ${nickname(Player)}'s ${itemName} comes off`;
 }

@@ -1,5 +1,5 @@
-/** Registration of the Ultimate Padlock lock asset in the `ItemMisc` group. */
-import padlockImage from "@/assets/ultimate-padlock.png";
+/** Registration of the Divine Lockpadlock lock asset in the `ItemMisc` group. */
+import padlockImage from "@/assets/divine-lockpadlock.png";
 import { PADLOCK_ASSET_NAME } from "@/config";
 import { t } from "@/i18n";
 import { waitFor } from "@/sdk/async";
@@ -36,7 +36,7 @@ export async function registerPadlockAsset(): Promise<boolean> {
     await waitFor(assetSystemReady, { timeoutMs: BOOT_TIMEOUT_MS });
     const group = AssetGroupGet("Female3DCG", "ItemMisc");
     if (!assetSystemReady() || !group) {
-        logger.error("Ultimate Padlock not registered: the ItemMisc asset group never became ready");
+        logger.error("Divine Lockpadlock not registered: the ItemMisc asset group never became ready");
         return false;
     }
     if (!AssetGet("Female3DCG", "ItemMisc", PADLOCK_ASSET_NAME)) {

@@ -140,15 +140,15 @@ function announceRestores(itemNames: string[]): void {
     if (itemNames.length === 0) return;
     const who = nickname(Player);
     sendAction(itemNames.length === 1
-        ? `The Ultimate Padlock snaps back onto ${who}'s ${itemNames[0]}`
-        : `The Ultimate Padlocks snap back onto ${who}'s ${itemNames.join(", ")}`);
+        ? `The Divine Lockpadlock snaps back onto ${who}'s ${itemNames[0]}`
+        : `The Divine Lockpadlocks snap back onto ${who}'s ${itemNames.join(", ")}`);
 }
 
 function recordRestoreTrigger(): void {
     if (!restoreCooldown.recordTrigger()) return;
     const minutes = Math.round(TIMING.cooldownDuration / 60_000);
     sendAction(
-        `Ultimate Padlock pauses for ${minutes} minutes: something keeps fighting it. A keyholder should take the conflicting padlock off; if this repeats, another mod is interfering.`
+        `Divine Lockpadlock pauses for ${minutes} minutes: something keeps fighting it. A keyholder should take the conflicting padlock off; if this repeats, another mod is interfering.`
     );
     setTimeout(() => checkPadlocks(Player, false), restoreCooldown.remaining);
 }
@@ -209,7 +209,7 @@ export function checkPadlocks(source: Character | null, forceRestore = false): v
             const { intact, lockIntact, nameSame } = isSlotIntact(current, settings, baseLock);
             if (intact) continue;
 
-            // Only a keyholder running Ultimate Padlock (or the player) can open it: someone without the
+            // Only a keyholder running Divine Lockpadlock (or the player) can open it: someone without the
             // mod who removes the item, even with the right role, gets it put back.
             const keyholderChange = source !== null && runsUltimatePadlock(source) &&
                 hasKeyToPadlock(group, source, Player) && (!forceRestore || lockIntact);
@@ -286,7 +286,7 @@ function expireTimers(): void {
         const unlockTime = getPadlockSettings(Player, group)?.unlockTime;
         const item = InventoryGet(Player, group);
         if (!item || !unlockTime || new Date(unlockTime).getTime() > now) continue;
-        sendAction(`Time is up: the Ultimate Padlock on ${nickname(Player)}'s ${itemDisplayName(item)} clicks open`);
+        sendAction(`Time is up: the Divine Lockpadlock on ${nickname(Player)}'s ${itemDisplayName(item)} clicks open`);
         removePadlockEntry(group, { kind: "unlocked_timer" });
         tamperedSince.delete(group);
         forgetPendingPadlock(group);

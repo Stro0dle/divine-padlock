@@ -1,5 +1,5 @@
 /**
- * Small badge drawn next to every Ultimate Padlock user in chat rooms (toggleable in settings).
+ * Small badge drawn next to every Divine Lockpadlock user in chat rooms (toggleable in settings).
  * The icon (with its drop shadow) is rendered once into a canvas, so drawing costs one
  * `drawImage` per frame.
  */

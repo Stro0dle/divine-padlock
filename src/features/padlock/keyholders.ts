@@ -110,7 +110,7 @@ function alertOnce(key: string, show: () => void): void {
 }
 
 /**
- * Lock to put back: the Ultimate Padlock when the wearer's mod accepts it from us, otherwise the
+ * Lock to put back: the Divine Lockpadlock when the wearer's mod accepts it from us, otherwise the
  * remembered base lock if BC lets us use it, otherwise an exclusive padlock. `null` if none is allowed.
  */
 function relockLockName(wearer: Character, padlock: LedgerPadlock): string | null {

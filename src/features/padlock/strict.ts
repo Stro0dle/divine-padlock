@@ -170,7 +170,7 @@ function registerWearerRequest(): void {
         const action = data?.action;
         if (!isStrictAction(action) || !applyStrictRequest(action, sender.memberNumber, sender.character)) return { result: "refused" };
         const who = sender.character ? nickname(sender.character) : sender.name;
-        sendAction(`${who} ${ANNOUNCEMENTS[action]} ${nickname(Player)} (Ultimate Padlock)`);
+        sendAction(`${who} ${ANNOUNCEMENTS[action]} ${nickname(Player)} (Divine Lockpadlock)`);
         return { result: "ok" };
     });
 }
@@ -205,7 +205,7 @@ export function registerStrictControl(): void {
     markPermanentStrict();
     CommandCombine({
         Tag: "strict",
-        Description: "<member number> on | off | lock | unlock: Ultimate Padlock strict mode (owner: on/off/lock/unlock, keyholder: lock/unlock)",
+        Description: "<member number> on | off | lock | unlock: Divine Lockpadlock strict mode (owner: on/off/lock/unlock, keyholder: lock/unlock)",
         Action: (_text: string, _message: string, args: string[]) => {
             const target = Number.parseInt(args[0] ?? "", 10);
             const action = (args[1] ?? "").toLowerCase();
