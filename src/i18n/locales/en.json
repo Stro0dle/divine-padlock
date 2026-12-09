@@ -229,7 +229,9 @@
             "links": "Links",
             "changelog": "Changelog",
             "source_code": "Source code",
-            "report_bug": "Report a bug"
+            "report_bug": "Report a bug",
+            "language": "Language",
+            "language_auto": "Same as Bondage Club"
         }
     },
     "changelog": {

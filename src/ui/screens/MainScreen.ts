@@ -16,7 +16,7 @@ import {
     playerCanMakeStrictPermanent,
     playerStrictBlock
 } from "@/features/padlock/strict";
-import { t } from "@/i18n";
+import { isLanguage, LANGUAGES, t } from "@/i18n";
 import { confirmDialog } from "@/sdk/ui/dialogs";
 import { closeModal } from "@/sdk/ui/modal";
 import { closeScreens, el, Screen, TINT } from "@/sdk/ui/screen";
@@ -105,6 +105,24 @@ export class MainScreen extends Screen {
         this.value(status, t("settings.profiles.name"), String(padlock.profiles?.length ?? 0));
 
         const display = this.section({ parent: page, title: t("settings.main.display") });
+        const AUTO = "auto";
+        this.segmented({
+            parent: this.row({ parent: display, label: t("settings.main.language") }),
+            menu: true,
+            label: t("settings.main.language"),
+            items: [
+                { label: t("settings.main.language_auto"), value: AUTO },
+                ...LANGUAGES.map((language) => ({ label: language.name, value: language.code }))
+            ],
+            value: isLanguage(modStorage.misc.language) ? modStorage.misc.language : AUTO,
+            onChange: (value) => {
+                if (value === AUTO) delete modStorage.misc.language;
+                else modStorage.misc.language = value;
+                // Every text of the screen changes: rebuild it in the new language.
+                this.reloadPage();
+                saveStorage();
+            }
+        });
         this.toggle({
             parent: display,
             label: t("settings.main.show_room_indicator"),

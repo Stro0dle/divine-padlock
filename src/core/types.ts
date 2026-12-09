@@ -85,6 +85,8 @@ export interface ModStorage {
     }
     misc: {
         showRoomIndicator?: boolean
+        /** Language chosen in the mod's settings (absent: follow Bondage Club's language). */
+        language?: string
     }
 }
 

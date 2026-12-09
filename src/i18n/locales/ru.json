@@ -167,7 +167,9 @@
             "links": "Ссылки",
             "changelog": "Список изменений",
             "source_code": "Исходный код",
-            "report_bug": "Сообщить об ошибке"
+            "report_bug": "Сообщить об ошибке",
+            "language": "Язык",
+            "language_auto": "Как в Bondage Club"
         }
     },
     "ledger": {

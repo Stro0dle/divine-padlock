@@ -229,7 +229,9 @@
             "links": "链接",
             "changelog": "更新日志",
             "source_code": "源代码",
-            "report_bug": "报告问题"
+            "report_bug": "报告问题",
+            "language": "语言",
+            "language_auto": "跟随 Bondage Club"
         }
     },
     "changelog": {

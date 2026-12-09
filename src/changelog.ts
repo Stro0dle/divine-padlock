@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.14.0",
+        changes: [
+            "Language choice in the mod's settings (Overview → Display): same as Bondage Club, English, 简体中文 or Русский."
+        ]
+    },
+    {
         version: "1.13.0",
         changes: [
             "Commands (/unlock, /leave, /naked...) are only ever blocked while you wear at least one Ultimate Padlock, strict mode included.",
