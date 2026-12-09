@@ -55,6 +55,11 @@ export function buildPublicSnapshot(storage: ModStorage, version: string): ModSt
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isGroupName = (v: unknown): v is Group => typeof v === "string" && /^Item\w{1,40}$/.test(v);
 
+/** Validates a public padlock config (no combination secrets are ever kept). */
+export function sanitizePublicConfig(raw: Record<string, unknown>): PadlockConfig {
+    return sanitizeConfig(raw);
+}
+
 function sanitizeConfig(raw: Record<string, unknown>): PadlockConfig {
     const config: PadlockConfig = {};
     if (isBaseLock(raw.baseLock)) config.baseLock = raw.baseLock;

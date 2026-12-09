@@ -7,8 +7,17 @@
  */
 import { LIMITS } from "../config";
 import { isBaseLock, type BaseLock } from "./roles";
+import { sanitizePublicConfig } from "./snapshot";
+import type { PadlockConfig } from "./types";
 
 type Group = AssetGroupItemName;
+
+/** How the padlocked item looked, so a keyholder can put it back if it vanishes. */
+export interface LedgerItemLook {
+    color?: string | string[]
+    craft?: Record<string, unknown>
+    property?: Record<string, unknown>
+}
 
 export interface LedgerPadlock {
     /** Asset name of the padlocked item. */
@@ -16,6 +25,9 @@ export interface LedgerPadlock {
     baseLock?: BaseLock
     /** Last trusted time the padlock was seen on the wearer. */
     seenAt: number
+    look?: LedgerItemLook
+    /** The padlock's public settings (never the combination, which stays with the wearer). */
+    config?: PadlockConfig
 }
 
 export interface LedgerWearer {
@@ -31,6 +43,8 @@ export interface ObservedPadlock {
     group: Group
     item: string
     baseLock?: BaseLock
+    look?: LedgerItemLook
+    config?: PadlockConfig
 }
 
 export interface LedgerUpdate {
@@ -70,10 +84,37 @@ export function observeWearer(
         delete next[key];
     } else {
         const padlocks: LedgerWearer["padlocks"] = {};
-        for (const p of keyed) padlocks[p.group] = { item: p.item, baseLock: p.baseLock, seenAt: now };
+        for (const p of keyed) {
+            const padlock: LedgerPadlock = { item: p.item, baseLock: p.baseLock, seenAt: now };
+            const look = sanitizeLook(p.look);
+            if (look) padlock.look = look;
+            if (p.config) padlock.config = sanitizePublicConfig(p.config as Record<string, unknown>);
+            padlocks[p.group] = padlock;
+        }
         next[key] = { name: name.slice(0, 60), seenAt: now, padlocks };
     }
     return { state: pruneLedger(next, max), missing };
+}
+
+/** Bounds what one item look may take in the keyholder's storage. */
+const LOOK_MAX_LENGTH = 6000;
+const isPlainObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** Validates an item look; `undefined` when absent, malformed or too big. */
+export function sanitizeLook(raw: unknown): LedgerItemLook | undefined {
+    if (!isPlainObject(raw)) return undefined;
+    const look: LedgerItemLook = {};
+    if (typeof raw.color === "string") look.color = raw.color.slice(0, 40);
+    else if (Array.isArray(raw.color) && raw.color.every((c) => typeof c === "string")) look.color = raw.color.slice(0, 40).map((c) => c.slice(0, 40));
+    if (isPlainObject(raw.craft)) look.craft = raw.craft;
+    if (isPlainObject(raw.property)) look.property = raw.property;
+    if (Object.keys(look).length === 0) return undefined;
+    try {
+        const json = JSON.stringify(look);
+        return json.length <= LOOK_MAX_LENGTH ? (JSON.parse(json) as LedgerItemLook) : undefined;
+    } catch {
+        return undefined;
+    }
 }
 
 /** Removes the given padlocks from the ledger (once their disappearance has been handled). */
@@ -110,7 +151,11 @@ export function sanitizeLedger(raw: unknown, max: number = LIMITS.ledgerWearersM
             if (!isGroupName(group) || typeof entry !== "object" || entry === null) continue;
             const p = entry as Record<string, unknown>;
             if (typeof p.item !== "string" || !isTime(p.seenAt)) continue;
-            padlocks[group] = { item: p.item.slice(0, 60), seenAt: p.seenAt, baseLock: isBaseLock(p.baseLock) ? p.baseLock : undefined };
+            const padlock: LedgerPadlock = { item: p.item.slice(0, 60), seenAt: p.seenAt, baseLock: isBaseLock(p.baseLock) ? p.baseLock : undefined };
+            const look = sanitizeLook(p.look);
+            if (look) padlock.look = look;
+            if (isPlainObject(p.config)) padlock.config = sanitizePublicConfig(p.config);
+            padlocks[group] = padlock;
         }
         if (Object.keys(padlocks).length === 0) continue;
         state[key] = { name: typeof wearer.name === "string" ? wearer.name.slice(0, 60) : "", seenAt: wearer.seenAt, padlocks };

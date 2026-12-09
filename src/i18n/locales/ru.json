@@ -172,7 +172,6 @@
     "ledger": {
         "relock": "Запереть снова: $item",
         "relock_not_here": "Носителя нет в этой комнате.",
-        "relock_item_gone": "Этот предмет больше не надет.",
         "relock_already_locked": "Этот предмет уже заперт.",
         "relock_not_allowed": "Вам нельзя запереть этот предмет.",
         "unexplained": "Ultimate Padlock на $items у $name исчез, а в журнале нет записи об открытии. Возможно вмешательство.",

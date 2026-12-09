@@ -209,7 +209,10 @@ export function checkPadlocks(source: Character | null, forceRestore = false): v
             const { intact, lockIntact, nameSame } = isSlotIntact(current, settings, baseLock);
             if (intact) continue;
 
-            const keyholderChange = source !== null && hasKeyToPadlock(group, source, Player) && (!forceRestore || lockIntact);
+            // Only a keyholder running Ultimate Padlock (or the player) can open it: someone without the
+            // mod who removes the item, even with the right role, gets it put back.
+            const keyholderChange = source !== null && runsUltimatePadlock(source) &&
+                hasKeyToPadlock(group, source, Player) && (!forceRestore || lockIntact);
             if (keyholderChange) {
                 if (lockIntact) locks[group]!.item = getSavedItemData(current!);
                 else removePadlockEntry(group, { kind: "unlocked_key", by: source!.MemberNumber });
@@ -253,6 +256,10 @@ export function checkPadlocks(source: Character | null, forceRestore = false): v
     } finally {
         checking = false;
     }
+}
+
+function runsUltimatePadlock(character: Character): boolean {
+    return character.IsPlayer() || !!character.UltimatePadlock;
 }
 
 /** Reacts to a change of the player's appearance caused by `source`. */

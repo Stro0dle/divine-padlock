@@ -216,7 +216,6 @@
     "ledger": {
         "relock": "Re-lock: $item",
         "relock_not_here": "The wearer is not in this room.",
-        "relock_item_gone": "This item is no longer worn.",
         "relock_already_locked": "This item is already locked.",
         "relock_not_allowed": "You are not allowed to lock this item.",
         "unexplained": "$name's Ultimate Padlock on $items disappeared, and their log records no unlock. Possible tampering.",
@@ -224,7 +223,9 @@
         "disabled": "$name's Ultimate Padlocks are switched off while padlocks were worn. Possible tampering.",
         "mod_missing": "$name wore your Ultimate Padlocks, but their mod does not answer (removed or disabled?).",
         "mod_stopped": "$name's Ultimate Padlock mod stopped answering.",
-        "relock_sent": "Lock request sent; the wearer's game still checks your permissions."
+        "relock_sent": "Lock request sent; the wearer's game still checks your permissions.",
+        "relock_slot_taken": "Another item is worn there now: take it off first.",
+        "relock_settings": "Padlock settings restored. Set the combination again if it had one: it never leaves the wearer."
     },
     "strict_control": {
         "no_answer": "No answer: the player may be offline or not using Ultimate Padlock.",

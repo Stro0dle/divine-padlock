@@ -13,7 +13,8 @@
  */
 import { PADLOCK_ASSET_NAME } from "@/config";
 import { findRemovalEvent, sanitizeEventLog, type PadlockEvent } from "@/core/eventLog";
-import { observeWearer, type LedgerPadlock } from "@/core/ledger";
+import { observeWearer, sanitizeLook, type LedgerItemLook, type LedgerPadlock } from "@/core/ledger";
+import { sanitizePublicConfig } from "@/core/snapshot";
 import { BaseLock } from "@/core/roles";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
@@ -25,6 +26,9 @@ import { eventTime } from "./clock";
 import { playerEventLog } from "./eventLog";
 import { canPutPadlockOn, getPadlockSettings, holdsKeyTo, playerLockGroups } from "./registry";
 import { relationshipBetween } from "./relations";
+import { sendPadlockUpdate } from "./network";
+import type { PadlockUpdateDto } from "./dto";
+import { waitFor } from "@/sdk/async";
 
 type Group = AssetGroupItemName;
 
@@ -97,23 +101,86 @@ function relockLockName(wearer: Character, padlock: LedgerPadlock): string | nul
     return candidates.find((name) => !InventoryIsPermissionBlocked(wearer, name as AssetName, "ItemMisc")) ?? null;
 }
 
-/** Puts the padlock back on a vanished slot (Ultimate Padlock if possible, else its base lock). */
-function relock(memberNumber: number, group: Group, padlock: LedgerPadlock): void {
+/** Lock properties never carried over when an item is put back (the lock is applied afresh). */
+const LOCK_PROPERTIES = ["LockedBy", "LockMemberNumber", "LockPickSeed", "CombinationNumber", "Password", "Hint", "LockSet",
+    "RemoveTimer", "RemoveItem", "ShowTimer", "EnableRandomInput", "MemberNumberList", "UltimatePadlock"];
+
+/** How a worn item looks, without its lock (see {@link LedgerItemLook}). */
+function lookOf(item: Item): LedgerItemLook | undefined {
+    const property = { ...(ItemPropertiesCompress(item) as Record<string, unknown>) };
+    for (const key of LOCK_PROPERTIES) delete property[key];
+    if (Array.isArray(property.Effect)) property.Effect = (property.Effect as string[]).filter((effect) => effect !== "Lock");
+    return sanitizeLook({ color: item.Color, craft: item.Craft, property });
+}
+
+/** Puts the vanished item back on `wearer` as it was (same look), unlocked. `null` if BC refuses. */
+function putItemBack(wearer: Character, group: Group, padlock: LedgerPadlock): Item | null {
+    if (InventoryIsPermissionBlocked(wearer, padlock.item as AssetName, group)) return null;
+    const item = ServerBundledItemToAppearanceItem(wearer.AssetFamily, {
+        Name: padlock.item,
+        Group: group,
+        Color: padlock.look?.color,
+        Craft: padlock.look?.craft,
+        Property: padlock.look?.property
+    } as ItemBundle);
+    if (!item || item.Asset.Name !== padlock.item || InventoryBlockedOrLimited(wearer, item)) return null;
+    wearer.Appearance.push(item);
+    CharacterRefresh(wearer, false);
+    return InventoryGet(wearer, group);
+}
+
+/** The padlock's saved settings, as an update the wearer's mod accepts from a keyholder. */
+function settingsUpdate(padlock: LedgerPadlock): PadlockUpdateDto | null {
+    const config = padlock.config ? sanitizePublicConfig(padlock.config as Record<string, unknown>) : null;
+    if (!config) return null;
+    const update: PadlockUpdateDto = {
+        minimumRole: config.minimumRole,
+        memberNumbers: config.memberNumbers ?? [],
+        note: config.note ?? "",
+        preventCheatCommands: !!config.preventCheatCommands,
+        preventCheatButtons: !!config.preventCheatButtons,
+        opaque: !!config.opaque
+    };
+    if (config.baseLock) update.baseLock = config.baseLock;
+    // A timer that already ran out would open the padlock at once.
+    if (config.unlockTime && new Date(config.unlockTime).getTime() > eventTime()) update.unlockTime = config.unlockTime;
+    return update;
+}
+
+/** Once the wearer's mod has registered the new padlock, gives it back its saved settings. */
+async function restoreSettings(wearer: Character, group: Group, padlock: LedgerPadlock): Promise<void> {
+    const update = settingsUpdate(padlock);
+    if (!update) return;
+    if (!(await waitFor(() => !!getPadlockSettings(wearer, group), { timeoutMs: 10_000, intervalMs: 250 }))) return;
+    sendPadlockUpdate(wearer, group, update);
+    toasts.info({ message: t("ledger.relock_settings"), duration: 6000 });
+}
+
+/**
+ * Puts the padlock back: on the item if it is still worn, otherwise the item itself first (same
+ * look), then the padlock and its saved settings. BC's item permissions always apply.
+ */
+export function relock(memberNumber: number, group: Group, padlock: LedgerPadlock): void {
     const wearer = findCharacter(memberNumber);
     if (!wearer) return void toasts.warning({ message: t("ledger.relock_not_here") });
-    const item = InventoryGet(wearer, group);
-    if (!item || item.Asset.Name !== padlock.item) return void toasts.warning({ message: t("ledger.relock_item_gone") });
-    if (item.Property?.LockedBy) return void toasts.info({ message: t("ledger.relock_already_locked") });
     if (!Player.CanInteract() || !ServerChatRoomGetAllowItem(Player, wearer)) {
         return void toasts.error({ message: t("ledger.relock_not_allowed") });
     }
+    let item = InventoryGet(wearer, group);
+    if (item && item.Asset.Name !== padlock.item) return void toasts.warning({ message: t("ledger.relock_slot_taken") });
+    if (item?.Property?.LockedBy) return void toasts.info({ message: t("ledger.relock_already_locked") });
+    if (!item) {
+        item = putItemBack(wearer, group, padlock);
+        if (!item) return void toasts.error({ message: t("ledger.relock_not_allowed") });
+    }
     const lockName = relockLockName(wearer, padlock);
-    if (!lockName || InventoryBlockedOrLimited(wearer, item)) return void toasts.error({ message: t("ledger.relock_not_allowed") });
+    if (!lockName) return void toasts.error({ message: t("ledger.relock_not_allowed") });
     InventoryLock(wearer, item, lockName as AssetLockType, Player);
     if (!InventoryGet(wearer, group)?.Property?.LockedBy) return void toasts.error({ message: t("ledger.relock_not_allowed") });
     ChatRoomCharacterItemUpdate(wearer, group);
     // The wearer's client still validates the lock: report a request, not a success.
     toasts.info({ message: t("ledger.relock_sent") });
+    if (lockName === PADLOCK_ASSET_NAME && !wearer.UltimatePadlock?.padlock.locks?.[group]) void restoreSettings(wearer, group, padlock);
 }
 
 /** Local chat alert with one "re-lock" button per padlock. */
@@ -164,7 +231,17 @@ function observe(wearer: Character): void {
     const present = Object.keys(locks) as Group[];
     const keyed = present
         .filter((group) => holdsKeyTo(group, Player, wearer))
-        .map((group) => ({ group, item: locks[group]!.item.name, baseLock: getPadlockSettings(wearer, group)?.baseLock }));
+        .map((group) => {
+            const settings = getPadlockSettings(wearer, group);
+            const worn = InventoryGet(wearer, group);
+            return {
+                group,
+                item: locks[group]!.item.name,
+                baseLock: settings?.baseLock,
+                look: worn && worn.Asset.Name === locks[group]!.item.name ? lookOf(worn) : undefined,
+                config: settings ?? undefined
+            };
+        });
 
     const known = ledger()[String(memberNumber)];
     if (!known && keyed.length === 0) return;

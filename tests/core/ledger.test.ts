@@ -59,3 +59,26 @@ describe("sanitizeLedger", () => {
         expect(ledger).toEqual({ "42": { name: "Alice", seenAt: 5, padlocks: { ItemArms: { item: "Cuffs", seenAt: 5, baseLock: undefined } } } });
     });
 });
+
+describe("ledger item look and settings", () => {
+    it("keeps the item's look and public settings so the item can be put back", () => {
+        const { state } = observeWearer({}, 42, "Alice", ["ItemArms" as AssetGroupItemName], [{
+            group: "ItemArms" as AssetGroupItemName,
+            item: "StrappedPetsuitArms",
+            look: { color: ["#000", "Default"], craft: { Name: "Remi's Strap" }, property: { TypeRecord: { s: 1 } } },
+            config: { minimumRole: "owner" as never, note: "hi", combination: { type: "password", hash: "h", salt: "s" } as never }
+        }], 5);
+        const padlock = sanitizeLedger(JSON.parse(JSON.stringify(state)))["42"].padlocks.ItemArms!;
+        expect(padlock.look).toEqual({ color: ["#000", "Default"], craft: { Name: "Remi's Strap" }, property: { TypeRecord: { s: 1 } } });
+        expect(padlock.config).toMatchObject({ minimumRole: "owner", note: "hi" });
+        expect(JSON.stringify(padlock.config)).not.toContain("\"h\"");
+    });
+
+    it("drops a look that is too big or malformed", () => {
+        const { state } = observeWearer({}, 42, "Alice", [], [{
+            group: "ItemArms" as AssetGroupItemName, item: "Cuffs", look: { property: { Text: "x".repeat(10_000) } }
+        }], 5);
+        expect(state["42"].padlocks.ItemArms!.look).toBeUndefined();
+        expect(sanitizeLedger({ "42": { name: "A", seenAt: 1, padlocks: { ItemArms: { item: "Cuffs", seenAt: 1, look: "nope" } } } })["42"].padlocks.ItemArms!.look).toBeUndefined();
+    });
+});

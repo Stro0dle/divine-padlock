@@ -14,6 +14,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.5.2",
+        changes: [
+            "Someone without Ultimate Padlock who removes a padlocked item (or its lock) no longer counts as a keyholder: the item is put back as it was, with its padlock and settings. Only keyholders running the mod can open it.",
+            "Keyholder alert: the Re-lock button now puts the vanished item itself back (same colours and crafted item), then the padlock and its settings. The combination has to be set again, since it never leaves the wearer."
+        ]
+    },
+    {
         version: "1.5.1",
         changes: [
             "Fixed the Ultimate Padlock icon repeating down the screen on an item's tile at some window sizes."
