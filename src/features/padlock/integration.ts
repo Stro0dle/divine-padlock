@@ -143,13 +143,31 @@ function registerMenuHooks(): void {
         return next(args);
     });
 
+    // A plain icon name, not a custom icon object: BC compares icons by name when it refreshes a
+    // button, and a custom object never matches, so the icon was appended again on every refresh.
     hook("DialogGetLockIcon", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [item] = args;
         const C = CurrentCharacter;
         if (InventoryItemHasEffect(item, "Lock") && supportsUltimatePadlock(C ?? Player) && isUltimatePadlock(item, C)) {
-            return [{ name: PADLOCK_ASSET_NAME, iconSrc: PADLOCK_IMAGE, tooltipText: "Locked with an Ultimate Padlock" }] as unknown as InventoryIcon[];
+            return [PADLOCK_ASSET_NAME as InventoryIcon];
         }
         return next(args);
+    });
+
+    // BC looks for a padlock icon at the asset's preview path, which our asset does not have.
+    hookOptional("ElementButton._ParseIcons", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const result = next(args) as { iconGrid: HTMLElement; tooltip: [HTMLElement, HTMLElement] } | null;
+        if (result) {
+            for (const img of result.iconGrid.querySelectorAll(`img[data-name="${PADLOCK_ASSET_NAME}"]`)) {
+                if (img instanceof HTMLImageElement && img.src !== PADLOCK_IMAGE) img.src = PADLOCK_IMAGE;
+            }
+            const entry = result.tooltip[1]?.querySelector(`[id$="-icon-li-${PADLOCK_ASSET_NAME}"]`);
+            if (entry instanceof HTMLElement) {
+                entry.style.backgroundImage = `url("${PADLOCK_IMAGE}")`;
+                entry.textContent = "Locked with an Ultimate Padlock";
+            }
+        }
+        return result as never;
     });
 
     hook("DrawPreviewIcons", HookPriority.ADD_BEHAVIOR, (args, next) => {

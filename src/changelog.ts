@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.5.1",
+        changes: [
+            "Fixed the Ultimate Padlock icon repeating down the screen on an item's tile at some window sizes."
+        ]
+    },
+    {
         version: "1.5.0",
         changes: [
             "Strict mode now stays on for at least 7 days once you turn it on (and still while you wear a padlock).",
