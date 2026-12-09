@@ -78,7 +78,7 @@ export function renderMemberNumbersEditor(container: HTMLElement, options: Membe
             const sanitized = input.value.replace(/[^\d\s,;]/g, "");
             if (sanitized !== input.value) input.value = sanitized;
         });
-        const addButton = el("button", "up-button up-button--primary", t2("add"));
+        const addButton = el("button", "up-button up-button--secondary", t2("add"));
         addButton.type = "button";
         addButton.disabled = disabled;
         addButton.addEventListener("click", (event) => {

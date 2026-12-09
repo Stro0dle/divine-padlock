@@ -45,11 +45,12 @@ import { t } from "@/i18n";
 import { findCharacter, itemDisplayName, nickname } from "@/sdk/characters";
 import { possessive, sendAction } from "@/sdk/messaging";
 import { confirmDialog, promptDialog } from "@/sdk/ui/dialogs";
+import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@/sdk/ui/layout";
 import { checkIcon, el, Screen, TINT, type NavItem } from "@/sdk/ui/screen";
 import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, saveStorage, storageOf } from "@/storage";
 import { renderMemberNumbersEditor, type MemberNumbersEditor } from "../components/memberNumbersEditor";
-import { baseLockLabel, roleLabel } from "../labels";
+import { baseLockLabel, formatDateTime, roleLabel } from "../labels";
 import { SyncSelection, zoneClassNames, type SyncZone, type ZoneStatus } from "../syncSelection";
 
 type Group = AssetGroupItemName;
@@ -65,9 +66,27 @@ type EditableSettings = PadlockConfig & { owner: number };
 const tx = (key: string, params?: Record<string, string | number>) => t(`settings.padlock_editor.${key}`, params);
 const combinationTypeLabel = (type: CombinationType) => (type === "password" ? tx("password_placeholder") : tx("pin_placeholder"));
 
-/** Where the sync page draws the character, in canvas coordinates (inside the page's right column). */
-const STAGE = { x: 1430, y: 140, width: 510, height: 830 };
-const PREVIEW = { x: STAGE.x + (STAGE.width - 400) / 2, y: 150, zoom: 0.8 };
+interface CanvasRect { x: number; y: number; width: number; height: number }
+
+/** Where the sync page draws the character when the page's layout cannot be measured. */
+const DEFAULT_STAGE: CanvasRect = { x: 1430, y: 140, width: 510, height: 830 };
+
+/** Canvas area (in canvas units) covered by `element`, or null without a canvas. */
+function canvasRectOf(element: HTMLElement): CanvasRect | null {
+    const canvas = typeof MainCanvas !== "undefined" ? MainCanvas?.canvas?.getBoundingClientRect() : undefined;
+    if (!canvas || canvas.width === 0 || canvas.height === 0) return null;
+    const box = element.getBoundingClientRect();
+    if (box.width === 0 || box.height === 0) return null;
+    const sx = CANVAS_WIDTH / canvas.width;
+    const sy = CANVAS_HEIGHT / canvas.height;
+    return { x: (box.left - canvas.left) * sx, y: (box.top - canvas.top) * sy, width: box.width * sx, height: box.height * sy };
+}
+
+/** Position and zoom that fit a character (500 x 1000 units at zoom 1) inside `stage`. */
+function previewIn(stage: CanvasRect): { x: number; y: number; zoom: number } {
+    const zoom = Math.min(0.8, (stage.height - 20) / 1000, (stage.width - 10) / 500);
+    return { x: stage.x + (stage.width - 500 * zoom) / 2, y: stage.y + 10, zoom };
+}
 /** Value of the source select meaning "this padlock's own settings". */
 const CURRENT_SOURCE = "";
 
@@ -97,6 +116,8 @@ export class PadlockEditorScreen extends Screen {
 
     private readonly selection = new SyncSelection<Group>();
     private syncSource: string = CURRENT_SOURCE;
+    /** Where the sync page draws the character (measured from the page's right column). */
+    private preview = previewIn(DEFAULT_STAGE);
 
     constructor(args: PadlockEditorArgs) {
         super();
@@ -280,12 +301,13 @@ export class PadlockEditorScreen extends Screen {
     }
 
     private loadOverviewPage(page: HTMLElement): void {
+        this.pageHead(page, tx("tabs.general"));
         const status = this.section({ parent: page, title: tx("status") });
         const owner = findCharacter(this.settings.owner);
         this.kv(status, tx("owner"), owner ? `${nickname(owner)} (${this.settings.owner})` : `#${this.settings.owner}`);
         this.kv(status, tx("base_lock"), baseLockLabel(this.settings.baseLock ?? BaseLock.EXCLUSIVE));
         this.kv(status, tx("minimum_role"), roleLabel(this.settings.minimumRole ?? KeyHolderRole.PUBLIC));
-        this.kv(status, tx("unlock_time"), this.settings.unlockTime ? new Date(this.settings.unlockTime).toLocaleString() : tx("no_timer"));
+        this.kv(status, tx("unlock_time"), this.settings.unlockTime ? formatDateTime(this.settings.unlockTime) : tx("no_timer"));
         this.kv(status, tx("combination"), this.settings.combination?.type ? combinationTypeLabel(this.settings.combination.type) : tx("no_combination"));
         if (this.strictTarget) this.kv(status, t("settings.padlock.strict_title"), t("common.on"));
 
@@ -358,6 +380,7 @@ export class PadlockEditorScreen extends Screen {
     /* --------------------------------- locking -------------------------------- */
 
     private loadLockingPage(page: HTMLElement): void {
+        this.pageHead(page, tx("tabs.locking"));
         const disabled = () => !this.canEdit();
 
         const combinationSection = this.section({
@@ -471,6 +494,7 @@ export class PadlockEditorScreen extends Screen {
     /* ------------------------------- key holders ------------------------------ */
 
     private loadKeyHoldersPage(page: HTMLElement): void {
+        this.pageHead(page, tx("tabs.key_holders"));
         const roleSection = this.section({ parent: page, description: tx("minimum_role_description") });
         this.segmented({
             parent: this.row({ parent: roleSection, label: tx("minimum_role") }),
@@ -505,7 +529,8 @@ export class PadlockEditorScreen extends Screen {
     /* ---------------------------------- note ---------------------------------- */
 
     private loadNotePage(page: HTMLElement): void {
-        const section = this.section({ parent: page, title: tx("tabs.note"), description: tx("note_description") });
+        this.pageHead(page, tx("tabs.note"));
+        const section = this.section({ parent: page, description: tx("note_description") });
         const counter = el("span", "up-chip");
         const updateCounter = () => {
             counter.textContent = `${(this.settings.note ?? "").length} / ${LIMITS.noteMaxLength}`;
@@ -531,9 +556,8 @@ export class PadlockEditorScreen extends Screen {
     /* ------------------------------- protection ------------------------------- */
 
     private loadProtectionPage(page: HTMLElement): void {
-        const section = this.section({
-            parent: page, title: tx("tabs.advanced"), description: tx("protection_description")
-        });
+        this.pageHead(page, tx("tabs.advanced"));
+        const section = this.section({ parent: page, description: tx("protection_description") });
         if (this.strictTarget) this.text({ parent: section, text: tx("strict_mode_active"), tone: "small" });
         this.toggle({
             parent: section,
@@ -560,7 +584,8 @@ export class PadlockEditorScreen extends Screen {
     /* ----------------------------------- log ----------------------------------- */
 
     private loadLogPage(page: HTMLElement): void {
-        const section = this.section({ parent: page, title: tx("tabs.log"), description: tx("log_description") });
+        this.pageHead(page, tx("tabs.log"), tx("log_description"));
+        const section = this.section({ parent: page });
         const list = this.container({ parent: section, className: "up-event-log" });
         const render = (events: readonly PadlockEvent[] | null) => {
             list.replaceChildren();
@@ -593,7 +618,7 @@ export class PadlockEditorScreen extends Screen {
             parts.push(who ? `${nickname(who)} (${event.by})` : `#${event.by}`);
         }
         if (event.detail) parts.push(event.detail);
-        row.append(el("span", "up-event-log__time", new Date(event.t).toLocaleString()), el("span", "", parts.join(" · ")));
+        row.append(el("span", "up-event-log__time", formatDateTime(event.t)), el("span", "", parts.join(" · ")));
         if (event.kind === "bypass_blocked" || event.kind === "clock_changed" || event.kind === "combination_lockout") {
             row.classList.add("up-event-log__row--warning");
         }
@@ -668,13 +693,15 @@ export class PadlockEditorScreen extends Screen {
         const preview = previewCharacter!;
         page.classList.add("up-main--fill");
         this.onDispose(() => page.classList.remove("up-main--fill"));
+        this.pageHead(page, tx("tabs.syncing"), tx("sync_source_description"));
         const layout = this.container({ parent: page, className: "up-sync" });
         const left = this.container({ parent: layout, className: "up-sync__side" });
-        this.container({ parent: layout }); // the character is drawn on the canvas behind this column
+        const stageColumn = this.container({ parent: layout }); // the character is drawn on the canvas behind this column
 
-        const source = this.section({ parent: left, title: tx("sync_source"), description: tx("sync_source_description") });
+        const source = this.section({ parent: left });
         this.select({
-            parent: source,
+            parent: this.row({ parent: source, label: tx("sync_source") }),
+            className: "up-popup",
             options: [
                 { value: CURRENT_SOURCE, label: tx("current_config_description") },
                 ...(modStorage.padlock.profiles ?? []).map((profile) => ({ value: profile.name, label: profile.name }))
@@ -709,12 +736,15 @@ export class PadlockEditorScreen extends Screen {
         }
         const syncButton = this.button({
             parent: left, variant: "primary", className: "up-button--wide",
-            text: tx("sync_count", { count: 0 }),
+            text: this.syncButtonLabel(),
             disabled: () => this.selection.size === 0,
             onClick: () => void this.syncSelectedZones()
         });
 
-        this.container({ x: STAGE.x, y: STAGE.y, width: STAGE.width, height: STAGE.height, className: "up-stage" });
+        const stage = canvasRectOf(stageColumn) ?? DEFAULT_STAGE;
+        this.preview = previewIn(stage);
+        this.container({ ...stage, className: "up-stage" });
+        const at = this.preview;
 
         // One row in the list and one button per rectangle on the character, for each padlock.
         const groups = this.padlockGroups();
@@ -750,7 +780,7 @@ export class PadlockEditorScreen extends Screen {
             statusChip.set(group.Name, status);
 
             const rects = group.Zone.map((zone) =>
-                DialogGetCharacterZone(preview, zone, PREVIEW.x, PREVIEW.y, PREVIEW.zoom, preview.HeightRatio));
+                DialogGetCharacterZone(preview, zone, at.x, at.y, at.zoom, preview.HeightRatio));
             overlays.set(group.Name, rects.map(([x, y, width, height]) => {
                 const overlay = this.button({ x, y, width, height, fontSize: 2.2, tooltip: { text: group.Description, side: "left" } });
                 overlay.className = "up-el up-zone";
@@ -777,7 +807,8 @@ export class PadlockEditorScreen extends Screen {
                 row.setAttribute("aria-pressed", String(selected));
                 const [label, tone] = statusLabel[zone.status];
                 const status = statusChip.get(zone.group)!;
-                status.textContent = label;
+                // Copying this padlock's own settings onto itself changes nothing worth a status.
+                status.textContent = current && this.syncSource === CURRENT_SOURCE && zone.status !== "limited" ? "" : label;
                 status.className = `up-chip up-chip--${tone}`;
                 for (const overlay of overlays.get(zone.group) ?? []) {
                     const hovered = overlay.classList.contains("up-zone--hover");
@@ -785,7 +816,7 @@ export class PadlockEditorScreen extends Screen {
                 }
             }
             const label = syncButton.querySelector(".up-button__label");
-            if (label) label.textContent = tx("sync_count", { count: this.selection.size });
+            if (label) label.textContent = this.syncButtonLabel();
         };
         const refresh = () => {
             const config = this.syncConfig();
@@ -804,21 +835,17 @@ export class PadlockEditorScreen extends Screen {
         refresh();
     }
 
+    private syncButtonLabel(): string {
+        const count = this.selection.size;
+        if (count === 0) return tx("sync_none");
+        return count === 1 ? tx("sync_count_one") : tx("sync_count", { count });
+    }
+
     private runSyncPage(): void {
         const preview = previewCharacter;
         if (!preview) return;
-        const ctx = MainCanvas;
-        if (ctx) {
-            ctx.save();
-            const cx = STAGE.x + STAGE.width / 2;
-            const glow = ctx.createRadialGradient(cx, 420, 20, cx, 420, 460);
-            glow.addColorStop(0, "rgba(235, 187, 106, 0.16)");
-            glow.addColorStop(1, "rgba(235, 187, 106, 0)");
-            ctx.fillStyle = glow;
-            ctx.fillRect(STAGE.x, STAGE.y, STAGE.width, STAGE.height);
-            ctx.restore();
-        }
-        DrawCharacter(preview, PREVIEW.x, PREVIEW.y, PREVIEW.zoom, true);
+        const { x, y, zoom } = this.preview;
+        DrawCharacter(preview, x, y, zoom, true);
     }
 
     /* -------------------------------- lifecycle -------------------------------- */

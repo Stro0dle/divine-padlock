@@ -59,6 +59,8 @@ const CSS = `
 /* ------------------------------- shell ------------------------------- */
 .up-shell { display: flex; flex-direction: column; padding: 1em 1.3em 1.1em; line-height: 1.38; }
 .up-shell__header { display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: 0 0.3em; }
+/* The window's content keeps a readable width, centred on the canvas. */
+.up-shell__header, .up-shell__body { width: 100%; max-width: 60em; margin-inline: auto; }
 .up-brand { display: flex; align-items: center; gap: 0.85em; min-width: 0; }
 .up-brand__texts { min-width: 0; }
 .up-brand__title {
@@ -67,7 +69,7 @@ const CSS = `
 }
 .up-brand__subtitle { margin: 0.05em 0 0; font-size: 0.8em; color: var(--up-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .up-shell__body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1em; margin-top: 0.9em; }
-.up-shell__body--nav { display: grid; grid-template-columns: 13.5em minmax(0, 1fr); gap: 1.4em; }
+.up-shell__body--nav { display: grid; grid-template-columns: 11.5em minmax(0, 1fr); gap: 2em; }
 
 .up-iconbtn {
     width: 1.9em; height: 1.9em; border-radius: 50%; border: none; background: var(--up-fill);
@@ -78,16 +80,14 @@ const CSS = `
 .up-iconbtn svg { width: 0.85em; height: 0.85em; }
 
 /* -------------------------------- nav -------------------------------- */
-.up-nav {
-    display: flex; flex-direction: column; gap: 0.1em; padding: 0.5em; min-height: 0; overflow-y: auto;
-    background: rgba(255, 255, 255, 0.035); border-radius: 0.8em;
-}
+/* A plain list as tall as its items: no panel stretched down the whole window. */
+.up-nav { display: flex; flex-direction: column; gap: 0.1em; align-self: start; max-height: 100%; min-height: 0; overflow-y: auto; }
 .up-nav__item {
     display: flex; align-items: center; gap: 0.6em; width: 100%; padding: 0.32em 0.5em; border: none; border-radius: 0.45em;
     background: none; color: var(--up-text); font: inherit; font-size: 0.9em; text-align: left; cursor: pointer;
 }
 .up-nav__item:hover { background: rgba(255, 255, 255, 0.05); }
-.up-nav__item[aria-current="page"] { background: var(--up-accent-fill); color: #fff; }
+.up-nav__item[aria-current="page"] { background: rgba(255, 255, 255, 0.1); font-weight: 600; }
 .up-nav__tile {
     --up-tile: var(--up-accent);
     width: 1.55em; height: 1.55em; border-radius: 0.36em; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
@@ -100,9 +100,9 @@ const CSS = `
 .up-column { display: flex; flex-direction: column; gap: 0.8em; min-height: 0; min-width: 0; }
 .up-main { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 1.4em; padding: 0 0.4em 1em 0; }
 /* Forms are one centred column, like the macOS settings. */
-.up-main:not(.up-main--fill) > * { width: 100%; max-width: 44em; margin-inline: auto; flex-shrink: 0; }
+.up-main:not(.up-main--fill) > * { flex-shrink: 0; }
 .up-footer {
-    display: flex; align-items: center; justify-content: flex-end; gap: 0.7em; width: 100%; max-width: 44em; align-self: center;
+    display: flex; align-items: center; justify-content: flex-end; gap: 0.7em; margin-right: 0.4em;
     padding: 0.7em 0 0; border-top: 1px solid var(--up-hairline);
 }
 .up-footer__note { margin-right: auto; font-size: 0.8em; color: var(--up-muted); }
@@ -127,10 +127,10 @@ const CSS = `
     background: var(--up-card); border: 1px solid var(--up-hairline); border-radius: 0.65em;
 }
 .up-section__body > :not(.up-switch):not(.up-form-row):not(.up-link-row) { margin: 0.65em 0; }
-.up-section__body > .up-button:not(.up-button--wide) { align-self: flex-start; }
+.up-section__body > :is(.up-button:not(.up-button--wide), .up-seg) { align-self: flex-start; }
 .up-section__body > :is(.up-switch, .up-form-row, .up-link-row) + :is(.up-switch, .up-form-row, .up-link-row) { border-top: 1px solid var(--up-line); }
 .up-section__description { margin: 0; padding: 0 0.6em; font-size: 0.78em; line-height: 1.4; color: var(--up-muted); white-space: pre-line; }
-.up-footnote { padding: 0 0.6em; }
+.up-footnote { padding: 0 0.47em; }
 .up-placeholder { padding: 1.2em 0; }
 
 .up-form-row { display: flex; align-items: center; justify-content: space-between; gap: 1em; min-height: 2.7em; padding: 0.45em 0; }
@@ -140,6 +140,7 @@ const CSS = `
 .up-form-row__control { display: flex; align-items: center; gap: 0.4em; flex-shrink: 0; }
 .up-form-row__value { color: var(--up-muted); font-size: 0.92em; text-align: right; }
 .up-form-row--off .up-form-row__label { color: var(--up-dim); }
+.up-form-row:has(select:disabled) .up-form-row__label { color: var(--up-dim); }
 .up-mark { display: flex; width: 1em; justify-content: center; }
 .up-mark svg { width: 0.9em; height: 0.9em; }
 .up-mark--on { color: var(--up-ok); }
@@ -303,7 +304,7 @@ select.up-popup:hover:not(:disabled) { background-color: rgba(118, 118, 128, 0.4
 /* -------------------------------- sync ------------------------------- */
 /* The sync page fills the page height: the padlock list scrolls inside its card, the Apply button stays visible. */
 .up-main--fill { overflow: hidden; }
-.up-sync { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 25.5em; gap: 1.2em; }
+.up-sync { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 21em; gap: 1.2em; }
 .up-sync__side { display: flex; flex-direction: column; gap: 1em; min-height: 0; }
 .up-sync__zones { flex: 1; min-height: 0; }
 .up-sync__zones > .up-section__body { flex: 1; min-height: 0; }
@@ -348,6 +349,7 @@ select.up-popup:hover:not(:disabled) { background-color: rgba(118, 118, 128, 0.4
 }
 .up-zone--current { outline: 2px dotted #fff; outline-offset: 3px; }
 .up-legend { display: flex; flex-wrap: wrap; gap: 0.5em 1em; }
+.up-sync__zones .up-legend { margin-top: 0 !important; padding-top: 0.65em; border-top: 1px solid var(--up-line); }
 .up-legend__item { display: flex; align-items: center; gap: 0.45em; font-size: 0.78em; color: var(--up-muted); }
 .up-legend__swatch { width: 1.1em; height: 1.1em; position: static; cursor: default; flex-shrink: 0; }
 

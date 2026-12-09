@@ -16,3 +16,8 @@ const BASE_LOCK_KEYS: Record<BaseLock, string> = {
 export function baseLockLabel(baseLock: BaseLock): string {
     return t(BASE_LOCK_KEYS[baseLock]);
 }
+
+/** Date and time without seconds, in the player's locale. */
+export function formatDateTime(value: string | number | Date): string {
+    return new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}

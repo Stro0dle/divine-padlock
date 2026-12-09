@@ -14,6 +14,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.4.0",
+        changes: [
+            "The settings window is narrower and centred: the side menu is as tall as its items, and the pages sit right next to it.",
+            "Every page of the padlock editor now has a title, and the texts are shorter and clearer.",
+            "Remote control options are greyed out while remote control is off.",
+            "Sync: the character is placed inside its frame at any window size, and the padlock being edited no longer shows as 'Different'.",
+            "Dates are shown without seconds."
+        ]
+    },
+    {
         version: "1.3.0",
         changes: [
             "Simpler interface laid out like the macOS settings: one column of grouped rows, explanations under each group, pop-up menus for roles and base locks. The banner, stat cards and per-card icons are gone."

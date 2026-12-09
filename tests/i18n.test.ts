@@ -58,7 +58,7 @@ describe("translations", () => {
 
     it("falls back to English for keys missing in Russian", () => {
         const t = createTranslator({ en: en as Dictionary, ru: ru as Dictionary }, "en", () => "ru");
-        expect(t("settings.padlock_editor.prevent_cheat_buttons")).toBe("Prevent cheat mod buttons & bypasses");
+        expect(t("settings.padlock_editor.prevent_cheat_buttons")).toBe("Block cheat buttons");
         expect(t("common.padlock")).toBe("Ultimate Padlock");
     });
 });

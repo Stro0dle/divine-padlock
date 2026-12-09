@@ -14,7 +14,7 @@ import { confirmDialog } from "@/sdk/ui/dialogs";
 import { closeModal } from "@/sdk/ui/modal";
 import { closeScreens, el, Screen, TINT } from "@/sdk/ui/screen";
 import { modStorage, saveStorage } from "@/storage";
-import { baseLockLabel, roleLabel } from "../labels";
+import { baseLockLabel, formatDateTime, roleLabel } from "../labels";
 import { PadlockEditorScreen } from "./PadlockEditorScreen";
 
 /** Settings that weaken the padlocks are frozen while at least one padlock is worn. */
@@ -104,15 +104,12 @@ export class MainScreen extends Screen {
     private loadPadlock(page: HTMLElement): void {
         this.pageHead(page, t("settings.padlock.name"), t("settings.padlock.description"));
 
-        const access = this.section({
-            parent: page,
-            title: t("settings.padlock.access_title"),
-            description: wearsPadlocks() ? t("settings.padlock.locked_while_worn") : undefined
-        });
+        const access = this.section({ parent: page, title: t("settings.padlock.access_title") });
         this.toggle({
             parent: access,
             label: t("settings.enabled"),
-            description: t("settings.padlock.enabled_description"),
+            // Says why the switch is greyed out, right where it is.
+            description: wearsPadlocks() ? t("settings.padlock.locked_while_worn") : t("settings.padlock.enabled_description"),
             checked: () => !!modStorage.padlock.enabled,
             disabled: () => wearsPadlocks(),
             onChange: (checked) => {
@@ -175,11 +172,13 @@ export class MainScreen extends Screen {
         const parts: string[] = [];
         if (profile.baseLock) parts.push(baseLockLabel(profile.baseLock));
         if (profile.minimumRole) parts.push(roleLabel(profile.minimumRole));
-        if (profile.memberNumbers?.length) parts.push(`${profile.memberNumbers.length} × ${t("settings.padlock_editor.member_numbers")}`);
+        const members = profile.memberNumbers?.length ?? 0;
+        if (members === 1) parts.push(t("settings.profiles.member_count_one"));
+        else if (members > 1) parts.push(t("settings.profiles.member_count", { count: members }));
         if (profile.combination?.value) {
             parts.push(profile.combination.type === "pin" ? t("settings.padlock_editor.pin_placeholder") : t("settings.padlock_editor.password_placeholder"));
         }
-        if (profile.unlockTime) parts.push(new Date(profile.unlockTime).toLocaleString());
+        if (profile.unlockTime) parts.push(formatDateTime(profile.unlockTime));
         return parts.join(" · ");
     }
 
@@ -224,11 +223,14 @@ export class MainScreen extends Screen {
                 modStorage.remoteControl.enabled = checked;
             }
         });
+        // The other options only matter while remote control is on.
+        const off = () => !modStorage.remoteControl.enabled;
         this.toggle({
             parent: access,
             label: t("settings.remote_control.notify_others"),
             description: t("settings.remote_control.notify_others_description"),
             checked: modStorage.remoteControl.notifyOthers ?? true,
+            disabled: off,
             onChange: (checked) => {
                 modStorage.remoteControl.notifyOthers = checked;
             }
@@ -239,6 +241,7 @@ export class MainScreen extends Screen {
             label: t("settings.remote_control.minimum_role_to_connect_remotely"),
             items: REMOTE_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
             value: modStorage.remoteControl.connectMinimumRole ?? RemoteRole.FRIEND,
+            isDisabled: off,
             onChange: (value) => {
                 modStorage.remoteControl.connectMinimumRole = value;
             }
