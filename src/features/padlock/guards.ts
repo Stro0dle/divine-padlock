@@ -20,7 +20,7 @@ export function runInternal<T>(fn: () => T): T {
     return internalAction.run(fn);
 }
 
-/** True when the current call does not originate from Divine Lockpadlock, a safeword or a server sync. */
+/** True when the current call does not originate from Divine Padlock, a safeword or a server sync. */
 export function isExternalContext(): boolean {
     return !internalAction.active && !safewordAction.active && !serverSync.active;
 }

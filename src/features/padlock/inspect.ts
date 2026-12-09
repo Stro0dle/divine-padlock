@@ -1,5 +1,5 @@
 /**
- * The custom "inspect padlock" screen, opened when clicking a Divine Lockpadlock.
+ * The custom "inspect padlock" screen, opened when clicking a Divine Padlock.
  */
 import { INSPECT_SCREEN_NAME, MOD_NAME, TIMING } from "@/config";
 import { PadlockEditorScreen } from "@/ui/screens/PadlockEditorScreen";
@@ -56,7 +56,7 @@ export async function inspectPadlock(): Promise<void> {
     }
 }
 
-/** Whether `item` on `target` should open the Divine Lockpadlock screen instead of BC's lock screen. */
+/** Whether `item` on `target` should open the Divine Padlock screen instead of BC's lock screen. */
 export function opensInspectScreen(item: Item | null | undefined, target: Character | null | undefined): boolean {
     return !!item && !!target && isUltimatePadlock(item, target) && (target.IsPlayer() || !!target.UltimatePadlock);
 }

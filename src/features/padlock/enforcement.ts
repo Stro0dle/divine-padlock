@@ -209,7 +209,7 @@ export function checkPadlocks(source: Character | null, forceRestore = false): v
             const { intact, lockIntact, nameSame } = isSlotIntact(current, settings, baseLock);
             if (intact) continue;
 
-            // Only a keyholder running Divine Lockpadlock (or the player) can open it: someone without the
+            // Only a keyholder running Divine Padlock (or the player) can open it: someone without the
             // mod who removes the item, even with the right role, gets it put back.
             const keyholderChange = source !== null && runsUltimatePadlock(source) &&
                 hasKeyToPadlock(group, source, Player) && (!forceRestore || lockIntact);

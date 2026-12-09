@@ -1,6 +1,6 @@
-# Divine Lockpadlock
+# Divine Padlock
 
-A [Bondage Club](https://www.bondage-europe.com/) mod (R134) that adds the **Divine Lockpadlock**: a lock only its keyholders can open, which puts itself back when someone removes it without a key.
+A [Bondage Club](https://www.bondage-europe.com/) mod (R134) that adds the **Divine Padlock**: a lock only its keyholders can open, which puts itself back when someone removes it without a key.
 
 ## Installation
 
@@ -8,7 +8,7 @@ A [Bondage Club](https://www.bondage-europe.com/) mod (R134) that adds the **Div
 
 1. Install the [Tampermonkey](https://www.tampermonkey.net/) extension for your browser.
 2. Open **[ultimate-padlock.user.js](https://github.com/Stro0dle/ultimate-padlock/raw/main/ultimate-padlock.user.js)** and click **Install**.
-3. Open or reload Bondage Club. A toast confirms that Divine Lockpadlock is loaded.
+3. Open or reload Bondage Club. A toast confirms that Divine Padlock is loaded.
 
 ### Bookmark (no extension)
 
@@ -22,7 +22,7 @@ Do not use both at the same time.
 
 ## Features
 
-- **Divine Lockpadlock**: choose it in the lock list of an item. Only keyholders can open it. If it is removed without a key, it comes back on its own. Per padlock you can set:
+- **Divine Padlock**: choose it in the lock list of an item. Only keyholders can open it. If it is removed without a key, it comes back on its own. Per padlock you can set:
   - a combination (long password recommended, or a 6-digit PIN),
   - a timer that opens it at a given date (keyholders can add or remove time in one click and hide the date from the wearer),
   - a penalty: each cheat attempt by the wearer, each escape attempt (struggling or lock picking without the key), and each wrong combination entered by anyone (the wearer included), adds time to the timer (presets or a custom duration up to 30 days),
@@ -42,7 +42,7 @@ Do not use both at the same time.
 - **Opaque padlocks**: a blind wearer never sees their padlock's settings, and keyholders can hide them from the wearer with an option.
 - **Remote wardrobe**: `/connect <member number>` lets allowed players dress you from another room.
 
-Settings: **Preferences → Extensions → Divine Lockpadlock**. By default nobody can put a padlock on you until you enable it there.
+Settings: **Preferences → Extensions → Divine Padlock**. By default nobody can put a padlock on you until you enable it there.
 
 ### Anti-cheat
 
@@ -81,7 +81,7 @@ The bundle is built and published to GitHub Pages (`https://stro0dle.github.io/u
 src/
   config.ts            Mod identity (name, key, asset/screen names), timings, limits
   index.ts             Bootstrap (own SDK, see below) and feature loading
-  sdk/                 Divine Lockpadlock SDK: the mod framework (see "SDK")
+  sdk/                 Divine Padlock SDK: the mod framework (see "SDK")
   core/                Pure logic, no BC globals -> unit tested in tests/core
     roles.ts           Permission rules (put / key holder / remote roles, base locks)
     combination.ts     PBKDF2 hashing, validation, persisted attempt limiter
@@ -97,7 +97,7 @@ src/
     types.ts           Storage schema
   storage/             Save/load (ExtensionSettings) and room sync of the storage
   features/
-    padlock/           The Divine Lockpadlock
+    padlock/           The Divine Padlock
       asset.ts           Lock asset registration
       registry.ts        Padlock entries + key / permission checks
       relations.ts       BC characters -> core relationship model
@@ -112,7 +112,7 @@ src/
       eventLog.ts        Wearer's event log
       keyholders.ts      Ledger, alerts, pings, re-lock, log requests
       inspect.ts         Custom inspect screen
-      roomBadge.ts       Badge drawn above Divine Lockpadlock users
+      roomBadge.ts       Badge drawn above Divine Padlock users
     remoteControl/     /connect
   ui/                  Settings menu, screens (settings window, padlock editor), sync selection, components
   i18n/                Bundled translations (en, ru, cn: Simplified Chinese, also used for tw)

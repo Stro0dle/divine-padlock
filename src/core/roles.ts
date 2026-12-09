@@ -3,7 +3,7 @@
  * relationship between the acting player and the wearer with a {@link Relationship}.
  */
 
-/** Base BC lock a Divine Lockpadlock is disguised as. Values are BC asset names. */
+/** Base BC lock a Divine Padlock is disguised as. Values are BC asset names. */
 export enum BaseLock {
     EXCLUSIVE = "ExclusivePadlock",
     LOVERS = "LoversPadlock",
@@ -19,7 +19,7 @@ export function isBaseLock(value: unknown): value is BaseLock {
     return typeof value === "string" && BASE_LOCK_SET.has(value);
 }
 
-/** Who may put a Divine Lockpadlock on the wearer. */
+/** Who may put a Divine Padlock on the wearer. */
 export enum PutRole {
     PUBLIC = "public",
     FRIEND = "friend",

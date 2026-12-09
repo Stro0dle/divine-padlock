@@ -29,7 +29,7 @@ export interface CommandContext {
     padlockProtects: boolean;
     /** The player is in strict mode. */
     strict: boolean;
-    /** The player wears at least one Divine Lockpadlock: without one, no command is ever blocked. */
+    /** The player wears at least one Divine Padlock: without one, no command is ever blocked. */
     wearsPadlock: boolean;
     /** The player may leave where they are (BC's own rules: leash, tether, cannot walk, locked room...). */
     canLeave: () => boolean;

@@ -15,7 +15,7 @@
         "confirm_strict_mode": "Включить строгий режим? Защита всегда включена, только пароли от 8 символов, стоп-слово ничего не снимает. Минимум 7 дней и пока на вас замок. Владелец может включать и выключать его."
     },
     "common": {
-        "padlock": "Divine Lockpadlock",
+        "padlock": "Divine Padlock",
         "minimum_roles": {
             "public": "Публичный",
             "friend": "Друг",
@@ -95,7 +95,7 @@
             "sole_key_title": "Единственный ключ",
             "sole_key_description": "Открыть могут только тот, кто повесил замок, и владелец носителя.",
             "sole_key_no_combination": "Единственный ключ: комбинация не работает.",
-            "note_placeholder": "Вы можете оставить сообщение, которое увидят другие пользователи Divine Lockpadlock",
+            "note_placeholder": "Вы можете оставить сообщение, которое увидят другие пользователи Divine Padlock",
             "prevent_cheat_commands": "Предотвратить выполнение чит команд",
             "current_config_description": "Настройки этого замка",
             "unlock_by_key_note": "Ключом",

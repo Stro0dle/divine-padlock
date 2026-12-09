@@ -16,7 +16,7 @@
         "confirm_strict_permanent": "让严格模式永久生效？任何人都无法再关闭，安全词永远无法解脱。请始终加载本模组：没有它时，给你上锁的人会收到警告。"
     },
     "common": {
-        "padlock": "Divine Lockpadlock",
+        "padlock": "Divine Padlock",
         "minimum_roles": {
             "public": "所有人",
             "friend": "好友",

@@ -16,7 +16,7 @@ import { remoteControlState } from "@/features/remoteControl/state";
 import { findCharacter, nickname } from "@/sdk/characters";
 
 
-/** Marks the base locks of `C` that correspond to their Divine Lockpadlocks. */
+/** Marks the base locks of `C` that correspond to their Divine Padlocks. */
 export function markRemoteLocks(C: Character | null | undefined): void {
     if (!C || C.IsPlayer() || !C.UltimatePadlock) return;
     const locks = C.UltimatePadlock.padlock.locks ?? {};
@@ -42,7 +42,7 @@ function appliedByMemberNumber(appliedBy: unknown): number {
 const supportsUltimatePadlock = (C: Character | null | undefined) => !!C && (C.IsPlayer() || !!C.UltimatePadlock);
 
 function registerLockHooks(): void {
-    // Applying our asset really applies an exclusive base lock, marked as Divine Lockpadlock.
+    // Applying our asset really applies an exclusive base lock, marked as Divine Padlock.
     hook("InventoryLock", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [C, itemOrGroup, lock, appliedBy] = args;
         const lockName = typeof lock === "string" ? lock : lock?.Asset?.Name;
@@ -121,8 +121,8 @@ function registerMenuHooks(): void {
         if (C?.FocusGroup && typeof status === "string" && status.startsWith("This looks like its locked by a") &&
             supportsUltimatePadlock(C) && isUltimatePadlock(InventoryGet(C, C.FocusGroup.Name), C)) {
             args[0] = C.IsPlayer()
-                ? "Locked by a Divine Lockpadlock."
-                : `Locked by a Divine Lockpadlock on ${nickname(C)}.`;
+                ? "Locked by a Divine Padlock."
+                : `Locked by a Divine Padlock on ${nickname(C)}.`;
         }
         return next(args);
     });
@@ -164,7 +164,7 @@ function registerMenuHooks(): void {
             const entry = result.tooltip[1]?.querySelector(`[id$="-icon-li-${PADLOCK_ASSET_NAME}"]`);
             if (entry instanceof HTMLElement) {
                 entry.style.backgroundImage = `url("${PADLOCK_IMAGE}")`;
-                entry.textContent = "Divine Lockpadlock";
+                entry.textContent = "Divine Padlock";
             }
         }
         return result as never;
@@ -183,7 +183,7 @@ function registerMenuHooks(): void {
         return next(args);
     });
 
-    // Permission to put the padlock is managed by Divine Lockpadlock, not by BC's item permissions.
+    // Permission to put the padlock is managed by Divine Padlock, not by BC's item permissions.
     hook("InventoryIsPermissionBlocked", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [C, assetName] = args;
         if (assetName === PADLOCK_ASSET_NAME) return !canPutPadlockOn(Player, C);
@@ -195,7 +195,7 @@ function registerMenuHooks(): void {
         return next(args);
     });
 
-    // Players without the mod see "Divine Lockpadlock" instead of an unknown asset name.
+    // Players without the mod see "Divine Padlock" instead of an unknown asset name.
     hook("ServerSend", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [command, data] = args as [string, { Dictionary?: unknown[] } | undefined];
         if (command === "ChatRoomChat" && Array.isArray(data?.Dictionary)) {
@@ -204,7 +204,7 @@ function registerMenuHooks(): void {
                 const record = entry as Record<string, unknown> | null;
                 if (record && record.AssetName === PADLOCK_ASSET_NAME && typeof record.Tag === "string") {
                     changed = true;
-                    return { Tag: record.Tag, Text: "Divine Lockpadlock" };
+                    return { Tag: record.Tag, Text: "Divine Padlock" };
                 }
                 return entry;
             });

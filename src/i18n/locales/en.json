@@ -16,7 +16,7 @@
         "confirm_strict_permanent": "Make strict mode permanent? Nobody can ever turn it off and the safeword will never free you. Keep the mod always loaded: if you play without it, whoever padlocked you is warned."
     },
     "common": {
-        "padlock": "Divine Lockpadlock",
+        "padlock": "Divine Padlock",
         "minimum_roles": {
             "public": "Public",
             "friend": "Friend",

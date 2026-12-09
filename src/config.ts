@@ -10,7 +10,7 @@
 declare const __MOD_VERSION__: string | undefined;
 
 /** Display name of the mod. */
-export const MOD_NAME = "Divine Lockpadlock";
+export const MOD_NAME = "Divine Padlock";
 
 /**
  * Technical key of the mod. Used as:
