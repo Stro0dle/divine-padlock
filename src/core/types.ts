@@ -26,6 +26,7 @@ export interface PadlockConfig {
     /** ISO date string. */
     unlockTime?: string
     hideTimer?: boolean
+    lockOutfit?: boolean
     /** Only the applier has a key; the combination no longer opens it. */
     soleKey?: boolean
     /** Added to the timer per cheat attempt; absent means off. */

@@ -2,6 +2,7 @@
 import { MOD_KEY, MOD_NAME } from "@/config";
 import { canRemoteConnect } from "@/core/roles";
 import { relationshipWithPlayer } from "@/features/padlock/relations";
+import { playerOutfitLockedFor } from "@/features/padlock/registry";
 import { modStorage } from "@/storage";
 import { hook, HookPriority } from "@/utils/hooks";
 import { remoteControlState } from "./state";
@@ -84,6 +85,7 @@ function registerRequestHandlers(): void {
     onRequest(REQUEST.connect, null, (_data, sender): ConnectResponse => {
         const controller = sender.memberNumber;
         if (!canControlPlayer(controller)) return { rejectReason: "You don't meet the minimum role" };
+        if (playerOutfitLockedFor(controller)) return { rejectReason: "Outfit locked by a Divine Padlock" };
         if (!ServerPlayerIsInChatRoom()) return { rejectReason: "Target player is not in a chat room right now" };
         activeControllers.add(controller);
         sendLocal(noteFrom(sender, "connected to you."));
@@ -92,7 +94,7 @@ function registerRequestHandlers(): void {
 
     onRequest<{ bundle?: AppearanceBundle }>(REQUEST.update, null, (data, sender) => {
         const controller = sender.memberNumber;
-        if (!canControlPlayer(controller) || !activeControllers.has(controller) || !Array.isArray(data?.bundle) || !ServerPlayerIsInChatRoom()) {
+        if (!canControlPlayer(controller) || playerOutfitLockedFor(controller) || !activeControllers.has(controller) || !Array.isArray(data?.bundle) || !ServerPlayerIsInChatRoom()) {
             return { wasChanged: false };
         }
         activeControllers.delete(controller);

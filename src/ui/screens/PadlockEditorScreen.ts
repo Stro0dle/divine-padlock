@@ -157,6 +157,7 @@ export class PadlockEditorScreen extends Screen {
         this.settings.opaque ??= false;
         this.settings.soleKey ??= false;
         this.settings.hideTimer ??= false;
+        this.settings.lockOutfit ??= false;
         this.settings.penaltyMinutes ??= 0;
         this.settings.baseLock ??= BaseLock.EXCLUSIVE;
         this.settings.note ??= "";
@@ -269,6 +270,7 @@ export class PadlockEditorScreen extends Screen {
             opaque: s.opaque,
             soleKey: s.soleKey,
             hideTimer: s.hideTimer,
+            lockOutfit: s.lockOutfit,
             penaltyMinutes: s.penaltyMinutes ?? 0,
             unlockTime: s.unlockTime ?? "",
             combinationToUnlock: this.unlock.value || undefined,
@@ -349,12 +351,17 @@ export class PadlockEditorScreen extends Screen {
         slot.append(valueElement);
     }
 
-    private loadOverviewPage(page: HTMLElement): void {
-        this.pageHead(page, tx("tabs.general"));
+    private statusSection(page: HTMLElement): { status: HTMLElement; owner: Character | null } {
         const status = this.section({ parent: page, title: tx("status") });
-        const owner = findCharacter(this.settings.owner);
+        const owner = findCharacter(this.settings.owner) ?? null;
         this.kv(status, tx("owner"), owner ? `${nickname(owner)} (${this.settings.owner})` : `#${this.settings.owner}`);
         this.kv(status, tx("base_lock"), baseLockLabel(this.settings.baseLock ?? BaseLock.EXCLUSIVE));
+        return { status, owner };
+    }
+
+    private loadOverviewPage(page: HTMLElement): void {
+        this.pageHead(page, tx("tabs.general"));
+        const { status, owner } = this.statusSection(page);
         if (this.soleKey) this.kv(status, tx("sole_key_title"), owner ? nickname(owner) : `#${this.settings.owner}`);
         else this.kv(status, tx("minimum_role"), roleLabel(this.settings.minimumRole ?? KeyHolderRole.PUBLIC));
         this.kv(status, tx("unlock_time"), this.timerHidden ? tx("timer_hidden")
@@ -390,11 +397,15 @@ export class PadlockEditorScreen extends Screen {
         this.button({ parent: actions, text: tx("save_as_profile"), className: "up-link-row", onClick: () => void this.exportProfile() });
     }
 
-    /** Opaque padlock: only its locked state and the combination field. */
+    /** Opaque padlock: who placed it, its lock and the combination field; blind, only the combination field. */
     private loadOpaquePage(page: HTMLElement): void {
         this.pageHead(page, tx("tabs.general"));
-        const section = this.section({ parent: page });
-        this.text({ parent: section, text: Player.IsBlind() ? tx("opaque_blind") : tx("opaque_option"), tone: "muted" });
+        if (Player.IsBlind()) {
+            this.text({ parent: this.section({ parent: page }), text: tx("opaque_blind"), tone: "muted" });
+        } else {
+            const { status } = this.statusSection(page);
+            this.text({ parent: status, text: tx("opaque_option"), tone: "muted" });
+        }
         if (this.acceptsCombination) this.unlockSection(page);
     }
 
@@ -775,14 +786,25 @@ export class PadlockEditorScreen extends Screen {
             }
         });
 
-        const wearer = this.section({ parent: page, title: tx("opaque_title"), description: tx("opaque_description") });
+        const wearer = this.section({ parent: page, title: tx("opaque_title") });
         this.toggle({
             parent: wearer,
             label: tx("opaque_label"),
+            description: tx("opaque_description"),
             checked: () => !!this.settings.opaque,
             disabled: () => !this.canEdit(),
             onChange: (checked) => {
                 this.settings.opaque = checked;
+            }
+        });
+        this.toggle({
+            parent: wearer,
+            label: tx("lock_outfit_label"),
+            description: tx("lock_outfit_description"),
+            checked: () => !!this.settings.lockOutfit,
+            disabled: () => !this.canEdit(),
+            onChange: (checked) => {
+                this.settings.lockOutfit = checked;
             }
         });
     }
@@ -902,6 +924,7 @@ export class PadlockEditorScreen extends Screen {
             opaque: !!config.opaque,
             soleKey: !!config.soleKey,
             hideTimer: !!config.hideTimer,
+            lockOutfit: !!config.lockOutfit,
             penaltyMinutes: config.penaltyMinutes ?? 0,
             unlockTime: config.unlockTime,
             combinationToUnlock: this.unlock.value || undefined

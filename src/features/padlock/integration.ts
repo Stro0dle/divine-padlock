@@ -3,10 +3,19 @@ import { onRemoteStorage, saveStorage } from "@/storage";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { BaseLock } from "@/core/roles";
 import { isPadlockAsset, PADLOCK_IMAGE } from "./asset";
-import { checkPadlocks, onPlayerAppearanceChange } from "./enforcement";
+import { checkPadlocks, onPlayerAppearanceChange, outfitBeforeChange, restoreOutfit } from "./enforcement";
 import { internalAction, serverSync } from "./guards";
 import { groupOf, hasBaseLock, isMarked, mark, unmark } from "./marker";
-import { canPutPadlockOn, getPadlockSettings, hasKeyToPadlock, isUltimatePadlock, playerLocks, registerPadlock, removePadlockEntry } from "./registry";
+import {
+    canPutPadlockOn,
+    getPadlockSettings,
+    hasKeyToPadlock,
+    isUltimatePadlock,
+    outfitLockedFor,
+    playerLocks,
+    registerPadlock,
+    removePadlockEntry
+} from "./registry";
 import { sendPutPadlock } from "./network";
 import { remoteControlState } from "@/features/remoteControl/state";
 import { findCharacter, nickname } from "@/sdk/characters";
@@ -34,6 +43,10 @@ function appliedByMemberNumber(appliedBy: unknown): number {
 }
 
 const supportsUltimatePadlock = (C: Character | null | undefined) => !!C && (C.IsPlayer() || !!C.UltimatePadlock);
+
+const outfitLocked = (C: Character | null | undefined) => !!C && !C.IsPlayer() && outfitLockedFor(Player, C);
+const outfitBlocks = (C: Character | null | undefined, group: string) =>
+    outfitLocked(C) && !getPadlockSettings(C, group as AssetGroupItemName);
 
 function registerLockHooks(): void {
     // Applying our asset really applies an exclusive base lock, marked as Divine Padlock.
@@ -176,6 +189,29 @@ function registerMenuHooks(): void {
         return next(args);
     });
 
+    hook("InventoryGroupIsAvailable", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const [C, group, activity] = args;
+        if (!activity && outfitBlocks(C, group)) return "Outfit locked by a Divine Padlock.";
+        return next(args);
+    });
+
+    hook("InventoryBlockedOrLimited", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const [C, item] = args;
+        if (item?.Asset && outfitBlocks(C, item.Asset.Group.Name)) return true;
+        return next(args);
+    });
+
+    hook("DialogCanInspectLock", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const [item] = args;
+        if (supportsUltimatePadlock(CurrentCharacter) && isUltimatePadlock(item, CurrentCharacter)) return true;
+        return next(args);
+    });
+
+    hook("DialogCanChangeClothes", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        if (outfitLocked(CurrentCharacter)) return false;
+        return next(args);
+    });
+
     // Put permission is ours, not BC's item permissions.
     hook("InventoryIsPermissionBlocked", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [C, assetName] = args;
@@ -224,16 +260,22 @@ function registerSyncHooks(): void {
     });
 
     hook("ChatRoomSyncItem", HookPriority.OBSERVE, (args, next) => {
-        const result = serverSync.run(() => next(args));
         const data = args[0];
-        if (data?.Item?.Target === Player.MemberNumber) onPlayerAppearanceChange(findCharacter(data.Source) ?? null);
+        const onPlayer = data?.Item?.Target === Player.MemberNumber;
+        const outfit = onPlayer ? outfitBeforeChange(data.Source, data.Item.Group) : null;
+        const result = serverSync.run(() => next(args));
+        if (outfit) restoreOutfit(outfit);
+        else if (onPlayer) onPlayerAppearanceChange(findCharacter(data.Source) ?? null);
         return result;
     });
 
     hook("ChatRoomSyncSingle", HookPriority.OBSERVE, (args, next) => {
-        const result = serverSync.run(() => next(args));
         const data = args[0];
-        if (data?.Character?.MemberNumber === Player.MemberNumber) onPlayerAppearanceChange(findCharacter(data.SourceMemberNumber) ?? null);
+        const onPlayer = data?.Character?.MemberNumber === Player.MemberNumber;
+        const outfit = onPlayer ? outfitBeforeChange(data.SourceMemberNumber) : null;
+        const result = serverSync.run(() => next(args));
+        if (outfit) restoreOutfit(outfit);
+        else if (onPlayer) onPlayerAppearanceChange(findCharacter(data.SourceMemberNumber) ?? null);
         return result;
     });
 

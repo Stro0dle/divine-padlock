@@ -83,6 +83,7 @@ export function comparableConfig(config: PadlockConfig): PadlockConfig {
         soleKey: config.soleKey === true,
         unlockTime: config.unlockTime || undefined,
         hideTimer: config.hideTimer === true,
+        lockOutfit: config.lockOutfit === true,
         penaltyMinutes: config.penaltyMinutes ?? 0
     };
     if (config.combination?.type) comparable.combination = { type: config.combination.type };

@@ -133,6 +133,7 @@ function settingsUpdate(padlock: LedgerPadlock): PadlockUpdateDto | null {
         opaque: !!config.opaque,
         soleKey: !!config.soleKey,
         hideTimer: !!config.hideTimer,
+        lockOutfit: !!config.lockOutfit,
         penaltyMinutes: config.penaltyMinutes ?? 0
     };
     if (config.baseLock) update.baseLock = config.baseLock;

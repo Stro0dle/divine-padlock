@@ -25,6 +25,7 @@ function compactConfig(source: PadlockConfig): PadlockConfig {
     if (source.soleKey) config.soleKey = true;
     if (source.unlockTime) config.unlockTime = source.unlockTime;
     if (source.hideTimer) config.hideTimer = true;
+    if (source.lockOutfit) config.lockOutfit = true;
     if (source.penaltyMinutes) config.penaltyMinutes = source.penaltyMinutes;
     if (source.combination) config.combination = { type: source.combination.type };
     return config;
@@ -70,6 +71,7 @@ function sanitizeConfig(raw: Record<string, unknown>): PadlockConfig {
     if (raw.soleKey === true) config.soleKey = true;
     if (typeof raw.unlockTime === "string" && raw.unlockTime.length <= 40) config.unlockTime = raw.unlockTime;
     if (raw.hideTimer === true) config.hideTimer = true;
+    if (raw.lockOutfit === true) config.lockOutfit = true;
     if (isPenaltyMinutes(raw.penaltyMinutes) && raw.penaltyMinutes > 0) config.penaltyMinutes = raw.penaltyMinutes;
     if (isObject(raw.combination) && isCombinationType(raw.combination.type)) config.combination = { type: raw.combination.type };
     return config;

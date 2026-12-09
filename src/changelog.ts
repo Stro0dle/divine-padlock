@@ -12,6 +12,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.22.0",
+        changes: [
+            "New option \"Lock the outfit\": only keyholders change the wearer's clothes or items.",
+            "With hidden settings, the wearer still sees who placed the padlock and its lock.",
+            "The padlock can be inspected while blind."
+        ]
+    },
+    {
         version: "1.21.1",
         changes: [
             "The project moved to github.com/Stro0dle/divine-padlock."

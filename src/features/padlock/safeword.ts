@@ -5,31 +5,11 @@ import { modStorage } from "@/storage";
 import { hookOptional, HookPriority } from "@/utils/hooks";
 import { runInternal } from "./guards";
 import { logPadlockEvent } from "./eventLog";
-
-interface WornState {
-    appearance: Item[]
-    pose: Partial<Record<AssetPoseCategory, AssetPoseName>>
-}
-
-const copy = <T>(value: T): T => (value === undefined ? value : (JSON.parse(JSON.stringify(value)) as T));
-
-function wornState(): WornState {
-    return {
-        // Assets stay shared references; everything that can change is copied.
-        appearance: Player.Appearance.map((item) => ({
-            ...item,
-            Color: copy(item.Color),
-            Craft: copy(item.Craft),
-            Property: copy(item.Property)
-        })),
-        pose: { ...(Player.ActivePoseMapping ?? {}) }
-    };
-}
+import { putWornBack, wornState, type WornState } from "./worn";
 
 function putBack(state: WornState): void {
     runInternal(() => {
-        Player.Appearance = state.appearance;
-        Player.ActivePoseMapping = state.pose;
+        putWornBack(state);
         CharacterRefresh(Player);
         if (CurrentScreen === "ChatRoom" && ServerPlayerIsInChatRoom()) ChatRoomCharacterUpdate(Player);
         else ServerPlayerAppearanceSync();

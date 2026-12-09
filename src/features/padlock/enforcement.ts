@@ -25,9 +25,11 @@ import {
     playerLocks,
     registerPadlock,
     removePadlockEntry,
+    playerOutfitLockedFor,
     unsyncGroups
 } from "./registry";
 import { wearerLockState } from "./relations";
+import { putWornBack, wornState, type WornState } from "./worn";
 import { logger } from "@/sdk/log";
 import { itemDisplayName, nickname } from "@/sdk/characters";
 import { sendAction } from "@/sdk/messaging";
@@ -249,6 +251,22 @@ function runsUltimatePadlock(character: Character): boolean {
 export function onPlayerAppearanceChange(source: Character | null): void {
     if (source?.IsPlayer() && isSelfSyncSuppressed()) return;
     checkPadlocks(source, false);
+}
+
+export function outfitBeforeChange(sourceNumber: unknown, group?: string): WornState | null {
+    if (!modStorage.padlock.enabled || restoreCooldown.active) return null;
+    if (typeof sourceNumber !== "number" || sourceNumber === Player.MemberNumber) return null;
+    if (group && playerLocks()[group as Group]) return null;
+    return playerOutfitLockedFor(sourceNumber) ? wornState() : null;
+}
+
+export function restoreOutfit(state: WornState): void {
+    runInternal(() => putWornBack(state));
+    CharacterRefresh(Player, false);
+    scheduleAppearancePush(350);
+    if (!ServerPlayerIsInChatRoom()) return;
+    sendAction(`${nickname(Player)}'s outfit is locked`);
+    recordRestoreTrigger();
 }
 
 /** For hooks that must return first. */

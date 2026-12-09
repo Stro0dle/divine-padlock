@@ -86,6 +86,11 @@ describe("sanitizePadlockUpdate", () => {
         expect(result).toEqual({ valid: true, data: { memberNumbers: [] } });
     });
 
+    it("keeps the outfit lock only as a boolean", () => {
+        expect(sanitizePadlockUpdate({ lockOutfit: true }, ctx())).toEqual({ valid: true, data: { lockOutfit: true } });
+        expect(sanitizePadlockUpdate({ lockOutfit: "yes" as unknown as boolean }, ctx())).toEqual({ valid: true, data: {} });
+    });
+
     it("truncates long notes and ignores invalid unlock times", () => {
         const result = sanitizePadlockUpdate({ note: "x".repeat(5000), unlockTime: "garbage" }, ctx());
         expect(result.valid && result.data.note?.length).toBe(1000);

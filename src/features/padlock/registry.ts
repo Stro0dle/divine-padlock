@@ -6,7 +6,8 @@ import {
     hasKeyByRole,
     KeyHolderRole,
     minimumRoleForBaseLock,
-    BaseLock
+    BaseLock,
+    type Relationship
 } from "@/core/roles";
 import { findSyncedConfig, isGroupSyncedWith, pruneSyncedConfigs, withGroupsAssigned, withoutGroups } from "@/core/syncGroups";
 import type { RemovalKind } from "@/core/eventLog";
@@ -15,7 +16,7 @@ import { modStorage, storageOf } from "@/storage";
 import { eventTime, trustedNow } from "./clock";
 import { logPadlockEvent } from "./eventLog";
 import { groupOf, hasBaseLock, isMarked, lockedBy, mark } from "./marker";
-import { baseLockChangeContext, relationshipBetween } from "./relations";
+import { baseLockChangeContext, relationshipBetween, relationshipWithPlayer } from "./relations";
 
 type Group = AssetGroupItemName;
 
@@ -76,15 +77,35 @@ export function hasSoleKey(wearer: Character | null | undefined, group: Group): 
 
 /** Like {@link hasKeyToPadlock}, ignoring whether `actor` can use their hands. */
 export function holdsKeyTo(group: Group, actor: Character, wearer: Character): boolean {
-    const settings = getPadlockSettings(wearer, group);
-    if (!settings) return false;
     const member = actor.MemberNumber;
     if (member === undefined) return false;
+    return holdsKeyAs(group, member, wearer, () => relationshipBetween(actor, wearer));
+}
+
+function holdsKeyAs(group: Group, member: number, wearer: Character, relationship: () => Relationship): boolean {
+    const settings = getPadlockSettings(wearer, group);
+    if (!settings) return false;
     // Self-placed: no key for the wearer once the setup window is over.
     if (member === wearer.MemberNumber && settings.owner === member) return selfSetupEndsAt(wearer, group) !== null;
-    if (settings.soleKey && settings.owner !== wearer.MemberNumber) return member === settings.owner || wearer.IsOwnedByCharacter(actor);
+    if (settings.soleKey && settings.owner !== wearer.MemberNumber) return member === settings.owner || relationship().isOwner;
     if (member === settings.owner || settings.memberNumbers?.includes(member)) return true;
-    return hasKeyByRole(settings.minimumRole, relationshipBetween(actor, wearer));
+    return hasKeyByRole(settings.minimumRole, relationship());
+}
+
+function outfitLocked(wearer: Character, member: number | undefined, holdsKey: (group: Group) => boolean): boolean {
+    if (member === wearer.MemberNumber) return false;
+    const storage = storageOf(wearer);
+    if (!storage?.padlock.enabled) return false;
+    return (Object.keys(storage.padlock.locks ?? {}) as Group[]).some((group) =>
+        !!getPadlockSettings(wearer, group)?.lockOutfit && !holdsKey(group));
+}
+
+export function outfitLockedFor(actor: Character, wearer: Character): boolean {
+    return outfitLocked(wearer, actor.MemberNumber, (group) => holdsKeyTo(group, actor, wearer));
+}
+
+export function playerOutfitLockedFor(member: number): boolean {
+    return outfitLocked(Player, member, (group) => holdsKeyAs(group, member, Player, () => relationshipWithPlayer(member)));
 }
 
 export function canPutPadlockOn(actor: Character, wearer: Character): boolean {
