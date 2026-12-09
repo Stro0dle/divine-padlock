@@ -5,8 +5,10 @@
 import { createTranslator, type Dictionary } from "@/core/translator";
 import en from "./locales/en.json";
 import ru from "./locales/ru.json";
+import cn from "./locales/cn.json";
 
-const DICTIONARIES: Record<string, Dictionary> = { en, ru };
+// BC language codes: CN is Simplified Chinese, TW Traditional (served the Simplified text for now).
+const DICTIONARIES: Record<string, Dictionary> = { en, ru, cn, tw: cn };
 
 export const t = createTranslator(DICTIONARIES, "en", () =>
     typeof TranslationLanguage === "string" && TranslationLanguage ? TranslationLanguage : "en"

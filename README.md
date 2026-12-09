@@ -25,7 +25,7 @@ Do not use both at the same time.
 - **Ultimate Padlock**: choose it in the lock list of an item. Only keyholders can open it. If it is removed without a key, it comes back on its own. Per padlock you can set:
   - a combination (long password recommended, or a 6-digit PIN),
   - a timer that opens it at a given date (keyholders can add or remove time in one click and hide the date from the wearer),
-  - a penalty: each cheat attempt by the wearer, and each wrong combination entered by anyone (the wearer included), adds time to the timer,
+  - a penalty: each cheat attempt by the wearer, and each wrong combination entered by anyone (the wearer included), adds time to the timer (presets or a custom duration up to 30 days),
   - keyholders (minimum role, member numbers), a note,
   - protection against cheat commands and cheat mod buttons,
   - the BC base lock it uses (Exclusive, Lovers, Owner).
@@ -115,7 +115,7 @@ src/
     remoteControl/     /connect
     rescue.ts          Magic School teacher dialog
   ui/                  Settings menu, screens (settings window, padlock editor), sync selection, components
-  i18n/                Bundled translations (en, ru)
+  i18n/                Bundled translations (en, ru, cn: Simplified Chinese, also used for tw)
 tests/                 Vitest
 ```
 

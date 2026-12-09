@@ -68,9 +68,10 @@ export function notifyBypassAttempt(actionLabel: string, target: Character): voi
     if (target.IsPlayer()) logPadlockEvent({ kind: "bypass_blocked", detail: actionLabel });
     if (!ServerPlayerIsInChatRoom()) return;
     const actor = nickname(Player);
+    // The label (release button, command...) only goes to the log: the room just sees the attempt.
     sendAction(
         target.IsPlayer()
-            ? `${actor} tried to bypass an Ultimate Padlock (${actionLabel})`
-            : `${actor} tried to bypass ${nickname(target)}'s Ultimate Padlock (${actionLabel})`
+            ? `${actor} tried to bypass an Ultimate Padlock`
+            : `${actor} tried to bypass ${nickname(target)}'s Ultimate Padlock`
     );
 }

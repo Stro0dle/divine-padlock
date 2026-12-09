@@ -14,6 +14,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.10.0",
+        changes: [
+            "Chinese translation (Simplified): used when Bondage Club is set to Chinese.",
+            "Penalty: besides the presets, a custom duration can be typed (from 1 min to 30 days, e.g. 45, 2h, 3d).",
+            "Blocked cheat attempts are announced in the room without their technical label (\"release button\" etc.); the label stays in the padlock's log."
+        ]
+    },
+    {
         version: "1.9.0",
         changes: [
             "Penalty: each wrong combination entered on a padlock, by the wearer or by anyone else, now also adds the padlock's penalty to its timer. The room is told who entered it. Set it in the padlock's Protection tab (only on a running timer)."

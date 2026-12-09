@@ -18,7 +18,7 @@ import {
 } from "class-validator";
 import { Type } from "class-transformer";
 import { LIMITS } from "@/config";
-import { PENALTY_CHOICES } from "@/core/timerRules";
+import { isPenaltyMinutes } from "@/core/timerRules";
 import { COMBINATION_TYPES, type CombinationType } from "@/core/combination";
 import { BASE_LOCKS, KEY_HOLDER_ROLES, type BaseLock, type KeyHolderRole } from "@/core/roles";
 import { isValidUnlockTime, type PadlockUpdate } from "@/core/updates";
@@ -93,7 +93,7 @@ export class PadlockUpdateDto implements PadlockUpdate {
     hideTimer?: boolean;
 
     @IsOptional()
-    @IsIn([...PENALTY_CHOICES])
+    @ValidateWith((dto: PadlockUpdateDto) => isPenaltyMinutes(dto.penaltyMinutes))
     penaltyMinutes?: number;
 
     @IsOptional()

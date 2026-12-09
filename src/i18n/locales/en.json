@@ -210,7 +210,11 @@
             "penalty_off": "Off",
             "penalty_minutes": "$count min",
             "penalty_hours": "$count h",
-            "penalty_days": "$count day"
+            "penalty_days": "$count day",
+            "penalty_custom": "Custom",
+            "penalty_custom_label": "Custom penalty",
+            "penalty_custom_placeholder": "e.g. 45, 2h, 3d",
+            "penalty_custom_invalid": "Enter a duration from 1 min to 30 days, e.g. 45, 2h or 3d."
         },
         "main": {
             "show_room_indicator": "Show the Ultimate Padlock icon above players in chat rooms",
@@ -269,5 +273,19 @@
         "list_refused": "Strict mode: your owner and your keyholders cannot be put on your black or ghost list ($members).",
         "ownership_locked": "Permanent strict mode: you cannot break your ownership.",
         "wardrobe_locked": "Strict mode: you cannot change your outfit while you wear an Ultimate Padlock."
+    },
+    "remote": {
+        "updating": "Updating appearance...",
+        "member_number": "Member number: $number",
+        "applied": "Your changes were applied",
+        "not_applied": "Your changes weren't applied",
+        "invalid_target": "Invalid target",
+        "self": "You cannot remotely connect to yourself.",
+        "connecting": "Connecting...",
+        "not_established": "Connection was not established",
+        "offline": "The target may be offline or not using $name.",
+        "rejected": "Connection rejected",
+        "failed": "Remote control failed",
+        "failed_menu": "Could not open the target's menu. Check the browser console for details."
     }
 }

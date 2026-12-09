@@ -3,11 +3,27 @@
  * lets the wearer change on their account (item permission, black and ghost lists).
  */
 
-/** Penalty choices, in minutes added to the timer per cheat attempt (0: off). */
+/** Preset penalties, in minutes added to the timer per attempt (0: off). Any whole number up to the max can be set. */
 export const PENALTY_CHOICES: readonly number[] = [0, 15, 30, 60, 180, 1440];
 
+/** Largest penalty per attempt: 30 days. */
+export const PENALTY_MAX_MINUTES = 30 * 1440;
+
 export function isPenaltyMinutes(value: unknown): value is number {
-    return typeof value === "number" && PENALTY_CHOICES.includes(value);
+    return Number.isSafeInteger(value) && (value as number) >= 0 && (value as number) <= PENALTY_MAX_MINUTES;
+}
+
+const PENALTY_INPUT = /^\s*(\d+(?:[.,]\d+)?)\s*(min|mn|m|h|hr|hrs|hours?|heures?|d|days?|j|jours?|分钟|分|小时|时|天|日)?\s*$/i;
+
+/** A custom penalty typed by a keyholder ("45", "2h", "1.5 h", "3d", "2 jours", "3天"), in minutes, or null. */
+export function parsePenaltyInput(input: string): number | null {
+    const match = PENALTY_INPUT.exec(input);
+    if (!match) return null;
+    const amount = Number(match[1]!.replace(",", "."));
+    const unit = (match[2] ?? "m").toLowerCase();
+    const factor = /^(h|heure|小时|时)/.test(unit) ? 60 : /^(d|j|天|日)/.test(unit) ? 1440 : 1;
+    const minutes = Math.round(amount * factor);
+    return minutes >= 1 && isPenaltyMinutes(minutes) ? minutes : null;
 }
 
 const MINUTE = 60_000;

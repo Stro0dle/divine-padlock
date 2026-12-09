@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampPermission, isPenaltyMinutes, penalizedUnlockTime, shiftedUnlockTime, stripProtectedAdditions } from "@/core/timerRules";
+import { clampPermission, isPenaltyMinutes, parsePenaltyInput, penalizedUnlockTime, shiftedUnlockTime, stripProtectedAdditions } from "@/core/timerRules";
 
 const NOW = Date.UTC(2026, 11, 9, 12);
 const H = 3_600_000;
@@ -33,11 +33,37 @@ describe("shiftedUnlockTime", () => {
 });
 
 describe("isPenaltyMinutes", () => {
-    it("accepts the offered choices only", () => {
+    it("accepts whole minutes from 0 to 30 days", () => {
         expect(isPenaltyMinutes(30)).toBe(true);
         expect(isPenaltyMinutes(0)).toBe(true);
-        expect(isPenaltyMinutes(31)).toBe(false);
+        expect(isPenaltyMinutes(31)).toBe(true);
+        expect(isPenaltyMinutes(43200)).toBe(true);
+        expect(isPenaltyMinutes(43201)).toBe(false);
+        expect(isPenaltyMinutes(-5)).toBe(false);
+        expect(isPenaltyMinutes(1.5)).toBe(false);
         expect(isPenaltyMinutes("30")).toBe(false);
+    });
+});
+
+describe("parsePenaltyInput", () => {
+    it("reads minutes, hours and days", () => {
+        expect(parsePenaltyInput("45")).toBe(45);
+        expect(parsePenaltyInput("45 min")).toBe(45);
+        expect(parsePenaltyInput("2h")).toBe(120);
+        expect(parsePenaltyInput("1,5 h")).toBe(90);
+        expect(parsePenaltyInput("3d")).toBe(4320);
+        expect(parsePenaltyInput("2 jours")).toBe(2880);
+        expect(parsePenaltyInput("3天")).toBe(4320);
+        expect(parsePenaltyInput("2小时")).toBe(120);
+        expect(parsePenaltyInput("2 days")).toBe(2880);
+    });
+
+    it("refuses nonsense, zero and more than 30 days", () => {
+        expect(parsePenaltyInput("")).toBeNull();
+        expect(parsePenaltyInput("abc")).toBeNull();
+        expect(parsePenaltyInput("0")).toBeNull();
+        expect(parsePenaltyInput("31d")).toBeNull();
+        expect(parsePenaltyInput("-5")).toBeNull();
     });
 });
 

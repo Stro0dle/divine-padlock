@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import en from "@/i18n/locales/en.json";
 import ru from "@/i18n/locales/ru.json";
+import cn from "@/i18n/locales/cn.json";
 import { createTranslator, type Dictionary } from "@/core/translator";
 
 function flattenKeys(dictionary: Dictionary, prefix = ""): string[] {
@@ -40,6 +41,21 @@ describe("translations", () => {
         expect(keys.filter((key) => !englishKeys.has(key))).toEqual([]);
     });
 
+    it("translates every English key in Chinese, and nothing else", () => {
+        const chinese = flattenKeys(cn as Dictionary);
+        expect(chinese.filter((key) => !englishKeys.has(key))).toEqual([]);
+        expect([...englishKeys].filter((key) => !chinese.includes(key))).toEqual([]);
+    });
+
+    it("keeps the $placeholders of the English text in Chinese", () => {
+        const placeholders = (text: string) => (text.match(/\$[a-z]+/g) ?? []).sort().join(",");
+        const zh = createTranslator({ cn: cn as Dictionary }, "cn", () => "cn");
+        const en2 = createTranslator({ en: en as Dictionary }, "en", () => "en");
+        const raw = (translator: typeof zh, key: string) => translator(key);
+        const differs = [...englishKeys].filter((key) => placeholders(raw(en2, key)) !== placeholders(raw(zh, key)));
+        expect(differs).toEqual([]);
+    });
+
     it("has no Russian key that English lacks", () => {
         const extra = flattenKeys(ru as Dictionary).filter((key) => !englishKeys.has(key));
         expect(extra).toEqual([]);
@@ -51,7 +67,7 @@ describe("translations", () => {
             Object.entries(dictionary).flatMap(([key, value]) =>
                 typeof value === "string" ? [[`${prefix}${key}`, value] as [string, string]] : values(value, `${prefix}${key}.`)
             );
-        for (const locale of [en, ru] as Dictionary[]) {
+        for (const locale of [en, ru, cn] as Dictionary[]) {
             expect(values(locale).filter(([, value]) => markup.test(value)).map(([key]) => key)).toEqual([]);
         }
     });

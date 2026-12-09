@@ -19,7 +19,7 @@ import {
 import { publicConfig } from "@/core/syncGroups";
 import type { PadlockConfig, PadlockProfile } from "@/core/types";
 import { isStrictCombination, type PadlockUpdate } from "@/core/updates";
-import { PENALTY_CHOICES, shiftedUnlockTime } from "@/core/timerRules";
+import { PENALTY_CHOICES, parsePenaltyInput, shiftedUnlockTime } from "@/core/timerRules";
 import { eventTime } from "@/features/padlock/clock";
 import { keyholderCanLockStrict, ownerCanLockStrict, ownerCanSetStrict, type StrictState } from "@/core/strict";
 import type { PadlockEvent } from "@/core/eventLog";
@@ -702,16 +702,45 @@ export class PadlockEditorScreen extends Screen {
         if (this.strictTarget && !this.target.IsPlayer()) this.strictControls(page);
 
         const penalty = this.section({ parent: page, title: tx("penalty_title"), description: tx("penalty_description") });
+        const CUSTOM = -1;
+        const isPreset = () => PENALTY_CHOICES.includes(this.settings.penaltyMinutes ?? 0);
+        let custom = !isPreset();
         this.segmented({
             parent: this.row({ parent: penalty, label: tx("penalty_label") }),
             menu: true,
             label: tx("penalty_label"),
-            items: PENALTY_CHOICES.map((minutes) => ({ label: penaltyLabel(minutes), value: minutes })),
-            value: () => this.settings.penaltyMinutes ?? 0,
+            items: [
+                ...PENALTY_CHOICES.map((minutes) => ({ label: penaltyLabel(minutes), value: minutes })),
+                { label: tx("penalty_custom"), value: CUSTOM }
+            ],
+            value: () => (custom ? CUSTOM : this.settings.penaltyMinutes ?? 0),
             onChange: (value) => {
-                this.settings.penaltyMinutes = value;
+                custom = value === CUSTOM;
+                if (!custom) this.settings.penaltyMinutes = value;
+                customRow.style.display = custom ? "" : "none";
+                if (custom) customInput.focus();
             },
             isDisabled: () => !this.canEdit()
+        });
+        const customSlot = this.row({ parent: penalty, label: tx("penalty_custom_label") });
+        // row() returns the control slot: hide the whole row, label included.
+        const customRow = customSlot.parentElement!;
+        customRow.style.display = custom ? "" : "none";
+        const customInput = this.input({
+            parent: customSlot,
+            placeholder: tx("penalty_custom_placeholder"),
+            value: custom ? penaltyLabel(this.settings.penaltyMinutes ?? 0) : "",
+            maxLength: 16,
+            disabled: () => !this.canEdit(),
+            onChange: (value) => {
+                const minutes = parsePenaltyInput(value);
+                if (minutes === null) {
+                    toasts.error({ message: tx("penalty_custom_invalid"), duration: 5000 });
+                    return;
+                }
+                this.settings.penaltyMinutes = minutes;
+                customInput.value = penaltyLabel(minutes);
+            }
         });
 
         const wearer = this.section({ parent: page, title: tx("opaque_title"), description: tx("opaque_description") });

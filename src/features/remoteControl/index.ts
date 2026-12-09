@@ -10,6 +10,7 @@ import { hook, HookPriority } from "@/utils/hooks";
 import { remoteControlState } from "./state";
 import { logger } from "@/sdk/log";
 import { toasts } from "@/sdk/ui/toasts";
+import { t } from "@/i18n";
 import { nickname } from "@/sdk/characters";
 import { onRequest, request, sendAction, sendLocal, type RequestSender } from "@/sdk/messaging";
 
@@ -110,7 +111,7 @@ function registerRequestHandlers(): void {
 
 async function submitRemoteChanges(target: Character): Promise<void> {
     remoteControlState.sendingUpdate = true;
-    const toastId = toasts.spinner({ title: "Updating appearance...", message: `Member number: ${target.MemberNumber}` });
+    const toastId = toasts.spinner({ title: t("remote.updating"), message: t("remote.member_number", { number: target.MemberNumber! }) });
     let applied = false;
     try {
         const response = await request<{ wasChanged?: boolean }>(REQUEST.update, {
@@ -127,8 +128,8 @@ async function submitRemoteChanges(target: Character): Promise<void> {
         remoteControlState.sendingUpdate = false;
         DialogLeave();
     }
-    if (applied) toasts.success({ message: "Your changes were applied", duration: 5000 });
-    else toasts.error({ message: "Your changes weren't applied", duration: 5000 });
+    if (applied) toasts.success({ message: t("remote.applied"), duration: 5000 });
+    else toasts.error({ message: t("remote.not_applied"), duration: 5000 });
 }
 
 function registerDialogHooks(): void {
@@ -169,23 +170,23 @@ function registerDialogHooks(): void {
 
 async function connect(targetNumber: number): Promise<void> {
     if (targetNumber === Player.MemberNumber) {
-        toasts.error({ title: "Invalid target", message: "You cannot remotely connect to yourself.", duration: 4000 });
+        toasts.error({ title: t("remote.invalid_target"), message: t("remote.self"), duration: 4000 });
         return;
     }
-    const toastId = toasts.spinner({ title: "Connecting...", message: `Member number: ${targetNumber}` });
+    const toastId = toasts.spinner({ title: t("remote.connecting"), message: t("remote.member_number", { number: targetNumber }) });
     const response = await request<ConnectResponse>(REQUEST.connect, { transport: "beep", target: targetNumber });
     toasts.dismiss(toastId);
 
     if (!response.ok || typeof response.data !== "object" || response.data === null) {
         toasts.error({
-            title: "Connection was not established",
-            message: `The target may be offline or not using ${MOD_NAME}.`,
+            title: t("remote.not_established"),
+            message: t("remote.offline", { name: MOD_NAME }),
             duration: 6000
         });
         return;
     }
     if (response.data.rejectReason) {
-        toasts.error({ title: "Connection rejected", message: String(response.data.rejectReason), duration: 6000 });
+        toasts.error({ title: t("remote.rejected"), message: String(response.data.rejectReason), duration: 6000 });
         return;
     }
     const bundle = response.data.bundle;
@@ -209,8 +210,8 @@ async function connect(targetNumber: number): Promise<void> {
         remoteControlState.interacting = false;
         logger.error("Failed to open the remote character dialog:", error);
         toasts.error({
-            title: "Remote control failed",
-            message: "Could not open the target's menu. Check the browser console for details.",
+            title: t("remote.failed"),
+            message: t("remote.failed_menu"),
             duration: 6000
         });
     }
