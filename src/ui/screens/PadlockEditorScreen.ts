@@ -49,7 +49,7 @@ import {
     selfSetupEndsAt
 } from "@/features/padlock/registry";
 import { t } from "@/i18n";
-import { findCharacter, itemDisplayName, nickname } from "@/sdk/characters";
+import { assetDisplayName, findCharacter, itemDisplayName, nickname } from "@/sdk/characters";
 import { possessive, sendAction } from "@/sdk/messaging";
 import { confirmDialog, promptDialog } from "@/sdk/ui/dialogs";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@/sdk/ui/layout";
@@ -807,7 +807,8 @@ export class PadlockEditorScreen extends Screen {
             const who = findCharacter(event.by);
             parts.push(who ? `${nickname(who)} (${event.by})` : `#${event.by}`);
         }
-        if (event.detail) parts.push(event.detail);
+        // Put and removal events carry the item's technical name: show the one players know.
+        if (event.detail) parts.push(assetDisplayName(event.group, event.detail, this.target.AssetFamily));
         row.append(el("span", "up-event-log__time", formatDateTime(event.t)), el("span", "", parts.join(" · ")));
         if (event.kind === "bypass_blocked" || event.kind === "clock_changed" || event.kind === "combination_lockout") {
             row.classList.add("up-event-log__row--warning");

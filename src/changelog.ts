@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.14.1",
+        changes: [
+            "The padlock log and the keyholder alerts show items by the name you see in the game (\"Shiny Armbinder\") instead of their technical name (\"ShinyArmbinder\")."
+        ]
+    },
+    {
         version: "1.14.0",
         changes: [
             "Language choice in the mod's settings (Overview → Display): same as Bondage Club, English, 简体中文 or Русский."

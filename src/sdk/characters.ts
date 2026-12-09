@@ -16,3 +16,13 @@ export function findCharacter(memberNumber: number | undefined | null): Characte
 export function itemDisplayName(item: Item | null | undefined): string {
     return item?.Craft?.Name || item?.Asset?.Description || "item";
 }
+
+/** Name players see for an asset given by its technical name ("ShinyArmbinder" -> "Shiny Armbinder"). */
+export function assetDisplayName(group: string | undefined, name: string, family: IAssetFamily = "Female3DCG"): string {
+    if (!group) return name;
+    try {
+        return AssetGet(family, group as AssetGroupName, name)?.Description || name;
+    } catch {
+        return name;
+    }
+}

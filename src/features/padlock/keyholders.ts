@@ -17,7 +17,7 @@ import { observeWearer, sanitizeLook, type LedgerItemLook, type LedgerPadlock } 
 import { sanitizePublicConfig } from "@/core/snapshot";
 import { BaseLock } from "@/core/roles";
 import { t } from "@/i18n";
-import { findCharacter, nickname } from "@/sdk/characters";
+import { assetDisplayName, findCharacter, nickname } from "@/sdk/characters";
 import { onRequest, request, sendLocal } from "@/sdk/messaging";
 import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, onRemoteStorage, schedulePersist } from "@/storage";
@@ -216,7 +216,7 @@ function showAlert(text: string, memberNumber: number, padlocks: { group: Group;
         const button = document.createElement("button");
         button.type = "button";
         button.className = "up-button up-button--primary up-local__action";
-        button.textContent = t("ledger.relock", { item: padlock.item });
+        button.textContent = t("ledger.relock", { item: assetDisplayName(group, padlock.item) });
         button.addEventListener("click", () => relock(memberNumber, group, padlock));
         container.append(button);
     }
@@ -238,7 +238,7 @@ async function checkMissing(wearer: Character, vanished: { group: Group; padlock
     const log = await fetchEventLog(wearer, { groups: missing.map(({ group }) => group), since });
     const unexplained = missing.filter(({ group, padlock }) => !log || !findRemovalEvent(log, group, padlock.seenAt - CLOCK_MARGIN));
     if (unexplained.length === 0) return;
-    const items = unexplained.map(({ padlock }) => padlock.item).join(", ");
+    const items = unexplained.map(({ group, padlock }) => assetDisplayName(group, padlock.item)).join(", ");
     const key = `${memberNumber}:missing:${unexplained.map((m) => m.group).join(",")}`;
     const text = log
         ? t("ledger.unexplained", { name: nickname(wearer), items })
