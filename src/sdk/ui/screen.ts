@@ -344,12 +344,11 @@ export abstract class Screen {
         if (typeof MainCanvas === "undefined" || !MainCanvas) return;
         const ctx = MainCanvas;
         ctx.save();
-        // Warm near-black with a faint golden glow from the top, like light falling on the padlock.
-        const glow = ctx.createRadialGradient(CANVAS_WIDTH / 2, -CANVAS_HEIGHT * 0.15, 0, CANVAS_WIDTH / 2, -CANVAS_HEIGHT * 0.15, CANVAS_HEIGHT * 1.25);
-        glow.addColorStop(0, "#2e2210");
-        glow.addColorStop(0.55, "#16100a");
-        glow.addColorStop(1, "#0b0805");
-        ctx.fillStyle = glow;
+        // Ivory parchment, a touch lighter at the top.
+        const light = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
+        light.addColorStop(0, "#fbf7ee");
+        light.addColorStop(1, "#f1e8d5");
+        ctx.fillStyle = light;
         ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
         ctx.restore();
     }
