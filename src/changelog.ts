@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.18.0",
+        changes: [
+            "The penalty now also applies to failed escapes: struggling or picking the lock adds time to the timer."
+        ]
+    },
+    {
         version: "1.17.0",
         changes: [
             "Single key option (Keyholders tab): only whoever placed the padlock can unlock it.",

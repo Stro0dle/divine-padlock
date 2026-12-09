@@ -1,6 +1,7 @@
 /**
- * Penalty: each cheat attempt the wearer makes, and each wrong combination entered on one of
- * their padlocks (by the wearer or anyone else), adds the padlock's penalty to its timer.
+ * Penalty: each cheat attempt the wearer makes, each failed escape (struggle or lock picking on a
+ * padlock they have no key to: a success is undone anyway), and each wrong combination entered on
+ * one of their padlocks (by the wearer or anyone else), adds the padlock's penalty to its timer.
  * Applied on the wearer's own client (every combination is checked there), only on padlocks
  * that already have a running timer, and once per attempt.
  */
@@ -13,7 +14,8 @@ import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, saveStorage } from "@/storage";
 import { eventTime } from "./clock";
 import { logPadlockEvent } from "./eventLog";
-import { playerLockGroups, playerLocks } from "./registry";
+import { hasKeyToPadlock, playerLockGroups, playerLocks } from "./registry";
+import { hook, HookPriority } from "@/utils/hooks";
 
 /** One click on a cheat button runs several guarded functions: they count as one attempt. */
 const ATTEMPT_WINDOW = 10_000;
@@ -67,4 +69,41 @@ export function penalizeWrongCombination(groups: readonly AssetGroupItemName[], 
     const who = guesser ? nickname(guesser) : `#${by}`;
     sendAction(`${who} enters a wrong combination: +${added} min`);
     return added;
+}
+
+/** Escape the wearer is trying right now (struggle or lock picking on one of their padlocks). */
+let escape: { group: AssetGroupItemName; game: string } | null = null;
+
+/** The minigame was really played, not just opened and closed. */
+function escapeWasTried(game: string): boolean {
+    if (game === "LockPick") return StruggleLockPickTotalTries > 0 || StruggleLockPickProgressCurrentTries > 0;
+    return StruggleProgress > 0 || StruggleProgressStruggleCount > 0;
+}
+
+/** A failed escape from the padlock on `group` adds its penalty. */
+function penalizeEscapeAttempt(group: AssetGroupItemName): void {
+    const added = applyPenalty([group], "escape attempt");
+    if (added === 0) return;
+    toasts.warning({ message: t("penalty.escape", { minutes: added }), duration: 8000 });
+    sendAction(`${nickname(Player)} tries to escape: +${added} min`);
+}
+
+export function registerEscapePenalty(): void {
+    hook("StruggleMinigameStart", HookPriority.OBSERVE, (args, next) => {
+        const [C, game, prevItem] = args;
+        const group = prevItem?.Asset?.Group?.Name as AssetGroupItemName | undefined;
+        escape = C?.IsPlayer() && group && playerLocks()[group] && !hasKeyToPadlock(group, Player, Player)
+            ? { group, game }
+            : null;
+        return next(args);
+    });
+    hook("StruggleMinigameStop", HookPriority.OBSERVE, (args, next) => {
+        const attempt = escape;
+        escape = null;
+        // Read before BC resets the minigame state.
+        if (attempt && StruggleProgressCurrentMinigame === attempt.game && escapeWasTried(attempt.game)) {
+            penalizeEscapeAttempt(attempt.group);
+        }
+        return next(args);
+    });
 }

@@ -206,7 +206,8 @@
     },
     "penalty": {
         "applied": "Штраф за чит: +$minutes мин.",
-        "wrong_combination": "Неверная комбинация: +$minutes мин."
+        "wrong_combination": "Неверная комбинация: +$minutes мин.",
+        "escape": "Побег не удался: +$minutes мин."
     },
     "strict_rules": {
         "permission_kept": "Строгий режим: разрешения нельзя ужесточить.",

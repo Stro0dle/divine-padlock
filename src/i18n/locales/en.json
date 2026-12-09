@@ -206,7 +206,7 @@
             "hide_timer_label": "Hide the end date from the wearer",
             "hide_timer_description": "The wearer sees a timer, not its end.",
             "penalty_title": "Penalty",
-            "penalty_description": "Added to the timer for each cheat attempt or wrong combination. Only with a running timer.",
+            "penalty_description": "Added to the timer for each cheat, escape attempt or wrong combination. Only with a running timer.",
             "penalty_label": "Added per attempt",
             "penalty_off": "Off",
             "penalty_minutes": "$count min",
@@ -274,7 +274,8 @@
     },
     "penalty": {
         "applied": "Cheat penalty: +$minutes min.",
-        "wrong_combination": "Wrong combination: +$minutes min."
+        "wrong_combination": "Wrong combination: +$minutes min.",
+        "escape": "Escape failed: +$minutes min."
     },
     "strict_rules": {
         "permission_kept": "Strict mode: item permission can't be made stricter.",

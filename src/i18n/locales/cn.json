@@ -206,7 +206,7 @@
             "hide_timer_label": "对佩戴者隐藏结束时间",
             "hide_timer_description": "佩戴者能看到计时器，但看不到结束时间。",
             "penalty_title": "惩罚",
-            "penalty_description": "每次作弊或输错密码都会加到计时器上。仅在计时器运行时生效。",
+            "penalty_description": "每次作弊、逃脱或输错密码都会加到计时器上。仅在计时器运行时生效。",
             "penalty_label": "每次增加",
             "penalty_off": "关",
             "penalty_minutes": "$count 分钟",
@@ -274,7 +274,8 @@
     },
     "penalty": {
         "applied": "作弊惩罚：+$minutes 分钟。",
-        "wrong_combination": "密码错误：+$minutes 分钟。"
+        "wrong_combination": "密码错误：+$minutes 分钟。",
+        "escape": "逃脱失败：+$minutes 分钟。"
     },
     "strict_rules": {
         "permission_kept": "严格模式：物品权限不能收紧。",

@@ -13,6 +13,7 @@ import { registerIntegrationHooks } from "./integration";
 import { startKeyholderProtection } from "./keyholders";
 import { applyEffectiveBaseLock, buildRestoredItem, scheduleAppearancePush } from "./lockItem";
 import { registerPadlockPackets } from "./network";
+import { registerEscapePenalty } from "./penalty";
 import { registerStrictControl } from "./strict";
 import { registerStrictSafeword } from "./safeword";
 import { registerStrictRules } from "./strictRules";
@@ -67,6 +68,7 @@ export async function loadPadlockFeature(): Promise<void> {
     registerStrictControl();
     registerIntegrationHooks();
     registerAntiCheat();
+    registerEscapePenalty();
     registerStrictSafeword();
     registerStrictRules();
     startKeyholderProtection();
