@@ -344,10 +344,10 @@ export abstract class Screen {
         if (typeof MainCanvas === "undefined" || !MainCanvas) return;
         const ctx = MainCanvas;
         ctx.save();
-        // Ivory parchment, a touch lighter at the top.
+        // Soft sepia parchment, a touch lighter at the top.
         const light = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
-        light.addColorStop(0, "#fbf7ee");
-        light.addColorStop(1, "#f1e8d5");
+        light.addColorStop(0, "#ddd0b4");
+        light.addColorStop(1, "#d1c2a2");
         ctx.fillStyle = light;
         ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
         ctx.restore();
