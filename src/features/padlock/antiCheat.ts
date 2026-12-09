@@ -228,7 +228,7 @@ function registerCommandGuard(): void {
             canLeave: playerCanLeave
         });
         if (!command) return next(args);
-        sendAction(`${nickname(Player)} tries ${command}: blocked`);
+        sendAction(`${nickname(Player)} tries ${command}`);
         logPadlockEvent({ kind: "bypass_blocked", detail: command });
         penalizeCheatAttempt(command);
         ChatRoomSendLocal(t("anti_cheat.command_blocked", { command }), 10_000);

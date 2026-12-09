@@ -89,7 +89,7 @@ function registerRequestHandlers(): void {
         if (!canControlPlayer(controller)) return { rejectReason: "You don't meet the minimum role" };
         if (!ServerPlayerIsInChatRoom()) return { rejectReason: "Target player is not in a chat room right now" };
         activeControllers.add(controller);
-        sendLocal(noteFrom(sender, "remotely connected to you."));
+        sendLocal(noteFrom(sender, "connected to you."));
         return { bundle: buildPlayerBundle(controller) };
     });
 
@@ -101,9 +101,9 @@ function registerRequestHandlers(): void {
         activeControllers.delete(controller);
         ServerAppearanceLoadFromBundle(Player, Player.AssetFamily, data.bundle, controller);
         ChatRoomCharacterUpdate(Player);
-        sendLocal(noteFrom(sender, "changed your look remotely."));
+        sendLocal(noteFrom(sender, "changed your look."));
         if (modStorage.remoteControl.notifyOthers ?? true) {
-            sendAction(`${nickname(Player)}'s look is changed remotely`);
+            sendAction(`${nickname(Player)}'s look changes`);
         }
         return { wasChanged: true };
     });

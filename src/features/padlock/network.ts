@@ -62,7 +62,7 @@ export function registerPadlockPackets(): void {
         const item = InventoryGet(Player, data.groupName);
         if (item) {
             sendAction(
-                `${nickname(sender)} changes the padlock on ${nickname(Player)}'s ${itemDisplayName(item)}`
+                `${nickname(sender)} changes ${nickname(Player)}'s padlock`
             );
         }
     });

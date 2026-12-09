@@ -276,5 +276,5 @@ export function unlockPlayerPadlock(group: Group, reason: RemovalReason, announc
 /** Standard announcement when someone opens a padlock with its combination. */
 export function combinationUnlockMessage(opener: Character): (itemName: string) => string {
     return (itemName) =>
-        `${nickname(opener)} unlocks ${nickname(Player)}'s ${itemName} with the combination`;
+        `${nickname(opener)} unlocks ${nickname(Player)}'s ${itemName}`;
 }

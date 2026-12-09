@@ -44,7 +44,7 @@ export async function inspectPadlock(): Promise<void> {
         }
         if (!found) {
             logger.warn(`Padlock data missing for ${target.MemberNumber} on ${group}`);
-            sendLocal(`${MOD_NAME}: no answer from the wearer. Both players need the latest version.`);
+            sendLocal(`${MOD_NAME}: no answer.`);
             DialogLeave();
             return;
         }
