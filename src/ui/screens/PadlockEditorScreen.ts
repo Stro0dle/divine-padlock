@@ -280,7 +280,7 @@ export class PadlockEditorScreen extends Screen {
                 if (result.valid) {
                     await applyPlayerUpdate(this.group!, result.data, Player.MemberNumber);
                     const item = InventoryGet(Player, this.group!);
-                    if (item) sendAction(`${nickname(Player)} changed the Ultimate Padlock's configuration on ${possessive(Player)} ${itemDisplayName(item)}`);
+                    if (item) sendAction(`${nickname(Player)} adjusts the Ultimate Padlock on ${possessive(Player)} ${itemDisplayName(item)}`);
                 }
             } else {
                 sendPadlockUpdate(this.target, this.group!, update);

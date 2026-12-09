@@ -164,7 +164,7 @@ function registerMenuHooks(): void {
             const entry = result.tooltip[1]?.querySelector(`[id$="-icon-li-${PADLOCK_ASSET_NAME}"]`);
             if (entry instanceof HTMLElement) {
                 entry.style.backgroundImage = `url("${PADLOCK_IMAGE}")`;
-                entry.textContent = "Locked with an Ultimate Padlock";
+                entry.textContent = "Ultimate Padlock";
             }
         }
         return result as never;

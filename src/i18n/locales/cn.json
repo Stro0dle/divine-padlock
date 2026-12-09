@@ -1,17 +1,17 @@
 {
     "toasts": {
-        "mod_loaded": "$name 已加载",
-        "correct_combination": "密码正确",
-        "profile_saved": "配置已保存",
-        "combination_reset": "密码已重置",
-        "timer_reset": "计时器已重置",
+        "mod_loaded": "$name 已就绪",
+        "correct_combination": "密码已接受",
+        "profile_saved": "已保存到你的配置",
+        "combination_reset": "密码已移除",
+        "timer_reset": "计时器已清除",
         "profile_applied": "配置已应用到所选的锁"
     },
     "dialogs": {
-        "confirm_config_deleting": "确定要删除这个配置吗？",
-        "name_of_profile": "配置名称",
-        "confirm_profile_overwriting": "已存在同名配置。要覆盖它吗？",
-        "confirm_padlock_removing": "确定要移除这把锁吗？",
+        "confirm_config_deleting": "删除这个配置？",
+        "name_of_profile": "给这个配置起个名字",
+        "confirm_profile_overwriting": "已有配置使用这个名字。要替换它吗？",
+        "confirm_padlock_removing": "取下这把锁？",
         "confirm_strict_mode": "开启严格模式？防作弊保护将始终开启，其他模组的作弊指令会被拦截，只接受 8 个字符以上的密码，魔法学校的女巫不会再帮你解锁，安全词也不会解开任何东西（你身上的一切会马上恢复原样）。佩戴 Ultimate Padlock 期间，你不能把物品权限调得更严格，不能把主人或钥匙持有者加入黑名单或屏蔽名单，也不能更换服装。严格模式至少持续 7 天，并且只要你还戴着锁就会一直开启。你的 BC 主人可以开启或关闭它，也可以禁止你关闭它。",
         "confirm_strict_permanent": "将严格模式设为永久？之后再也没有人能关闭它：你不能，你的主人不能，钥匙持有者也不能。此操作无法撤销，安全词将永远无法解救你，你也不能自行解除主从关系。之后必须一直加载本模组（请用 Tampermonkey 安装）：如果你在没有模组的情况下游戏，给你上锁的人会收到警告。"
     },
@@ -32,9 +32,9 @@
         "off": "关"
     },
     "settings": {
-        "enabled": "启用",
+        "enabled": "允许",
         "padlock": {
-            "minimum_role_to_put_padlock": "上锁所需的最低身份",
+            "minimum_role_to_put_padlock": "谁可以给我上锁",
             "description": "佩戴者无法自行移除的锁。每把锁都有自己的钥匙持有者，可以设置密码、计时器和备注。在你开启之前它们处于关闭状态。",
             "escape_tip": "被困住了？魔法学校的女巫可以帮你移除锁，除非你使用高难度或开启了严格模式。",
             "locked_while_worn": "戴着锁时无法关闭。",
@@ -62,16 +62,16 @@
         },
         "profiles": {
             "name": "配置",
-            "profiles_empty": "还没有配置。",
+            "profiles_empty": "还没有保存任何东西。",
             "description": "保存的锁设置。在锁的「概览」页保存，在这里编辑，然后在「同步」页一次应用到多把锁上。",
             "edit": "编辑",
             "member_count_one": "1 个会员编号",
             "member_count": "$count 个会员编号"
         },
         "remote_control": {
-            "name": "远程控制",
-            "notify_others": "通知其他人",
-            "minimum_role_to_connect_remotely": "远程连接所需的最低身份",
+            "name": "远程衣柜",
+            "notify_others": "在房间里公布",
+            "minimum_role_to_connect_remotely": "谁可以连接",
             "description": "允许指定的玩家在不同房间时修改你的外观。要连接某人，输入 /connect 加上对方的会员编号。",
             "access_title": "权限",
             "enabled_description": "允许指定的玩家从其他房间修改你的外观。",
@@ -92,17 +92,17 @@
                 "syncing": "同步",
                 "log": "日志"
             },
-            "protected_from_cheats": "防作弊保护",
+            "protected_from_cheats": "防作弊",
             "padlock_can_be_unlocked": "解锁方式",
             "password_placeholder": "密码",
             "pin_placeholder": "PIN 码",
-            "remove_padlock": "移除锁",
+            "remove_padlock": "取下这把锁",
             "combination": "密码",
             "combination_placeholder": "密码",
             "unlock_time": "解锁时间",
             "base_lock": "基础锁",
             "base_lock_description": "Ultimate Padlock 下面的 BC 锁，只有上锁的玩家可以更改。主人锁和恋人锁能阻止其他玩家在 BC 本身中动手脚，但会关闭会员编号，并把最低身份提高到对应等级。",
-            "minimum_role": "最低身份",
+            "minimum_role": "持有钥匙的身份",
             "member_numbers": "会员编号",
             "minimum_role_description": "拥有此身份或更高身份的人都持有钥匙。不能低于基础锁允许的等级。",
             "member_numbers_description": "这些玩家始终持有钥匙。仅限专属挂锁。",
@@ -119,10 +119,10 @@
             "clear_all": "全部清除",
             "add": "添加",
             "member_numbers_input_placeholder": "输入会员编号后按回车",
-            "member_numbers_exclusive_only": "仅适用于专属挂锁",
+            "member_numbers_exclusive_only": "需要专属基础锁",
             "member_numbers_disabled": "仅限专属基础锁。",
             "member_numbers_empty": "还没有添加会员编号。",
-            "member_numbers_invalid": "请只输入有效的数字会员编号。",
+            "member_numbers_invalid": "会员编号只能由数字组成。",
             "strict_password_hint": "严格模式：只接受至少 $min 个字符的密码。",
             "pin_weak_hint": "6 位 PIN 码只要时间足够就能被猜出；长密码安全得多。",
             "strict_mode_active": "佩戴者开启了严格模式：这些保护始终开启。",
@@ -277,17 +277,17 @@
         "wardrobe_locked": "严格模式：佩戴 Ultimate Padlock 期间不能更换服装。"
     },
     "remote": {
-        "updating": "正在更新外观……",
+        "updating": "正在发送你的修改……",
         "member_number": "会员编号：$number",
-        "applied": "你的修改已应用",
-        "not_applied": "你的修改没有被应用",
-        "invalid_target": "无效的目标",
-        "self": "你不能远程连接自己。",
-        "connecting": "正在连接……",
-        "not_established": "连接未建立",
-        "offline": "对方可能已离线或没有使用 $name。",
+        "applied": "修改已送达",
+        "not_applied": "修改没有生效",
+        "invalid_target": "无法进行",
+        "self": "那是你自己：请连接其他人。",
+        "connecting": "正在联系……",
+        "not_established": "没有连接",
+        "offline": "没有回应：对方可能已离线或没有运行 $name。",
         "rejected": "连接被拒绝",
-        "failed": "远程控制失败",
-        "failed_menu": "无法打开对方的菜单。详情请查看浏览器控制台。"
+        "failed": "远程衣柜失败",
+        "failed_menu": "无法打开对方的物品菜单。详情请查看浏览器控制台。"
     }
 }

@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.12.0",
+        changes: [
+            "New wording everywhere: room messages (combination, timer, cheat attempts, padlock coming back), notifications and settings were rewritten. \"Remote control\" is now called \"Remote wardrobe\" (still /connect)."
+        ]
+    },
+    {
         version: "1.11.0",
         changes: [
             "A padlock you put on yourself can be changed or removed by you for 5 minutes only. After that you cannot open or change it yourself, not even with its combination: only its keyholders, its timer, or someone else with the combination can.",

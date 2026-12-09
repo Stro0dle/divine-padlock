@@ -71,7 +71,7 @@ export function notifyBypassAttempt(actionLabel: string, target: Character): voi
     // The label (release button, command...) only goes to the log: the room just sees the attempt.
     sendAction(
         target.IsPlayer()
-            ? `${actor} tried to bypass an Ultimate Padlock`
-            : `${actor} tried to bypass ${nickname(target)}'s Ultimate Padlock`
+            ? `${actor} tugs at an Ultimate Padlock, but it holds firm`
+            : `${actor} tugs at ${nickname(target)}'s Ultimate Padlock, but it holds firm`
     );
 }

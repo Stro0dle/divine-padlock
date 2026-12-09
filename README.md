@@ -39,7 +39,7 @@ Do not use both at the same time.
   - The wearer's BC owner can turn it on and off at any time (unless permanent), and lock it so the wearer cannot turn it off, whatever the wearer chose: padlock Overview or Protection page, or `/strict <member number> on|off|lock|unlock`.
   - Optional (wearer's choice): keyholders can lock it; then only that keyholder or the owner can unlock it (`/strict <member number> lock|unlock`).
 - **Opaque padlocks**: a blind wearer never sees their padlock's settings, and keyholders can hide them from the wearer with an option.
-- **Remote control**: `/connect <member number>` lets allowed players change your appearance from anywhere.
+- **Remote wardrobe**: `/connect <member number>` lets allowed players dress you from another room.
 - **Magic School rescue**: the laboratory teacher removes your padlocks for a fee (low difficulty only, not in strict mode).
 
 Settings: **Preferences → Extensions → Ultimate Padlock**. By default nobody can put a padlock on you until you enable it there.

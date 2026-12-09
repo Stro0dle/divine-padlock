@@ -101,9 +101,9 @@ function registerRequestHandlers(): void {
         activeControllers.delete(controller);
         ServerAppearanceLoadFromBundle(Player, Player.AssetFamily, data.bundle, controller);
         ChatRoomCharacterUpdate(Player);
-        sendLocal(noteFrom(sender, "remotely changed your appearance."));
+        sendLocal(noteFrom(sender, "restyled you from afar."));
         if (modStorage.remoteControl.notifyOthers ?? true) {
-            sendAction(`${nickname(Player)}'s appearance was remotely changed`);
+            sendAction(`${nickname(Player)}'s look was changed from afar`);
         }
         return { wasChanged: true };
     });
@@ -222,7 +222,7 @@ export function loadRemoteControl(): void {
     registerDialogHooks();
     CommandCombine({
         Tag: "connect",
-        Description: `<member number>: Remotely edit a player's appearance (${MOD_NAME} remote control)`,
+        Description: `<member number>: dress someone from another room (${MOD_NAME} remote wardrobe)`,
         Action: (_text: string, _message: string, args: string[]) => {
             const targetNumber = Number.parseInt(args[0] ?? "", 10);
             if (!Number.isSafeInteger(targetNumber) || targetNumber <= 0) {

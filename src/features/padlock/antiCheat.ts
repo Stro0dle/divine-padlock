@@ -226,7 +226,7 @@ function registerCommandGuard(): void {
             canLeave: playerCanLeave
         });
         if (!command) return next(args);
-        sendAction(`${nickname(Player)} tried to use the cheat command ${command}`);
+        sendAction(`${nickname(Player)} tries ${command}, but the Ultimate Padlock does not let it through`);
         logPadlockEvent({ kind: "bypass_blocked", detail: command });
         penalizeCheatAttempt(command);
         ChatRoomSendLocal(t("anti_cheat.command_blocked", { command }), 10_000);

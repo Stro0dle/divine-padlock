@@ -140,15 +140,15 @@ function announceRestores(itemNames: string[]): void {
     if (itemNames.length === 0) return;
     const who = nickname(Player);
     sendAction(itemNames.length === 1
-        ? `The Ultimate Padlock appears again on ${who}'s ${itemNames[0]}`
-        : `The Ultimate Padlock appears again on ${who}'s: ${itemNames.join(", ")}`);
+        ? `The Ultimate Padlock snaps back onto ${who}'s ${itemNames[0]}`
+        : `The Ultimate Padlocks snap back onto ${who}'s ${itemNames.join(", ")}`);
 }
 
 function recordRestoreTrigger(): void {
     if (!restoreCooldown.recordTrigger()) return;
     const minutes = Math.round(TIMING.cooldownDuration / 60_000);
     sendAction(
-        `[COOLDOWN] Ultimate Padlocks stop restoring for ${minutes} minutes, ask a keyholder to remove the conflicting padlock. Disable conflicting mods if this message repeats.`
+        `Ultimate Padlock pauses for ${minutes} minutes: something keeps fighting it. A keyholder should take the conflicting padlock off; if this repeats, another mod is interfering.`
     );
     setTimeout(() => checkPadlocks(Player, false), restoreCooldown.remaining);
 }
@@ -286,7 +286,7 @@ function expireTimers(): void {
         const unlockTime = getPadlockSettings(Player, group)?.unlockTime;
         const item = InventoryGet(Player, group);
         if (!item || !unlockTime || new Date(unlockTime).getTime() > now) continue;
-        sendAction(`The Ultimate Padlock opens on ${nickname(Player)}'s ${itemDisplayName(item)} with a loud click`);
+        sendAction(`Time is up: the Ultimate Padlock on ${nickname(Player)}'s ${itemDisplayName(item)} clicks open`);
         removePadlockEntry(group, { kind: "unlocked_timer" });
         tamperedSince.delete(group);
         forgetPendingPadlock(group);
