@@ -61,6 +61,17 @@ const isTime = (v: unknown): v is number => typeof v === "number" && Number.isFi
 const isMember = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
 
 /**
+ * `seenAt` is only moved forward once it is this old: every snapshot received from the wearer
+ * would otherwise change the ledger, and each change is a save to the server.
+ */
+export const SEEN_REFRESH_MS = 15 * 60_000;
+/** Wearers not seen for this long are forgotten. */
+export const LEDGER_EXPIRY_MS = 90 * 24 * 60 * 60_000;
+
+const refreshedSeenAt = (previous: number | undefined, now: number): number =>
+    previous !== undefined && previous <= now && now - previous < SEEN_REFRESH_MS ? previous : now;
+
+/**
  * Records what the wearer currently wears.
  * @param present - Every group still padlocked on the wearer (keyed or not): a padlock whose
  *   key we lost is not "missing", it just stops being tracked.
@@ -89,16 +100,17 @@ export function observeWearer(
     } else {
         const padlocks: LedgerWearer["padlocks"] = {};
         for (const p of keyed) {
-            const padlock: LedgerPadlock = { item: p.item, baseLock: p.baseLock, seenAt: now };
+            const seenAt = refreshedSeenAt(previous?.padlocks[p.group]?.seenAt, now);
+            const padlock: LedgerPadlock = { item: p.item, baseLock: p.baseLock, seenAt };
             const look = sanitizeLook(p.look);
             if (look) padlock.look = look;
             if (p.config) padlock.config = sanitizePublicConfig(p.config as Record<string, unknown>);
             if (isMember(p.placedBy)) padlock.placedBy = p.placedBy;
             padlocks[p.group] = padlock;
         }
-        next[key] = { name: name.slice(0, 60), seenAt: now, padlocks };
+        next[key] = { name: name.slice(0, 60), seenAt: refreshedSeenAt(previous?.seenAt, now), padlocks };
     }
-    return { state: pruneLedger(next, max), missing };
+    return { state: pruneLedger(next, max, now), missing };
 }
 
 /** Bounds what one item look may take in the keyholder's storage. */
@@ -135,8 +147,11 @@ export function forgetPadlocks(state: LedgerState, memberNumber: number, groups:
     return next;
 }
 
-/** Keeps the `max` most recently seen wearers. */
-export function pruneLedger(state: LedgerState, max: number = LIMITS.ledgerWearersMax): LedgerState {
+/** Keeps the `max` most recently seen wearers, and with `now`, only those seen in the last 90 days. */
+export function pruneLedger(state: LedgerState, max: number = LIMITS.ledgerWearersMax, now?: number): LedgerState {
+    if (now !== undefined && Object.values(state).some((w) => now - w.seenAt > LEDGER_EXPIRY_MS)) {
+        state = Object.fromEntries(Object.entries(state).filter(([, w]) => now - w.seenAt <= LEDGER_EXPIRY_MS));
+    }
     const keys = Object.keys(state);
     if (keys.length <= max) return state;
     const keep = keys.sort((a, b) => state[b].seenAt - state[a].seenAt).slice(0, max);

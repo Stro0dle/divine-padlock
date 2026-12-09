@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.14.3",
+        changes: [
+            "Lighter saving: unchanged data is no longer sent again to the server or to the room, and keyholder records of players not seen for 90 days are cleared."
+        ]
+    },
+    {
         version: "1.14.2",
         changes: [
             "The padlock log shows 10 lines per page, with Newer / Older buttons."

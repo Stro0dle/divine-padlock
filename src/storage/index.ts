@@ -8,7 +8,7 @@
 import { MOD_KEY, MOD_VERSION } from "@/config";
 import { sanitizeAttemptState } from "@/core/combination";
 import { sanitizeEventLog } from "@/core/eventLog";
-import { sanitizeLedger } from "@/core/ledger";
+import { pruneLedger, sanitizeLedger } from "@/core/ledger";
 import { buildPublicSnapshot, sanitizeRemoteStorage } from "@/core/snapshot";
 import { assignStrictState, sanitizeStrictState } from "@/core/strict";
 import { createDefaultStorage, type ModStorage } from "@/core/types";
@@ -67,16 +67,31 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     return storage;
 }
 
+/** Last snapshot broadcast to the current room: an unchanged one is not sent again. */
+let lastBroadcast: string | null = null;
+
 function sendSnapshot(target?: number): void {
     if (!ServerPlayerIsInChatRoom()) return;
-    sendPacket(SYNC_PACKET, { storage: buildPublicSnapshot(modStorage, MOD_VERSION) }, target);
+    const storage = buildPublicSnapshot(modStorage, MOD_VERSION);
+    if (target === undefined) {
+        const json = JSON.stringify(storage);
+        if (json === lastBroadcast) return;
+        lastBroadcast = json;
+    }
+    sendPacket(SYNC_PACKET, { storage }, target);
 }
 
 /** Room broadcasts are debounced so bursts of changes produce one packet. */
 const broadcast = debounce(() => sendSnapshot(), 250);
 
+/** Last save sent to the server: saving identical data again is skipped. */
+let lastWritten: string | null = null;
+
 function writeStorage(): void {
-    (Player.ExtensionSettings as Record<string, unknown>)[MOD_KEY] = LZString.compressToBase64(JSON.stringify(modStorage));
+    const json = JSON.stringify(modStorage);
+    if (json === lastWritten) return;
+    lastWritten = json;
+    (Player.ExtensionSettings as Record<string, unknown>)[MOD_KEY] = LZString.compressToBase64(json);
     ServerPlayerExtensionSettingsSync(MOD_KEY as keyof ExtensionSettings);
 }
 
@@ -103,6 +118,8 @@ export function scheduleSave(delayMs?: number): void {
 
 export function loadStorage(): void {
     modStorage = withDefaults(readSavedStorage());
+    // Forget what expired while offline (old keyholder entries), so the next save drops it.
+    modStorage.ledger = pruneLedger(modStorage.ledger ?? {}, undefined, Date.now());
 
     onPacket<{ storage?: unknown }>(SYNC_PACKET, null, (data, sender) => {
         const storage = sanitizeRemoteStorage(data?.storage);
@@ -116,6 +133,8 @@ export function loadStorage(): void {
     // ChatRoomSync is async (BC R134): share our snapshot once the room is actually loaded.
     hook("ChatRoomSync", HookPriority.OBSERVE, (args, next) => {
         const result = next(args);
+        // A new room: everyone there needs the snapshot, even if it did not change.
+        lastBroadcast = null;
         void Promise.resolve(result).then(() => broadcast.schedule(0), () => undefined);
         return result;
     });

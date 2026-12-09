@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { forgetPadlocks, observeWearer, sanitizeLedger, type LedgerState } from "@/core/ledger";
+import { forgetPadlocks, LEDGER_EXPIRY_MS, observeWearer, pruneLedger, sanitizeLedger, SEEN_REFRESH_MS, type LedgerState } from "@/core/ledger";
 import { BaseLock } from "@/core/roles";
 
 const arms = "ItemArms" as AssetGroupItemName;
@@ -90,5 +90,27 @@ describe("ledger item look and settings", () => {
         }], 5);
         expect(state["42"].padlocks.ItemArms!.look).toBeUndefined();
         expect(sanitizeLedger({ "42": { name: "A", seenAt: 1, padlocks: { ItemArms: { item: "Cuffs", seenAt: 1, look: "nope" } } } })["42"].padlocks.ItemArms!.look).toBeUndefined();
+    });
+});
+
+describe("ledger storage savings", () => {
+    const cuffs = [{ group: arms, item: "Cuffs" }];
+
+    it("keeps seenAt while it is recent, so repeated snapshots do not change the save", () => {
+        const first = observeWearer({}, 42, "Alice", [arms], cuffs, 1000).state;
+        const again = observeWearer(first, 42, "Alice", [arms], cuffs, 1000 + SEEN_REFRESH_MS - 1).state;
+        expect(JSON.stringify(again)).toBe(JSON.stringify(first));
+        const later = observeWearer(again, 42, "Alice", [arms], cuffs, 1000 + SEEN_REFRESH_MS).state;
+        expect(later["42"].seenAt).toBe(1000 + SEEN_REFRESH_MS);
+        expect(later["42"].padlocks.ItemArms!.seenAt).toBe(1000 + SEEN_REFRESH_MS);
+    });
+
+    it("forgets wearers not seen for 90 days", () => {
+        const state: LedgerState = {
+            "1": { name: "Old", seenAt: 0, padlocks: { ItemArms: { item: "Cuffs", seenAt: 0 } } },
+            "2": { name: "New", seenAt: LEDGER_EXPIRY_MS, padlocks: { ItemArms: { item: "Cuffs", seenAt: LEDGER_EXPIRY_MS } } }
+        };
+        expect(Object.keys(pruneLedger(state, 50, LEDGER_EXPIRY_MS + 1))).toEqual(["2"]);
+        expect(pruneLedger(state, 50)).toBe(state);
     });
 });
