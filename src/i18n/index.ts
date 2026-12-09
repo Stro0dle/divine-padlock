@@ -13,6 +13,7 @@ import cn from "./locales/cn.json";
 import tw from "./locales/tw.json";
 import ja from "./locales/ja.json";
 import ko from "./locales/ko.json";
+import vi from "./locales/vi.json";
 import { modStorage } from "@/storage";
 
 /** Codes match Bondage Club's TranslationLanguage (lowercased) where BC has the language. */
@@ -29,7 +30,8 @@ export const LANGUAGES: readonly { code: string; name: string; dictionary: Dicti
     { code: "cn", name: "简体中文", dictionary: cn },
     { code: "tw", name: "繁體中文", dictionary: tw },
     { code: "ja", name: "日本語", dictionary: ja },
-    { code: "ko", name: "한국어", dictionary: ko }
+    { code: "ko", name: "한국어", dictionary: ko },
+    { code: "vi", name: "Tiếng Việt", dictionary: vi }
 ];
 
 const DICTIONARIES: Record<string, Dictionary> = Object.fromEntries(LANGUAGES.map((language) => [language.code, language.dictionary]));

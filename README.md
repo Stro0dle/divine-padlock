@@ -31,7 +31,7 @@ Use only one of the two.
 - **Log**: each padlock records who locked, changed or opened it, and every blocked cheat attempt.
 - **Keyholder alerts**: whoever placed a padlock is warned if it disappears without a recorded unlock, with a button to lock it again.
 - **Remote wardrobe**: `/rdress <member number>` lets allowed players change your outfit from another room.
-- **Languages**: English, Chinese and Russian.
+- **Languages**: English, French, German, Spanish, Portuguese, Italian, Polish, Russian, Ukrainian, Chinese (Simplified and Traditional), Japanese, Korean and Vietnamese. Translations were made with AI, as I don't speak most of these languages: corrections are welcome.
 
 Settings: **Preferences → Extensions → Divine Padlock**. Nobody can lock you until you allow it there.
 
