@@ -93,7 +93,7 @@
             "minimum_role_description": "У этой роли и выше есть ключ.",
             "member_numbers_description": "У этих игроков всегда есть ключ.",
             "sole_key_title": "Единственный ключ",
-            "sole_key_description": "Открыть может только тот, кто повесил замок.",
+            "sole_key_description": "Открыть могут только тот, кто повесил замок, и владелец носителя.",
             "sole_key_no_combination": "Единственный ключ: комбинация не работает.",
             "note_placeholder": "Вы можете оставить сообщение, которое увидят другие пользователи Divine Lockpadlock",
             "prevent_cheat_commands": "Предотвратить выполнение чит команд",
@@ -178,7 +178,7 @@
     },
     "sole_key": {
         "request_title": "Единственный ключ",
-        "request": "$name хочет единственный ключ от: $items.",
+        "request": "$name хочет единственный ключ от: $items. У владельца ключ останется.",
         "accept": "Принять",
         "refuse": "Отказать",
         "pending": "Ждём ответа $name.",

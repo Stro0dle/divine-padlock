@@ -78,7 +78,10 @@ export function selfSetupEndsAt(wearer: Character, group: Group): number | null 
     return now !== null && now < end ? end : null;
 }
 
-/** Single key: only whoever applied the padlock (never the wearer) has a key, and no combination opens it. */
+/**
+ * Single key: only whoever applied the padlock (never the wearer) has a key, plus the wearer's BC
+ * owner as a safety; no combination opens it.
+ */
 export function hasSoleKey(wearer: Character | null | undefined, group: Group): boolean {
     const settings = getPadlockSettings(wearer, group);
     return !!settings?.soleKey && settings.owner !== wearer?.MemberNumber;
@@ -92,7 +95,7 @@ export function holdsKeyTo(group: Group, actor: Character, wearer: Character): b
     if (member === undefined) return false;
     // A padlock the wearer put on themselves: no key for them once its setup window is over.
     if (member === wearer.MemberNumber && settings.owner === member) return selfSetupEndsAt(wearer, group) !== null;
-    if (settings.soleKey && settings.owner !== wearer.MemberNumber) return member === settings.owner;
+    if (settings.soleKey && settings.owner !== wearer.MemberNumber) return member === settings.owner || wearer.IsOwnedByCharacter(actor);
     if (member === settings.owner || settings.memberNumbers?.includes(member)) return true;
     return hasKeyByRole(settings.minimumRole, relationshipBetween(actor, wearer));
 }

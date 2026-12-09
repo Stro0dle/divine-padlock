@@ -106,7 +106,7 @@
             "minimum_role_description": "This role and above have the key.",
             "member_numbers_description": "These players always have the key.",
             "sole_key_title": "Single key",
-            "sole_key_description": "Only whoever placed it can unlock it.",
+            "sole_key_description": "Only whoever placed it, and the wearer's owner, can unlock it.",
             "sole_key_no_combination": "Single key: the combination is off.",
             "note_placeholder": "Write a note",
             "prevent_cheat_commands": "Block cheat commands",
@@ -279,7 +279,7 @@
     },
     "sole_key": {
         "request_title": "Single key",
-        "request": "$name wants the only key to your $items.",
+        "request": "$name wants the only key to your $items. Your owner keeps one.",
         "accept": "Accept",
         "refuse": "Refuse",
         "pending": "Waiting for $name.",

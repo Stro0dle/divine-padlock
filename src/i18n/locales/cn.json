@@ -106,7 +106,7 @@
             "minimum_role_description": "此身份及以上拥有钥匙。",
             "member_numbers_description": "这些玩家始终拥有钥匙。",
             "sole_key_title": "唯一钥匙",
-            "sole_key_description": "只有上锁的人能解开。",
+            "sole_key_description": "只有上锁的人和佩戴者的主人能解开。",
             "sole_key_no_combination": "唯一钥匙：密码无效。",
             "note_placeholder": "写一条备注",
             "prevent_cheat_commands": "拦截作弊指令",
@@ -279,7 +279,7 @@
     },
     "sole_key": {
         "request_title": "唯一钥匙",
-        "request": "$name 想独占你的 $items 的钥匙。",
+        "request": "$name 想独占你的 $items 的钥匙。你的主人仍保留一把。",
         "accept": "接受",
         "refuse": "拒绝",
         "pending": "等待 $name 回复。",

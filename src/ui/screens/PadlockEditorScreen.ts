@@ -214,10 +214,11 @@ export class PadlockEditorScreen extends Screen {
         return this.isInspect && hasSoleKey(this.target, this.group!);
     }
 
-    /** Only whoever placed the padlock, never its wearer, can give it a single key. */
+    /** Only whoever placed the padlock, never its wearer, can give it a single key; the wearer's owner can take it off. */
     private get canSetSoleKey(): boolean {
         if (!this.isInspect) return true;
-        return this.canEdit() && !this.target.IsPlayer() && this.settings.owner === Player.MemberNumber;
+        if (!this.canEdit() || this.target.IsPlayer()) return false;
+        return this.settings.owner === Player.MemberNumber || (this.soleKey && this.target.IsOwnedByCharacter(Player));
     }
 
     private get acceptsCombination(): boolean {
