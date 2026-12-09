@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.3.0",
+        changes: [
+            "Simpler interface laid out like the macOS settings: one column of grouped rows, explanations under each group, pop-up menus for roles and base locks. The banner, stat cards and per-card icons are gone."
+        ]
+    },
+    {
         version: "1.2.0",
         changes: [
             "Apple-style interface: grey grouped cards, iOS switches and segmented controls, coloured icon tiles in the side menu, and Font Awesome icons.",

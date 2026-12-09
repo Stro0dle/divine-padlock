@@ -2,9 +2,7 @@
  * The mod's settings window: one shell with a side navigation (overview, padlock, profiles,
  * remote control).
  */
-import {
-    faBookmark, faBug, faCode, faEye, faGauge, faLock, faNewspaper, faPen, faShieldHalved, faTowerBroadcast, faTrashCan, faUserShield, faUsers
-} from "@fortawesome/free-solid-svg-icons";
+import { faBookmark, faGauge, faLock, faTowerBroadcast, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { icon } from "@/sdk/ui/icons";
 import { MOD_NAME, MOD_REPOSITORY_URL, MOD_VERSION } from "@/config";
 import { showChangelog } from "@/changelog";
@@ -35,10 +33,6 @@ function enableStrictMode(): void {
     saveStorage();
 }
 
-function chip(text: string, tone?: "ok" | "info" | "warn" | "danger" | "accent"): HTMLElement {
-    return el("span", `up-chip${tone ? ` up-chip--${tone}` : ""}`, text);
-}
-
 /** Page shown when the window opens again (e.g. back from the profile editor). */
 let lastPage = 0;
 
@@ -51,17 +45,12 @@ export class MainScreen extends Screen {
         return `${t("settings.main.subtitle")} · v${MOD_VERSION}`;
     }
 
-    protected override get icon(): SVGElement {
-        return icon(faLock);
-    }
-
     protected override onLoad(): void {
         this.nav({
             initial: lastPage,
             onSelect: (index) => {
                 lastPage = index;
             },
-            note: `${MOD_NAME} ${MOD_VERSION}`,
             items: [
                 { label: t("settings.main.overview"), icon: icon(faGauge), tint: TINT.gray, load: (page) => this.loadOverview(page) },
                 { label: t("settings.padlock.name"), icon: icon(faLock), tint: TINT.bronze, load: (page) => this.loadPadlock(page) },
@@ -71,34 +60,28 @@ export class MainScreen extends Screen {
         });
     }
 
-    /* -------------------------------- overview -------------------------------- */
-
-    private stat(parent: HTMLElement, glyph: SVGElement, label: string, value: string): void {
-        const element = this.container({ parent, className: "up-stat" });
-        const mark = el("div", "up-stat__icon");
-        mark.append(glyph);
-        const texts = el("div");
-        texts.append(el("p", "up-stat__label", label), el("p", "up-stat__value", value));
-        element.append(mark, texts);
+    /** Row showing a read-only value. */
+    private value(parent: HTMLElement, label: string, value: string): void {
+        this.row({ parent, label }).append(el("span", "up-form-row__value", value));
     }
 
+    /** Full-width row that opens something (a page, a link). */
+    private link(parent: HTMLElement, text: string, action: { onClick?: () => void; href?: string }): void {
+        this.button({ parent, text, className: `up-link-row${action.href ? " up-link-row--external" : ""}`, ...action });
+    }
+
+    /* -------------------------------- overview -------------------------------- */
+
     private loadOverview(page: HTMLElement): void {
-        const hero = this.container({ parent: page, className: "up-hero" });
-        const mark = el("div", "up-hero__mark");
-        mark.append(icon(faLock));
-        const texts = el("div");
-        texts.append(el("h2", "up-hero__title", MOD_NAME), el("p", "up-hero__text", t("settings.main.tagline")));
-        hero.append(mark, texts);
-
-        const stats = this.container({ parent: page, className: "up-grid up-grid--4" });
+        this.pageHead(page, t("settings.main.overview"));
         const padlock = modStorage.padlock;
-        this.stat(stats, icon(faLock), t("settings.main.worn_padlocks"), String(Object.keys(padlock.locks ?? {}).length));
-        this.stat(stats, icon(faShieldHalved), t("settings.main.padlocks_status"), padlock.enabled ? t("common.on") : t("common.off"));
-        this.stat(stats, icon(faUserShield), t("settings.padlock.strict_title"), padlock.strict ? t("common.on") : t("common.off"));
-        this.stat(stats, icon(faBookmark), t("settings.profiles.name"), String(padlock.profiles?.length ?? 0));
+        const status = this.section({ parent: page });
+        this.value(status, t("settings.main.worn_padlocks"), String(Object.keys(padlock.locks ?? {}).length));
+        this.value(status, t("settings.main.padlocks_status"), padlock.enabled ? t("common.on") : t("common.off"));
+        this.value(status, t("settings.padlock.strict_title"), padlock.strict ? t("common.on") : t("common.off"));
+        this.value(status, t("settings.profiles.name"), String(padlock.profiles?.length ?? 0));
 
-        const columns = this.container({ parent: page, className: "up-grid up-grid--2" });
-        const display = this.section({ parent: columns, title: t("settings.main.display"), icon: icon(faEye) });
+        const display = this.section({ parent: page, title: t("settings.main.display") });
         this.toggle({
             parent: display,
             label: t("settings.main.show_room_indicator"),
@@ -108,12 +91,11 @@ export class MainScreen extends Screen {
             }
         });
 
-        const links = this.section({ parent: columns, title: t("settings.main.links"), icon: icon(faNewspaper) });
-        const row = this.container({ parent: links, className: "up-row" });
-        this.button({ parent: row, text: t("settings.main.changelog"), icon: icon(faNewspaper), variant: "primary", onClick: showChangelog });
+        const links = this.section({ parent: page, title: t("settings.main.links") });
+        this.link(links, t("settings.main.changelog"), { onClick: showChangelog });
         if (MOD_REPOSITORY_URL) {
-            this.button({ parent: row, text: t("settings.main.source_code"), icon: icon(faCode), href: MOD_REPOSITORY_URL });
-            this.button({ parent: row, text: t("settings.main.report_bug"), icon: icon(faBug), href: `${MOD_REPOSITORY_URL}/issues` });
+            this.link(links, t("settings.main.source_code"), { href: MOD_REPOSITORY_URL });
+            this.link(links, t("settings.main.report_bug"), { href: `${MOD_REPOSITORY_URL}/issues` });
         }
     }
 
@@ -121,11 +103,12 @@ export class MainScreen extends Screen {
 
     private loadPadlock(page: HTMLElement): void {
         this.pageHead(page, t("settings.padlock.name"), t("settings.padlock.description"));
-        const columns = this.container({ parent: page, className: "up-grid up-grid--2" });
-        const left = this.container({ parent: columns, className: "up-stack" });
-        const right = this.container({ parent: columns, className: "up-stack" });
 
-        const access = this.section({ parent: left, title: t("settings.padlock.access_title"), icon: icon(faLock) });
+        const access = this.section({
+            parent: page,
+            title: t("settings.padlock.access_title"),
+            description: wearsPadlocks() ? t("settings.padlock.locked_while_worn") : undefined
+        });
         this.toggle({
             parent: access,
             label: t("settings.enabled"),
@@ -137,10 +120,9 @@ export class MainScreen extends Screen {
                 modStorage.padlock.enabled = checked;
             }
         });
-        if (wearsPadlocks()) this.text({ parent: access, text: t("settings.padlock.locked_while_worn"), tone: "small" });
-        this.text({ parent: access, text: t("settings.padlock.minimum_role_to_put_padlock"), className: "up-field-label" });
         this.segmented({
-            parent: access,
+            parent: this.row({ parent: access, label: t("settings.padlock.minimum_role_to_put_padlock") }),
+            menu: true,
             label: t("settings.padlock.minimum_role_to_put_padlock"),
             items: PUT_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
             value: modStorage.padlock.putMinimumRole ?? PutRole.PUBLIC,
@@ -149,16 +131,15 @@ export class MainScreen extends Screen {
             }
         });
 
-        const strict = this.section({
-            parent: right,
-            title: t("settings.padlock.strict_title"),
-            description: t("settings.padlock.strict_description"),
-            icon: icon(faUserShield),
-            aside: [chip(modStorage.padlock.strict ? t("common.on") : t("common.off"), modStorage.padlock.strict ? "ok" : undefined)]
+        const strict = this.section({ parent: page, description: t("settings.padlock.strict_description") });
+        const slot = this.row({
+            parent: strict,
+            label: t("settings.padlock.strict_title"),
+            description: modStorage.padlock.strict && wearsPadlocks() ? t("settings.padlock.strict_tooltip") : undefined
         });
         if (modStorage.padlock.strict) {
             this.button({
-                parent: strict,
+                parent: slot,
                 text: t("settings.padlock.strict_disable"),
                 disabled: () => wearsPadlocks(),
                 onClick: () => {
@@ -168,12 +149,10 @@ export class MainScreen extends Screen {
                     this.reloadPage();
                 }
             });
-            if (wearsPadlocks()) this.text({ parent: strict, text: t("settings.padlock.strict_tooltip"), tone: "small" });
         } else {
             this.button({
-                parent: strict,
+                parent: slot,
                 text: t("settings.padlock.strict_enable"),
-                variant: "primary",
                 onClick: async () => {
                     if (!(await confirmDialog(t("dialogs.confirm_strict_mode")))) return;
                     enableStrictMode();
@@ -181,7 +160,7 @@ export class MainScreen extends Screen {
                 }
             });
         }
-        this.text({ parent: right, text: t("settings.padlock.escape_tip"), tone: "callout" });
+        this.container({ parent: page, className: "up-footnote" }).append(el("p", "up-text up-text--small", t("settings.padlock.escape_tip")));
     }
 
     /** Rebuilds the open page (after a change that alters its layout). */
@@ -192,40 +171,34 @@ export class MainScreen extends Screen {
 
     /* -------------------------------- profiles -------------------------------- */
 
-    private profileMeta(profile: PadlockProfile): HTMLElement[] {
-        const meta: HTMLElement[] = [];
-        if (profile.baseLock) meta.push(chip(baseLockLabel(profile.baseLock), "accent"));
-        if (profile.minimumRole) meta.push(chip(roleLabel(profile.minimumRole)));
-        if (profile.memberNumbers?.length) meta.push(chip(`${profile.memberNumbers.length} × ${t("settings.padlock_editor.member_numbers")}`));
+    private profileSummary(profile: PadlockProfile): string {
+        const parts: string[] = [];
+        if (profile.baseLock) parts.push(baseLockLabel(profile.baseLock));
+        if (profile.minimumRole) parts.push(roleLabel(profile.minimumRole));
+        if (profile.memberNumbers?.length) parts.push(`${profile.memberNumbers.length} × ${t("settings.padlock_editor.member_numbers")}`);
         if (profile.combination?.value) {
-            meta.push(chip(profile.combination.type === "pin" ? t("settings.padlock_editor.pin_placeholder") : t("settings.padlock_editor.password_placeholder"), "info"));
+            parts.push(profile.combination.type === "pin" ? t("settings.padlock_editor.pin_placeholder") : t("settings.padlock_editor.password_placeholder"));
         }
-        if (profile.unlockTime) meta.push(chip(new Date(profile.unlockTime).toLocaleString(), "warn"));
-        return meta;
+        if (profile.unlockTime) parts.push(new Date(profile.unlockTime).toLocaleString());
+        return parts.join(" · ");
     }
 
     private loadProfiles(page: HTMLElement): void {
         this.pageHead(page, t("settings.profiles.name"), t("settings.profiles.description"));
         const profiles = modStorage.padlock.profiles ?? [];
+        const list = this.section({ parent: page });
         if (profiles.length === 0) {
-            const empty = this.container({ parent: page, className: "up-empty" });
-            empty.append(icon(faBookmark), el("p", "up-text", t("settings.profiles.profiles_empty")));
+            this.text({ parent: list, text: t("settings.profiles.profiles_empty"), tone: "muted", align: "center", className: "up-placeholder" });
             return;
         }
-        const list = this.container({ parent: page, className: "up-list" });
         for (const profile of profiles) {
-            const row = this.container({ parent: list, className: "up-list__row" });
-            const texts = el("div", "up-list__texts");
-            const meta = el("div", "up-list__meta");
-            meta.append(...this.profileMeta(profile));
-            texts.append(el("p", "up-list__title", profile.name), meta);
-            row.append(texts);
+            const slot = this.row({ parent: list, label: profile.name, description: this.profileSummary(profile) });
             this.button({
-                parent: row, text: t("settings.profiles.edit"), icon: icon(faPen),
+                parent: slot, text: t("settings.profiles.edit"),
                 onClick: () => this.open(new PadlockEditorScreen({ mode: "profile", profile }))
             });
             this.button({
-                parent: row, icon: icon(faTrashCan), variant: "danger",
+                parent: slot, icon: icon(faTrashCan), variant: "ghost", className: "up-button--destructive",
                 tooltip: { text: t("common.delete"), side: "left" },
                 onClick: async () => {
                     if (!(await confirmDialog(t("dialogs.confirm_config_deleting")))) return;
@@ -241,8 +214,7 @@ export class MainScreen extends Screen {
 
     private loadRemoteControl(page: HTMLElement): void {
         this.pageHead(page, t("settings.remote_control.name"), t("settings.remote_control.description"));
-        const columns = this.container({ parent: page, className: "up-grid up-grid--2" });
-        const access = this.section({ parent: columns, title: t("settings.remote_control.access_title"), icon: icon(faTowerBroadcast) });
+        const access = this.section({ parent: page });
         this.toggle({
             parent: access,
             label: t("settings.enabled"),
@@ -261,15 +233,9 @@ export class MainScreen extends Screen {
                 modStorage.remoteControl.notifyOthers = checked;
             }
         });
-
-        const who = this.section({
-            parent: columns,
-            title: t("settings.remote_control.minimum_role_to_connect_remotely"),
-            icon: icon(faUsers)
-        });
         this.segmented({
-            parent: who,
-            vertical: true,
+            parent: this.row({ parent: access, label: t("settings.remote_control.minimum_role_to_connect_remotely") }),
+            menu: true,
             label: t("settings.remote_control.minimum_role_to_connect_remotely"),
             items: REMOTE_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
             value: modStorage.remoteControl.connectMinimumRole ?? RemoteRole.FRIEND,

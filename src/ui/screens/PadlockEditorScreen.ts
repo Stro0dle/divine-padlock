@@ -4,9 +4,7 @@
  * - "profile": a saved profile, opened from the Profiles page.
  */
 import { cloneDeep } from "lodash-es";
-import {
-    faBookmark, faCheck, faClockRotateLeft, faKey, faLayerGroup, faListCheck, faLock, faLockOpen, faNoteSticky, faShieldHalved, faStopwatch, faUser, faUserShield, faUsers, faXmark
-} from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faClockRotateLeft, faKey, faLayerGroup, faLock, faNoteSticky, faShieldHalved, faUsers, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { icon } from "@/sdk/ui/icons";
 import { LIMITS } from "@/config";
 import type { CombinationType } from "@/core/combination";
@@ -135,10 +133,6 @@ export class PadlockEditorScreen extends Screen {
         if (!this.isInspect) return tx("subtitle_profile");
         const zone = AssetGroupGet(this.target.AssetFamily, this.group!)?.Description ?? this.group!;
         return `${nickname(this.target)} (${this.target.MemberNumber}) · ${zone}`;
-    }
-
-    protected override get icon(): SVGElement {
-        return icon(faLock);
     }
 
     private get isInspect(): boolean {
@@ -277,62 +271,47 @@ export class PadlockEditorScreen extends Screen {
 
     /* -------------------------------- overview -------------------------------- */
 
+    /** Row showing a read-only value. */
     private kv(parent: HTMLElement, key: string, value: string | Node): void {
-        const row = el("div", "up-kv__row");
-        const valueElement = el("span", "up-kv__value");
+        const slot = this.row({ parent, label: key });
+        const valueElement = el("span", "up-form-row__value");
         valueElement.append(value);
-        row.append(el("span", "up-kv__key", key), valueElement);
-        parent.append(row);
+        slot.append(valueElement);
     }
 
     private loadOverviewPage(page: HTMLElement): void {
-        const columns = this.container({ parent: page, className: "up-grid up-grid--2" });
-        const left = this.container({ parent: columns, className: "up-stack" });
-        const right = this.container({ parent: columns, className: "up-stack" });
-
-        const status = this.section({
-            parent: left,
-            title: tx("status"),
-            icon: icon(faLock),
-            aside: [chip(tx("protected_from_cheats"), "ok", icon(faUserShield))]
-        });
-        const list = this.container({ parent: status, className: "up-kv" });
+        const status = this.section({ parent: page, title: tx("status") });
         const owner = findCharacter(this.settings.owner);
-        this.kv(list, tx("owner"), owner ? `${nickname(owner)} (${this.settings.owner})` : `#${this.settings.owner}`);
-        this.kv(list, tx("base_lock"), baseLockLabel(this.settings.baseLock ?? BaseLock.EXCLUSIVE));
-        this.kv(list, tx("minimum_role"), roleLabel(this.settings.minimumRole ?? KeyHolderRole.PUBLIC));
-        this.kv(list, tx("unlock_time"), this.settings.unlockTime ? new Date(this.settings.unlockTime).toLocaleString() : tx("no_timer"));
-        this.kv(list, tx("combination"), this.settings.combination?.type ? combinationTypeLabel(this.settings.combination.type) : tx("no_combination"));
-        if (this.strictTarget) this.kv(list, t("settings.padlock.strict_title"), chip(t("common.on"), "ok"));
-        this.button({
-            parent: status, text: tx("save_as_profile"), icon: icon(faBookmark),
-            onClick: () => void this.exportProfile()
-        });
+        this.kv(status, tx("owner"), owner ? `${nickname(owner)} (${this.settings.owner})` : `#${this.settings.owner}`);
+        this.kv(status, tx("base_lock"), baseLockLabel(this.settings.baseLock ?? BaseLock.EXCLUSIVE));
+        this.kv(status, tx("minimum_role"), roleLabel(this.settings.minimumRole ?? KeyHolderRole.PUBLIC));
+        this.kv(status, tx("unlock_time"), this.settings.unlockTime ? new Date(this.settings.unlockTime).toLocaleString() : tx("no_timer"));
+        this.kv(status, tx("combination"), this.settings.combination?.type ? combinationTypeLabel(this.settings.combination.type) : tx("no_combination"));
+        if (this.strictTarget) this.kv(status, t("settings.padlock.strict_title"), t("common.on"));
 
-        const ways = this.section({ parent: right, title: tx("padlock_can_be_unlocked"), icon: icon(faLockOpen) });
-        const checklist = this.mount(el("ul", "up-checklist"), { parent: ways });
+        const ways = this.section({ parent: page, title: tx("padlock_can_be_unlocked") });
         const methods: [boolean, string][] = [
             [true, tx("unlock_by_key_note")],
             [!!this.settings.unlockTime, tx("unlock_by_timer_note")],
             [!!this.settings.combination?.type, tx("unlock_by_code_note")]
         ];
         for (const [on, text] of methods) {
-            const item = el("li", `up-checklist__item up-checklist__item--${on ? "on" : "off"}`);
-            const mark = el("span", "up-checklist__mark");
+            const mark = el("span", `up-mark up-mark--${on ? "on" : "off"}`);
             mark.append(icon(on ? faCheck : faXmark));
-            item.append(mark, el("span", "", text));
-            checklist.append(item);
+            this.row({ parent: ways, label: text, className: on ? "" : "up-form-row--off" }).append(mark);
         }
 
-        if (this.acceptsCombination) this.unlockSection(right);
+        if (this.acceptsCombination) this.unlockSection(page);
+
+        const actions = this.section({ parent: page });
+        this.button({ parent: actions, text: tx("save_as_profile"), className: "up-link-row", onClick: () => void this.exportProfile() });
     }
 
     private unlockSection(parent: HTMLElement): void {
         const section = this.section({
             parent,
             title: tx("unlock_with_combination"),
-            description: this.settings.combination!.type === "pin" ? tx("unlock_with_pin_description") : tx("unlock_with_combination_description"),
-            icon: icon(faKey)
+            description: this.settings.combination!.type === "pin" ? tx("unlock_with_pin_description") : tx("unlock_with_combination_description")
         });
         if (this.settings.combination!.type === "password") {
             const input = this.input({
@@ -370,7 +349,7 @@ export class PadlockEditorScreen extends Screen {
             });
         }
         this.button({
-            parent: section, text: tx("remove_padlock"), icon: icon(faLockOpen), variant: "danger",
+            parent: section, text: tx("remove_padlock"), variant: "danger",
             disabled: () => !this.unlock.correct,
             onClick: () => void this.removeWithCombination()
         });
@@ -380,12 +359,9 @@ export class PadlockEditorScreen extends Screen {
 
     private loadLockingPage(page: HTMLElement): void {
         const disabled = () => !this.canEdit();
-        const columns = this.container({ parent: page, className: "up-grid up-grid--2" });
-        const left = this.container({ parent: columns, className: "up-stack" });
-        const right = this.container({ parent: columns, className: "up-stack" });
 
         const combinationSection = this.section({
-            parent: left, title: tx("combination"), description: tx("combination_description"), icon: icon(faKey)
+            parent: page, title: tx("combination"), description: tx("combination_description")
         });
         if (this.strictTarget) this.lock.type = "password";
         let hint: HTMLElement | null = null;
@@ -448,7 +424,7 @@ export class PadlockEditorScreen extends Screen {
         hint.hidden = hintText() === "";
 
         const timerSection = this.section({
-            parent: right, title: tx("unlock_time"), description: tx("timer_description"), icon: icon(faStopwatch)
+            parent: page, title: tx("unlock_time"), description: tx("timer_description")
         });
         let localValue = "";
         if (this.settings.unlockTime) {
@@ -475,12 +451,10 @@ export class PadlockEditorScreen extends Screen {
             }
         });
 
-        const baseSection = this.section({
-            parent: right, title: tx("base_lock"), description: tx("base_lock_description"), icon: icon(faLayerGroup)
-        });
+        const baseSection = this.section({ parent: page, description: tx("base_lock_description") });
         this.segmented({
-            parent: baseSection,
-            vertical: true,
+            parent: this.row({ parent: baseSection, label: tx("base_lock") }),
+            menu: true,
             label: tx("base_lock"),
             items: BASE_LOCKS.map((lock) => ({ label: baseLockLabel(lock), value: lock })),
             value: () => this.settings.baseLock ?? BaseLock.EXCLUSIVE,
@@ -497,13 +471,10 @@ export class PadlockEditorScreen extends Screen {
     /* ------------------------------- key holders ------------------------------ */
 
     private loadKeyHoldersPage(page: HTMLElement): void {
-        const columns = this.container({ parent: page, className: "up-grid up-grid--2" });
-        const roleSection = this.section({
-            parent: columns, title: tx("minimum_role"), description: tx("minimum_role_description"), icon: icon(faUsers)
-        });
+        const roleSection = this.section({ parent: page, description: tx("minimum_role_description") });
         this.segmented({
-            parent: roleSection,
-            vertical: true,
+            parent: this.row({ parent: roleSection, label: tx("minimum_role") }),
+            menu: true,
             label: tx("minimum_role"),
             items: KEY_HOLDER_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
             value: () => this.settings.minimumRole ?? KeyHolderRole.PUBLIC,
@@ -518,7 +489,7 @@ export class PadlockEditorScreen extends Screen {
         });
 
         const membersSection = this.section({
-            parent: columns, title: tx("member_numbers"), description: tx("member_numbers_description"), icon: icon(faUser)
+            parent: page, title: tx("member_numbers"), description: tx("member_numbers_description")
         });
         const container = this.container({ parent: membersSection });
         this.memberNumbersEditor = renderMemberNumbersEditor(container, {
@@ -534,7 +505,7 @@ export class PadlockEditorScreen extends Screen {
     /* ---------------------------------- note ---------------------------------- */
 
     private loadNotePage(page: HTMLElement): void {
-        const section = this.section({ parent: page, title: tx("tabs.note"), description: tx("note_description"), icon: icon(faNoteSticky) });
+        const section = this.section({ parent: page, title: tx("tabs.note"), description: tx("note_description") });
         const counter = el("span", "up-chip");
         const updateCounter = () => {
             counter.textContent = `${(this.settings.note ?? "").length} / ${LIMITS.noteMaxLength}`;
@@ -561,9 +532,9 @@ export class PadlockEditorScreen extends Screen {
 
     private loadProtectionPage(page: HTMLElement): void {
         const section = this.section({
-            parent: page, title: tx("tabs.advanced"), description: tx("protection_description"), icon: icon(faShieldHalved)
+            parent: page, title: tx("tabs.advanced"), description: tx("protection_description")
         });
-        if (this.strictTarget) this.text({ parent: section, text: tx("strict_mode_active"), tone: "success" });
+        if (this.strictTarget) this.text({ parent: section, text: tx("strict_mode_active"), tone: "small" });
         this.toggle({
             parent: section,
             label: tx("prevent_cheat_commands"),
@@ -589,7 +560,7 @@ export class PadlockEditorScreen extends Screen {
     /* ----------------------------------- log ----------------------------------- */
 
     private loadLogPage(page: HTMLElement): void {
-        const section = this.section({ parent: page, title: tx("tabs.log"), description: tx("log_description"), icon: icon(faClockRotateLeft) });
+        const section = this.section({ parent: page, title: tx("tabs.log"), description: tx("log_description") });
         const list = this.container({ parent: section, className: "up-event-log" });
         const render = (events: readonly PadlockEvent[] | null) => {
             list.replaceChildren();
@@ -701,7 +672,7 @@ export class PadlockEditorScreen extends Screen {
         const left = this.container({ parent: layout, className: "up-sync__side" });
         this.container({ parent: layout }); // the character is drawn on the canvas behind this column
 
-        const source = this.section({ parent: left, title: tx("sync_source"), description: tx("sync_source_description"), icon: icon(faLayerGroup) });
+        const source = this.section({ parent: left, title: tx("sync_source"), description: tx("sync_source_description") });
         this.select({
             parent: source,
             options: [
@@ -720,7 +691,7 @@ export class PadlockEditorScreen extends Screen {
         for (const button of [selectAll, selectNone]) button.type = "button";
         const zonesSection = this.section({
             parent: left, className: "up-sync__zones",
-            title: tx("sync_zones"), description: tx("sync_hint"), icon: icon(faListCheck), aside: [selectAll, selectNone]
+            title: tx("sync_zones"), description: tx("sync_hint"), aside: [selectAll, selectNone]
         });
         const list = this.container({ parent: zonesSection, className: "up-sync__list" });
         const legend = this.container({ parent: zonesSection, className: "up-legend" });
@@ -737,7 +708,7 @@ export class PadlockEditorScreen extends Screen {
             legend.append(item);
         }
         const syncButton = this.button({
-            parent: left, variant: "primary", className: "up-button--wide", icon: icon(faLayerGroup),
+            parent: left, variant: "primary", className: "up-button--wide",
             text: tx("sync_count", { count: 0 }),
             disabled: () => this.selection.size === 0,
             onClick: () => void this.syncSelectedZones()
@@ -791,8 +762,8 @@ export class PadlockEditorScreen extends Screen {
         }
         if (groups.length === 0) list.append(el("div", "up-empty", tx("sync_nothing")));
 
-        const statusLabel: Record<ZoneStatus, [string, "ok" | "info" | "danger"]> = {
-            available: [tx("zone_available"), "ok"],
+        const statusLabel: Record<ZoneStatus, [string, "info" | "danger" | undefined]> = {
+            available: [tx("zone_available"), undefined],
             synced: [tx("zone_synced"), "info"],
             limited: [tx("zone_limited"), "danger"]
         };
@@ -895,7 +866,7 @@ export class PadlockEditorScreen extends Screen {
         });
         column.append(footer);
         this.button({
-            parent: footer, text: t("common.save"), icon: icon(faCheck), variant: "primary",
+            parent: footer, text: t("common.save"), variant: "primary",
             disabled: () => !this.canEdit(),
             onClick: () => void this.save()
         });

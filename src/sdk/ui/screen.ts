@@ -164,6 +164,8 @@ export interface SegmentedOptions<T> extends Box {
     /** Disabled values cannot be picked; re-evaluated every frame. */
     isDisabled?: (value: T) => boolean
     vertical?: boolean
+    /** Shows the choices as a pop-up menu instead of a row of buttons. */
+    menu?: boolean
     label?: string
 }
 
@@ -174,13 +176,17 @@ export interface SelectOptions extends Box {
 }
 
 export interface SectionOptions extends Box {
-    title: string
+    /** Heading above the group; omit for an untitled group. */
+    title?: string
+    /** Explanation shown in small text under the group. */
     description?: string
-    icon?: SVGElement
-    /** Colour of the icon tile (any CSS colour); the accent by default. */
-    tint?: string
     /** Extra nodes shown at the right of the heading (chips, small buttons). */
     aside?: Node[]
+}
+
+export interface RowOptions extends Box {
+    label: string
+    description?: string
 }
 
 export interface NavItem {
@@ -244,11 +250,6 @@ export abstract class Screen {
     protected get subtitle(): string {
         return "";
     }
-    /** Icon in the header mark. */
-    protected get icon(): SVGElement | null {
-        return null;
-    }
-
     /** Screen shown again when this one exits. */
     public returnTo: Screen | null = null;
 
@@ -336,20 +337,7 @@ export abstract class Screen {
         if (typeof MainCanvas === "undefined" || !MainCanvas) return;
         const ctx = MainCanvas;
         ctx.save();
-        const base = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
-        base.addColorStop(0, "#1c1c1e");
-        base.addColorStop(1, "#0f0f11");
-        ctx.fillStyle = base;
-        ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-        const warm = ctx.createRadialGradient(260, -80, 0, 260, -80, 1000);
-        warm.addColorStop(0, "rgba(212, 150, 75, 0.13)");
-        warm.addColorStop(1, "rgba(212, 150, 75, 0)");
-        ctx.fillStyle = warm;
-        ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-        const cool = ctx.createRadialGradient(1850, 1050, 0, 1850, 1050, 900);
-        cool.addColorStop(0, "rgba(94, 92, 230, 0.07)");
-        cool.addColorStop(1, "rgba(94, 92, 230, 0)");
-        ctx.fillStyle = cool;
+        ctx.fillStyle = "#1e1e1e";
         ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
         ctx.restore();
     }
@@ -358,13 +346,10 @@ export abstract class Screen {
         const shell = this.mount(el("div", "up-shell"), { x: 0, y: 0, width: CANVAS_WIDTH, height: CANVAS_HEIGHT, fontSize: SHELL_FONT_SIZE });
         const header = el("header", "up-shell__header");
         const brand = el("div", "up-brand");
-        const mark = el("div", "up-brand__mark");
-        const markIcon = this.icon;
-        if (markIcon) mark.append(markIcon);
         const texts = el("div", "up-brand__texts");
         texts.append(el("h1", "up-brand__title", this.title));
         if (this.subtitle) texts.append(el("p", "up-brand__subtitle", this.subtitle));
-        brand.append(mark, texts);
+        brand.append(texts);
 
         const close = el("button", "up-iconbtn");
         close.type = "button";
@@ -528,6 +513,7 @@ export abstract class Screen {
 
     /** Row of mutually exclusive options; every option stays visible. */
     protected segmented<T>(options: SegmentedOptions<T>): HTMLElement {
+        if (options.menu) return this.popup(options);
         const element = el("div", `up-seg${options.vertical ? " up-seg--vertical" : ""}`);
         element.setAttribute("role", "radiogroup");
         if (options.label) element.setAttribute("aria-label", options.label);
@@ -563,6 +549,42 @@ export abstract class Screen {
         return this.mount(element, options);
     }
 
+    /** Pop-up menu variant of {@link segmented}. */
+    private popup<T>(options: SegmentedOptions<T>): HTMLElement {
+        const element = el("select", "up-input up-popup");
+        if (options.label) element.setAttribute("aria-label", options.label);
+        const read = typeof options.value === "function" ? (options.value as () => T) : null;
+        let value = read ? read() : (options.value as T);
+        options.items.forEach((item, index) => {
+            const option = el("option", "", item.label);
+            option.value = String(index);
+            element.append(option);
+        });
+        element.addEventListener("change", () => {
+            const item = options.items[element.selectedIndex];
+            if (!item || item.value === value) return;
+            value = item.value;
+            options.onChange?.(item.value);
+        });
+        const render = () => {
+            if (read) value = safely(read, value);
+            let allDisabled = true;
+            options.items.forEach((item, index) => {
+                const disabled = safely(() => !!options.isDisabled?.(item.value), true);
+                if (!disabled) allDisabled = false;
+                const option = element.options[index];
+                if (option.disabled !== disabled) option.disabled = disabled;
+            });
+            if (element.disabled !== allDisabled) element.disabled = allDisabled;
+            const index = options.items.findIndex((item) => item.value === value);
+            // Don't fight the user while the menu is open.
+            if (element.selectedIndex !== index && document.activeElement !== element) element.selectedIndex = index;
+        };
+        render();
+        this.scope.refreshers.push(render);
+        return this.mount(element, options);
+    }
+
     protected select(options: SelectOptions): HTMLSelectElement {
         const element = el("select", "up-input");
         for (const option of options.options) {
@@ -579,32 +601,36 @@ export abstract class Screen {
         return this.mount(el("div"), options);
     }
 
-    /** Card with a heading; returns the card's body to build into. */
+    /** Group of rows (heading above, explanation below); returns the group's body to build into. */
     protected section(options: SectionOptions): HTMLElement {
         const element = el("section", "up-section");
-        const head = el("div", "up-section__head");
-        if (options.icon) {
-            const tile = el("div", "up-section__icon");
-            if (options.tint) {
-                tile.style.setProperty("--up-tile", options.tint);
-                tile.style.setProperty("--up-tile-ink", tileInk(options.tint));
+        if (options.title || options.aside?.length) {
+            const head = el("div", "up-section__head");
+            head.append(el("h2", "up-section__title", options.title ?? ""));
+            if (options.aside?.length) {
+                const aside = el("div", "up-section__aside");
+                aside.append(...options.aside);
+                head.append(aside);
             }
-            tile.append(options.icon);
-            head.append(tile);
-        }
-        const texts = el("div", "up-section__texts");
-        texts.append(el("h2", "up-section__title", options.title));
-        if (options.description) texts.append(el("p", "up-section__description", options.description));
-        head.append(texts);
-        if (options.aside?.length) {
-            const aside = el("div", "up-section__aside");
-            aside.append(...options.aside);
-            head.append(aside);
+            element.append(head);
         }
         const body = el("div", "up-section__body");
-        element.append(head, body);
+        element.append(body);
+        if (options.description) element.append(el("p", "up-section__description", options.description));
         this.mount(element, options);
         return body;
+    }
+
+    /** Row with a label on the left; returns the slot on the right to put the control in. */
+    protected row(options: RowOptions): HTMLElement {
+        const element = el("div", "up-form-row");
+        const texts = el("div", "up-form-row__texts");
+        texts.append(el("p", "up-form-row__label", options.label));
+        if (options.description) texts.append(el("p", "up-form-row__description", options.description));
+        const slot = el("div", "up-form-row__control");
+        element.append(texts, slot);
+        this.mount(element, options);
+        return slot;
     }
 
     /** Title and introduction at the top of a page. */
