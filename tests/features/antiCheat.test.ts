@@ -28,7 +28,7 @@ vi.mock("@/features/padlock/guards", () => ({
 }));
 vi.mock("@/features/padlock/registry", () => ({
     getPadlockSettings: () => ({ preventCheatButtons: true, item: { name: "LeatherCuffs" } }),
-    hasKeyToPadlock: () => false,
+    canRemovePadlock: () => false,
     playerLockGroups: () => ["ItemArms"]
 }));
 vi.mock("@/sdk/characters", () => ({ findCharacter: () => null, nickname: () => "Tester" }));

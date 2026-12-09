@@ -18,12 +18,12 @@ import {
     type PadlockUpdateDto
 } from "./dto";
 import { expectRemotePadlock } from "./enforcement";
+import { announceConfigChange } from "./announce";
 import { askSoleKeyConsent, registerSoleKeyPackets } from "./soleKey";
 import { restoreCooldown } from "./guards";
 import { canPutPadlockOn, playerLocks } from "./registry";
 import { logger } from "@/sdk/log";
-import { itemDisplayName, nickname } from "@/sdk/characters";
-import { onPacket, sendAction, sendPacket } from "@/sdk/messaging";
+import { onPacket, sendPacket } from "@/sdk/messaging";
 
 type Group = AssetGroupItemName;
 
@@ -54,20 +54,16 @@ export function registerPadlockPackets(): void {
             logger.warn("Ignored unauthorized padlock update from", sender.MemberNumber);
             return;
         }
-        await applyPlayerUpdate(data.groupName, result.data, sender.MemberNumber!);
+        const changed = await applyPlayerUpdate(data.groupName, result.data, sender.MemberNumber!);
         if (result.soleKeyConsent) askSoleKeyConsent(sender, [data.groupName]);
-        const item = InventoryGet(Player, data.groupName);
-        if (item) {
-            sendAction(
-                `${nickname(sender)} changes ${nickname(Player)}'s padlock`
-            );
-        }
+        if (changed.length > 0) announceConfigChange(sender);
     });
 
     onPacket(PACKET.sync, SyncPadlocksMessage, async (data: SyncPadlocksMessage, sender: Character) => {
         if (!isForPlayer(data)) return;
-        const consent = await syncPlayerPadlocks(sender, data.groupNames, data.settings, data.inheritCombinationFrom);
+        const { consent, changed } = await syncPlayerPadlocks(sender, data.groupNames, data.settings, data.inheritCombinationFrom);
         if (consent.length > 0) askSoleKeyConsent(sender, consent);
+        if (changed) announceConfigChange(sender);
     });
 
     onPacket(PACKET.remove, CombinationMessage, async (data: CombinationMessage, sender: Character) => {

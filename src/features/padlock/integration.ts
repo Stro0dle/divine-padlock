@@ -9,7 +9,7 @@ import { groupOf, hasBaseLock, isMarked, mark, unmark } from "./marker";
 import {
     canPutPadlockOn,
     getPadlockSettings,
-    hasKeyToPadlock,
+    canRemovePadlock,
     isUltimatePadlock,
     outfitLockedFor,
     playerLocks,
@@ -79,7 +79,7 @@ function registerLockHooks(): void {
         if (!supportsUltimatePadlock(target) || !isUltimatePadlock(item, target)) return next(args);
         const group = groupOf(item);
         if (!getPadlockSettings(target, group)) return next(args);
-        return hasKeyToPadlock(group, Player, target);
+        return canRemovePadlock(group, Player, target);
     });
 
     // A legitimate unlock (keyholder / internal) drops the marker and the entry.
@@ -89,7 +89,7 @@ function registerLockHooks(): void {
         if (item && isUltimatePadlock(item, target)) {
             unmark(item);
             const group = groupOf(item);
-            if (target?.IsPlayer() && playerLocks()[group] && (internalAction.active || hasKeyToPadlock(group, Player, Player))) {
+            if (target?.IsPlayer() && playerLocks()[group] && (internalAction.active || canRemovePadlock(group, Player, Player))) {
                 // Timer and combination unlocks remove (and log) their entry before unlocking.
                 removePadlockEntry(group, internalAction.active
                     ? { kind: "released_invalid" }

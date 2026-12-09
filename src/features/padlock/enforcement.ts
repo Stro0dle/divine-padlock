@@ -13,6 +13,7 @@ import {
     removeGroupFromAppearance,
     scheduleAppearancePush
 } from "./lockItem";
+import { announce, repeated } from "./announce";
 import { trustedNow } from "./clock";
 import { logPadlockEvent } from "./eventLog";
 import { groupOf, hasBaseLock, isMarked, mark, unmark } from "./marker";
@@ -20,6 +21,7 @@ import {
     canPutPadlockOn,
     getPadlockSettings,
     getSavedItemData,
+    canRemovePadlock,
     hasKeyToPadlock,
     playerLockGroups,
     playerLocks,
@@ -199,7 +201,8 @@ export function checkPadlocks(source: Character | null, forceRestore = false): v
 
             // Keyholders without the mod get the item put back, even with the right role.
             const keyholderChange = source !== null && runsUltimatePadlock(source) &&
-                hasKeyToPadlock(group, source, Player) && (!forceRestore || lockIntact);
+                hasKeyToPadlock(group, source, Player) && (!forceRestore || lockIntact) &&
+                (lockIntact || canRemovePadlock(group, source, Player));
             if (keyholderChange) {
                 if (lockIntact) locks[group]!.item = getSavedItemData(current!);
                 else removePadlockEntry(group, { kind: "unlocked_key", by: source!.MemberNumber });
@@ -266,7 +269,7 @@ export function restoreOutfit(state: WornState): void {
     CharacterRefresh(Player, false);
     scheduleAppearancePush(350);
     if (!ServerPlayerIsInChatRoom()) return;
-    sendAction(`${nickname(Player)}'s outfit is locked`);
+    announce("outfit", (times) => `${nickname(Player)}'s outfit is locked${repeated(times)}`);
     recordRestoreTrigger();
 }
 
@@ -276,6 +279,22 @@ export function scheduleRestore(): void {
 }
 
 const tamperedSince = new Map<Group, number>();
+
+const UNLOCK_ANNOUNCE_DELAY_MS = 2_000;
+let unlockedNames: string[] = [];
+let announceTimer: ReturnType<typeof setTimeout> | undefined;
+
+function announceUnlocked(name: string): void {
+    unlockedNames.push(name);
+    if (announceTimer !== undefined) return;
+    announceTimer = setTimeout(() => {
+        announceTimer = undefined;
+        const names = unlockedNames;
+        unlockedNames = [];
+        const who = nickname(Player);
+        sendAction(names.length === 1 ? `${who}'s ${names[0]} is unlocked` : `${who}'s ${names.join(", ")} are unlocked`);
+    }, UNLOCK_ANNOUNCE_DELAY_MS);
+}
 
 function expireTimers(): void {
     // Fail closed: with no trusted time, timers wait (changing the PC date must not open them).
@@ -288,7 +307,7 @@ function expireTimers(): void {
         const item = InventoryGet(Player, group);
         if (!item || !unlockTime || new Date(unlockTime).getTime() > now) continue;
         if (settings.onlineTimer && !ServerIsConnected) continue;
-        sendAction(`${nickname(Player)}'s ${itemDisplayName(item)} is unlocked`);
+        announceUnlocked(itemDisplayName(item));
         removePadlockEntry(group, { kind: "unlocked_timer" });
         tamperedSince.delete(group);
         forgetPendingPadlock(group);

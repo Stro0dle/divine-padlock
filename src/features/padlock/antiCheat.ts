@@ -4,6 +4,7 @@ import { remoteControlState } from "@/features/remoteControl/state";
 import { modStorage, storageOf } from "@/storage";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { scheduleRestore } from "./enforcement";
+import { announce, repeated } from "./announce";
 import { logPadlockEvent } from "./eventLog";
 import { penalizeCheatAttempt } from "./penalty";
 import {
@@ -14,11 +15,10 @@ import {
     restoreCooldown,
     safewordAction
 } from "./guards";
-import { getPadlockSettings, hasKeyToPadlock, playerLockGroups } from "./registry";
+import { canRemovePadlock, getPadlockSettings, playerLockGroups } from "./registry";
 import { blockedCommand } from "@/core/commands";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
-import { sendAction } from "@/sdk/messaging";
 
 type Group = AssetGroupItemName;
 type BundleEntry = { Group?: string; Name?: string; Property?: ItemPropertiesMinimized };
@@ -34,7 +34,7 @@ export function isGroupProtected(group: Group | string | null | undefined, targe
     if (!group || !target) return false;
     if (!protectedGroups(target).includes(group as Group)) return false;
     if (!getPadlockSettings(target, group as Group)?.preventCheatButtons) return false;
-    return !hasKeyToPadlock(group as Group, Player, target);
+    return !canRemovePadlock(group as Group, Player, target);
 }
 
 export function hasProtectedPadlock(target: Character | null | undefined): boolean {
@@ -217,7 +217,7 @@ function registerCommandGuard(): void {
             canLeave: playerCanLeave
         });
         if (!command) return next(args);
-        sendAction(`${nickname(Player)} tries ${command}`);
+        announce(`cheat:${command}`, (times) => `${nickname(Player)} tries ${command}${repeated(times)}`);
         logPadlockEvent({ kind: "bypass_blocked", detail: command });
         penalizeCheatAttempt(command);
         ChatRoomSendLocal(t("anti_cheat.command_blocked", { command }), 10_000);

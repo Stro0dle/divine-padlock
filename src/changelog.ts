@@ -12,6 +12,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.23.0",
+        changes: [
+            "You can never remove a padlock you put on yourself. You can still change it for 5 minutes.",
+            "Padlocks opening at the same time are announced in one line.",
+            "Repeated room messages (cheat attempts, escapes, wrong combinations, settings changes) are grouped.",
+            "The log shows what was changed in the settings.",
+            "Base lock moved to the Keyholders page.",
+            "Clearer texts in every language."
+        ]
+    },
+    {
         version: "1.22.0",
         changes: [
             "New option \"Lock the outfit\": only keyholders change the wearer's clothes or items.",

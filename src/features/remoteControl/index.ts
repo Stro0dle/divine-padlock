@@ -3,6 +3,7 @@ import { MOD_KEY, MOD_NAME } from "@/config";
 import { canRemoteConnect } from "@/core/roles";
 import { relationshipWithPlayer } from "@/features/padlock/relations";
 import { logPadlockEvent } from "@/features/padlock/eventLog";
+import { announce, repeated } from "@/features/padlock/announce";
 import { sanitizeMemberNumbers } from "@/core/updates";
 import { afterRemoteChange, beforeRemoteChange, undoRemoteChange } from "./undo";
 import { playerOutfitLockedFor } from "@/features/padlock/registry";
@@ -13,7 +14,7 @@ import { logger } from "@/sdk/log";
 import { toasts } from "@/sdk/ui/toasts";
 import { t } from "@/i18n";
 import { nickname } from "@/sdk/characters";
-import { onRequest, request, sendAction, sendLocal, type RequestSender } from "@/sdk/messaging";
+import { onRequest, request, sendLocal, type RequestSender } from "@/sdk/messaging";
 
 const REQUEST = {
     connect: "remoteControlConnect",
@@ -143,7 +144,7 @@ function registerRequestHandlers(): void {
         note.append(" ", undoButton());
         sendLocal(note);
         if (modStorage.remoteControl.notifyOthers ?? true) {
-            sendAction(`${nickname(Player)}'s look changes`);
+            announce("remote", (times) => `${nickname(Player)}'s look changes${repeated(times)}`);
         }
         return { wasChanged: true };
     });

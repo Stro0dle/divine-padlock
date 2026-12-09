@@ -29,6 +29,8 @@ import {
     validatePlayerUpdate,
     type CombinationCheck
 } from "@/features/padlock/actions";
+import { announceConfigChange } from "@/features/padlock/announce";
+import { isConfigField, type ConfigField } from "@/core/configChanges";
 import { playerEventLog } from "@/features/padlock/eventLog";
 import { returnFromInspectScreen } from "@/features/padlock/inspect";
 import { fetchEventLog } from "@/features/padlock/keyholders";
@@ -48,7 +50,6 @@ import {
 } from "@/features/padlock/registry";
 import { t } from "@/i18n";
 import { assetDisplayName, findCharacter, itemDisplayName, nickname } from "@/sdk/characters";
-import { possessive, sendAction } from "@/sdk/messaging";
 import { confirmDialog, promptDialog } from "@/sdk/ui/dialogs";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@/sdk/ui/layout";
 import { checkIcon, el, Screen, TINT, type NavItem } from "@/sdk/ui/screen";
@@ -112,6 +113,18 @@ function chip(text: string, tone?: "ok" | "info" | "warn" | "danger" | "accent",
     element.append(document.createTextNode(text));
     return element;
 }
+
+const FIELD_LABELS: Record<ConfigField, string> = {
+    timer: "unlock_time",
+    combination: "combination",
+    keyholders: "tabs.key_holders",
+    base_lock: "base_lock",
+    sole_key: "sole_key_title",
+    note: "tabs.note",
+    protection: "tabs.advanced",
+    wearer: "opaque_title",
+    penalty: "penalty_title"
+};
 
 export class PadlockEditorScreen extends Screen {
     private readonly mode: PadlockEditorArgs["mode"];
@@ -198,9 +211,8 @@ export class PadlockEditorScreen extends Screen {
             !!this.settings.unlockTime && !hasKeyToPadlock(this.group!, Player, Player);
     }
 
-    /** Wearer's self-placed padlock whose setup window is over. */
-    private get selfLocked(): boolean {
-        return this.isInspect && this.target.IsPlayer() && isSelfPlaced(Player, this.group!) && selfSetupEndsAt(Player, this.group!) === null;
+    private get selfPlaced(): boolean {
+        return this.isInspect && this.target.IsPlayer() && isSelfPlaced(Player, this.group!);
     }
 
     /** Only whoever placed it can open it. */
@@ -217,7 +229,7 @@ export class PadlockEditorScreen extends Screen {
 
     private get acceptsCombination(): boolean {
         // The wearer cannot open a padlock they put on themselves, not even with its combination.
-        return this.isInspect && !!this.settings.combination?.type && !this.selfLocked && !this.soleKey;
+        return this.isInspect && !!this.settings.combination?.type && !this.selfPlaced && !this.soleKey;
     }
 
     private canEdit(): boolean {
@@ -290,9 +302,8 @@ export class PadlockEditorScreen extends Screen {
             if (this.target.IsPlayer()) {
                 const result = await validatePlayerUpdate(Player, update, this.group!);
                 if (result.valid) {
-                    await applyPlayerUpdate(this.group!, result.data, Player.MemberNumber);
-                    const item = InventoryGet(Player, this.group!);
-                    if (item) sendAction(`${nickname(Player)} changes ${possessive(Player)} padlock`);
+                    const changed = await applyPlayerUpdate(this.group!, result.data, Player.MemberNumber);
+                    if (changed.length > 0) announceConfigChange(Player);
                 }
             } else {
                 sendPadlockUpdate(this.target, this.group!, update);
@@ -569,22 +580,6 @@ export class PadlockEditorScreen extends Screen {
         } else {
             this.timerControls(timerSection, disabled);
         }
-
-        const baseSection = this.section({ parent: page, description: tx("base_lock_description") });
-        this.segmented({
-            parent: this.row({ parent: baseSection, label: tx("base_lock") }),
-            menu: true,
-            label: tx("base_lock"),
-            items: BASE_LOCKS.map((lock) => ({ label: baseLockLabel(lock), value: lock })),
-            value: () => this.settings.baseLock ?? BaseLock.EXCLUSIVE,
-            onChange: (value) => {
-                this.settings.baseLock = value;
-                this.settings.minimumRole = minimumRoleForBaseLock(value, this.settings.minimumRole);
-                if (value !== BaseLock.EXCLUSIVE) this.settings.memberNumbers = [];
-            },
-            isDisabled: (value) =>
-                this.isInspect && (!this.canEdit() || !canUseBaseLockOn(Player, this.target, this.settings.owner, value))
-        });
     }
 
     private timerControls(timerSection: HTMLElement, disabled: () => boolean): void {
@@ -661,6 +656,24 @@ export class PadlockEditorScreen extends Screen {
             }
         });
 
+        let mountMembers = () => {};
+        const baseSection = this.section({ parent: page, description: tx("base_lock_description") });
+        this.segmented({
+            parent: this.row({ parent: baseSection, label: tx("base_lock") }),
+            menu: true,
+            label: tx("base_lock"),
+            items: BASE_LOCKS.map((lock) => ({ label: baseLockLabel(lock), value: lock })),
+            value: () => this.settings.baseLock ?? BaseLock.EXCLUSIVE,
+            onChange: (value) => {
+                this.settings.baseLock = value;
+                this.settings.minimumRole = minimumRoleForBaseLock(value, this.settings.minimumRole);
+                if (value !== BaseLock.EXCLUSIVE) this.settings.memberNumbers = [];
+                mountMembers();
+            },
+            isDisabled: (value) =>
+                this.isInspect && (!this.canEdit() || !canUseBaseLockOn(Player, this.target, this.settings.owner, value))
+        });
+
         const roleSection = this.section({ parent: page, description: tx("minimum_role_description") });
         this.segmented({
             parent: this.row({ parent: roleSection, label: tx("minimum_role") }),
@@ -682,14 +695,18 @@ export class PadlockEditorScreen extends Screen {
             parent: page, title: tx("member_numbers"), description: tx("member_numbers_description")
         });
         const container = this.container({ parent: membersSection });
-        this.memberNumbersEditor = renderMemberNumbersEditor(container, {
-            getNumbers: () => this.settings.memberNumbers ?? [],
-            setNumbers: (numbers) => {
-                this.settings.memberNumbers = numbers;
-            },
-            disabled: !this.canEdit() || this.settings.baseLock !== BaseLock.EXCLUSIVE,
-            disabledReason: tx("member_numbers_exclusive_only")
-        });
+        // The base lock above decides whether member numbers are allowed.
+        mountMembers = () => {
+            this.memberNumbersEditor = renderMemberNumbersEditor(container, {
+                getNumbers: () => this.settings.memberNumbers ?? [],
+                setNumbers: (numbers) => {
+                    this.settings.memberNumbers = numbers;
+                },
+                disabled: !this.canEdit() || this.settings.baseLock !== BaseLock.EXCLUSIVE,
+                disabledReason: tx("member_numbers_exclusive_only")
+            });
+        };
+        mountMembers();
         // A single key replaces roles and member numbers.
         const others = [roleSection, membersSection].map((body) => body.parentElement!);
         this.onRefresh(() => {
@@ -874,8 +891,13 @@ export class PadlockEditorScreen extends Screen {
             const who = findCharacter(event.by);
             parts.push(who ? `${nickname(who)} (${event.by})` : `#${event.by}`);
         }
-        // `detail` is the technical asset name: show the display name.
-        if (event.detail) parts.push(assetDisplayName(event.group, event.detail, this.target.AssetFamily));
+        if (event.kind === "config_changed") {
+            const fields = (event.detail ?? "").split(",").filter(isConfigField);
+            if (fields.length > 0) parts.push(fields.map((field) => tx(FIELD_LABELS[field])).join(", "));
+        } else if (event.detail) {
+            // `detail` is the technical asset name: show the display name.
+            parts.push(assetDisplayName(event.group, event.detail, this.target.AssetFamily));
+        }
         row.append(el("span", "up-event-log__time", formatDateTime(event.t)), el("span", "", parts.join(" · ")));
         if (event.kind === "bypass_blocked" || event.kind === "clock_changed" || event.kind === "combination_lockout") {
             row.classList.add("up-event-log__row--warning");
@@ -945,7 +967,9 @@ export class PadlockEditorScreen extends Screen {
         // "This padlock's settings" keeps this padlock's existing combination.
         const inheritFrom = !profile ? this.group! : undefined;
         const groups = this.selection.values();
-        if (this.target.IsPlayer()) await syncPlayerPadlocks(Player, groups, update, inheritFrom);
+        if (this.target.IsPlayer()) {
+            if ((await syncPlayerPadlocks(Player, groups, update, inheritFrom)).changed) announceConfigChange(Player);
+        }
         else sendPadlockSync(this.target, groups, update, inheritFrom);
         this.exit();
         toasts.success({ message: t("toasts.profile_applied"), duration: 3000 });
