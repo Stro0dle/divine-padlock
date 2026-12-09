@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.19.1",
+        changes: [
+            "Darker, easier to read text."
+        ]
+    },
+    {
         version: "1.19.0",
         changes: [
             "Strict mode no longer locks your item permission, black and ghost lists, ownership or outfit."
