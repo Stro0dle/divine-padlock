@@ -19,6 +19,8 @@ import {
     safewordAction
 } from "./guards";
 import { getPadlockSettings, hasKeyToPadlock, playerLockGroups } from "./registry";
+import { blockedCommand } from "@/core/commands";
+import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { sendAction } from "@/sdk/messaging";
 
@@ -202,17 +204,25 @@ function registerUpdateGuards(): void {
     });
 }
 
+/** Whether the player may leave where they are, by BC's own rules. */
+function playerCanLeave(): boolean {
+    if (CurrentScreen === "ChatRoom" && ServerPlayerIsInChatRoom()) return ChatRoomCanLeave();
+    return CurrentScreen !== "Cell" && Player.CanWalk();
+}
+
 function registerCommandGuard(): void {
-    hook("CommandExecute", HookPriority.ADD_BEHAVIOR, (args, next) => {
-        const preventing = playerLockGroups().some((group) => getPadlockSettings(Player, group)?.preventCheatCommands);
-        if (!preventing || !modStorage.padlock.enabled) return next(args);
-        const command = String(args[0] ?? "").trim().toLowerCase().split(/\s+/)[0];
-        if (BLOCKED_CHEAT_COMMANDS.includes(command)) {
-            sendAction(`${nickname(Player)} tried to use the cheat command ${command}`);
-            logPadlockEvent({ kind: "bypass_blocked", detail: command });
-            return false;
-        }
-        return next(args);
+    hook("CommandExecute", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
+        const command = blockedCommand(args[0], BLOCKED_CHEAT_COMMANDS, {
+            padlockProtects: !!modStorage.padlock.enabled &&
+                playerLockGroups().some((group) => getPadlockSettings(Player, group)?.preventCheatCommands),
+            strict: modStorage.padlock.strict === true,
+            canLeave: playerCanLeave
+        });
+        if (!command) return next(args);
+        sendAction(`${nickname(Player)} tried to use the cheat command ${command}`);
+        logPadlockEvent({ kind: "bypass_blocked", detail: command });
+        ChatRoomSendLocal(t("anti_cheat.command_blocked", { command }), 10_000);
+        return false;
     });
 }
 

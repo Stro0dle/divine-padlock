@@ -14,6 +14,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.6.0",
+        changes: [
+            "Strict mode blocks the cheat commands of other mods (ULTRAbc, BCAR, WCE...), even without a padlock: escaping restraints, changing the outfit, cheating stats or maps. Commands that leave the room (/leave, /quit, /wcegotoroom...) are only refused while you could not leave normally.",
+            "Ultimate Padlock can no longer be switched off in its settings while strict mode is on.",
+            "Permanent strict mode is now shown on your account: when you are in a room without the mod running, the other players who have it are warned."
+        ]
+    },
+    {
         version: "1.5.2",
         changes: [
             "Someone without Ultimate Padlock who removes a padlocked item (or its lock) no longer counts as a keyholder: the item is put back as it was, with its padlock and settings. Only keyholders running the mod can open it.",

@@ -27,6 +27,7 @@ import { playerEventLog } from "./eventLog";
 import { canPutPadlockOn, getPadlockSettings, holdsKeyTo, playerLockGroups } from "./registry";
 import { relationshipBetween } from "./relations";
 import { sendPadlockUpdate } from "./network";
+import { hasPermanentStrictMark } from "./strictMark";
 import type { PadlockUpdateDto } from "./dto";
 import { waitFor } from "@/sdk/async";
 
@@ -255,9 +256,14 @@ function observe(wearer: Character): void {
     }
 }
 
-/** A wearer of our padlocks is in the room: their mod must answer soon. */
+/** Whether `memberNumber`'s mod must be running: they wear our padlocks or are in permanent strict mode. */
+function mustRunMod(memberNumber: number): boolean {
+    return ledgerPadlocks(memberNumber).length > 0 || hasPermanentStrictMark(findCharacter(memberNumber));
+}
+
+/** A wearer of our padlocks, or a player in permanent strict mode, is in the room: their mod must answer soon. */
 function expectSnapshot(memberNumber: number): void {
-    if (memberNumber === Player.MemberNumber || ledgerPadlocks(memberNumber).length === 0) return;
+    if (memberNumber === Player.MemberNumber || !mustRunMod(memberNumber)) return;
     const since = performance.now();
     joinedAt.set(memberNumber, since);
     setTimeout(async () => {
@@ -266,10 +272,15 @@ function expectSnapshot(memberNumber: number): void {
         // No snapshot (it is only sent on first contact): make sure with a ping before alerting.
         if ((await request(PING_REQUEST, { target: memberNumber, timeoutMs: 8000 })).ok) return;
         const wearer = findCharacter(memberNumber);
+        if (!wearer) return;
         const padlocks = ledgerPadlocks(memberNumber);
-        if (!wearer || padlocks.length === 0) return;
-        alertOnce(`${memberNumber}:mod_missing`, () =>
-            showAlert(t("ledger.mod_missing", { name: nickname(wearer) }), memberNumber, padlocks));
+        if (hasPermanentStrictMark(wearer)) {
+            alertOnce(`${memberNumber}:strict_mod_missing`, () =>
+                showAlert(t("ledger.strict_mod_missing", { name: nickname(wearer) }), memberNumber, padlocks));
+        } else if (padlocks.length > 0) {
+            alertOnce(`${memberNumber}:mod_missing`, () =>
+                showAlert(t("ledger.mod_missing", { name: nickname(wearer) }), memberNumber, padlocks));
+        }
     }, SNAPSHOT_GRACE);
 }
 
@@ -279,7 +290,7 @@ async function pingWearers(): Promise<void> {
     for (const wearer of ChatRoomCharacter ?? []) {
         const memberNumber = wearer.MemberNumber;
         if (typeof memberNumber !== "number" || wearer.IsPlayer() || !wearer.UltimatePadlock) continue;
-        if (ledgerPadlocks(memberNumber).length === 0) continue;
+        if (!mustRunMod(memberNumber)) continue;
         const result = await request(PING_REQUEST, { target: memberNumber, timeoutMs: 8000 });
         if (result.ok) {
             missedPings.delete(memberNumber);

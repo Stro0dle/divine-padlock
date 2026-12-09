@@ -13,7 +13,7 @@
         "confirm_profile_overwriting": "Profile with this name already exists. Do you want to overwrite it?",
         "confirm_padlock_removing": "Are you sure you want to remove padlock?",
         "confirm_strict_mode": "Enable strict mode? Cheat protections will always be on, only passwords of 8+ characters will be accepted and the Magic School witch will no longer remove your padlocks. It stays on for at least 7 days and as long as you wear a padlock. Your BC owner can turn it on and off.",
-        "confirm_strict_permanent": "Make strict mode permanent? Nobody will ever be able to turn it off again: not you, not your owner, not a keyholder. This cannot be undone."
+        "confirm_strict_permanent": "Make strict mode permanent? Nobody will ever be able to turn it off again: not you, not your owner, not a keyholder. This cannot be undone. The mod must then always be loaded (install it with Tampermonkey): when you play without it, the other players who have it are warned."
     },
     "common": {
         "padlock": "Ultimate Padlock",
@@ -57,7 +57,8 @@
             "strict_permanent_description": "Possible 7 days after turning strict mode on, when you are not tied up and wear no padlock. Nobody can undo it.",
             "strict_permanent_button": "Make permanent",
             "strict_allow_lock": "Keyholders can lock strict mode",
-            "strict_allow_lock_description": "A keyholder of a padlock you wear can then lock strict mode: only they or your owner can unlock it. This option cannot be turned off while strict mode is locked."
+            "strict_allow_lock_description": "A keyholder of a padlock you wear can then lock strict mode: only they or your owner can unlock it. This option cannot be turned off while strict mode is locked.",
+            "locked_strict": "Always on in strict mode."
         },
         "profiles": {
             "name": "Profiles",
@@ -225,7 +226,8 @@
         "mod_stopped": "$name's Ultimate Padlock mod stopped answering.",
         "relock_sent": "Lock request sent; the wearer's game still checks your permissions.",
         "relock_slot_taken": "Another item is worn there now: take it off first.",
-        "relock_settings": "Padlock settings restored. Set the combination again if it had one: it never leaves the wearer."
+        "relock_settings": "Padlock settings restored. Set the combination again if it had one: it never leaves the wearer.",
+        "strict_mod_missing": "$name is in permanent strict mode, but their Ultimate Padlock mod is not running (removed or disabled?)."
     },
     "strict_control": {
         "no_answer": "No answer: the player may be offline or not using Ultimate Padlock.",
@@ -234,5 +236,8 @@
         "done_off": "Strict mode turned off",
         "done_lock": "Strict mode locked",
         "done_unlock": "Strict mode unlocked"
+    },
+    "anti_cheat": {
+        "command_blocked": "The command $command is blocked (strict mode or padlock protection)."
     }
 }

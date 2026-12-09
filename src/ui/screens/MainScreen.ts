@@ -132,11 +132,12 @@ export class MainScreen extends Screen {
             parent: access,
             label: t("settings.enabled"),
             // Says why the switch is greyed out, right where it is.
-            description: wearsPadlocks() ? t("settings.padlock.locked_while_worn") : t("settings.padlock.enabled_description"),
+            description: modStorage.padlock.strict ? t("settings.padlock.locked_strict")
+                : wearsPadlocks() ? t("settings.padlock.locked_while_worn") : t("settings.padlock.enabled_description"),
             checked: () => !!modStorage.padlock.enabled,
-            disabled: () => wearsPadlocks(),
+            disabled: () => wearsPadlocks() || !!modStorage.padlock.strict,
             onChange: (checked) => {
-                if (wearsPadlocks()) return;
+                if (wearsPadlocks() || modStorage.padlock.strict) return;
                 modStorage.padlock.enabled = checked;
             }
         });

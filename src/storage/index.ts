@@ -62,6 +62,8 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     assignStrictState(padlock, sanitizeStrictState(padlock as Record<string, unknown>));
     // Protection cannot be switched off while padlocks are worn, not even by editing the save.
     if (Object.keys(padlock.locks ?? {}).length > 0) padlock.enabled = true;
+    // Nor in strict mode.
+    if (padlock.strict === true) padlock.enabled = true;
     return storage;
 }
 

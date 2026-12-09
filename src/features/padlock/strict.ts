@@ -20,6 +20,7 @@ import { modStorage, saveStorage } from "@/storage";
 import { trustedNow } from "./clock";
 import { logPadlockEvent } from "./eventLog";
 import { holdsKeyTo, playerLockGroups } from "./registry";
+import { markPermanentStrict } from "./strictMark";
 
 const STRICT_REQUEST = "strictControl";
 
@@ -63,6 +64,8 @@ function turnOn(by: number): boolean {
     if (!padlock.strict) {
         padlock.strict = true;
         padlock.strictSince = now;
+        // The mod cannot be switched off in strict mode.
+        padlock.enabled = true;
         for (const config of [...Object.values(padlock.locks ?? {}), ...(padlock.synced ?? [])]) {
             if (!config) continue;
             config.preventCheatButtons = true;
@@ -109,6 +112,7 @@ export function makePlayerStrictPermanent(): boolean {
     delete padlock.allowStrictLock;
     logPadlockEvent({ kind: "strict_permanent", by: Player.MemberNumber });
     saveStorage();
+    markPermanentStrict();
     return true;
 }
 
@@ -190,6 +194,7 @@ const USAGE = "Usage: /strict <member number> on | off | lock | unlock";
 
 export function registerStrictControl(): void {
     registerWearerRequest();
+    markPermanentStrict();
     CommandCombine({
         Tag: "strict",
         Description: "<member number> on | off | lock | unlock: Ultimate Padlock strict mode (owner: on/off, keyholder: lock/unlock)",
