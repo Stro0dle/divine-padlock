@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import en from "@/i18n/locales/en.json";
 import ru from "@/i18n/locales/ru.json";
-import cn from "@/i18n/locales/cn.json";
 import { createTranslator, type Dictionary } from "@/core/translator";
 
 function flattenKeys(dictionary: Dictionary, prefix = ""): string[] {
@@ -41,35 +40,37 @@ describe("translations", () => {
         expect(keys.filter((key) => !englishKeys.has(key))).toEqual([]);
     });
 
-    it("translates every English key in Chinese, and nothing else", () => {
-        const chinese = flattenKeys(cn as Dictionary);
-        expect(chinese.filter((key) => !englishKeys.has(key))).toEqual([]);
-        expect([...englishKeys].filter((key) => !chinese.includes(key))).toEqual([]);
+    const localesDir = join(__dirname, "..", "src", "i18n", "locales");
+    const locales = readdirSync(localesDir)
+        .filter((name) => name.endsWith(".json"))
+        .map((name) => [name.slice(0, -5), JSON.parse(readFileSync(join(localesDir, name), "utf8")) as Dictionary] as const);
+    const values = (dictionary: Dictionary, prefix = ""): [string, string][] =>
+        Object.entries(dictionary).flatMap(([key, value]) =>
+            typeof value === "string" ? [[`${prefix}${key}`, value] as [string, string]] : values(value, `${prefix}${key}.`)
+        );
+    const placeholders = (text: string) => (text.match(/\$[a-z]+/g) ?? []).sort().join(",");
+    const english = new Map(values(en as Dictionary));
+
+    it("registers every locale file", () => {
+        const index = readFileSync(join(__dirname, "..", "src", "i18n", "index.ts"), "utf8");
+        expect(locales.length).toBeGreaterThan(10);
+        expect(locales.filter(([code]) => !index.includes(`code: "${code}"`)).map(([code]) => code)).toEqual([]);
     });
 
-    it("keeps the $placeholders of the English text in Chinese", () => {
-        const placeholders = (text: string) => (text.match(/\$[a-z]+/g) ?? []).sort().join(",");
-        const zh = createTranslator({ cn: cn as Dictionary }, "cn", () => "cn");
-        const en2 = createTranslator({ en: en as Dictionary }, "en", () => "en");
-        const raw = (translator: typeof zh, key: string) => translator(key);
-        const differs = [...englishKeys].filter((key) => placeholders(raw(en2, key)) !== placeholders(raw(zh, key)));
-        expect(differs).toEqual([]);
+    it.each(locales.map(([code, dictionary]) => [code, dictionary]))("%s has exactly the English keys", (_code, dictionary) => {
+        const keys = flattenKeys(dictionary as Dictionary);
+        expect(keys.filter((key) => !englishKeys.has(key))).toEqual([]);
+        expect([...englishKeys].filter((key) => !keys.includes(key))).toEqual([]);
     });
 
-    it("has no Russian key that English lacks", () => {
-        const extra = flattenKeys(ru as Dictionary).filter((key) => !englishKeys.has(key));
-        expect(extra).toEqual([]);
+    it.each(locales.map(([code, dictionary]) => [code, dictionary]))("%s keeps the English $placeholders", (_code, dictionary) => {
+        const differs = values(dictionary as Dictionary).filter(([key, text]) => placeholders(text) !== placeholders(english.get(key) ?? ""));
+        expect(differs.map(([key]) => key)).toEqual([]);
     });
 
-    it("contains no HTML markup (the UI renders text, not HTML)", () => {
+    it.each(locales.map(([code, dictionary]) => [code, dictionary]))("%s contains no HTML markup", (_code, dictionary) => {
         const markup = /<\/?[a-z][^>]*>|&(?:[a-z]+|#\d+);/i;
-        const values = (dictionary: Dictionary, prefix = ""): [string, string][] =>
-            Object.entries(dictionary).flatMap(([key, value]) =>
-                typeof value === "string" ? [[`${prefix}${key}`, value] as [string, string]] : values(value, `${prefix}${key}.`)
-            );
-        for (const locale of [en, ru, cn] as Dictionary[]) {
-            expect(values(locale).filter(([, value]) => markup.test(value)).map(([key]) => key)).toEqual([]);
-        }
+        expect(values(dictionary as Dictionary).filter(([, text]) => markup.test(text)).map(([key]) => key)).toEqual([]);
     });
 
     it("falls back to English for keys missing in Russian", () => {

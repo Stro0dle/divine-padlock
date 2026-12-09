@@ -35,7 +35,7 @@
         "enabled": "Allowed",
         "padlock": {
             "minimum_role_to_put_padlock": "Who can put one on me",
-            "description": "A padlock you can't remove yourself even with cheats. Off by default until you allow them.",
+            "description": "A padlock crafted by a kinky divine being you can't remove yourself even with cheats. Off by default until you allow them.",
             "locked_while_worn": "Locked while you wear a padlock.",
             "strict_tooltip": "Locked while you wear a padlock.",
             "strict_description": "Cheat protections always on. Passwords of 8+ characters only. The safeword does nothing. Lasts at least 7 days and while padlocked.",
@@ -69,12 +69,14 @@
         },
         "remote_control": {
             "name": "Remote wardrobe",
-            "notify_others": "Announce it in the room",
+            "notify_others": "Announce it in the chatroom",
             "minimum_role_to_connect_remotely": "Who can connect?",
-            "description": "Lets allowed players change your look from another room. To connect: /connect [member number].",
+            "description": "Lets allowed players change your look from another room. To connect: /rdress [member number].",
             "access_title": "Access",
             "enabled_description": "Allow remote changes.",
-            "notify_others_description": "Announce in chatroom when someone connects."
+            "notify_others_description": "Announce in chatroom when someone connects.",
+            "member_numbers": "Always allowed",
+            "member_numbers_description": "These member numbers can always connect."
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -119,14 +121,14 @@
             "too_many_attempts": "Too many attempts. Try again later.",
             "clear_all": "Clear all",
             "add": "Add",
-            "member_numbers_input_placeholder": "Member number, then Enter",
+            "member_numbers_input_placeholder": "Enter member numbers",
             "member_numbers_exclusive_only": "Exclusive base lock only",
             "member_numbers_disabled": "Exclusive base lock only.",
             "member_numbers_empty": "None yet.",
             "member_numbers_invalid": "Digits only.",
             "strict_password_hint": "Strict mode: $min characters minimum.",
             "pin_weak_hint": "A PIN can be guessed. A password is safer.",
-            "strict_mode_active": "Strict mode: always on.",
+            "strict_mode_active": "Strict mode: Always on.",
             "log_unavailable": "Log unavailable.",
             "log_empty": "No events yet.",
             "log_loading": "Loading…",
@@ -139,7 +141,7 @@
                 "config_changed": "Configuration changed",
                 "restored": "Padlock restored",
                 "bypass_blocked": "Cheat attempt blocked",
-                "combination_lockout": "Locked out: too many wrong combinations",
+                "combination_lockout": "Locked out: too many incorrect combinations",
                 "clock_changed": "Computer clock changed",
                 "strict_enabled": "Strict mode enabled",
                 "strict_disabled": "Strict mode disabled",
@@ -147,7 +149,10 @@
                 "strict_locked": "Strict mode locked",
                 "strict_unlocked": "Strict mode unlocked",
                 "safeword_undone": "Safeword undone (strict mode)",
-                "penalty": "Penalty"
+                "penalty": "Penalty",
+                "remote_changed": "Remote wardrobe: look changed",
+                "remote_undone": "Remote wardrobe: change undone",
+                "timer_paused": "Timer paused while offline"
             },
             "subtitle_profile": "Padlock profile",
             "status": "Status",
@@ -156,15 +161,15 @@
             "no_combination": "None",
             "save_as_profile": "Save as profile",
             "unlock_with_combination": "Unlock with the combination",
-            "unlock_with_combination_description": "Type it and press Enter.",
+            "unlock_with_combination_description": "Enter the combination to unlock the padlock.",
             "combination_description": "Opens and edits the padlock without the key.",
-            "combination_keep_placeholder": "New combination (empty: keep)",
+            "combination_keep_placeholder": "New combination (empty: keep your current one)",
             "timer_description": "Unlocks by itself at this time.",
             "clear": "Clear",
             "note_description": "Visible to anyone who inspects the padlock.",
-            "protection_description": "The padlock always comes back if removed. These also block other mods.",
+            "protection_description": "The padlock always comes back if removed. These also block other cheating addons.",
             "prevent_cheat_commands_description": "Blocks other addons' unlock and release commands.",
-            "log_description": "Newest first.",
+            "log_description": "Every change made by the lock owner is shown here.",
             "sync_source": "Settings to apply",
             "sync_source_description": "Copy these settings or a profile to other padlocks.",
             "sync_zones": "Padlocks",
@@ -182,11 +187,10 @@
             "zone_available": "Different",
             "zone_synced": "Same",
             "zone_limited": "Not allowed",
-            "sync_nothing": "No padlock to sync.",
-            "read_only": "Read only: you don't have the key.",
+            "sync_nothing": "No padlock to sync silly~",
+            "read_only": "Read only: you don't have the key :skull: go ask the lock owner for it :3",
             "unlock_with_pin_description": "Enter the 6 digits.",
-            "opaque_blind": "You are blinded: settings are hidden.",
-            "opaque_option": "Settings hidden from you.",
+            "opaque_option": "Settings are hidden from you.",
             "opaque_title": "Wearer",
             "opaque_description": "The wearer only sees which padlock it is.",
             "opaque_label": "Hide the settings from the wearer",
@@ -217,11 +221,13 @@
             "penalty_custom_label": "Custom penalty",
             "penalty_custom_placeholder": "e.g. 45, 2h, 3d",
             "penalty_custom_invalid": "1 min to 30 days, e.g. 45, 2h, 3d.",
-            "self_setup_open": "Self-placed: you can change or remove it until $time. After that, you can't open it yourself.",
-            "self_locked": "Self-placed: you can no longer open or change it.",
+            "self_setup_open": "Self-placed: you can change or remove it until $time. After that, you can't open it yourself. Choose wisely :3",
+            "self_locked": "Self-placed: you can no longer open or change it. Good luck :3",
             "log_previous": "‹ Newer",
             "log_next": "Older ›",
-            "log_page": "Page $current of $total"
+            "log_page": "Page $current of $total",
+            "online_timer_label": "Only while online",
+            "online_timer_description": "Time offline doesn't count."
         },
         "main": {
             "show_room_indicator": "Show the divine padlock icon above players",
@@ -261,8 +267,8 @@
     "strict_control": {
         "no_answer": "No answer.",
         "refused": "Refused.",
-        "done_on": "Strict mode turned on",
-        "done_off": "Strict mode turned off",
+        "done_on": "Strict mode turned on~ you are now protected from cheating :3",
+        "done_off": "Strict mode turned off, you got lucky this time, but not for long :3",
         "done_lock": "Strict mode locked",
         "done_unlock": "Strict mode unlocked"
     },
@@ -298,6 +304,19 @@
         "offline": "No answer.",
         "rejected": "Connection refused",
         "failed": "Failed",
-        "failed_menu": "Their item menu didn't open. Try again later."
+        "failed_menu": "Their item menu didn't open. Try again later.",
+        "connected_to_you": "connected to you.",
+        "changed_your_look": "changed your look.",
+        "undo": "Undo",
+        "undone": "Remote change undone.",
+        "undo_expired": "Too late to undo.",
+        "usage": "Usage: /rdress [member number]",
+        "command_description": "[member number]: dress someone from another room ($name)",
+        "reject": {
+            "role": "You aren't allowed.",
+            "outfit": "Outfit locked by a Divine Padlock.",
+            "room": "They aren't in a room.",
+            "rate": "Too many attempts. Wait a minute."
+        }
     }
 }

@@ -47,6 +47,11 @@ export function isUltimatePadlock(item: Item | null | undefined, target?: Charac
     return getPadlockSettings(target, groupOf(item))?.item.name === item.Asset.Name;
 }
 
+/** The synced config if any, else the padlock entry. */
+export function storedTimerConfig(group: Group): PadlockConfig | undefined {
+    return modStorage.padlock.synced?.find((config) => config.groupNames?.includes(group)) ?? playerLocks()[group];
+}
+
 export function hasKeyToPadlock(group: Group, actor: Character, wearer: Character): boolean {
     if (!actor.CanInteract()) return false;
     return holdsKeyTo(group, actor, wearer);

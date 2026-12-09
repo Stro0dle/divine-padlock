@@ -1,19 +1,38 @@
 /** New language: add `<code>.json` and register it below. Missing keys fall back to English. */
 import { createTranslator, type Dictionary } from "@/core/translator";
 import en from "./locales/en.json";
+import fr from "./locales/fr.json";
+import de from "./locales/de.json";
+import es from "./locales/es.json";
+import pt from "./locales/pt.json";
+import it from "./locales/it.json";
+import pl from "./locales/pl.json";
 import ru from "./locales/ru.json";
+import ua from "./locales/ua.json";
 import cn from "./locales/cn.json";
+import tw from "./locales/tw.json";
+import ja from "./locales/ja.json";
+import ko from "./locales/ko.json";
 import { modStorage } from "@/storage";
 
-// BC codes: CN Simplified, TW Traditional (served Simplified for now).
-const DICTIONARIES: Record<string, Dictionary> = { en, ru, cn, tw: cn };
-
-/** Each named in its own language. */
-export const LANGUAGES: readonly { code: string; name: string }[] = [
-    { code: "en", name: "English" },
-    { code: "cn", name: "简体中文" },
-    { code: "ru", name: "Русский" }
+/** Codes match Bondage Club's TranslationLanguage (lowercased) where BC has the language. */
+export const LANGUAGES: readonly { code: string; name: string; dictionary: Dictionary }[] = [
+    { code: "en", name: "English", dictionary: en },
+    { code: "fr", name: "Français", dictionary: fr },
+    { code: "de", name: "Deutsch", dictionary: de },
+    { code: "es", name: "Español", dictionary: es },
+    { code: "pt", name: "Português", dictionary: pt },
+    { code: "it", name: "Italiano", dictionary: it },
+    { code: "pl", name: "Polski", dictionary: pl },
+    { code: "ru", name: "Русский", dictionary: ru },
+    { code: "ua", name: "Українська", dictionary: ua },
+    { code: "cn", name: "简体中文", dictionary: cn },
+    { code: "tw", name: "繁體中文", dictionary: tw },
+    { code: "ja", name: "日本語", dictionary: ja },
+    { code: "ko", name: "한국어", dictionary: ko }
 ];
+
+const DICTIONARIES: Record<string, Dictionary> = Object.fromEntries(LANGUAGES.map((language) => [language.code, language.dictionary]));
 
 export const isLanguage = (code: unknown): code is string => LANGUAGES.some((language) => language.code === code);
 

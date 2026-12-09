@@ -26,6 +26,7 @@ function compactConfig(source: PadlockConfig): PadlockConfig {
     if (source.unlockTime) config.unlockTime = source.unlockTime;
     if (source.hideTimer) config.hideTimer = true;
     if (source.lockOutfit) config.lockOutfit = true;
+    if (source.onlineTimer) config.onlineTimer = true;
     if (source.penaltyMinutes) config.penaltyMinutes = source.penaltyMinutes;
     if (source.combination) config.combination = { type: source.combination.type };
     return config;
@@ -39,7 +40,7 @@ export function buildPublicSnapshot(storage: ModStorage, version: string): ModSt
     }
     return {
         version,
-        remoteControl: { ...storage.remoteControl },
+        remoteControl: { enabled: storage.remoteControl.enabled, notifyOthers: storage.remoteControl.notifyOthers, connectMinimumRole: storage.remoteControl.connectMinimumRole },
         misc: {},
         padlock: {
             enabled: storage.padlock.enabled,
@@ -72,6 +73,7 @@ function sanitizeConfig(raw: Record<string, unknown>): PadlockConfig {
     if (typeof raw.unlockTime === "string" && raw.unlockTime.length <= 40) config.unlockTime = raw.unlockTime;
     if (raw.hideTimer === true) config.hideTimer = true;
     if (raw.lockOutfit === true) config.lockOutfit = true;
+    if (raw.onlineTimer === true) config.onlineTimer = true;
     if (isPenaltyMinutes(raw.penaltyMinutes) && raw.penaltyMinutes > 0) config.penaltyMinutes = raw.penaltyMinutes;
     if (isObject(raw.combination) && isCombinationType(raw.combination.type)) config.combination = { type: raw.combination.type };
     return config;

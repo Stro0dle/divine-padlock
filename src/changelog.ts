@@ -16,7 +16,16 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
         changes: [
             "New option \"Lock the outfit\": only keyholders change the wearer's clothes or items.",
             "With hidden settings, the wearer still sees who placed the padlock and its lock.",
-            "The padlock can be inspected while blind."
+            "The padlock can be inspected while blind, with its settings visible.",
+            "New timer option \"Only while online\": time offline doesn't count.",
+            "New languages: French, German, Spanish, Portuguese, Italian, Polish, Ukrainian, Traditional Chinese, Japanese and Korean. Chinese and Russian redone.",
+            "New English texts.",
+            "Remote wardrobe: /connect is now /rdress.",
+            "Remote wardrobe: member numbers that can always connect.",
+            "Remote wardrobe: Undo button for 5 min after a change.",
+            "Remote wardrobe: changes and undos in the log.",
+            "Remote wardrobe: at most 3 connection attempts per minute per person.",
+            "Remote wardrobe: all texts translated."
         ]
     },
     {

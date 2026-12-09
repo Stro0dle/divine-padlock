@@ -21,6 +21,7 @@ import { toasts } from "@/sdk/ui/toasts";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { modStorage, saveStorage } from "@/storage";
 import { baseLockLabel, formatDateTime, roleLabel } from "../labels";
+import { renderMemberNumbersEditor, type MemberNumbersEditor } from "../components/memberNumbersEditor";
 import { PadlockEditorScreen } from "./PadlockEditorScreen";
 
 /** Settings that weaken the padlocks are frozen while at least one padlock is worn. */
@@ -67,6 +68,8 @@ export class MainScreen extends Screen {
         return `${t("settings.main.subtitle")} · v${MOD_VERSION}`;
     }
 
+    private remoteMembers: MemberNumbersEditor | null = null;
+
     protected override onLoad(): void {
         this.nav({
             initial: lastPage,
@@ -77,7 +80,14 @@ export class MainScreen extends Screen {
                 { label: t("settings.main.overview"), icon: icon(faGauge), tint: TINT.gray, load: (page) => this.loadOverview(page) },
                 { label: t("settings.padlock.name"), icon: icon(faLock), tint: TINT.bronze, load: (page) => this.loadPadlock(page) },
                 { label: t("settings.profiles.name"), icon: icon(faBookmark), tint: TINT.purple, load: (page) => this.loadProfiles(page) },
-                { label: t("settings.remote_control.name"), icon: icon(faTowerBroadcast), tint: TINT.blue, load: (page) => this.loadRemoteControl(page) }
+                {
+                    label: t("settings.remote_control.name"), icon: icon(faTowerBroadcast), tint: TINT.blue,
+                    load: (page) => this.loadRemoteControl(page),
+                    unload: () => {
+                        this.remoteMembers?.commitPending();
+                        this.remoteMembers = null;
+                    }
+                }
             ]
         });
     }
@@ -296,10 +306,24 @@ export class MainScreen extends Screen {
                 modStorage.remoteControl.connectMinimumRole = value;
             }
         });
+        const members = this.section({
+            parent: page,
+            title: t("settings.remote_control.member_numbers"),
+            description: t("settings.remote_control.member_numbers_description")
+        });
+        this.remoteMembers = renderMemberNumbersEditor(this.container({ parent: members }), {
+            getNumbers: () => modStorage.remoteControl.memberNumbers ?? [],
+            setNumbers: (numbers) => {
+                modStorage.remoteControl.memberNumbers = numbers;
+            },
+            disabled: false,
+            disabledReason: ""
+        });
     }
 
     /** Leaves the mod settings entirely, back to BC's extension list. */
     public override exit(): void {
+        this.remoteMembers?.commitPending();
         closeModal();
         saveStorage();
         closeScreens();

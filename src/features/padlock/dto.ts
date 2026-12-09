@@ -97,6 +97,10 @@ export class PadlockUpdateDto implements PadlockUpdate {
     lockOutfit?: boolean;
 
     @IsOptional()
+    @IsBoolean()
+    onlineTimer?: boolean;
+
+    @IsOptional()
     @ValidateWith((dto: PadlockUpdateDto) => isPenaltyMinutes(dto.penaltyMinutes))
     penaltyMinutes?: number;
 

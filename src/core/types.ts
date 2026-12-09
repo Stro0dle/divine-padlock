@@ -21,12 +21,12 @@ export interface PadlockConfig {
     note?: string
     preventCheatCommands?: boolean
     preventCheatButtons?: boolean
-    /** Wearer cannot see the settings (always the case while blind). */
     opaque?: boolean
     /** ISO date string. */
     unlockTime?: string
     hideTimer?: boolean
     lockOutfit?: boolean
+    onlineTimer?: boolean
     /** Only the applier has a key; the combination no longer opens it. */
     soleKey?: boolean
     /** Added to the timer per cheat attempt; absent means off. */
@@ -69,6 +69,7 @@ export interface ModStorage {
         attempts?: AttemptState
         /** Sent to keyholders on request, never in the room snapshot. */
         log?: PadlockEvent[]
+        lastSeen?: number
     }
     /** Keys the player holds on others (local only). */
     ledger?: LedgerState
@@ -76,6 +77,7 @@ export interface ModStorage {
         enabled?: boolean
         notifyOthers?: boolean
         connectMinimumRole?: RemoteRole
+        memberNumbers?: number[]
     }
     misc: {
         showRoomIndicator?: boolean

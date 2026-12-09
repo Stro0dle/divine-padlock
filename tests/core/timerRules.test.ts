@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPenaltyMinutes, parsePenaltyInput, penalizedUnlockTime, shiftedUnlockTime } from "@/core/timerRules";
+import { isPenaltyMinutes, parsePenaltyInput, penalizedUnlockTime, shiftedUnlockTime, pauseOfflineTimers } from "@/core/timerRules";
 
 const NOW = Date.UTC(2026, 11, 9, 12);
 const H = 3_600_000;
@@ -64,5 +64,25 @@ describe("parsePenaltyInput", () => {
         expect(parsePenaltyInput("0")).toBeNull();
         expect(parsePenaltyInput("31d")).toBeNull();
         expect(parsePenaltyInput("-5")).toBeNull();
+    });
+});
+
+describe("pauseOfflineTimers", () => {
+    const at = (iso: string) => new Date(iso).getTime();
+    const config = (unlockTime: string, onlineTimer = true) => ({ unlockTime, onlineTimer });
+
+    it("pushes back running online-only timers by the time offline", () => {
+        const configs = [config("2026-01-01T12:00:00.000Z"), config("2026-01-01T12:00:00.000Z", false)];
+        const gap = pauseOfflineTimers(configs, at("2026-01-01T10:00:00.000Z"), at("2026-01-01T13:00:00.000Z"));
+        expect(gap).toBe(3 * 3_600_000);
+        expect(configs[0].unlockTime).toBe("2026-01-01T15:00:00.000Z");
+        expect(configs[1].unlockTime).toBe("2026-01-01T12:00:00.000Z");
+    });
+
+    it("ignores short gaps, unknown last time and timers already over", () => {
+        const now = at("2026-01-01T13:00:00.000Z");
+        expect(pauseOfflineTimers([config("2026-01-01T14:00:00.000Z")], now - 60_000, now)).toBe(0);
+        expect(pauseOfflineTimers([config("2026-01-01T14:00:00.000Z")], undefined, now)).toBe(0);
+        expect(pauseOfflineTimers([config("2026-01-01T09:00:00.000Z")], at("2026-01-01T10:00:00.000Z"), now)).toBe(0);
     });
 });

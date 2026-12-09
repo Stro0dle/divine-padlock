@@ -51,6 +51,7 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     const padlock = storage.padlock;
     padlock.attempts = sanitizeAttemptState(padlock.attempts);
     padlock.log = sanitizeEventLog(padlock.log);
+    if (typeof padlock.lastSeen !== "number" || !Number.isFinite(padlock.lastSeen)) delete padlock.lastSeen;
     storage.ledger = sanitizeLedger(storage.ledger);
     assignStrictState(padlock, sanitizeStrictState(padlock as Record<string, unknown>));
     // Even an edited save cannot switch protection off while padlocked or in strict mode.

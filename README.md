@@ -26,11 +26,11 @@ Use only one of the two.
 - **Single key**: only whoever placed the padlock can open it, plus the wearer's owner as a safety. Whitelist and closer turn it on directly; anyone else needs the wearer to accept.
 - **Self-bondage**: on a padlock you put on yourself, you have 5 minutes to set it up. After that, you can't open it yourself.
 - **Strict mode**: cheat protections always on, long passwords only, and the safeword frees nothing. It lasts at least 7 days and while padlocked. The wearer can make it permanent; their owner can turn it on, off or lock it.
-- **Hidden settings**: a blindfolded wearer can't see their padlock's settings, and keyholders can hide them on purpose.
+- **Hidden settings**: keyholders can hide the settings from the wearer, who still sees who placed the padlock.
 - **Profiles and sync**: save a setup and apply it to several padlocks at once.
 - **Log**: each padlock records who locked, changed or opened it, and every blocked cheat attempt.
 - **Keyholder alerts**: whoever placed a padlock is warned if it disappears without a recorded unlock, with a button to lock it again.
-- **Remote wardrobe**: `/connect <member number>` lets allowed players change your outfit from another room.
+- **Remote wardrobe**: `/rdress <member number>` lets allowed players change your outfit from another room.
 - **Languages**: English, Chinese and Russian.
 
 Settings: **Preferences → Extensions → Divine Padlock**. Nobody can lock you until you allow it there.

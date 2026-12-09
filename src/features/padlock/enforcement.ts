@@ -30,6 +30,7 @@ import {
 } from "./registry";
 import { wearerLockState } from "./relations";
 import { putWornBack, wornState, type WornState } from "./worn";
+import { trackOnlineTime } from "./onlineTimer";
 import { logger } from "@/sdk/log";
 import { itemDisplayName, nickname } from "@/sdk/characters";
 import { sendAction } from "@/sdk/messaging";
@@ -282,9 +283,11 @@ function expireTimers(): void {
     if (now === null) return;
     let unlocked = false;
     for (const group of playerLockGroups()) {
-        const unlockTime = getPadlockSettings(Player, group)?.unlockTime;
+        const settings = getPadlockSettings(Player, group);
+        const unlockTime = settings?.unlockTime;
         const item = InventoryGet(Player, group);
         if (!item || !unlockTime || new Date(unlockTime).getTime() > now) continue;
+        if (settings.onlineTimer && !ServerIsConnected) continue;
         sendAction(`${nickname(Player)}'s ${itemDisplayName(item)} is unlocked`);
         removePadlockEntry(group, { kind: "unlocked_timer" });
         tamperedSince.delete(group);
@@ -328,6 +331,7 @@ let watchdogTimer: ReturnType<typeof setInterval> | null = null;
 export function startWatchdog(): void {
     if (watchdogTimer !== null) return;
     watchdogTimer = setInterval(() => {
+        trackOnlineTime();
         if (restoreCooldown.active || playerLockGroups().length === 0) return;
         // Timers expire even when the feature is disabled, otherwise a timed padlock would never open.
         expireTimers();

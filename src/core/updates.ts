@@ -24,6 +24,7 @@ export interface PadlockUpdate {
     unlockTime?: string
     hideTimer?: boolean
     lockOutfit?: boolean
+    onlineTimer?: boolean
     /** 0 turns the penalty off. */
     penaltyMinutes?: number
     /** `value: ""` removes it. */
@@ -128,6 +129,7 @@ export function sanitizePadlockUpdate(update: PadlockUpdate, ctx: UpdateContext)
     if (typeof update.opaque === "boolean") data.opaque = update.opaque;
     if (typeof update.hideTimer === "boolean") data.hideTimer = update.hideTimer;
     if (typeof update.lockOutfit === "boolean") data.lockOutfit = update.lockOutfit;
+    if (typeof update.onlineTimer === "boolean") data.onlineTimer = update.onlineTimer;
     if (isPenaltyMinutes(update.penaltyMinutes)) data.penaltyMinutes = update.penaltyMinutes;
 
     // Kept when already on (synced configs replace every field); turning it on needs permission.

@@ -1,3 +1,5 @@
+import type { PadlockConfig } from "./types";
+
 /** Presets in minutes (0: off); any whole number up to the max is allowed. */
 export const PENALTY_CHOICES: readonly number[] = [0, 15, 30, 60, 180, 1440];
 
@@ -29,6 +31,22 @@ export function penalizedUnlockTime(unlockTime: string | undefined, minutes: num
     const end = new Date(unlockTime).getTime();
     if (!Number.isFinite(end) || end <= now) return null;
     return iso(end + minutes * MINUTE);
+}
+
+export const OFFLINE_GRACE_MS = 2 * 60_000;
+
+export function pauseOfflineTimers(configs: Iterable<PadlockConfig>, lastSeen: number | undefined, now: number): number {
+    if (lastSeen === undefined || now - lastSeen <= OFFLINE_GRACE_MS) return 0;
+    const gap = now - lastSeen;
+    let shifted = false;
+    for (const config of configs) {
+        if (!config.onlineTimer || !config.unlockTime) continue;
+        const end = new Date(config.unlockTime).getTime();
+        if (!Number.isFinite(end) || end <= lastSeen) continue;
+        config.unlockTime = iso(end + gap);
+        shifted = true;
+    }
+    return shifted ? gap : 0;
 }
 
 /** No/expired timer restarts from now; never goes before now. `""` = no timer. */

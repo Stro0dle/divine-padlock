@@ -1,7 +1,10 @@
-/** `/connect`: allowed players edit the wearer's appearance from any room, over BC beeps. */
+/** `/rdress`: allowed players edit the wearer's appearance from any room, over BC beeps. */
 import { MOD_KEY, MOD_NAME } from "@/config";
 import { canRemoteConnect } from "@/core/roles";
 import { relationshipWithPlayer } from "@/features/padlock/relations";
+import { logPadlockEvent } from "@/features/padlock/eventLog";
+import { sanitizeMemberNumbers } from "@/core/updates";
+import { afterRemoteChange, beforeRemoteChange, undoRemoteChange } from "./undo";
 import { playerOutfitLockedFor } from "@/features/padlock/registry";
 import { modStorage } from "@/storage";
 import { hook, HookPriority } from "@/utils/hooks";
@@ -22,11 +25,24 @@ const activeControllers = new Set<number>();
 
 export function canControlPlayer(memberNumber: number): boolean {
     if (!modStorage.remoteControl.enabled) return false;
+    if (sanitizeMemberNumbers(modStorage.remoteControl.memberNumbers).includes(memberNumber)) return true;
     return canRemoteConnect(modStorage.remoteControl.connectMinimumRole, relationshipWithPlayer(memberNumber));
 }
 
+const CONNECT_LIMIT = 3;
+const CONNECT_WINDOW_MS = 60_000;
+const connectAttempts = new Map<number, number[]>();
+
+function tooManyAttempts(memberNumber: number): boolean {
+    const now = Date.now();
+    const recent = (connectAttempts.get(memberNumber) ?? []).filter((at) => now - at < CONNECT_WINDOW_MS);
+    recent.push(now);
+    connectAttempts.set(memberNumber, recent);
+    return recent.length > CONNECT_LIMIT;
+}
+
 /** The name comes from the network: never set it as HTML. */
-function noteFrom(sender: RequestSender, text: string): Node {
+function noteFrom(sender: RequestSender, text: string): HTMLElement {
     const note = document.createElement("span");
     const who = document.createElement("b");
     who.textContent = `${sender.name} (${sender.memberNumber})`;
@@ -34,9 +50,28 @@ function noteFrom(sender: RequestSender, text: string): Node {
     return note;
 }
 
+function undoButton(): HTMLButtonElement {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "up-button up-button--primary up-local__action";
+    button.textContent = t("remote.undo");
+    button.addEventListener("click", () => {
+        button.disabled = true;
+        undoRemoteChange();
+    }, { once: true });
+    return button;
+}
+
+const REJECT_REASONS = ["role", "outfit", "room", "rate"] as const;
+type RejectReason = (typeof REJECT_REASONS)[number];
+
 interface ConnectResponse {
-    rejectReason?: string
+    rejectReason?: RejectReason | string
     bundle?: ServerAccountDataSynced
+}
+
+function rejectMessage(reason: string): string {
+    return (REJECT_REASONS as readonly string[]).includes(reason) ? t(`remote.reject.${reason}`) : reason;
 }
 
 /** `CharacterLoadOnline` needs a non-empty ID; `Player.OnlineID` no longer exists since R134. */
@@ -84,11 +119,12 @@ function buildPlayerBundle(controller: number): ServerAccountDataSynced {
 function registerRequestHandlers(): void {
     onRequest(REQUEST.connect, null, (_data, sender): ConnectResponse => {
         const controller = sender.memberNumber;
-        if (!canControlPlayer(controller)) return { rejectReason: "You don't meet the minimum role" };
-        if (playerOutfitLockedFor(controller)) return { rejectReason: "Outfit locked by a Divine Padlock" };
-        if (!ServerPlayerIsInChatRoom()) return { rejectReason: "Target player is not in a chat room right now" };
+        if (tooManyAttempts(controller)) return { rejectReason: "rate" };
+        if (!canControlPlayer(controller)) return { rejectReason: "role" };
+        if (playerOutfitLockedFor(controller)) return { rejectReason: "outfit" };
+        if (!ServerPlayerIsInChatRoom()) return { rejectReason: "room" };
         activeControllers.add(controller);
-        sendLocal(noteFrom(sender, "connected to you."));
+        sendLocal(noteFrom(sender, t("remote.connected_to_you")));
         return { bundle: buildPlayerBundle(controller) };
     });
 
@@ -98,9 +134,14 @@ function registerRequestHandlers(): void {
             return { wasChanged: false };
         }
         activeControllers.delete(controller);
+        const before = beforeRemoteChange();
         ServerAppearanceLoadFromBundle(Player, Player.AssetFamily, data.bundle, controller);
         ChatRoomCharacterUpdate(Player);
-        sendLocal(noteFrom(sender, "changed your look."));
+        afterRemoteChange(before);
+        logPadlockEvent({ kind: "remote_changed", by: controller });
+        const note = noteFrom(sender, t("remote.changed_your_look"));
+        note.append(" ", undoButton());
+        sendLocal(note);
         if (modStorage.remoteControl.notifyOthers ?? true) {
             sendAction(`${nickname(Player)}'s look changes`);
         }
@@ -185,7 +226,7 @@ async function connect(targetNumber: number): Promise<void> {
         return;
     }
     if (response.data.rejectReason) {
-        toasts.error({ title: t("remote.rejected"), message: String(response.data.rejectReason), duration: 6000 });
+        toasts.error({ title: t("remote.rejected"), message: rejectMessage(String(response.data.rejectReason)), duration: 6000 });
         return;
     }
     const bundle = response.data.bundle;
@@ -220,12 +261,12 @@ export function loadRemoteControl(): void {
     registerRequestHandlers();
     registerDialogHooks();
     CommandCombine({
-        Tag: "connect",
-        Description: `<member number>: dress someone from another room (${MOD_NAME} remote wardrobe)`,
+        Tag: "rdress",
+        Description: t("remote.command_description", { name: MOD_NAME }),
         Action: (_text: string, _message: string, args: string[]) => {
             const targetNumber = Number.parseInt(args[0] ?? "", 10);
             if (!Number.isSafeInteger(targetNumber) || targetNumber <= 0) {
-                sendLocal("Usage: /connect <member number>");
+                sendLocal(t("remote.usage"));
                 return;
             }
             void connect(targetNumber);

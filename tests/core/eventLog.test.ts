@@ -66,3 +66,15 @@ describe("appendEvent eviction", () => {
         expect(log.map((e) => e.t)).toEqual([2, 3, 4]);
     });
 });
+
+describe("remote wardrobe events", () => {
+    it("keeps them with who did it", () => {
+        const log = sanitizeEventLog([
+            { t: 1, kind: "remote_connected", by: 5 },
+            { t: 2, kind: "remote_changed", by: 5 },
+            { t: 3, kind: "remote_undone" }
+        ]);
+        expect(log.map((e: PadlockEvent) => e.kind)).toEqual(["remote_changed", "remote_undone"]);
+        expect(log[0].by).toBe(5);
+    });
+});

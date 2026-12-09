@@ -125,3 +125,13 @@ describe("strict mode and opaque padlocks", () => {
             ?.padlock.locks?.ItemArms?.soleKey).toBeUndefined();
     });
 });
+
+describe("remote wardrobe", () => {
+    it("never shares the always-allowed member numbers", () => {
+        const source = storage();
+        source.remoteControl = { enabled: true, memberNumbers: [42] };
+        const snapshot = buildPublicSnapshot(source, "1.22.0");
+        expect(snapshot.remoteControl.enabled).toBe(true);
+        expect(snapshot.remoteControl.memberNumbers).toBeUndefined();
+    });
+});

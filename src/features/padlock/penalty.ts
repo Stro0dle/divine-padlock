@@ -8,17 +8,12 @@ import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, saveStorage } from "@/storage";
 import { eventTime } from "./clock";
 import { logPadlockEvent } from "./eventLog";
-import { hasKeyToPadlock, playerLockGroups, playerLocks } from "./registry";
+import { hasKeyToPadlock, playerLockGroups, playerLocks, storedTimerConfig } from "./registry";
 import { hook, HookPriority } from "@/utils/hooks";
 
 /** One click on a cheat button runs several guarded functions: they count as one attempt. */
 const ATTEMPT_WINDOW = 10_000;
 let lastPenalty = -Infinity;
-
-/** The synced config if any, else the padlock entry. */
-function timerConfig(group: AssetGroupItemName): PadlockConfig | undefined {
-    return modStorage.padlock.synced?.find((config) => config.groupNames?.includes(group)) ?? playerLocks()[group];
-}
 
 /** Once per stored config. Returns the largest minutes added. */
 function applyPenalty(groups: readonly AssetGroupItemName[], detail: string): number {
@@ -26,7 +21,7 @@ function applyPenalty(groups: readonly AssetGroupItemName[], detail: string): nu
     const done = new Set<PadlockConfig>();
     let added = 0;
     for (const group of groups) {
-        const config = timerConfig(group);
+        const config = storedTimerConfig(group);
         if (!config || done.has(config)) continue;
         done.add(config);
         const next = penalizedUnlockTime(config.unlockTime, config.penaltyMinutes, time);

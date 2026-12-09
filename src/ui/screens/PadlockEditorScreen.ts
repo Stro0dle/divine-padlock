@@ -158,6 +158,7 @@ export class PadlockEditorScreen extends Screen {
         this.settings.soleKey ??= false;
         this.settings.hideTimer ??= false;
         this.settings.lockOutfit ??= false;
+        this.settings.onlineTimer ??= false;
         this.settings.penaltyMinutes ??= 0;
         this.settings.baseLock ??= BaseLock.EXCLUSIVE;
         this.settings.note ??= "";
@@ -187,9 +188,8 @@ export class PadlockEditorScreen extends Screen {
         return this.isInspect && storageOf(this.target)?.padlock.strict === true;
     }
 
-    /** Wearer cannot see the settings: while blind, or "hide from the wearer" is on. */
     private get opaque(): boolean {
-        return this.isInspect && this.target.IsPlayer() && (Player.IsBlind() || !!this.settings.opaque);
+        return this.isInspect && this.target.IsPlayer() && !!this.settings.opaque;
     }
 
     /** Wearer without a key, end date hidden by a keyholder. */
@@ -271,6 +271,7 @@ export class PadlockEditorScreen extends Screen {
             soleKey: s.soleKey,
             hideTimer: s.hideTimer,
             lockOutfit: s.lockOutfit,
+            onlineTimer: s.onlineTimer,
             penaltyMinutes: s.penaltyMinutes ?? 0,
             unlockTime: s.unlockTime ?? "",
             combinationToUnlock: this.unlock.value || undefined,
@@ -397,15 +398,10 @@ export class PadlockEditorScreen extends Screen {
         this.button({ parent: actions, text: tx("save_as_profile"), className: "up-link-row", onClick: () => void this.exportProfile() });
     }
 
-    /** Opaque padlock: who placed it, its lock and the combination field; blind, only the combination field. */
     private loadOpaquePage(page: HTMLElement): void {
         this.pageHead(page, tx("tabs.general"));
-        if (Player.IsBlind()) {
-            this.text({ parent: this.section({ parent: page }), text: tx("opaque_blind"), tone: "muted" });
-        } else {
-            const { status } = this.statusSection(page);
-            this.text({ parent: status, text: tx("opaque_option"), tone: "muted" });
-        }
+        const { status } = this.statusSection(page);
+        this.text({ parent: status, text: tx("opaque_option"), tone: "muted" });
         if (this.acceptsCombination) this.unlockSection(page);
     }
 
@@ -638,6 +634,16 @@ export class PadlockEditorScreen extends Screen {
             disabled,
             onChange: (checked) => {
                 this.settings.hideTimer = checked;
+            }
+        });
+        this.toggle({
+            parent: timerSection,
+            label: tx("online_timer_label"),
+            description: tx("online_timer_description"),
+            checked: () => !!this.settings.onlineTimer,
+            disabled,
+            onChange: (checked) => {
+                this.settings.onlineTimer = checked;
             }
         });
     }
@@ -925,6 +931,7 @@ export class PadlockEditorScreen extends Screen {
             soleKey: !!config.soleKey,
             hideTimer: !!config.hideTimer,
             lockOutfit: !!config.lockOutfit,
+            onlineTimer: !!config.onlineTimer,
             penaltyMinutes: config.penaltyMinutes ?? 0,
             unlockTime: config.unlockTime,
             combinationToUnlock: this.unlock.value || undefined

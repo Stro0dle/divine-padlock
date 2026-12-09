@@ -28,6 +28,9 @@ export const EVENT_KINDS = [
     "penalty",
     "combination_lockout",
     "clock_changed",
+    "timer_paused",
+    "remote_changed",
+    "remote_undone",
     ...STRICT_EVENT_KINDS
 ] as const;
 export type PadlockEventKind = (typeof EVENT_KINDS)[number];
