@@ -5,7 +5,10 @@ import chalk from "chalk";
 
 const args = process.argv.slice(2);
 const isDev = args.includes("--dev");
-const { name, version } = JSON.parse(fs.readFileSync("package.json", "utf8"));
+const channel = args.find((arg) => arg.startsWith("--channel="))?.slice("--channel=".length);
+const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+const name = pkg.name;
+const version = channel ? `${pkg.version}-${channel}` : pkg.version;
 
 fs.rmSync("dist", { recursive: true, force: true });
 fs.mkdirSync("dist");

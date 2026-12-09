@@ -2,7 +2,7 @@ name: Build and deploy
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   workflow_dispatch:
 
 permissions:
@@ -25,19 +25,31 @@ jobs:
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
           git fetch --depth=1 -q origin "$GITHUB_SHA"
           git checkout -q FETCH_HEAD
+          git fetch --depth=1 -q origin main:refs/remotes/origin/main
+          git fetch --depth=1 -q origin dev:refs/remotes/origin/dev || true
       - uses: pnpm/action-setup@v4
         with:
           version: 11
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm check
+      # Production at the site root, the dev branch under /dev.
+      - name: Build
+        run: |
+          build() {
+            git worktree add -q "build/$1" "origin/$1"
+            (cd "build/$1" && pnpm install --frozen-lockfile && pnpm check && if [ -n "$2" ]; then node scripts/build.mjs "--channel=$2"; fi)
+          }
+          build main
+          cp -r build/main/dist site
+          if git rev-parse -q --verify origin/dev >/dev/null; then
+            build dev dev
+            cp -r build/dev/dist site/dev
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: site
 
   deploy:
     needs: build
