@@ -12,6 +12,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.21.1",
+        changes: [
+            "The project moved to github.com/Stro0dle/divine-padlock."
+        ]
+    },
+    {
         version: "1.21.0",
         changes: [
             "Single key: whitelist and above turn it on directly, others need the wearer's consent.",

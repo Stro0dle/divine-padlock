@@ -11,7 +11,7 @@ export const MOD_KEY = "ULTIMATE_PADLOCK";
 export const MOD_VERSION: string = typeof __MOD_VERSION__ === "string" ? __MOD_VERSION__ : "0.0.0-dev";
 
 /** `null` hides the issues/source buttons. */
-export const MOD_REPOSITORY_URL: string | null = "https://github.com/Stro0dle/ultimate-padlock";
+export const MOD_REPOSITORY_URL: string | null = "https://github.com/Stro0dle/divine-padlock";
 
 /** Custom lock asset in the `ItemMisc` group. */
 export const PADLOCK_ASSET_NAME = "UltimatePadlock";

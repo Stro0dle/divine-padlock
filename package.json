@@ -1,16 +1,16 @@
 {
-  "name": "ultimate-padlock",
-  "version": "1.21.0",
+  "name": "divine-padlock",
+  "version": "1.21.1",
   "private": true,
   "description": "Divine Padlock — a Bondage Club mod adding the Divine Padlock (a self-restoring, keyholder-only padlock) and remote appearance control.",
   "author": "Stro0dle",
-  "homepage": "https://github.com/Stro0dle/ultimate-padlock",
+  "homepage": "https://github.com/Stro0dle/divine-padlock",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Stro0dle/ultimate-padlock.git"
+    "url": "git+https://github.com/Stro0dle/divine-padlock.git"
   },
   "bugs": {
-    "url": "https://github.com/Stro0dle/ultimate-padlock/issues"
+    "url": "https://github.com/Stro0dle/divine-padlock/issues"
   },
   "main": "src/index.ts",
   "type": "module",

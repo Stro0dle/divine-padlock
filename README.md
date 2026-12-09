@@ -4,12 +4,12 @@ A [Bondage Club](https://www.bondage-europe.com/) mod that adds the **Divine Pad
 
 ## Installation
 
-**Tampermonkey (recommended, auto-updates):** install [Tampermonkey](https://www.tampermonkey.net/), open [ultimate-padlock.user.js](https://github.com/Stro0dle/ultimate-padlock/raw/main/ultimate-padlock.user.js) and click **Install**.
+**Tampermonkey (recommended, auto-updates):** install [Tampermonkey](https://www.tampermonkey.net/), open [divine-padlock.user.js](https://github.com/Stro0dle/divine-padlock/raw/main/divine-padlock.user.js) and click **Install**.
 
 **Bookmark:** create a bookmark with this URL and click it each time Bondage Club is open:
 
 ```
-javascript:(()=>{const s=document.createElement('script');s.crossOrigin='anonymous';s.src='https://stro0dle.github.io/ultimate-padlock/bundle.js?'+Date.now();document.head.appendChild(s);})();
+javascript:(()=>{const s=document.createElement('script');s.crossOrigin='anonymous';s.src='https://stro0dle.github.io/divine-padlock/bundle.js?'+Date.now();document.head.appendChild(s);})();
 ```
 
 Use only one of the two.
