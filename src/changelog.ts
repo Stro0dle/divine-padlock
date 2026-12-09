@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.15.4",
+        changes: [
+            "New look for confirmation windows."
+        ]
+    },
+    {
         version: "1.15.3",
         changes: [
             "Plainer buttons."

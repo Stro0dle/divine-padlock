@@ -12,9 +12,13 @@ import { logger } from "@/sdk/log";
 import { toasts } from "@/sdk/ui/toasts";
 import { loadStorage } from "@/storage";
 import { registerSettingsMenu } from "@/ui/settingsMenu";
+import { setModalTheme } from "@/sdk/ui/modal";
+import { PADLOCK_IMAGE } from "@/features/padlock/asset";
+import { faFeatherPointed } from "@fortawesome/free-solid-svg-icons";
 
 function initialize(): void {
     loadStorage();
+    setModalTheme({ mark: PADLOCK_IMAGE, primaryIcon: faFeatherPointed });
     registerSettingsMenu();
     loadRescueDialog();
     loadRemoteControl();
