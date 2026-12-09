@@ -19,6 +19,8 @@ import {
 import { publicConfig } from "@/core/syncGroups";
 import type { PadlockConfig, PadlockProfile } from "@/core/types";
 import { isStrictCombination, type PadlockUpdate } from "@/core/updates";
+import { PENALTY_CHOICES, shiftedUnlockTime } from "@/core/timerRules";
+import { eventTime } from "@/features/padlock/clock";
 import { keyholderCanLockStrict, ownerCanSetStrict, type StrictState } from "@/core/strict";
 import type { PadlockEvent } from "@/core/eventLog";
 import {
@@ -68,6 +70,14 @@ type EditableSettings = PadlockConfig & { owner: number };
 
 const tx = (key: string, params?: Record<string, string | number>) => t(`settings.padlock_editor.${key}`, params);
 const combinationTypeLabel = (type: CombinationType) => (type === "password" ? tx("password_placeholder") : tx("pin_placeholder"));
+
+/** "Off", "15 min", "1 h", "1 day"... */
+function penaltyLabel(minutes: number): string {
+    if (minutes <= 0) return tx("penalty_off");
+    if (minutes % 1440 === 0) return tx("penalty_days", { count: minutes / 1440 });
+    if (minutes % 60 === 0) return tx("penalty_hours", { count: minutes / 60 });
+    return tx("penalty_minutes", { count: minutes });
+}
 
 interface CanvasRect { x: number; y: number; width: number; height: number }
 
@@ -145,6 +155,8 @@ export class PadlockEditorScreen extends Screen {
         this.settings.preventCheatCommands ??= false;
         this.settings.preventCheatButtons ??= false;
         this.settings.opaque ??= false;
+        this.settings.hideTimer ??= false;
+        this.settings.penaltyMinutes ??= 0;
         this.settings.baseLock ??= BaseLock.EXCLUSIVE;
         this.settings.note ??= "";
     }
@@ -175,6 +187,12 @@ export class PadlockEditorScreen extends Screen {
      */
     private get opaque(): boolean {
         return this.isInspect && this.target.IsPlayer() && (Player.IsBlind() || !!this.settings.opaque);
+    }
+
+    /** The wearer looks at their own padlock whose end date a keyholder hid (and holds no key). */
+    private get timerHidden(): boolean {
+        return this.isInspect && this.target.IsPlayer() && !!this.settings.hideTimer &&
+            !!this.settings.unlockTime && !hasKeyToPadlock(this.group!, Player, Player);
     }
 
     private get acceptsCombination(): boolean {
@@ -233,6 +251,8 @@ export class PadlockEditorScreen extends Screen {
             preventCheatCommands: s.preventCheatCommands,
             preventCheatButtons: s.preventCheatButtons,
             opaque: s.opaque,
+            hideTimer: s.hideTimer,
+            penaltyMinutes: s.penaltyMinutes ?? 0,
             unlockTime: s.unlockTime ?? "",
             combinationToUnlock: this.unlock.value || undefined,
             combinationToLock: this.lock.changed ? { type: this.lock.type, value: this.lock.value } : undefined
@@ -285,6 +305,8 @@ export class PadlockEditorScreen extends Screen {
         if (index === -1 && profiles.length >= LIMITS.profilesMax) return;
         // Combinations of worn padlocks are hashed: they cannot be exported.
         const { owner: _owner, combination: _combination, ...config } = cloneDeep(this.settings);
+        // A wearer who may not see the end date does not get it through a profile either.
+        if (this.timerHidden) delete config.unlockTime;
         const profile: PadlockProfile = { ...config, name: profileName };
         if (index === -1) profiles.push(profile);
         else profiles[index] = profile;
@@ -320,7 +342,8 @@ export class PadlockEditorScreen extends Screen {
         this.kv(status, tx("owner"), owner ? `${nickname(owner)} (${this.settings.owner})` : `#${this.settings.owner}`);
         this.kv(status, tx("base_lock"), baseLockLabel(this.settings.baseLock ?? BaseLock.EXCLUSIVE));
         this.kv(status, tx("minimum_role"), roleLabel(this.settings.minimumRole ?? KeyHolderRole.PUBLIC));
-        this.kv(status, tx("unlock_time"), this.settings.unlockTime ? formatDateTime(this.settings.unlockTime) : tx("no_timer"));
+        this.kv(status, tx("unlock_time"), this.timerHidden ? tx("timer_hidden")
+            : this.settings.unlockTime ? formatDateTime(this.settings.unlockTime) : tx("no_timer"));
         this.kv(status, tx("combination"), this.settings.combination?.type ? combinationTypeLabel(this.settings.combination.type) : tx("no_combination"));
         const strict = storageOf(this.target)?.padlock;
         if (this.isInspect && strict?.strict) this.kv(status, t("settings.padlock.strict_title"), this.strictLabel(strict));
@@ -509,30 +532,11 @@ export class PadlockEditorScreen extends Screen {
         const timerSection = this.section({
             parent: page, title: tx("unlock_time"), description: tx("timer_description")
         });
-        let localValue = "";
-        if (this.settings.unlockTime) {
-            const date = new Date(this.settings.unlockTime);
-            localValue = new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+        if (this.timerHidden) {
+            this.text({ parent: timerSection, text: tx("timer_hidden"), tone: "muted" });
+        } else {
+            this.timerControls(timerSection, disabled);
         }
-        const timerRow = this.container({ parent: timerSection, className: "up-row", style: { flexWrap: "nowrap" } });
-        const unlockTime = this.input({
-            parent: timerRow,
-            type: "datetime-local",
-            value: localValue,
-            disabled,
-            onChange: (value) => {
-                this.settings.unlockTime = value ? new Date(value).toISOString() : "";
-            }
-        });
-        this.button({
-            parent: timerRow, text: tx("clear"), variant: "ghost",
-            disabled,
-            onClick: () => {
-                this.settings.unlockTime = "";
-                unlockTime.value = "";
-                toasts.success({ message: t("toasts.timer_reset"), duration: 3500 });
-            }
-        });
 
         const baseSection = this.section({ parent: page, description: tx("base_lock_description") });
         this.segmented({
@@ -548,6 +552,58 @@ export class PadlockEditorScreen extends Screen {
             },
             isDisabled: (value) =>
                 this.isInspect && (!this.canEdit() || !canUseBaseLockOn(Player, this.target, this.settings.owner, value))
+        });
+    }
+
+    /** Date field, quick adjustments (keyholders add or remove time) and the "hide the date" option. */
+    private timerControls(timerSection: HTMLElement, disabled: () => boolean): void {
+        const toLocal = (iso: string | undefined) => {
+            if (!iso) return "";
+            const date = new Date(iso);
+            return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+        };
+        const timerRow = this.container({ parent: timerSection, className: "up-row", style: { flexWrap: "nowrap" } });
+        const unlockTime = this.input({
+            parent: timerRow,
+            type: "datetime-local",
+            value: toLocal(this.settings.unlockTime),
+            disabled,
+            onChange: (value) => {
+                this.settings.unlockTime = value ? new Date(value).toISOString() : "";
+            }
+        });
+        this.button({
+            parent: timerRow, text: tx("clear"), variant: "ghost",
+            disabled,
+            onClick: () => {
+                this.settings.unlockTime = "";
+                unlockTime.value = "";
+                toasts.success({ message: t("toasts.timer_reset"), duration: 3500 });
+            }
+        });
+
+        const HOUR = 3_600_000;
+        const steps: [string, number][] = [["timer_minus_day", -24 * HOUR], ["timer_minus_hour", -HOUR], ["timer_plus_hour", HOUR], ["timer_plus_day", 24 * HOUR]];
+        const stepRow = this.container({ parent: timerSection, className: "up-row" });
+        for (const [label, delta] of steps) {
+            this.button({
+                parent: stepRow, text: tx(label), variant: "ghost",
+                disabled,
+                onClick: () => {
+                    this.settings.unlockTime = shiftedUnlockTime(this.settings.unlockTime, delta, eventTime());
+                    unlockTime.value = toLocal(this.settings.unlockTime);
+                }
+            });
+        }
+        this.toggle({
+            parent: timerSection,
+            label: tx("hide_timer_label"),
+            description: tx("hide_timer_description"),
+            checked: () => !!this.settings.hideTimer,
+            disabled,
+            onChange: (checked) => {
+                this.settings.hideTimer = checked;
+            }
         });
     }
 
@@ -638,6 +694,19 @@ export class PadlockEditorScreen extends Screen {
             onChange: (checked) => {
                 this.settings.preventCheatButtons = checked;
             }
+        });
+
+        const penalty = this.section({ parent: page, title: tx("penalty_title"), description: tx("penalty_description") });
+        this.segmented({
+            parent: this.row({ parent: penalty, label: tx("penalty_label") }),
+            menu: true,
+            label: tx("penalty_label"),
+            items: PENALTY_CHOICES.map((minutes) => ({ label: penaltyLabel(minutes), value: minutes })),
+            value: () => this.settings.penaltyMinutes ?? 0,
+            onChange: (value) => {
+                this.settings.penaltyMinutes = value;
+            },
+            isDisabled: () => !this.canEdit()
         });
 
         const wearer = this.section({ parent: page, title: tx("opaque_title"), description: tx("opaque_description") });
@@ -742,6 +811,9 @@ export class PadlockEditorScreen extends Screen {
             note: config.note,
             preventCheatCommands: config.preventCheatCommands,
             preventCheatButtons: config.preventCheatButtons,
+            opaque: !!config.opaque,
+            hideTimer: !!config.hideTimer,
+            penaltyMinutes: config.penaltyMinutes ?? 0,
             unlockTime: config.unlockTime,
             combinationToUnlock: this.unlock.value || undefined
         };

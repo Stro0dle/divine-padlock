@@ -10,6 +10,7 @@ import {
     minimumRoleForBaseLock
 } from "./roles";
 import { CombinationType, isCombinationReset, isCombinationType, isValidCombination } from "./combination";
+import { isPenaltyMinutes } from "./timerRules";
 
 /** An update request. Every field is optional: only present fields are changed. */
 export interface PadlockUpdate {
@@ -22,6 +23,9 @@ export interface PadlockUpdate {
     opaque?: boolean
     /** ISO date string, `""` removes the timer. */
     unlockTime?: string
+    hideTimer?: boolean
+    /** 0 turns the penalty off. */
+    penaltyMinutes?: number
     /** New combination, `value: ""` removes it. */
     combinationToLock?: {
         type: CombinationType
@@ -126,6 +130,8 @@ export function sanitizePadlockUpdate(update: PadlockUpdate, ctx: UpdateContext)
     if (typeof update.preventCheatCommands === "boolean") data.preventCheatCommands = update.preventCheatCommands || !!ctx.strict;
     if (typeof update.preventCheatButtons === "boolean") data.preventCheatButtons = update.preventCheatButtons || !!ctx.strict;
     if (typeof update.opaque === "boolean") data.opaque = update.opaque;
+    if (typeof update.hideTimer === "boolean") data.hideTimer = update.hideTimer;
+    if (isPenaltyMinutes(update.penaltyMinutes)) data.penaltyMinutes = update.penaltyMinutes;
 
     const effectiveBaseLock = data.baseLock ?? ctx.current.baseLock ?? BaseLock.EXCLUSIVE;
     if (data.baseLock !== undefined || data.minimumRole !== undefined) {

@@ -32,6 +32,7 @@ export const EVENT_KINDS = [
     "config_changed",
     "restored",
     "bypass_blocked",
+    "penalty",
     "combination_lockout",
     "clock_changed",
     ...STRICT_EVENT_KINDS

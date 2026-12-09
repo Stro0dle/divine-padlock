@@ -10,6 +10,7 @@ import { modStorage, storageOf } from "@/storage";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { scheduleRestore } from "./enforcement";
 import { logPadlockEvent } from "./eventLog";
+import { penalizeCheatAttempt } from "./penalty";
 import {
     hadRecentTrustedClick,
     installTrustedClickTracker,
@@ -72,10 +73,16 @@ function stripsProtectedLockInBundle(target: Character, bundle: readonly BundleE
     });
 }
 
-/** Blocks the call, tells the room and restores the player's padlocks if needed. */
-function block(label: string, target: Character): void {
+/**
+ * Blocks the call, tells the room and restores the player's padlocks if needed. `penalize`: the
+ * attempt cannot come from an ordinary action, so the wearer's own attempts cost the cheat penalty
+ * (the guards that guess from a recent click never do).
+ */
+function block(label: string, target: Character, penalize = true): void {
     notifyBypassAttempt(label, target);
-    if (target.IsPlayer()) scheduleRestore();
+    if (!target.IsPlayer()) return;
+    scheduleRestore();
+    if (penalize) penalizeCheatAttempt(label);
 }
 
 /** Character targeted by an outgoing `ChatRoomCharacterUpdate` packet (identified by CharacterID since R134). */
@@ -129,7 +136,7 @@ function registerUnlockAndRemoveGuards(): void {
             if (target.IsPlayer() && ServerPlayerIsInChatRoom() && !remoteControlState.interacting &&
                 !WARDROBE_GUARD_IGNORED_GROUPS.includes(group) &&
                 hadRecentTrustedClick() && !Player.CanInteract() && hasProtectedPadlock(Player)) {
-                block("external wardrobe button", Player);
+                block("external wardrobe button", Player, false);
                 return InventoryGet(Player, group);
             }
         }
@@ -140,7 +147,7 @@ function registerUnlockAndRemoveGuards(): void {
         const [target, , bundle] = args;
         if (target && CurrentScreen === "ChatRoom" && ServerPlayerIsInChatRoom() && isExternalContext() &&
             Array.isArray(bundle) && hasProtectedPadlock(target) && stripsProtectedLockInBundle(target, bundle)) {
-            block("outfit/appearance override", target);
+            block("outfit/appearance override", target, false);
             return false;
         }
         return next(args);
@@ -149,7 +156,7 @@ function registerUnlockAndRemoveGuards(): void {
     hook("ChatRoomLeave", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         if (ServerPlayerIsInChatRoom() && hadRecentTrustedClick() && isExternalContext() &&
             hasProtectedPadlock(Player) && !ChatRoomCanLeave()) {
-            return block("force-leave button", Player);
+            return block("force-leave button", Player, false);
         }
         return next(args);
     });
@@ -221,6 +228,7 @@ function registerCommandGuard(): void {
         if (!command) return next(args);
         sendAction(`${nickname(Player)} tried to use the cheat command ${command}`);
         logPadlockEvent({ kind: "bypass_blocked", detail: command });
+        penalizeCheatAttempt(command);
         ChatRoomSendLocal(t("anti_cheat.command_blocked", { command }), 10_000);
         return false;
     });

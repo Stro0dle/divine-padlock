@@ -14,6 +14,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.8.0",
+        changes: [
+            "Timer: keyholders can add or remove time in one click (+1 h, +1 day, −1 h, −1 day) and hide the end date from the wearer, who then only sees that a timer runs.",
+            "Cheat penalty (per padlock, Protection tab): each cheat attempt by the wearer adds 15 min to 1 day to the padlock's timer. Only on a running timer, once per attempt.",
+            "Strict mode: your item permission cannot be made stricter (the safeword's change included), your owner and the keyholders of your padlocks cannot be put on your black or ghost list, and you cannot change your own outfit while you wear an Ultimate Padlock.",
+            "Permanent strict mode: you cannot break your ownership yourself. Your owner can still release you."
+        ]
+    },
+    {
         version: "1.7.0",
         changes: [
             "Strict mode: the safeword frees nothing. BC's safeword still runs, then everything you wore (restraints, locks, clothes, pose) is put back right away, even outside a room and even for items without an Ultimate Padlock."

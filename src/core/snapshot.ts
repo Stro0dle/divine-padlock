@@ -9,6 +9,7 @@
  * - wrong-attempt records, the event log (sent on request to keyholders) and the ledger.
  */
 import { LIMITS } from "../config";
+import { isPenaltyMinutes } from "./timerRules";
 import { isCombinationType } from "./combination";
 import { isBaseLock, isKeyHolderRole, isPutRole, isRemoteRole } from "./roles";
 import { sanitizeMemberNumbers, sanitizeNote } from "./updates";
@@ -28,6 +29,8 @@ function compactConfig(source: PadlockConfig): PadlockConfig {
     if (source.preventCheatButtons) config.preventCheatButtons = true;
     if (source.opaque) config.opaque = true;
     if (source.unlockTime) config.unlockTime = source.unlockTime;
+    if (source.hideTimer) config.hideTimer = true;
+    if (source.penaltyMinutes) config.penaltyMinutes = source.penaltyMinutes;
     if (source.combination) config.combination = { type: source.combination.type };
     return config;
 }
@@ -70,6 +73,8 @@ function sanitizeConfig(raw: Record<string, unknown>): PadlockConfig {
     if (raw.preventCheatButtons === true) config.preventCheatButtons = true;
     if (raw.opaque === true) config.opaque = true;
     if (typeof raw.unlockTime === "string" && raw.unlockTime.length <= 40) config.unlockTime = raw.unlockTime;
+    if (raw.hideTimer === true) config.hideTimer = true;
+    if (isPenaltyMinutes(raw.penaltyMinutes) && raw.penaltyMinutes > 0) config.penaltyMinutes = raw.penaltyMinutes;
     if (isObject(raw.combination) && isCombinationType(raw.combination.type)) config.combination = { type: raw.combination.type };
     return config;
 }

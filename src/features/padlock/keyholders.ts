@@ -140,7 +140,9 @@ function settingsUpdate(padlock: LedgerPadlock): PadlockUpdateDto | null {
         note: config.note ?? "",
         preventCheatCommands: !!config.preventCheatCommands,
         preventCheatButtons: !!config.preventCheatButtons,
-        opaque: !!config.opaque
+        opaque: !!config.opaque,
+        hideTimer: !!config.hideTimer,
+        penaltyMinutes: config.penaltyMinutes ?? 0
     };
     if (config.baseLock) update.baseLock = config.baseLock;
     // A timer that already ran out would open the padlock at once.

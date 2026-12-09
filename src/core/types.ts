@@ -27,6 +27,10 @@ export interface PadlockConfig {
     opaque?: boolean
     /** ISO date string. */
     unlockTime?: string
+    /** The wearer does not see when the timer ends. */
+    hideTimer?: boolean
+    /** Minutes added to the timer each time the wearer tries to cheat (absent: off). */
+    penaltyMinutes?: number
     /** Full data in the wearer's own storage, only `{ type }` in what other players receive. */
     combination?: StoredCombination | PublicCombination
 }

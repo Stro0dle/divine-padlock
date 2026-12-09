@@ -155,6 +155,14 @@ export async function applyPlayerUpdate(group: Group, update: SanitizedUpdate, b
         if (update.opaque) entry.opaque = true;
         else delete entry.opaque;
     }
+    if (update.hideTimer !== undefined) {
+        if (update.hideTimer) entry.hideTimer = true;
+        else delete entry.hideTimer;
+    }
+    if (update.penaltyMinutes !== undefined) {
+        if (update.penaltyMinutes > 0) entry.penaltyMinutes = update.penaltyMinutes;
+        else delete entry.penaltyMinutes;
+    }
     if (update.memberNumbers !== undefined) entry.memberNumbers = sanitizeMemberNumbers(update.memberNumbers);
     if (update.minimumRole !== undefined) entry.minimumRole = update.minimumRole;
 
@@ -185,6 +193,8 @@ export async function toSyncedConfig(update: SanitizedUpdate): Promise<PadlockCo
     if (update.preventCheatButtons !== undefined) config.preventCheatButtons = update.preventCheatButtons;
     if (update.opaque) config.opaque = true;
     if (update.unlockTime) config.unlockTime = update.unlockTime;
+    if (update.hideTimer) config.hideTimer = true;
+    if (update.penaltyMinutes) config.penaltyMinutes = update.penaltyMinutes;
     if (update.combinationToLock && !isCombinationReset(update.combinationToLock.value)) {
         config.combination = await createStoredCombination(update.combinationToLock.type, update.combinationToLock.value);
     }

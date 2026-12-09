@@ -12,8 +12,8 @@
         "name_of_profile": "Name of profile",
         "confirm_profile_overwriting": "Profile with this name already exists. Do you want to overwrite it?",
         "confirm_padlock_removing": "Are you sure you want to remove padlock?",
-        "confirm_strict_mode": "Enable strict mode? Cheat protections will always be on, cheat commands of other mods will be blocked, only passwords of 8+ characters will be accepted, the Magic School witch will no longer remove your padlocks and the safeword will free nothing (everything you wore is put back right after). It stays on for at least 7 days and as long as you wear a padlock. Your BC owner can turn it on and off.",
-        "confirm_strict_permanent": "Make strict mode permanent? Nobody will ever be able to turn it off again: not you, not your owner, not a keyholder. This cannot be undone, and the safeword will never free you again. The mod must then always be loaded (install it with Tampermonkey): when you play without it, whoever put a padlock on you is warned."
+        "confirm_strict_mode": "Enable strict mode? Cheat protections will always be on, cheat commands of other mods will be blocked, only passwords of 8+ characters will be accepted, the Magic School witch will no longer remove your padlocks and the safeword will free nothing (everything you wore is put back right after). You will not be able to make your item permission stricter, to blacklist or ghost your owner or keyholders, or to change your outfit while you wear an Ultimate Padlock. It stays on for at least 7 days and as long as you wear a padlock. Your BC owner can turn it on and off.",
+        "confirm_strict_permanent": "Make strict mode permanent? Nobody will ever be able to turn it off again: not you, not your owner, not a keyholder. This cannot be undone, the safeword will never free you again, and you will not be able to break your ownership yourself. The mod must then always be loaded (install it with Tampermonkey): when you play without it, whoever put a padlock on you is warned."
     },
     "common": {
         "padlock": "Ultimate Padlock",
@@ -39,7 +39,7 @@
             "escape_tip": "Stuck? The witch of the Magic School can remove your padlocks, unless you play on a high difficulty or use strict mode.",
             "locked_while_worn": "Cannot be turned off while you wear a padlock.",
             "strict_tooltip": "Cannot be turned off while you wear a padlock.",
-            "strict_description": "Cheat protections stay on, cheat commands of other mods are blocked, only passwords of 8 characters or more are accepted, the Magic School witch cannot help and the safeword frees nothing (everything you wore is put back right after). Once on, it stays on for at least 7 days and while you wear a padlock. Your BC owner can turn it on and off.",
+            "strict_description": "Cheat protections stay on, cheat commands of other mods are blocked, only passwords of 8 characters or more are accepted, the Magic School witch cannot help and the safeword frees nothing. Your item permission cannot be made stricter, your owner and keyholders cannot be blacklisted or ghosted, and you cannot change your outfit while you wear an Ultimate Padlock. Once on, it stays on for at least 7 days and while you wear a padlock. Your BC owner can turn it on and off.",
             "name": "Padlock",
             "access_title": "Who can lock me",
             "enabled_description": "Allow Ultimate Padlocks to be put on you.",
@@ -146,7 +146,8 @@
                 "strict_permanent": "Strict mode made permanent",
                 "strict_locked": "Strict mode locked",
                 "strict_unlocked": "Strict mode unlocked",
-                "safeword_undone": "Safeword used: everything put back (strict mode)"
+                "safeword_undone": "Safeword used: everything put back (strict mode)",
+                "penalty": "Cheat penalty"
             },
             "subtitle_profile": "Padlock profile",
             "status": "Status",
@@ -194,7 +195,21 @@
             "strict_turn_off": "Turn off strict mode",
             "strict_lock": "Lock strict mode",
             "strict_unlock": "Unlock strict mode",
-            "strict_control_description": "The wearer's owner can turn strict mode on and off. A keyholder can lock it if the wearer allows it."
+            "strict_control_description": "The wearer's owner can turn strict mode on and off. A keyholder can lock it if the wearer allows it.",
+            "timer_hidden": "Hidden by a keyholder",
+            "timer_minus_day": "−1 day",
+            "timer_minus_hour": "−1 h",
+            "timer_plus_hour": "+1 h",
+            "timer_plus_day": "+1 day",
+            "hide_timer_label": "Hide the end date from the wearer",
+            "hide_timer_description": "The wearer only sees that a timer runs, not when it ends.",
+            "penalty_title": "Cheat penalty",
+            "penalty_description": "Each cheat attempt by the wearer adds this time to the timer. Only when the padlock has a running timer: a penalty never adds one.",
+            "penalty_label": "Added per attempt",
+            "penalty_off": "Off",
+            "penalty_minutes": "$count min",
+            "penalty_hours": "$count h",
+            "penalty_days": "$count day"
         },
         "main": {
             "show_room_indicator": "Show the Ultimate Padlock icon above players in chat rooms",
@@ -243,5 +258,14 @@
     },
     "strict": {
         "safeword_undone": "Strict mode: the safeword frees nothing. Everything you wore has been put back."
+    },
+    "penalty": {
+        "applied": "Cheat penalty: +$minutes min on your padlock timer."
+    },
+    "strict_rules": {
+        "permission_kept": "Strict mode: your item permission cannot be made stricter.",
+        "list_refused": "Strict mode: your owner and your keyholders cannot be put on your black or ghost list ($members).",
+        "ownership_locked": "Permanent strict mode: you cannot break your ownership.",
+        "wardrobe_locked": "Strict mode: you cannot change your outfit while you wear an Ultimate Padlock."
     }
 }

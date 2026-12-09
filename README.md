@@ -24,16 +24,17 @@ Do not use both at the same time.
 
 - **Ultimate Padlock**: choose it in the lock list of an item. Only keyholders can open it. If it is removed without a key, it comes back on its own. Per padlock you can set:
   - a combination (long password recommended, or a 6-digit PIN),
-  - a timer that opens it at a given date,
+  - a timer that opens it at a given date (keyholders can add or remove time in one click and hide the date from the wearer),
+  - a cheat penalty: each cheat attempt by the wearer adds time to the timer,
   - keyholders (minimum role, member numbers), a note,
   - protection against cheat commands and cheat mod buttons,
   - the BC base lock it uses (Exclusive, Lovers, Owner).
 - **Profiles and syncing**: save a configuration and apply it to several padlocks at once.
 - **Log**: the padlock's "Log" tab shows who put it, changed it or opened it (and how), restores and blocked cheat attempts.
 - **Keyholder alerts**: keyholders are warned in their chat, with a "re-lock" button, when one of their padlocks vanishes without a recorded unlock. When the wearer's mod is missing, stops answering or is switched off, only the player who put the padlock on is warned.
-- **Strict mode** (in the settings): cheat protections always on, cheat commands of other mods blocked (room-exit commands such as `/leave` only while you could not leave normally), passwords of 8+ characters only, no Magic School rescue, the mod cannot be switched off, and the safeword frees nothing: BC's safeword still runs, then everything worn (restraints, locks, clothes) is put back right away.
+- **Strict mode** (in the settings): cheat protections always on, cheat commands of other mods blocked (room-exit commands such as `/leave` only while you could not leave normally), passwords of 8+ characters only, no Magic School rescue, the mod cannot be switched off, the safeword frees nothing (BC's safeword still runs, then everything worn is put back right away), the item permission cannot be made stricter, the owner and keyholders cannot be blacklisted or ghosted, and the wearer cannot change their own outfit while wearing an Ultimate Padlock.
   - Once turned on, it stays on for at least 7 days and while a padlock is worn.
-  - After 7 days, untied and wearing no padlock, the wearer can make it **permanent**: nobody can turn it off any more. The account is then marked, and whoever put a padlock on the wearer is warned when the wearer is in a room without the mod (a web page cannot stop its own loader from being removed, so install it with Tampermonkey).
+  - After 7 days, untied and wearing no padlock, the wearer can make it **permanent**: nobody can turn it off any more, and the wearer can no longer break their ownership (the owner can still release them). The account is then marked, and whoever put a padlock on the wearer is warned when the wearer is in a room without the mod (a web page cannot stop its own loader from being removed, so install it with Tampermonkey).
   - The wearer's BC owner can turn it on and off at any time (unless permanent): padlock Overview page or `/strict <member number> on|off`.
   - Optional (wearer's choice): keyholders can lock it; then only that keyholder or the owner can unlock it (`/strict <member number> lock|unlock`).
 - **Opaque padlocks**: a blind wearer never sees their padlock's settings, and keyholders can hide them from the wearer with an option.
