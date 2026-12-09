@@ -1,13 +1,7 @@
-/**
- * Padlock event log kept by the wearer and shown to keyholders.
- *
- * It records how padlocks were put, changed and removed, and every blocked cheat attempt, so
- * keyholders can tell a legitimate removal (key, combination, timer...) from tampering.
- * Pure data helpers: the feature module decides when to log.
- */
+/** Wearer-kept log shown to keyholders, to tell a legitimate removal from tampering. */
 import { LIMITS } from "../config";
 
-/** Ways a padlock can legitimately disappear. */
+/** Legitimate ways a padlock disappears. */
 export const REMOVAL_KINDS = [
     "unlocked_key",
     "unlocked_combination",
@@ -16,7 +10,7 @@ export const REMOVAL_KINDS = [
 ] as const;
 export type RemovalKind = (typeof REMOVAL_KINDS)[number];
 
-/** Strict mode changes (kept when the log is full, so keyholders can follow them). */
+/** Kept when the log is full. */
 export const STRICT_EVENT_KINDS = [
     "strict_enabled",
     "strict_disabled",
@@ -39,13 +33,12 @@ export const EVENT_KINDS = [
 export type PadlockEventKind = (typeof EVENT_KINDS)[number];
 
 export interface PadlockEvent {
-    /** Trusted time (ms since epoch). */
+    /** Trusted ms timestamp. */
     t: number
     kind: PadlockEventKind
     group?: string
-    /** Member number of whoever caused the event, when known. */
     by?: number
-    /** Short free text (blocked action, item name...). */
+    /** Blocked action, item name... */
     detail?: string
 }
 
@@ -55,14 +48,10 @@ const DETAIL_MAX_LENGTH = 80;
 
 export const isRemovalKind = (kind: unknown): kind is RemovalKind => typeof kind === "string" && REMOVAL_KIND_SET.has(kind);
 
-/** Events keyholders need to explain a removal; evicted last when the log is full. */
+/** Evicted last when the log is full. */
 const KEPT_KINDS: ReadonlySet<string> = new Set<string>([...REMOVAL_KINDS, "locked", ...STRICT_EVENT_KINDS]);
 
-/**
- * Appends an event and keeps at most `max`. When full, the oldest routine event (restore,
- * blocked cheat...) goes first, so a burst of them cannot push an unlock out of the log.
- * Returns a new array.
- */
+/** Evicts routine events first so a burst cannot push an unlock out. Returns a new array. */
 export function appendEvent(log: readonly PadlockEvent[] | undefined, event: PadlockEvent, max: number = LIMITS.eventLogMax): PadlockEvent[] {
     const next = [...(log ?? []), sanitizeEvent(event)].filter((e): e is PadlockEvent => e !== null);
     while (next.length > max) {
@@ -83,16 +72,12 @@ function sanitizeEvent(raw: unknown): PadlockEvent | null {
     return event;
 }
 
-/** Validates a log read from storage or received from another player. */
 export function sanitizeEventLog(raw: unknown, max: number = LIMITS.eventLogMax): PadlockEvent[] {
     if (!Array.isArray(raw)) return [];
     return raw.slice(-max).map(sanitizeEvent).filter((e): e is PadlockEvent => e !== null);
 }
 
-/**
- * The event explaining why the padlock on `group` disappeared after `since`, or `null` when
- * the log has no legitimate reason for it.
- */
+/** `null` when the log has no legitimate reason for the removal. */
 export function findRemovalEvent(log: readonly PadlockEvent[], group: string, since: number): PadlockEvent | null {
     for (let i = log.length - 1; i >= 0; i--) {
         const event = log[i];

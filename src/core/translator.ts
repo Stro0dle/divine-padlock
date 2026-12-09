@@ -1,8 +1,3 @@
-/**
- * Minimal translator over nested JSON dictionaries, with `$name` replacements and a
- * fallback locale. Pure: the current locale is provided by a callback.
- */
-
 export type Dictionary = { [key: string]: string | Dictionary };
 
 function lookup(dictionary: Dictionary | undefined, path: string): string | undefined {

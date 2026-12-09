@@ -1,10 +1,4 @@
-/**
- * Keyholder ledger: every keyholder remembers, in their own storage, which padlocks they hold
- * the key to. When the wearer shows up again, the ledger tells which padlocks vanished, so the
- * keyholder can check the wearer's event log and be alerted about unexplained removals.
- *
- * The wearer cannot edit this data: it lives on the keyholder's computer.
- */
+/** Keyholder-side record of keyed padlocks, to spot unexplained removals. Out of the wearer's reach. */
 import { LIMITS } from "../config";
 import { isBaseLock, type BaseLock } from "./roles";
 import { sanitizePublicConfig } from "./snapshot";
@@ -12,7 +6,7 @@ import type { PadlockConfig } from "./types";
 
 type Group = AssetGroupItemName;
 
-/** How the padlocked item looked, so a keyholder can put it back if it vanishes. */
+/** Lets a keyholder put a vanished item back. */
 export interface LedgerItemLook {
     color?: string | string[]
     craft?: Record<string, unknown>
@@ -20,15 +14,14 @@ export interface LedgerItemLook {
 }
 
 export interface LedgerPadlock {
-    /** Asset name of the padlocked item. */
+    /** Asset name. */
     item: string
     baseLock?: BaseLock
-    /** Last trusted time the padlock was seen on the wearer. */
+    /** Trusted time. */
     seenAt: number
     look?: LedgerItemLook
-    /** The padlock's public settings (never the combination, which stays with the wearer). */
+    /** Public settings only, never the combination. */
     config?: PadlockConfig
-    /** Member number of whoever put the padlock on. */
     placedBy?: number
 }
 
@@ -52,7 +45,6 @@ export interface ObservedPadlock {
 
 export interface LedgerUpdate {
     state: LedgerState
-    /** Padlocks the ledger knew about that are no longer on the wearer. */
     missing: { group: Group; padlock: LedgerPadlock }[]
 }
 
@@ -60,23 +52,14 @@ const isGroupName = (v: unknown): v is Group => typeof v === "string" && /^Item\
 const isTime = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
 const isMember = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
 
-/**
- * `seenAt` is only moved forward once it is this old: every snapshot received from the wearer
- * would otherwise change the ledger, and each change is a save to the server.
- */
+/** Throttles `seenAt` updates: each ledger change is a server save. */
 export const SEEN_REFRESH_MS = 15 * 60_000;
-/** Wearers not seen for this long are forgotten. */
 export const LEDGER_EXPIRY_MS = 90 * 24 * 60 * 60_000;
 
 const refreshedSeenAt = (previous: number | undefined, now: number): number =>
     previous !== undefined && previous <= now && now - previous < SEEN_REFRESH_MS ? previous : now;
 
-/**
- * Records what the wearer currently wears.
- * @param present - Every group still padlocked on the wearer (keyed or not): a padlock whose
- *   key we lost is not "missing", it just stops being tracked.
- * @param keyed - Padlocks we hold the key to, tracked from now on.
- */
+/** `present` includes unkeyed padlocks: one whose key we lost is untracked, not "missing". */
 export function observeWearer(
     state: LedgerState,
     memberNumber: number,
@@ -113,11 +96,10 @@ export function observeWearer(
     return { state: pruneLedger(next, max, now), missing };
 }
 
-/** Bounds what one item look may take in the keyholder's storage. */
+/** JSON chars, bounds the keyholder's storage. */
 const LOOK_MAX_LENGTH = 6000;
 const isPlainObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
-/** Validates an item look; `undefined` when absent, malformed or too big. */
 export function sanitizeLook(raw: unknown): LedgerItemLook | undefined {
     if (!isPlainObject(raw)) return undefined;
     const look: LedgerItemLook = {};
@@ -134,7 +116,6 @@ export function sanitizeLook(raw: unknown): LedgerItemLook | undefined {
     }
 }
 
-/** Removes the given padlocks from the ledger (once their disappearance has been handled). */
 export function forgetPadlocks(state: LedgerState, memberNumber: number, groups: readonly Group[]): LedgerState {
     const key = String(memberNumber);
     const wearer = state[key];
@@ -147,7 +128,7 @@ export function forgetPadlocks(state: LedgerState, memberNumber: number, groups:
     return next;
 }
 
-/** Keeps the `max` most recently seen wearers, and with `now`, only those seen in the last 90 days. */
+/** Keeps the `max` most recent wearers; with `now`, also drops expired ones. */
 export function pruneLedger(state: LedgerState, max: number = LIMITS.ledgerWearersMax, now?: number): LedgerState {
     if (now !== undefined && Object.values(state).some((w) => now - w.seenAt > LEDGER_EXPIRY_MS)) {
         state = Object.fromEntries(Object.entries(state).filter(([, w]) => now - w.seenAt <= LEDGER_EXPIRY_MS));
@@ -158,7 +139,6 @@ export function pruneLedger(state: LedgerState, max: number = LIMITS.ledgerWeare
     return Object.fromEntries(keep.map((k) => [k, state[k]]));
 }
 
-/** Validates a ledger read from storage. */
 export function sanitizeLedger(raw: unknown, max: number = LIMITS.ledgerWearersMax): LedgerState {
     const state: LedgerState = {};
     if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return state;

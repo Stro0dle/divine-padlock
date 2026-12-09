@@ -1,8 +1,4 @@
-/**
- * Small badge drawn next to every Divine Padlock user in chat rooms (toggleable in settings).
- * The icon (with its drop shadow) is rendered once into a canvas, so drawing costs one
- * `drawImage` per frame.
- */
+/** Room badge, pre-rendered with its shadow so each frame costs one `drawImage`. */
 import { MOD_NAME, MOD_VERSION } from "@/config";
 import { modStorage, storageOf } from "@/storage";
 import { hookOptional, HookPriority } from "@/utils/hooks";

@@ -1,4 +1,3 @@
-/** Toast notifications (top-right). Click a toast to dismiss it. */
 import { randomId } from "../async";
 
 export type ToastKind = "info" | "success" | "warning" | "error";
@@ -6,7 +5,7 @@ export type ToastKind = "info" | "success" | "warning" | "error";
 export interface ToastOptions {
     title?: string
     message: string
-    /** Milliseconds; default 4000. */
+    /** Milliseconds. */
     duration?: number
 }
 

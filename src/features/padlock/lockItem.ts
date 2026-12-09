@@ -1,7 +1,3 @@
-/**
- * Low-level operations on worn items: applying the BC base lock under a Divine Padlock,
- * rebuilding a saved item, and pushing appearance changes.
- */
 import { cloneDeep } from "lodash-es";
 import { COMPARED_ITEM_PROPERTIES } from "@/config";
 import { BaseLock, resolveSafeBaseLock } from "@/core/roles";
@@ -23,10 +19,7 @@ function writeLockProperties(item: Item, baseLock: BaseLock, lockMemberNumber: n
     property.Effect = [...new Set([...(property.Effect ?? []), "Lock" as EffectName])];
 }
 
-/**
- * Applies the (safe) base lock to `item` and lets BC validate it. If BC rejects the base lock,
- * falls back to the exclusive padlock and records that in storage. Returns the applied lock.
- */
+/** Falls back to (and saves) the exclusive padlock if BC rejects the base lock. */
 export function ensureValidatedLock(item: Item, group: Group, owner: number, requested?: BaseLock): BaseLock {
     let baseLock = resolveSafeBaseLock(requested, wearerLockState(Player));
     writeLockProperties(item, baseLock, effectiveLockMemberNumber(Player, owner, baseLock));
@@ -45,10 +38,7 @@ export function ensureValidatedLock(item: Item, group: Group, owner: number, req
     return baseLock;
 }
 
-/**
- * Re-applies the effective base lock of a padlock (after a sync / base lock change).
- * Returns whether the item or the storage changed.
- */
+/** Returns whether the item or the storage changed. */
 export function applyEffectiveBaseLock(group: Group): boolean {
     const item = InventoryGet(Player, group);
     const settings = getPadlockSettings(Player, group);
@@ -72,7 +62,7 @@ export function applyEffectiveBaseLock(group: Group): boolean {
     return changed;
 }
 
-/** Rebuilds a fresh item from saved data (or `null` if the asset no longer exists). */
+/** `null` if the asset no longer exists. */
 export function buildRestoredItem(group: Group, saved: SavedItem): Item | null {
     const item = ServerBundledItemToAppearanceItem(Player.AssetFamily, {
         Name: saved.name,
@@ -86,7 +76,7 @@ export function buildRestoredItem(group: Group, saved: SavedItem): Item | null {
     return item;
 }
 
-/** Copies restored properties onto the worn item, removing compared properties the source lacks. */
+/** Also removes compared properties the source lacks. */
 export function copyRestoredProperties(target: Item, source: Item): void {
     target.Property ??= {};
     const sourceProps = (source.Property ?? {}) as Record<string, unknown>;
@@ -105,7 +95,6 @@ export function removeGroupFromAppearance(group: Group): void {
     }
 }
 
-/** Debounced push of the player's appearance to the room / server. */
 const appearancePush = debounce(() => {
     suppressSelfSync();
     runInternal(() => {

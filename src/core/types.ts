@@ -1,13 +1,11 @@
-/**
- * Storage schema of the mod. Everything here is plain data (JSON-serialisable).
- */
+/** Storage schema. Plain JSON data only. */
 import type { BaseLock, KeyHolderRole, PutRole, RemoteRole } from "./roles";
 import type { AttemptState, CombinationType, PublicCombination, StoredCombination } from "./combination";
 import type { PadlockEvent } from "./eventLog";
 import type { LedgerState } from "./ledger";
 import type { StrictState } from "./strict";
 
-/** Snapshot of the item a padlock protects, used to restore it when tampered with. */
+/** Restored when the protected item is tampered with. */
 export interface SavedItem {
     name: string
     color?: Item["Color"]
@@ -15,7 +13,7 @@ export interface SavedItem {
     property?: ItemPropertiesMinimized
 }
 
-/** Padlock options that can be edited, synced between padlocks and saved as profiles. */
+/** Editable options, shared by synced configs and profiles. */
 export interface PadlockConfig {
     baseLock?: BaseLock
     minimumRole?: KeyHolderRole
@@ -23,35 +21,32 @@ export interface PadlockConfig {
     note?: string
     preventCheatCommands?: boolean
     preventCheatButtons?: boolean
-    /** The wearer cannot see this padlock's settings (they never can while blind). */
+    /** Wearer cannot see the settings (always the case while blind). */
     opaque?: boolean
     /** ISO date string. */
     unlockTime?: string
-    /** The wearer does not see when the timer ends. */
     hideTimer?: boolean
-    /** Only whoever applied the padlock has a key, and the combination no longer opens it. */
+    /** Only the applier has a key; the combination no longer opens it. */
     soleKey?: boolean
-    /** Minutes added to the timer each time the wearer tries to cheat (absent: off). */
+    /** Added to the timer per cheat attempt; absent means off. */
     penaltyMinutes?: number
-    /** Full data in the wearer's own storage, only `{ type }` in what other players receive. */
+    /** Full data in the wearer's storage; others only receive `{ type }`. */
     combination?: StoredCombination | PublicCombination
 }
 
-/** A padlock worn on one item group. */
 export interface PadlockEntry extends PadlockConfig {
     item: SavedItem
-    /** Member number of whoever applied the padlock. */
+    /** Member number of the applier. */
     owner: number
-    /** Time (ms) it was put on; starts the setup window of a padlock the wearer put on themselves. */
+    /** Ms timestamp; starts the setup window of a self-applied padlock. */
     placedAt?: number
 }
 
-/** A configuration shared by several padlocks (see "Syncing" tab). */
 export interface SyncedConfig extends PadlockConfig {
     groupNames: AssetGroupItemName[]
 }
 
-/** A reusable padlock configuration. Combinations are stored in plain text on purpose (local only). */
+/** Combination kept in plain text on purpose (local only). */
 export interface PadlockProfile extends Omit<PadlockConfig, "combination"> {
     name: string
     combination?: {
@@ -62,23 +57,19 @@ export interface PadlockProfile extends Omit<PadlockConfig, "combination"> {
 
 export interface ModStorage {
     version: string
-    /**
-     * Strict mode (see `core/strict.ts` for who may turn it on and off): cheat protections
-     * always on, passwords only.
-     */
     padlock: StrictState & {
-        /** Forced on while padlocks are worn (see storage `withDefaults`). */
+        /** Forced on while padlocks are worn. */
         enabled?: boolean
         putMinimumRole?: PutRole
         profiles?: PadlockProfile[]
         synced?: SyncedConfig[]
         locks?: Partial<Record<AssetGroupItemName, PadlockEntry>>
-        /** Wrong combination attempts per sender (wearer only, never shared). */
+        /** Never shared. */
         attempts?: AttemptState
-        /** Event log, sent on request to keyholders (never in the room snapshot). */
+        /** Sent to keyholders on request, never in the room snapshot. */
         log?: PadlockEvent[]
     }
-    /** Padlocks the player holds the key to on other players (local only). */
+    /** Keys the player holds on others (local only). */
     ledger?: LedgerState
     remoteControl: {
         enabled?: boolean
@@ -87,7 +78,7 @@ export interface ModStorage {
     }
     misc: {
         showRoomIndicator?: boolean
-        /** Language chosen in the mod's settings (absent: follow Bondage Club's language). */
+        /** Absent: follow Bondage Club's language. */
         language?: string
     }
 }
@@ -101,5 +92,5 @@ export function createDefaultStorage(version: string): ModStorage {
     };
 }
 
-/** Effective settings of one padlock (its own entry merged with its synced config, if any). */
+/** Entry merged with its synced config, if any. */
 export type PadlockSettings = PadlockEntry;

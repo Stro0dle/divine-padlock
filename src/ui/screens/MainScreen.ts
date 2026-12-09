@@ -1,7 +1,3 @@
-/**
- * The mod's settings window: one shell with a side navigation (overview, padlock, profiles,
- * remote control).
- */
 import { PADLOCK_IMAGE } from "@/features/padlock/asset";
 import { faBookmark, faGauge, faLock, faTowerBroadcast, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { icon } from "@/sdk/ui/icons";
@@ -37,14 +33,12 @@ function memberLabel(member: number | undefined): string {
     return character ? `${nickname(character)} (${member})` : `#${member}`;
 }
 
-/** Strict mode in one word (overview). */
 function strictValue(): string {
     const padlock = modStorage.padlock;
     if (!padlock.strict) return t("common.off");
     return padlock.strictPermanent ? tp("strict_permanent_short") : t("common.on");
 }
 
-/** Why strict mode cannot be turned off yet, or that it can. */
 function strictStatus(): string {
     const padlock = modStorage.padlock;
     switch (playerStrictBlock()) {
@@ -57,7 +51,7 @@ function strictStatus(): string {
     }
 }
 
-/** Page shown when the window opens again (e.g. back from the profile editor). */
+/** Kept across reopenings (e.g. back from the profile editor). */
 let lastPage = 0;
 
 export class MainScreen extends Screen {
@@ -88,17 +82,13 @@ export class MainScreen extends Screen {
         });
     }
 
-    /** Row showing a read-only value. */
     private value(parent: HTMLElement, label: string, value: string): void {
         this.row({ parent, label }).append(el("span", "up-form-row__value", value));
     }
 
-    /** Full-width row that opens something (a page, a link). */
     private link(parent: HTMLElement, text: string, action: { onClick?: () => void; href?: string }): void {
         this.button({ parent, text, className: `up-link-row${action.href ? " up-link-row--external" : ""}`, ...action });
     }
-
-    /* -------------------------------- overview -------------------------------- */
 
     private loadOverview(page: HTMLElement): void {
         this.pageHead(page, t("settings.main.overview"));
@@ -123,7 +113,7 @@ export class MainScreen extends Screen {
             onChange: (value) => {
                 if (value === AUTO) delete modStorage.misc.language;
                 else modStorage.misc.language = value;
-                // Every text of the screen changes: rebuild it in the new language.
+                // Rebuild so every text switches language.
                 this.reloadPage();
                 saveStorage();
             }
@@ -145,8 +135,6 @@ export class MainScreen extends Screen {
         }
     }
 
-    /* --------------------------------- padlock -------------------------------- */
-
     private loadPadlock(page: HTMLElement): void {
         this.pageHead(page, t("settings.padlock.name"), t("settings.padlock.description"));
 
@@ -154,7 +142,6 @@ export class MainScreen extends Screen {
         this.toggle({
             parent: access,
             label: t("settings.enabled"),
-            // Says why the switch is greyed out, right where it is.
             description: modStorage.padlock.strict ? t("settings.padlock.locked_strict")
                 : wearsPadlocks() ? t("settings.padlock.locked_while_worn") : t("settings.padlock.enabled_description"),
             checked: () => !!modStorage.padlock.enabled,
@@ -229,13 +216,10 @@ export class MainScreen extends Screen {
         });
     }
 
-    /** Rebuilds the open page (after a change that alters its layout). */
     private reloadPage(): void {
         this.unload();
         this.load();
     }
-
-    /* -------------------------------- profiles -------------------------------- */
 
     private profileSummary(profile: PadlockProfile): string {
         const parts: string[] = [];
@@ -278,8 +262,6 @@ export class MainScreen extends Screen {
         }
     }
 
-    /* ----------------------------- remote control ----------------------------- */
-
     private loadRemoteControl(page: HTMLElement): void {
         this.pageHead(page, t("settings.remote_control.name"), t("settings.remote_control.description"));
         const access = this.section({ parent: page });
@@ -292,7 +274,6 @@ export class MainScreen extends Screen {
                 modStorage.remoteControl.enabled = checked;
             }
         });
-        // The other options only matter while remote control is on.
         const off = () => !modStorage.remoteControl.enabled;
         this.toggle({
             parent: access,

@@ -1,10 +1,4 @@
-/**
- * Persistent storage of the mod and its synchronisation with the room.
- *
- * - The player's own data is saved compressed under `Player.ExtensionSettings[MOD_KEY]`.
- * - A public, secret-free snapshot (see `core/snapshot.ts`) is broadcast to the room and
- *   stored by other players on `Character.UltimatePadlock`.
- */
+/** Own data: compressed in `Player.ExtensionSettings[MOD_KEY]`. Others: public snapshot on `Character.UltimatePadlock`. */
 import { MOD_KEY, MOD_VERSION } from "@/config";
 import { sanitizeAttemptState } from "@/core/combination";
 import { sanitizeEventLog } from "@/core/eventLog";
@@ -23,12 +17,11 @@ export let modStorage: ModStorage = createDefaultStorage(MOD_VERSION);
 type RemoteStorageListener = (sender: Character) => void;
 const remoteStorageListeners: RemoteStorageListener[] = [];
 
-/** Called every time another player's storage is received. */
 export function onRemoteStorage(listener: RemoteStorageListener): void {
     remoteStorageListeners.push(listener);
 }
 
-/** Storage of `target`: the player's own storage, or the snapshot received from them. */
+/** Own storage for the player, received snapshot for others. */
 export function storageOf(target: Character | null | undefined): ModStorage | null {
     if (!target) return null;
     return target.IsPlayer() ? modStorage : target.UltimatePadlock ?? null;
@@ -47,7 +40,7 @@ function readSavedStorage(): ModStorage | null {
     }
 }
 
-/** Ensures every section exists (protects against partially saved / older data). */
+/** Repairs partial or old saves. */
 function withDefaults(storage: ModStorage | null): ModStorage {
     const defaults = createDefaultStorage(MOD_VERSION);
     if (!storage) return defaults;
@@ -60,14 +53,13 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     padlock.log = sanitizeEventLog(padlock.log);
     storage.ledger = sanitizeLedger(storage.ledger);
     assignStrictState(padlock, sanitizeStrictState(padlock as Record<string, unknown>));
-    // Protection cannot be switched off while padlocks are worn, not even by editing the save.
+    // Even an edited save cannot switch protection off while padlocked or in strict mode.
     if (Object.keys(padlock.locks ?? {}).length > 0) padlock.enabled = true;
-    // Nor in strict mode.
     if (padlock.strict === true) padlock.enabled = true;
     return storage;
 }
 
-/** Last snapshot broadcast to the current room: an unchanged one is not sent again. */
+/** Skips re-broadcasting an unchanged snapshot. */
 let lastBroadcast: string | null = null;
 
 function sendSnapshot(target?: number): void {
@@ -81,10 +73,9 @@ function sendSnapshot(target?: number): void {
     sendPacket(SYNC_PACKET, { storage }, target);
 }
 
-/** Room broadcasts are debounced so bursts of changes produce one packet. */
 const broadcast = debounce(() => sendSnapshot(), 250);
 
-/** Last save sent to the server: saving identical data again is skipped. */
+/** Skips re-saving identical data. */
 let lastWritten: string | null = null;
 
 function writeStorage(): void {
@@ -95,22 +86,17 @@ function writeStorage(): void {
     ServerPlayerExtensionSettingsSync(MOD_KEY as keyof ExtensionSettings);
 }
 
-/** Persists the storage to the server and shares the public snapshot with the room. */
 export function saveStorage(): void {
     writeStorage();
     broadcast.schedule();
 }
 
-/**
- * Debounced save of data that is not part of the room snapshot (event log, wrong attempts,
- * ledger): nothing is broadcast, so two keyholders never echo saves back and forth.
- */
+/** For data outside the snapshot (log, attempts, ledger): no broadcast, so keyholders never echo saves. */
 const debouncedPersist = debounce(writeStorage, 1000);
 export function schedulePersist(delayMs?: number): void {
     debouncedPersist.schedule(delayMs);
 }
 
-/** Debounced {@link saveStorage}. */
 const debouncedSave = debounce(saveStorage, 800);
 export function scheduleSave(delayMs?: number): void {
     debouncedSave.schedule(delayMs);
@@ -118,22 +104,22 @@ export function scheduleSave(delayMs?: number): void {
 
 export function loadStorage(): void {
     modStorage = withDefaults(readSavedStorage());
-    // Forget what expired while offline (old keyholder entries), so the next save drops it.
+    // Drop ledger entries that expired while offline.
     modStorage.ledger = pruneLedger(modStorage.ledger ?? {}, undefined, Date.now());
 
     onPacket<{ storage?: unknown }>(SYNC_PACKET, null, (data, sender) => {
         const storage = sanitizeRemoteStorage(data?.storage);
         if (!storage || !sender || sender.IsPlayer()) return;
-        // First contact: answer with our own snapshot so both sides know each other.
+        // First contact: reply with our snapshot.
         if (!sender.UltimatePadlock) sendSnapshot(sender.MemberNumber);
         sender.UltimatePadlock = storage;
         for (const listener of remoteStorageListeners) listener(sender);
     });
 
-    // ChatRoomSync is async (BC R134): share our snapshot once the room is actually loaded.
+    // ChatRoomSync is async since BC R134: broadcast once the room is loaded.
     hook("ChatRoomSync", HookPriority.OBSERVE, (args, next) => {
         const result = next(args);
-        // A new room: everyone there needs the snapshot, even if it did not change.
+        // New room: resend even if unchanged.
         lastBroadcast = null;
         void Promise.resolve(result).then(() => broadcast.schedule(0), () => undefined);
         return result;

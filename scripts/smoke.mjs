@@ -1,8 +1,4 @@
-/**
- * Smoke test of the built bundle: runs dist/bundle.js in a minimal fake Bondage Club page and
- * checks it registers with the mod SDK without throwing. Catches bundling problems (module
- * interop, top-level errors) that unit tests on the sources cannot see.
- */
+/** Runs dist/bundle.js in a fake BC page to catch bundling errors that unit tests miss. */
 import fs from "node:fs";
 import vm from "node:vm";
 import chalk from "chalk";

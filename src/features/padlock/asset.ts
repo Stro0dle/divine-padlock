@@ -1,4 +1,3 @@
-/** Registration of the Divine Padlock lock asset in the `ItemMisc` group. */
 import padlockImage from "@/assets/divine-lockpadlock.png";
 import { PADLOCK_ASSET_NAME } from "@/config";
 import { t } from "@/i18n";
@@ -32,10 +31,7 @@ function assetSystemReady(): boolean {
 
 const BOOT_TIMEOUT_MS = 60_000;
 
-/**
- * BC names items from its own text files, where this asset is missing: menus would show its
- * technical name. Writes the display name on the asset (again after BC reloads its texts).
- */
+/** BC's text files lack this asset, so set its display name (again after each text reload). */
 function applyPadlockDescription(): void {
     const asset = AssetGet("Female3DCG", "ItemMisc", PADLOCK_ASSET_NAME) as { Description: string } | null;
     try {
@@ -45,7 +41,6 @@ function applyPadlockDescription(): void {
     }
 }
 
-/** Waits for BC's asset system, then registers the asset and grants it to the player. */
 export async function registerPadlockAsset(): Promise<boolean> {
     await waitFor(assetSystemReady, { timeoutMs: BOOT_TIMEOUT_MS });
     const group = AssetGroupGet("Female3DCG", "ItemMisc");

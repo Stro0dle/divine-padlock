@@ -1,9 +1,4 @@
-/**
- * Chat-room packets, requests (room packets or secret beeps), action messages and local notes.
- *
- * Incoming packets are caught by a BC "pre" message handler, so they never reach the chat log,
- * and are processed one at a time per sender. Handlers may be async; they are awaited.
- */
+/** Packets are caught by a BC pre-handler (never logged) and handled one at a time per sender. */
 import { hook, HookPriority, modInfo } from "./mod";
 import { randomId } from "./async";
 import { logger } from "./log";
@@ -27,9 +22,9 @@ export type { RequestResult } from "./protocol";
 
 export interface RequestSender {
     memberNumber: number
-    /** Display name as known to the transport (room nickname, or the beep's account name). */
+    /** Room nickname, or the beep's account name. */
     name: string
-    /** Set when the sender is in the current room. */
+    /** Only when the sender is in the current room. */
     character?: Character
 }
 
@@ -41,13 +36,13 @@ interface Registration<H> {
     handler: H
 }
 
-/** `ServerSend` with its event map resolved (bc-stubs types it through socket.io's helpers). */
+/** bc-stubs types `ServerSend` through socket.io helpers; this resolves its event map. */
 const serverSend = ServerSend as unknown as <E extends keyof ClientToServerEvents>(
     event: E, ...args: Parameters<ClientToServerEvents[E]>
 ) => void;
 
 const DEFAULT_REQUEST_TIMEOUT = 6000;
-/** Message handler priority: negative = before BC processes the message. */
+/** Negative = before BC processes the message. */
 const MESSAGE_HANDLER_PRIORITY = -500;
 
 const packetHandlers = new Map<string, Registration<PacketHandler<any>>[]>();
@@ -68,9 +63,7 @@ async function parse<T extends object>(schema: Schema<T> | null, data: unknown, 
     return validatePayload(schema, data, label);
 }
 
-/* -------------------------------- packets ------------------------------- */
-
-/** Listens to a packet. With a schema, invalid payloads are dropped before `handler` runs. */
+/** With a schema, invalid payloads are dropped. */
 export function onPacket<T extends object>(name: string, schema: Schema<T> | null, handler: PacketHandler<T>): () => void {
     const list = packetHandlers.get(name) ?? [];
     packetHandlers.set(name, list);
@@ -79,7 +72,6 @@ export function onPacket<T extends object>(name: string, schema: Schema<T> | nul
     return remover(list, entry);
 }
 
-/** Sends a hidden packet to the room, or to one member of it. */
 export function sendPacket<T = unknown>(name: string, data?: T, target?: number): void {
     if (!ServerPlayerIsInChatRoom()) return;
     serverSend("ChatRoomChat", encodePacket(modInfo().key, { name, data }, target) as unknown as ServerChatRoomMessage);
@@ -102,15 +94,13 @@ async function dispatchPacket(name: string, data: unknown, sender: Character): P
     }
 }
 
-/* -------------------------------- requests ------------------------------ */
-
 export interface RequestOptions<T extends object> {
     target: number
     data?: unknown
-    /** "beep" reaches players outside the current room. Default "packet". */
+    /** "beep" reaches players outside the room. */
     transport?: "packet" | "beep"
     timeoutMs?: number
-    /** Validates the response; an invalid one resolves `{ ok: false, reason: "invalid" }`. */
+    /** An invalid response resolves `{ ok: false, reason: "invalid" }`. */
     schema?: Schema<T>
 }
 
@@ -128,10 +118,7 @@ export async function request<T extends object>(name: string, options: RequestOp
     return validated ? { ok: true, data: validated } : { ok: false, reason: "invalid" };
 }
 
-/**
- * Answers a request. The handler's return value (awaited) is sent back; `undefined` sends no
- * answer and lets the requester time out.
- */
+/** The handler's awaited result is sent back; `undefined` lets the requester time out. */
 export function onRequest<T extends object>(name: string, schema: Schema<T> | null, handler: RequestHandler<T>): () => void {
     requestHandlers.set(name, { schema, handler });
     return () => {
@@ -157,9 +144,7 @@ function sendBeep(target: number, message: string): void {
     serverSend("AccountBeep", { MemberNumber: target, BeepType: "Leash", IsSecret: true, Message: message } as ServerAccountBeepRequest);
 }
 
-/* ---------------------------- chat messages ----------------------------- */
-
-/** Sends an action ("* text") visible to the whole room, or to one member. */
+/** "* text" action to the room, or to one member. */
 export function sendAction(text: string, target?: number): void {
     if (!text || !ServerPlayerIsInChatRoom()) return;
     serverSend("ChatRoomChat", {
@@ -170,15 +155,12 @@ export function sendAction(text: string, target?: number): void {
     } as ServerChatRoomMessage);
 }
 
-/** Lower-case possessive pronoun of a character ("her", "his", "their"). */
+/** "her", "his", "their". */
 export function possessive(character: Character): string {
     return CharacterPronoun(character, "Possessive", false).toLowerCase();
 }
 
-/**
- * Shows a note in the player's own chat log. Strings are inserted as plain text (never HTML);
- * pass a Node for rich content.
- */
+/** Note in the player's own chat log. Strings are plain text, never HTML. */
 export function sendLocal(content: string | Node): void {
     if (!ServerPlayerIsInChatRoom()) return;
     const div = document.createElement("div");
@@ -190,9 +172,6 @@ export function sendLocal(content: string | Node): void {
     ChatRoomAppendChat(div);
 }
 
-/* -------------------------------- wiring -------------------------------- */
-
-/** Installs the receivers. Called once by the bootstrap. */
 export function startMessaging(): void {
     if (started) return;
     started = true;

@@ -7,11 +7,11 @@ declare module "*.png" {
 }
 
 interface Character {
-    /** Public Divine Padlock data received from this (online) character. */
+    /** Public snapshot received from this character. */
     UltimatePadlock?: import("../core/types").ModStorage
 }
 
 interface ItemProperties {
-    /** Marks an item locked by a Divine Padlock (kept through bundles by our ItemProperties hooks). */
+    /** Divine Padlock marker; our hooks keep it through bundles. */
     UltimatePadlock?: boolean
 }

@@ -1,7 +1,4 @@
-/**
- * Validation of padlock configuration updates (local edits and network packets alike).
- * The caller resolves everything that needs Bondage Club state into an {@link UpdateContext}.
- */
+/** Validates padlock updates, local or from the network. BC state comes in via {@link UpdateContext}. */
 import { LIMITS } from "../config";
 import {
     BaseLock,
@@ -13,7 +10,7 @@ import {
 import { CombinationType, isCombinationReset, isCombinationType, isValidCombination } from "./combination";
 import { isPenaltyMinutes } from "./timerRules";
 
-/** An update request. Every field is optional: only present fields are changed. */
+/** Only present fields are changed. */
 export interface PadlockUpdate {
     baseLock?: BaseLock
     minimumRole?: KeyHolderRole
@@ -22,52 +19,47 @@ export interface PadlockUpdate {
     preventCheatCommands?: boolean
     preventCheatButtons?: boolean
     opaque?: boolean
-    /** Only the padlock's applier keeps a key (see {@link UpdateContext.soleKey}). */
     soleKey?: boolean
     /** ISO date string, `""` removes the timer. */
     unlockTime?: string
     hideTimer?: boolean
     /** 0 turns the penalty off. */
     penaltyMinutes?: number
-    /** New combination, `value: ""` removes it. */
+    /** `value: ""` removes it. */
     combinationToLock?: {
         type: CombinationType
         value: string
     }
-    /** Combination proving the sender may edit the padlock without holding the key. */
+    /** Authorizes a sender who does not hold the key. */
     combinationToUnlock?: string
 }
 
 export type SanitizedUpdate = Omit<PadlockUpdate, "combinationToUnlock">;
 
 export interface UpdateContext {
-    /** The sender holds the key or proved the combination. */
+    /** Holds the key or proved the combination. */
     authorized: boolean
-    /** The wearer uses strict mode: passwords only, cheat protections cannot be turned off. */
+    /** Passwords only, cheat protections forced on. */
     strict?: boolean
-    /** Current effective settings of the padlock. */
     current: {
         baseLock?: BaseLock
         minimumRole?: KeyHolderRole
         soleKey?: boolean
     }
-    /** What turning the single key on means for this sender (absent: denied). */
+    /** Absent: denied. */
     soleKey?: SoleKeyPermission
-    /** Whether the sender may set this key holder role. */
     canSetRole(role: KeyHolderRole): boolean
-    /** Whether the sender may switch to this base lock (permissions, applicability and BC rules). */
+    /** Covers permissions, applicability and BC rules. */
     canUseBaseLock(baseLock: BaseLock): boolean
 }
 
-/** `soleKeyConsent`: the sender asked for the single key, which waits for the wearer's answer. */
+/** `soleKeyConsent`: the single key waits for the wearer's answer. */
 export type UpdateResult = { valid: false } | { valid: true; data: SanitizedUpdate; soleKeyConsent?: boolean };
 
-/** Strict mode only accepts passwords of at least `LIMITS.strictPasswordMinLength` characters. */
 export function isStrictCombination(type: CombinationType, value: string): boolean {
     return type === "password" && value.length >= LIMITS.strictPasswordMinLength;
 }
 
-/** Parses, deduplicates and bounds a list of member numbers. */
 export function sanitizeMemberNumbers(values: unknown, max: number = LIMITS.memberNumbersMax): number[] {
     if (!Array.isArray(values)) return [];
     const unique = new Set<number>();
@@ -79,7 +71,7 @@ export function sanitizeMemberNumbers(values: unknown, max: number = LIMITS.memb
     return [...unique];
 }
 
-/** Parses free text ("123, 456 789") into member numbers; reports invalid tokens. */
+/** Accepts "123, 456 789"; reports invalid tokens. */
 export function parseMemberNumbersInput(raw: string): { numbers: number[]; invalid: string[] } {
     const numbers: number[] = [];
     const invalid: string[] = [];
@@ -102,11 +94,7 @@ export function sanitizeNote(note: string): string {
     return note.slice(0, LIMITS.noteMaxLength);
 }
 
-/**
- * Validates an update. Rejected as a whole when the sender is not authorized; otherwise
- * each field is kept only if valid and permitted, and the base lock / role / member number
- * constraints are re-applied.
- */
+/** Unauthorized: rejected whole. Otherwise keeps valid, permitted fields and re-applies base-lock constraints. */
 export function sanitizePadlockUpdate(update: PadlockUpdate, ctx: UpdateContext): UpdateResult {
     if (!ctx.authorized) return { valid: false };
     const data: SanitizedUpdate = {};
@@ -151,7 +139,7 @@ export function sanitizePadlockUpdate(update: PadlockUpdate, ctx: UpdateContext)
     if (data.baseLock !== undefined || data.minimumRole !== undefined) {
         data.minimumRole = minimumRoleForBaseLock(effectiveBaseLock, data.minimumRole ?? ctx.current.minimumRole);
     }
-    // Member-number keyholders only make sense on an exclusive lock.
+    // Member-number keyholders only apply to exclusive locks.
     if (effectiveBaseLock !== BaseLock.EXCLUSIVE && (data.baseLock !== undefined || update.memberNumbers !== undefined)) {
         data.memberNumbers = [];
     }

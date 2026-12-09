@@ -1,7 +1,4 @@
-/**
- * Single key requests. A friend or closer turns a padlock's single key on directly; anyone
- * else only asks, and the wearer accepts or refuses in a popup.
- */
+/** Friends or closer set the sole key directly; anyone else asks the wearer in a popup. */
 import { t } from "@/i18n";
 import { itemDisplayName, nickname } from "@/sdk/characters";
 import { onPacket, sendAction, sendPacket } from "@/sdk/messaging";
@@ -16,14 +13,14 @@ type Answer = SoleKeyAnswerMessage["answer"];
 
 const PACKET = "soleKeyAnswer";
 
-/** Senders whose request is on screen right now. */
+/** Senders with a request on screen. */
 const open = new Set<number>();
-/** Padlocks whose request the wearer refused: the same sender is not asked again for them. */
+/** Refused padlocks: the same sender is not asked again. */
 const refused = new Set<string>();
 
 const padlockId = (sender: number, group: Group) => `${sender}:${group}:${playerLocks()[group]?.placedAt ?? ""}`;
 
-/** The sender still applied this very padlock, and the single key is still off. */
+/** Same padlock, still placed by the sender, sole key still off. */
 function stillAsked(sender: number, group: Group, id: string): boolean {
     const entry = playerLocks()[group];
     return !!entry && entry.owner === sender && padlockId(sender, group) === id && !getPadlockSettings(Player, group)?.soleKey;
@@ -33,7 +30,6 @@ function answer(target: number, value: Answer): void {
     sendPacket<SoleKeyAnswerMessage>(PACKET, { answer: value, targetMemberNumber: target }, target);
 }
 
-/** Asks the wearer (the player) whether `sender` may hold the only key to `groups`. */
 export function askSoleKeyConsent(sender: Character, groups: readonly Group[]): void {
     const member = sender.MemberNumber;
     if (typeof member !== "number" || member === Player.MemberNumber) return;
@@ -84,7 +80,7 @@ async function accept(sender: Character, ids: Map<Group, string>): Promise<void>
     if (done) sendAction(`${nickname(Player)} gives ${nickname(sender)} the only key`);
 }
 
-/** Toasts the wearer's answer on the side of whoever asked. */
+/** Requester side: toasts the wearer's answer. */
 export function registerSoleKeyPackets(): void {
     onPacket(PACKET, SoleKeyAnswerMessage, (data: SoleKeyAnswerMessage, wearer: Character) => {
         if (data.targetMemberNumber !== Player.MemberNumber || !wearer) return;

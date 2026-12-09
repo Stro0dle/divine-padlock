@@ -1,7 +1,3 @@
-/**
- * Padlock packets: handlers on the wearer side, senders on the keyholder side.
- * Every packet is targeted; packets addressed to someone else are ignored.
- */
 import { modStorage } from "@/storage";
 import {
     applyPlayerUpdate,
@@ -41,8 +37,6 @@ const PACKET = {
 } as const;
 
 const isForPlayer = (data: { targetMemberNumber?: number }) => data.targetMemberNumber === Player.MemberNumber;
-
-/* ------------------------------- wearer side ------------------------------- */
 
 export function registerPadlockPackets(): void {
     registerSoleKeyPackets();
@@ -98,8 +92,6 @@ export function registerPadlockPackets(): void {
     });
 }
 
-/* ------------------------------ keyholder side ----------------------------- */
-
 const pendingVerifications = new Map<string, {
     target: number
     timer: ReturnType<typeof setTimeout>
@@ -122,7 +114,6 @@ export function sendRemovePadlock(target: Character, group: Group, combination: 
     sendPacket<CombinationMessage>(PACKET.remove, { groupName: group, combination, targetMemberNumber: target.MemberNumber! }, target.MemberNumber);
 }
 
-/** Asks the wearer whether `combination` opens their padlock on `group`. */
 export function requestCombinationCheck(target: Character, group: Group, combination: string): Promise<CombinationCheck | "error"> {
     const memberNumber = target.MemberNumber;
     if (typeof memberNumber !== "number") return Promise.resolve("error");

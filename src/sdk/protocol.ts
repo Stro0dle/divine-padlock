@@ -1,14 +1,7 @@
-/**
- * Wire format of mod messages. Pure (no BC globals) so it can be unit-tested.
- *
- * - Packets travel as hidden chat-room messages: `Content` is the mod key and one dictionary
- *   entry carries the packet name and payload. Only room members receive them.
- * - Requests can also travel as secret beeps, which reach players outside the room.
- */
+/** Wire format of mod messages. Pure (no BC globals) for unit tests. */
 
-/** Dictionary entry tag marking a mod packet. */
 export const PACKET_TAG = "ModPacket";
-/** Reserved packet names used by the request / response layer. */
+/** Reserved for the request / response layer. */
 export const REQUEST_PACKET = "__request";
 export const RESPONSE_PACKET = "__response";
 
@@ -45,7 +38,7 @@ export function encodePacket(modKey: string, packet: Packet, target?: number): H
     return message;
 }
 
-/** Extracts our packet from a received chat message, or `null` when it is not one of ours. */
+/** `null` when it is not one of ours. */
 export function decodePacket(modKey: string, message: unknown): Packet | null {
     if (!isRecord(message) || message.Type !== "Hidden" || message.Content !== modKey) return null;
     if (!Array.isArray(message.Dictionary)) return null;
@@ -53,8 +46,6 @@ export function decodePacket(modKey: string, message: unknown): Packet | null {
     if (!entry || !isName(entry.Name)) return null;
     return { name: entry.Name, data: entry.Data };
 }
-
-/* ------------------------------ requests ------------------------------ */
 
 export interface RequestEnvelope {
     id: string
@@ -77,8 +68,6 @@ export function parseResponseEnvelope(value: unknown): ResponseEnvelope | null {
     return { id: value.id, data: value.data };
 }
 
-/* -------------------------------- beeps ------------------------------- */
-
 export type BeepBody =
     | { kind: "request"; envelope: RequestEnvelope }
     | { kind: "response"; envelope: ResponseEnvelope };
@@ -87,7 +76,7 @@ export function encodeBeep(modKey: string, body: BeepBody): string {
     return JSON.stringify({ mod: modKey, kind: body.kind, ...body.envelope });
 }
 
-/** Parses a beep message; `null` when it is not one of ours. Never throws. */
+/** `null` when it is not one of ours. Never throws. */
 export function decodeBeep(modKey: string, message: unknown): BeepBody | null {
     if (typeof message !== "string" || !message.startsWith("{")) return null;
     let parsed: unknown;
@@ -108,8 +97,6 @@ export function decodeBeep(modKey: string, message: unknown): BeepBody | null {
     return null;
 }
 
-/* --------------------------- pending requests -------------------------- */
-
 export type RequestResult<T> = { ok: true; data: T } | { ok: false; reason: "timeout" | "invalid" };
 
 interface Pending {
@@ -119,7 +106,6 @@ interface Pending {
     timer: ReturnType<typeof setTimeout>
 }
 
-/** Correlates responses with outstanding requests, with a timeout per request. */
 export class PendingRequests {
     private readonly pending = new Map<string, Pending>();
 
@@ -137,7 +123,7 @@ export class PendingRequests {
         });
     }
 
-    /** Delivers a response. Ignored (returns false) for unknown ids or the wrong responder. */
+    /** False for unknown ids or the wrong responder. */
     public settle(id: string, from: number, data: unknown): boolean {
         const entry = this.pending.get(id);
         if (!entry || entry.from !== from) return false;
@@ -148,10 +134,7 @@ export class PendingRequests {
     }
 }
 
-/**
- * Runs tasks one after another per key (e.g. per sender), so a slow async handler cannot be
- * overtaken by a later message from the same player. Errors are reported, never propagated.
- */
+/** Serial tasks per key, so a slow handler is not overtaken by the same sender's next message. */
 export class KeyedQueue<K> {
     private readonly tails = new Map<K, Promise<void>>();
 

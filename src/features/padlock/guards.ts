@@ -1,7 +1,4 @@
-/**
- * Runtime context used by the anti-cheat to tell legitimate code paths (our own restores,
- * official safewords, incoming server syncs) from external mods tampering with padlocks.
- */
+/** Tells legitimate code paths (ours, safewords, server syncs) from external mods. */
 import { TIMING } from "@/config";
 import { TriggerCooldown } from "@/core/cooldown";
 import { createScopeFlag } from "@/utils/hooks";
@@ -9,28 +6,26 @@ import { logPadlockEvent } from "./eventLog";
 import { nickname } from "@/sdk/characters";
 import { sendAction } from "@/sdk/messaging";
 
-/** The mod's own unlock / restore operations. */
+/** Our own unlocks / restores. */
 export const internalAction = createScopeFlag();
-/** Official BC safeword flows. */
 export const safewordAction = createScopeFlag();
-/** Processing of appearance data coming from the server. */
+/** Appearance data arriving from the server. */
 export const serverSync = createScopeFlag();
 
 export function runInternal<T>(fn: () => T): T {
     return internalAction.run(fn);
 }
 
-/** True when the current call does not originate from Divine Padlock, a safeword or a server sync. */
 export function isExternalContext(): boolean {
     return !internalAction.active && !safewordAction.active && !serverSync.active;
 }
 
-/** Pauses restoring when padlocks fight with another mod in a loop. */
+/** Pauses restoring when padlocks fight another mod in a loop. */
 export const restoreCooldown = new TriggerCooldown();
 
 let selfSyncSuppressedUntil = 0;
 
-/** Ignore echoes of our own appearance push for a short while. */
+/** Ignores echoes of our own appearance push. */
 export function suppressSelfSync(durationMs: number = TIMING.selfSyncSuppression): void {
     selfSyncSuppressedUntil = Date.now() + durationMs;
 }
@@ -42,7 +37,7 @@ export function isSelfSyncSuppressed(): boolean {
 let lastTrustedClick = 0;
 let clickTrackerInstalled = false;
 
-/** Records genuine user clicks (`isTrusted`) to distinguish them from scripted mod buttons. */
+/** `isTrusted` clicks tell real users from scripted mod buttons. */
 export function installTrustedClickTracker(): void {
     if (clickTrackerInstalled) return;
     clickTrackerInstalled = true;
@@ -60,7 +55,7 @@ export function hadRecentTrustedClick(): boolean {
 
 let lastBypassNotice = 0;
 
-/** Announces a blocked bypass attempt in the room (throttled to avoid BC rate limits). */
+/** Throttled to avoid BC rate limits. */
 export function notifyBypassAttempt(actionLabel: string, target: Character): void {
     const now = Date.now();
     if (now - lastBypassNotice < TIMING.bypassNoticeThrottle) return;
@@ -68,7 +63,7 @@ export function notifyBypassAttempt(actionLabel: string, target: Character): voi
     if (target.IsPlayer()) logPadlockEvent({ kind: "bypass_blocked", detail: actionLabel });
     if (!ServerPlayerIsInChatRoom()) return;
     const actor = nickname(Player);
-    // The label (release button, command...) only goes to the log: the room just sees the attempt.
+    // The label goes to the log only.
     sendAction(
         target.IsPlayer()
             ? `${actor} tries to remove the padlock`

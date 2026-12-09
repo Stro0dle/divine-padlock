@@ -1,7 +1,3 @@
-/**
- * Business operations on the player's padlocks: validating and applying configuration
- * updates, syncing configurations, checking combinations and unlocking.
- */
 import { isEqual } from "lodash-es";
 import {
     AttemptLimiter,
@@ -47,7 +43,6 @@ export type CombinationCheck = "ok" | "wrong" | "blocked" | "none";
 /** Shared by every path that accepts a combination, so brute force cannot switch packets. */
 let limiter: { state: AttemptState; instance: AttemptLimiter } | null = null;
 
-/** Limiter persisted in the player's storage and running on the trusted clock. */
 function combinationLimiter(): AttemptLimiter {
     const state = (modStorage.padlock.attempts ??= {});
     if (limiter?.state !== state) {
@@ -56,18 +51,15 @@ function combinationLimiter(): AttemptLimiter {
     return limiter.instance;
 }
 
-/**
- * Checks one combination against several of the player's padlocks. However many padlocks are
- * tried, it counts as a single attempt for the sender (a typo in a sync must not lock them out).
- */
+/** Several padlocks count as one attempt, so a typo in a sync cannot lock the sender out. */
 export async function checkPlayerCombinations(sender: number, groups: readonly Group[], value: string): Promise<Map<Group, CombinationCheck>> {
     const results = new Map<Group, CombinationCheck>();
     const targets: { group: Group; stored: StoredCombination }[] = [];
     for (const group of new Set(groups)) {
         const stored = getPadlockSettings(Player, group)?.combination as StoredCombination | undefined;
-        // The wearer cannot open a padlock they put on themselves, not even with its combination.
+        // A self-locked wearer cannot use the combination.
         const selfLocked = sender === Player.MemberNumber && isSelfPlaced(Player, group) && selfSetupEndsAt(Player, group) === null;
-        // A single-key padlock opens with its key only.
+        // Sole-key padlocks open with the key only.
         if (stored?.hash && !selfLocked && !hasSoleKey(Player, group)) targets.push({ group, stored });
         else results.set(group, "none");
     }
@@ -88,7 +80,6 @@ export async function checkPlayerCombinations(sender: number, groups: readonly G
         limit.recordSuccess(sender);
     } else {
         limit.recordFailure(sender);
-        // Each wrong guess, by the wearer or anyone else, adds the padlock's penalty to its timer.
         penalizeWrongCombination(targets.map(({ group }) => group), sender);
         if (limit.isBlocked(sender)) {
             logPadlockEvent({ kind: "combination_lockout", by: sender, detail: `${Math.ceil(limit.blockedFor(sender) / 60_000)} min` });
@@ -97,16 +88,11 @@ export async function checkPlayerCombinations(sender: number, groups: readonly G
     return results;
 }
 
-/** Checks a combination against the player's padlock, rate-limited per sender. */
 export async function checkPlayerCombination(sender: number, group: Group, value: string): Promise<CombinationCheck> {
     return (await checkPlayerCombinations(sender, [group], value)).get(group) ?? "none";
 }
 
-/**
- * Validates an update sent by `sender` for the player's padlock on `group`.
- * @param combinationResults - Combination checks already done for this packet (see
- *   {@link checkPlayerCombinations}); when absent the combination is checked here.
- */
+/** `combinationResults`: checks already done for this packet; checked here when absent. */
 export async function validatePlayerUpdate(
     sender: Character,
     update: PadlockUpdate,
@@ -137,7 +123,7 @@ export async function validatePlayerUpdate(
     });
 }
 
-/** Combination checks for every group `sender` has no key to, counted as one attempt. */
+/** Checks groups `sender` has no key to, as one attempt. */
 async function checkUpdateCombination(sender: Character, groups: readonly Group[], update: PadlockUpdate): Promise<Map<Group, CombinationCheck>> {
     const value = update.combinationToUnlock;
     if (typeof value !== "string" || value === "" || typeof sender.MemberNumber !== "number") return new Map();
@@ -145,7 +131,7 @@ async function checkUpdateCombination(sender: Character, groups: readonly Group[
     return locked.length > 0 ? checkPlayerCombinations(sender.MemberNumber, locked, value) : new Map();
 }
 
-/** Applies an already validated update, made by member `by`, to the player's padlock on `group` (un-syncs it). */
+/** Also un-syncs the group. */
 export async function applyPlayerUpdate(group: Group, update: SanitizedUpdate, by: number): Promise<void> {
     materializeSyncedConfig(group);
     const entry = playerLocks()[group];
@@ -198,7 +184,6 @@ export async function applyPlayerUpdate(group: Group, update: SanitizedUpdate, b
     saveStorage();
 }
 
-/** Turns a validated update into a stored config (hashing the combination). */
 export async function toSyncedConfig(update: SanitizedUpdate): Promise<PadlockConfig> {
     const config: PadlockConfig = {};
     if (update.baseLock !== undefined) config.baseLock = update.baseLock;
@@ -218,13 +203,7 @@ export async function toSyncedConfig(update: SanitizedUpdate): Promise<PadlockCo
     return config;
 }
 
-/**
- * Validates `update` for each group (as sent by `sender`) and syncs the groups that accept it.
- * Groups receiving the same validated update share one synced configuration.
- * When the update sets no combination, the stored combination of `inheritFrom` is reused, provided
- * the sender is authorized on that padlock too. Returns the groups whose single key waits for
- * the wearer's consent.
- */
+/** No new combination: reuses `inheritFrom`'s if authorized there. Returns groups awaiting sole-key consent. */
 export async function syncPlayerPadlocks(
     sender: Character,
     groups: readonly Group[],
@@ -260,7 +239,6 @@ export async function syncPlayerPadlocks(
     return consent;
 }
 
-/** Syncs `groups` of the player with `config` and re-applies their base locks. */
 export function applySyncedConfig(groups: readonly Group[], config: PadlockConfig, save = true): void {
     const synced = assignSyncedConfig(groups, config);
     if (synced.length === 0) return;
@@ -272,7 +250,6 @@ export function applySyncedConfig(groups: readonly Group[], config: PadlockConfi
     if (save) saveStorage();
 }
 
-/** Removes the player's padlock on `group` and announces why. */
 export function unlockPlayerPadlock(group: Group, reason: RemovalReason, announcement?: (itemName: string) => string): void {
     const item = InventoryGet(Player, group);
     const itemName = item ? itemDisplayName(item) : group;
@@ -286,7 +263,6 @@ export function unlockPlayerPadlock(group: Group, reason: RemovalReason, announc
     if (announcement) sendAction(announcement(itemName));
 }
 
-/** Standard announcement when someone opens a padlock with its combination. */
 export function combinationUnlockMessage(opener: Character): (itemName: string) => string {
     return (itemName) =>
         `${nickname(opener)} unlocks ${nickname(Player)}'s ${itemName}`;

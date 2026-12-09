@@ -1,4 +1,4 @@
-/** Promise-based confirm / prompt dialogs. Dismissing resolves as "cancel". */
+/** Dismissing resolves as cancel. */
 import { closeModal, showModal } from "./modal";
 
 export interface DialogTexts {

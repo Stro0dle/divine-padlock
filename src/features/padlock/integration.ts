@@ -1,7 +1,3 @@
-/**
- * Integration of the padlock with Bondage Club: locking / unlocking, item menus, icons,
- * appearance bundles and incoming room syncs.
- */
 import { PADLOCK_ASSET_NAME } from "@/config";
 import { onRemoteStorage, saveStorage } from "@/storage";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
@@ -15,8 +11,6 @@ import { sendPutPadlock } from "./network";
 import { remoteControlState } from "@/features/remoteControl/state";
 import { findCharacter, nickname } from "@/sdk/characters";
 
-
-/** Marks the base locks of `C` that correspond to their Divine Padlocks. */
 export function markRemoteLocks(C: Character | null | undefined): void {
     if (!C || C.IsPlayer() || !C.UltimatePadlock) return;
     const locks = C.UltimatePadlock.padlock.locks ?? {};
@@ -30,7 +24,7 @@ function markAllRemoteLocks(): void {
     for (const C of ChatRoomCharacter ?? []) markRemoteLocks(C);
 }
 
-/** Member number of whoever applies a lock (InventoryLock's `AppliedBy` can take several forms). */
+/** InventoryLock's `AppliedBy` can be a number or a Character. */
 function appliedByMemberNumber(appliedBy: unknown): number {
     if (typeof appliedBy === "number" && Number.isSafeInteger(appliedBy)) return appliedBy;
     if (typeof appliedBy === "object" && appliedBy !== null && typeof (appliedBy as Character).MemberNumber === "number") {
@@ -143,8 +137,7 @@ function registerMenuHooks(): void {
         return next(args);
     });
 
-    // A plain icon name, not a custom icon object: BC compares icons by name when it refreshes a
-    // button, and a custom object never matches, so the icon was appended again on every refresh.
+    // Plain icon name: BC compares icons by name on refresh, so a custom object was appended each time.
     hook("DialogGetLockIcon", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [item] = args;
         const C = CurrentCharacter;
@@ -183,7 +176,7 @@ function registerMenuHooks(): void {
         return next(args);
     });
 
-    // Permission to put the padlock is managed by Divine Padlock, not by BC's item permissions.
+    // Put permission is ours, not BC's item permissions.
     hook("InventoryIsPermissionBlocked", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [C, assetName] = args;
         if (assetName === PADLOCK_ASSET_NAME) return !canPutPadlockOn(Player, C);
@@ -213,7 +206,6 @@ function registerMenuHooks(): void {
         return next(args);
     });
 }
-
 
 function registerSyncHooks(): void {
     // Async in R134: run checks only once the room is fully loaded.

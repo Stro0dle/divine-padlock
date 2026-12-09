@@ -1,16 +1,4 @@
-/**
- * Stylesheet of every SDK widget, injected once. Apple-style grouped settings on ivory parchment:
- * white cards with gold hairlines, gold corner brackets, gold serif titles, outlined buttons and a
- * solid gold main button, after the mod's winged gold padlock. Colors are CSS variables so a mod
- * can retheme.
- *
- * Sizes are in `em`: a screen's shell sets its font size from the canvas, so the whole layout
- * scales with BC's canvas.
- *
- * Cards and the sidebar are translucent fills without `backdrop-filter`: they sit over BC's canvas,
- * which repaints every frame, so a blur would cost every frame and show nothing. Real blur is kept
- * for the modal and toasts, which float over the game.
- */
+/** No backdrop-filter over BC's canvas (repaints every frame); real blur only on modal and toasts. */
 
 const STYLE_ID = "up-sdk-styles";
 
@@ -59,9 +47,7 @@ const CSS = `
 .up-el :focus-visible { outline: 0.15em solid var(--up-accent); outline-offset: 0.12em; }
 .up-el .up-input:focus-visible, .up-input:focus-visible { outline: none; }
 
-/* ------------------------------- shell ------------------------------- */
 .up-shell { display: flex; flex-direction: column; padding: 1em 1.3em 1.1em; line-height: 1.38; position: relative; }
-/* Gold corner brackets around the whole window, in two strokes, like the confirmation windows. */
 .up-shell::before, .up-shell::after {
     content: ""; position: absolute; pointer-events: none; z-index: 30; --len: 4.2em;
     background:
@@ -78,9 +64,8 @@ const CSS = `
 .up-shell::before { inset: 0.45em; }
 .up-shell::after { inset: 0.8em; --len: 2.7em; opacity: 0.55; }
 .up-shell__header { display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: 0 0.3em; }
-/* With a side navigation the shell fills the canvas: a sidebar pane on the left, the page on the right. */
 .up-shell--nav { padding: 0; position: relative; }
-/* Above the page column, whose widgets carry z-index 10 (.up-el). */
+/* Above the page's .up-el widgets (z-index 10). */
 .up-shell--nav .up-shell__header { position: absolute; top: 0.9em; right: 1.1em; z-index: 20; padding: 0; }
 .up-shell--nav .up-shell__body { margin-top: 0; }
 .up-brand { display: flex; align-items: center; gap: 0.85em; min-width: 0; }
@@ -100,7 +85,7 @@ const CSS = `
     background: var(--up-sidebar); border-right: 1px solid var(--up-hairline);
 }
 .up-sidebar .up-brand { padding: 0 0.5em; }
-/* The sidebar is narrow: a long name goes on two lines rather than being cut. */
+/* Narrow sidebar: wrap long names instead of cutting them. */
 .up-sidebar .up-brand__title { white-space: normal; overflow-wrap: anywhere; line-height: 1.1; }
 .up-sidebar .up-brand__mark { width: 2.8em; height: 2.8em; }
 
@@ -112,7 +97,6 @@ const CSS = `
 .up-iconbtn:hover { background: rgba(180, 138, 44, 0.2); color: var(--up-text); }
 .up-iconbtn svg { width: 0.85em; height: 0.85em; }
 
-/* -------------------------------- nav -------------------------------- */
 .up-nav { display: flex; flex-direction: column; gap: 0.1em; min-height: 0; overflow-y: auto; }
 .up-nav__item {
     display: flex; align-items: center; gap: 0.6em; width: 100%; padding: 0.32em 0.5em; border: none; border-radius: 0.45em;
@@ -131,21 +115,17 @@ const CSS = `
 
 .up-column { display: flex; flex-direction: column; gap: 0.8em; min-height: 0; min-width: 0; padding: 1.05em 1.6em 1em; }
 .up-main { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 1.4em; padding: 0 0.4em 1em 0; }
-/* Forms are one centred column, like the macOS settings. */
-/* Rows keep a comfortable length (label and control not too far apart), centred in the page. */
 .up-main:not(.up-main--fill) > * { flex-shrink: 0; width: 100%; max-width: 62em; margin-inline: auto; }
 .up-footer {
     display: flex; align-items: center; justify-content: flex-end; gap: 0.7em;
-    /* Lined up with the page above it, which keeps 0.4em on the right for its scrollbar. */
+    /* Aligns with .up-main, which keeps 0.4em on the right for its scrollbar. */
     width: 100%; max-width: 62em; margin-left: max(0px, calc((100% - 62.4em) / 2));
     padding: 0.7em 0 0; border-top: 1px solid var(--up-hairline);
 }
 .up-footer__note { margin-right: auto; font-size: 0.8em; color: var(--up-muted); }
 
-/* ------------------------------- layout ------------------------------ */
 .up-page-head { display: flex; flex-direction: column; gap: 0.3em; padding: 0 0.6em; }
 .up-page-head__title { margin: 0; font-family: var(--up-display-font); font-size: 1.3em; font-weight: 600; letter-spacing: 0.01em; line-height: 1.2; color: var(--up-accent-2); }
-/* A thin gold rule under the page title, fading out like an engraved line. */
 .up-page-head::after { content: ""; height: 1px; margin-top: 0.3em; background: var(--up-hairline); }
 .up-page-head__text { margin: 0; font-size: 0.82em; color: var(--up-muted); }
 .up-grid { display: grid; gap: 1em; align-items: start; }
@@ -154,7 +134,6 @@ const CSS = `
 .up-row--end { justify-content: flex-end; }
 .up-stack { display: flex; flex-direction: column; gap: 0.6em; }
 
-/* A section is a grouped list: heading above, rounded group of rows, explanation below. */
 .up-section { display: flex; flex-direction: column; gap: 0.4em; }
 .up-section__head { display: flex; align-items: flex-end; gap: 0.7em; padding: 0 0.6em; min-height: 1.4em; }
 .up-section__title { margin: 0; font-size: 0.74em; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--up-accent); }
@@ -183,7 +162,6 @@ const CSS = `
 .up-mark--on { color: var(--up-ok); }
 .up-mark--off { color: var(--up-dim); }
 
-/* -------------------------------- text ------------------------------- */
 .up-text { margin: 0; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
 .up-text--muted { color: var(--up-muted); font-size: 0.86em; }
 .up-text--small { font-size: 0.78em; color: var(--up-muted); }
@@ -193,7 +171,6 @@ const CSS = `
 .up-text--danger { color: var(--up-danger-text); }
 .up-text--success { color: var(--up-ok); }
 
-/* ------------------------------ buttons ------------------------------ */
 .up-button {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.4em; position: relative;
     padding: 0.36em 0.9em; border-radius: 0.45em; border: none;
@@ -219,7 +196,6 @@ const CSS = `
 .up-button[aria-disabled="true"]:hover, .up-button:disabled:hover { background: transparent; }
 .up-button--primary[aria-disabled="true"]:hover { background: var(--up-accent-fill); }
 
-/* Full-width row that opens something, with a chevron (or an arrow for external links). */
 .up-button.up-link-row {
     display: flex; width: 100%; justify-content: space-between; padding: 0.75em 0; border-radius: 0; background: none; box-shadow: none;
     color: var(--up-text); font-size: 0.92em; font-weight: 400; text-align: left;
@@ -239,7 +215,6 @@ const CSS = `
 .up-tooltip--top { top: auto; bottom: calc(100% + 0.5em); left: 50%; transform: translateX(-50%); }
 :hover > .up-tooltip { opacity: 1; transition-delay: 250ms; }
 
-/* ------------------------------- fields ------------------------------ */
 .up-input {
     width: 100%; padding: 0.4em 0.65em; border-radius: 0.45em; border: 1px solid var(--up-hairline);
     background: var(--up-field); color: var(--up-text); font: inherit; font-size: 0.9em; outline: none; resize: none;
@@ -259,7 +234,6 @@ textarea.up-input { line-height: 1.5; }
 }
 .up-field-label { margin: 0; font-size: 0.75em; font-weight: 500; color: var(--up-muted); text-transform: uppercase; letter-spacing: 0.03em; }
 
-/* ------------------------------ switches ----------------------------- */
 .up-switch {
     display: flex; align-items: center; justify-content: space-between; gap: 1em; position: relative;
     min-height: 2.7em; padding: 0.45em 0; cursor: pointer; user-select: none;
@@ -281,7 +255,6 @@ textarea.up-input { line-height: 1.5; }
 .up-switch[aria-disabled="true"] { cursor: not-allowed; }
 .up-switch[aria-disabled="true"] .up-switch__track, .up-switch[aria-disabled="true"] .up-switch__texts { opacity: 0.62; }
 
-/* ----------------------------- segmented ----------------------------- */
 .up-seg { display: flex; flex-wrap: wrap; gap: 0.1em; padding: 0.12em; border-radius: 0.5em; background: var(--up-fill); }
 .up-seg__opt {
     flex: 1 1 auto; padding: 0.3em 0.85em; border: none; border-radius: 0.4em; background: transparent;
@@ -294,7 +267,6 @@ textarea.up-input { line-height: 1.5; }
 
 select.up-input { cursor: pointer; }
 select.up-input option { background: #efe6d2; color: var(--up-text); }
-/* Pop-up button: rounded, compact, with the up/down chevrons of macOS menus. */
 select.up-popup {
     width: auto; min-width: 10em; padding: 0.32em 2em 0.32em 0.75em; border-radius: 0.45em; border: 1px solid var(--up-hairline);
     font-size: 0.86em; background-color: var(--up-field); box-shadow: none;
@@ -304,7 +276,6 @@ select.up-popup {
 }
 select.up-popup:hover:not(:disabled) { border-color: var(--up-accent-fill); }
 
-/* ---------------------------- data display --------------------------- */
 .up-chip { display: inline-flex; align-items: center; gap: 0.3em; white-space: nowrap; font-size: 0.78em; color: var(--up-muted); }
 .up-chip svg { width: 0.95em; height: 0.95em; }
 .up-chip--ok { color: var(--up-ok); }
@@ -314,7 +285,6 @@ select.up-popup:hover:not(:disabled) { border-color: var(--up-accent-fill); }
 .up-chip--accent { color: var(--up-accent-2); }
 .up-empty { padding: 1.6em 1em; text-align: center; color: var(--up-muted); font-size: 0.9em; }
 
-/* ------------------------------ event log ---------------------------- */
 .up-section__body > .up-event-log { margin: 0 !important; }
 .up-event-log { display: flex; flex-direction: column; }
 .up-event-log__row { display: grid; grid-template-columns: 11.5em minmax(0, 1fr); gap: 1em; padding: 0.6em 0; font-size: 0.85em; }
@@ -322,7 +292,6 @@ select.up-popup:hover:not(:disabled) { border-color: var(--up-accent-fill); }
 .up-event-log__row--warning { color: var(--up-danger-text); }
 .up-event-log__time { color: var(--up-muted); font-variant-numeric: tabular-nums; }
 
-/* --------------------------- member numbers -------------------------- */
 .up-members { display: flex; flex-direction: column; gap: 0.6em; }
 .up-members__chips {
     display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.4em; min-height: 3.2em; max-height: 11em; overflow-y: auto;
@@ -339,8 +308,7 @@ select.up-popup:hover:not(:disabled) { border-color: var(--up-accent-fill); }
 .up-members__remove:hover { background: var(--up-danger); color: #fff; }
 .up-members__empty { color: var(--up-dim); font-size: 0.85em; padding: 0.2em; }
 
-/* -------------------------------- sync ------------------------------- */
-/* The sync page fills the page height: the padlock list scrolls inside its card, the Apply button stays visible. */
+/* Fills the height: the list scrolls in its card, Apply stays visible. */
 .up-main--fill { overflow: hidden; }
 .up-sync { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 21em; gap: 1.2em; }
 .up-sync__side { display: flex; flex-direction: column; gap: 1em; min-height: 0; }
@@ -391,7 +359,6 @@ select.up-popup:hover:not(:disabled) { border-color: var(--up-accent-fill); }
 .up-legend__item { display: flex; align-items: center; gap: 0.45em; font-size: 0.78em; color: var(--up-muted); }
 .up-legend__swatch { width: 1.1em; height: 1.1em; position: static; cursor: default; flex-shrink: 0; }
 
-/* ------------------------------- toasts ------------------------------ */
 .up-toasts { position: fixed; top: 1vh; right: 1vw; display: flex; flex-direction: column; gap: 0.5em; z-index: 100001; width: min(380px, 80vw); }
 .up-toast {
     display: flex; gap: 0.65em; align-items: flex-start; padding: 0.8em 1em; border-radius: 16px; cursor: pointer;
@@ -413,8 +380,6 @@ select.up-popup:hover:not(:disabled) { border-color: var(--up-accent-fill); }
     border: 2.5px solid rgba(180, 138, 44, 0.2); border-top-color: var(--up-accent); animation: up-spin 800ms linear infinite;
 }
 
-/* ------------------------------- modal ------------------------------- */
-/* A light parchment card framed by gold corner brackets, over the dark UI. */
 .up-modal-overlay {
     position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 20px;
     background: rgba(8, 6, 3, 0.55); font-family: var(--up-ui-font); color: #2b2418; -webkit-font-smoothing: antialiased;
@@ -472,7 +437,6 @@ select.up-popup:hover:not(:disabled) { border-color: var(--up-accent-fill); }
 .up-modal .up-input::placeholder { color: rgba(15, 11, 6, 0.55); }
 .up-modal :focus-visible { outline-color: var(--up-modal-gold); }
 
-/* ----------------------------- chat notes ---------------------------- */
 .up-local { background: rgba(216, 178, 96, 0.12); border-radius: 0.5em; padding: 0.3em 0.6em; margin: 0.2em 0; }
 .up-local__action { display: inline-flex; margin: 0.3em 0.4em 0 0; padding: 0.25em 0.85em; font-size: 0.9em; border-radius: 1em; }
 

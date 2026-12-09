@@ -1,6 +1,4 @@
-/**
- * Player-facing changelog. Add a new entry at the top for every release.
- */
+/** Add an entry at the top for every release. */
 import { MOD_NAME, MOD_VERSION } from "@/config";
 import { t } from "@/i18n";
 import { modStorage, saveStorage } from "@/storage";
@@ -329,13 +327,13 @@ export function showChangelog(): void {
     });
 }
 
-/** After an update, posts a local clickable notice once the chat is available. */
+/** Waits for the chat to exist before posting the notice. */
 export function announceUpdateIfNeeded(): void {
     if (modStorage.version === MOD_VERSION) return;
     const previous = modStorage.version;
     modStorage.version = MOD_VERSION;
     saveStorage();
-    if (!previous) return; // fresh install, nothing to announce
+    if (!previous) return; // fresh install
     const timer = setInterval(() => {
         if (!document.getElementById("InputChat")) return;
         clearInterval(timer);

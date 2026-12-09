@@ -1,6 +1,3 @@
-/**
- * The custom "inspect padlock" screen, opened when clicking a Divine Padlock.
- */
 import { INSPECT_SCREEN_NAME, MOD_NAME, TIMING } from "@/config";
 import { PadlockEditorScreen } from "@/ui/screens/PadlockEditorScreen";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
@@ -25,7 +22,7 @@ export function returnFromInspectScreen(): void {
 
 let opening = false;
 
-/** Opens the inspect screen for the focused padlock of `CurrentCharacter`. */
+/** Uses the focused group of `CurrentCharacter`. */
 export async function inspectPadlock(): Promise<void> {
     const target = CurrentCharacter;
     const focusGroup = target?.FocusGroup;
@@ -56,7 +53,6 @@ export async function inspectPadlock(): Promise<void> {
     }
 }
 
-/** Whether `item` on `target` should open the Divine Padlock screen instead of BC's lock screen. */
 export function opensInspectScreen(item: Item | null | undefined, target: Character | null | undefined): boolean {
     return !!item && !!target && isUltimatePadlock(item, target) && (target.IsPlayer() || !!target.UltimatePadlock);
 }
@@ -77,7 +73,7 @@ export function registerInspectScreen(): void {
     screen[`${INSPECT_SCREEN_NAME}Run`] = () => currentScreen()?.run();
     screen[`${INSPECT_SCREEN_NAME}Click`] = () => currentScreen()?.click();
     screen[`${INSPECT_SCREEN_NAME}Resize`] = () => currentScreen()?.relayout();
-    // BC leaving the screen by any route must not leave our widgets behind.
+    // Leaving by any BC route must not leave our widgets behind.
     screen[`${INSPECT_SCREEN_NAME}Unload`] = () => closeScreens();
 
     // Stay "in the room" for other players while inspecting.
@@ -102,8 +98,7 @@ export function registerInspectScreen(): void {
         return next(args);
     });
 
-    // Fallback when BC draws the base lock's extended screen directly. Since R134 the per-asset
-    // `...DrawHook` globals are captured by reference, so the generated `...Draw` ones are hooked.
+    // Fallback for BC's base-lock screen; since R134 `...DrawHook` is captured by reference, so hook `...Draw`.
     for (const lock of ["OwnerPadlock", "LoversPadlock", "ExclusivePadlock"]) {
         hookOptional(`InventoryItemMisc${lock}Draw`, HookPriority.ADD_BEHAVIOR, (args, next) => {
             const C = CurrentCharacter;

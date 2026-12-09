@@ -1,7 +1,4 @@
-/**
- * Maps BC's virtual 2000×1000 canvas coordinates onto the page. Pure: the canvas rectangle and
- * viewport are passed in, so this is unit-tested without a browser.
- */
+/** Maps BC's virtual 2000×1000 canvas onto the page. Pure, for unit tests. */
 
 export const CANVAS_WIDTH = 2000;
 export const CANVAS_HEIGHT = 1000;
@@ -26,11 +23,11 @@ export interface Placement {
     width?: number
     height?: number
     anchor?: Anchor
-    /** Center the element on the canvas (x / y are ignored). */
+    /** x / y are ignored. */
     center?: boolean
-    /** Padding in size units (1 unit = 1% of the canvas' smaller side). */
+    /** Size units (1 = 1% of the canvas' smaller side). */
     padding?: number
-    /** Font size in size units; omitted = default for the canvas size. */
+    /** Size units; defaults to a canvas-scaled size. */
     fontSize?: number
 }
 
@@ -39,19 +36,19 @@ export type CssBox = Partial<Record<
     string
 >>;
 
-/** 1 size unit in pixels. */
+/** Pixels per size unit. */
 export function sizeUnit(canvas: Rect): number {
     return Math.min(canvas.width, canvas.height) / 100;
 }
 
-/** Default font size: scales with the canvas like BC's own text. */
+/** Scales with the canvas like BC's own text. */
 export function defaultFontSize(canvas: Rect): number {
     return canvas.width <= canvas.height * 2 ? canvas.width / 50 : canvas.height / 25;
 }
 
 const px = (value: number) => `${Math.round(value * 100) / 100}px`;
 
-/** CSS for an element placed on the canvas. `positioned` = false for children of a container. */
+/** `positioned` is false for children of a container. */
 export function computeBox(placement: Placement, canvas: Rect, viewport: Viewport, positioned: boolean): CssBox {
     const scaleX = canvas.width / CANVAS_WIDTH;
     const scaleY = canvas.height / CANVAS_HEIGHT;

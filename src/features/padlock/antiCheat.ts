@@ -1,9 +1,4 @@
-/**
- * "Prevent cheat buttons & bypasses" and "prevent cheat commands" options.
- *
- * Every hook here only acts in an external context (not Divine Padlock itself, not an official
- * safeword, not an incoming server sync) and only for padlocks the current player has no key to.
- */
+/** Hooks act only in external contexts and on padlocks the current player has no key to. */
 import { BLOCKED_CHEAT_COMMANDS, WARDROBE_GUARD_IGNORED_GROUPS } from "@/config";
 import { remoteControlState } from "@/features/remoteControl/state";
 import { modStorage, storageOf } from "@/storage";
@@ -35,7 +30,6 @@ function protectedGroups(target: Character): Group[] {
     return Object.keys(storage.padlock.locks ?? {}) as Group[];
 }
 
-/** Whether `group` on `target` is protected against bypasses for the current player. */
 export function isGroupProtected(group: Group | string | null | undefined, target: Character | null | undefined): boolean {
     if (!group || !target) return false;
     if (!protectedGroups(target).includes(group as Group)) return false;
@@ -73,11 +67,7 @@ function stripsProtectedLockInBundle(target: Character, bundle: readonly BundleE
     });
 }
 
-/**
- * Blocks the call, tells the room and restores the player's padlocks if needed. `penalize`: the
- * attempt cannot come from an ordinary action, so the wearer's own attempts cost the cheat penalty
- * (the guards that guess from a recent click never do).
- */
+/** `penalize`: false for guards that only guess from a recent click. */
 function block(label: string, target: Character, penalize = true): void {
     notifyBypassAttempt(label, target);
     if (!target.IsPlayer()) return;
@@ -85,7 +75,7 @@ function block(label: string, target: Character, penalize = true): void {
     if (penalize) penalizeCheatAttempt(label);
 }
 
-/** Character targeted by an outgoing `ChatRoomCharacterUpdate` packet (identified by CharacterID since R134). */
+/** Since R134 the packet identifies its target by CharacterID. */
 function characterFromUpdatePacket(payload: Record<string, unknown>): Character | null {
     if (typeof payload.ID !== "string" || payload.ID === "") return null;
     if (payload.ID === Player.CharacterID) return Player;
@@ -100,7 +90,7 @@ function registerUnlockAndRemoveGuards(): void {
         return next(args);
     });
 
-    // Release buttons of cheat mods (BCC / UltraBC "release", "total release", ...).
+    // Cheat-mod release buttons (BCC, UltraBC).
     for (const fn of ["CharacterRelease", "CharacterReleaseTotal", "CharacterReleaseFromLock", "CharacterReleaseNoLock"]) {
         hookOptional(fn, HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
             const target = args[0] as Character | undefined;
@@ -111,7 +101,7 @@ function registerUnlockAndRemoveGuards(): void {
         });
     }
 
-    // Every removal path (InventoryRemove, CharacterRelease*, ...) ends in InventoryRemoveItems since R134.
+    // Since R134 every removal path ends in InventoryRemoveItems.
     const removalHook = (args: any[], next: (args: any[]) => any) => {
         const target = args[0] as Character | undefined;
         const items = Array.isArray(args[1]) ? args[1] : [args[1]];
@@ -211,7 +201,6 @@ function registerUpdateGuards(): void {
     });
 }
 
-/** Whether the player may leave where they are, by BC's own rules. */
 function playerCanLeave(): boolean {
     if (CurrentScreen === "ChatRoom" && ServerPlayerIsInChatRoom()) return ChatRoomCanLeave();
     return CurrentScreen !== "Cell" && Player.CanWalk();
@@ -223,7 +212,7 @@ function registerCommandGuard(): void {
             padlockProtects: !!modStorage.padlock.enabled &&
                 playerLockGroups().some((group) => getPadlockSettings(Player, group)?.preventCheatCommands),
             strict: modStorage.padlock.strict === true,
-            // Nothing is blocked while no Divine Padlock is worn, strict mode included.
+            // Nothing is blocked while no padlock is worn, even in strict mode.
             wearsPadlock: playerLockGroups().length > 0,
             canLeave: playerCanLeave
         });

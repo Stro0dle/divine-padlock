@@ -1,6 +1,3 @@
-/**
- * Divine Padlock — entry point.
- */
 import { MOD_KEY, MOD_NAME, MOD_REPOSITORY_URL, MOD_VERSION } from "@/config";
 import { announceUpdateIfNeeded } from "@/changelog";
 import { loadPadlockFeature } from "@/features/padlock";

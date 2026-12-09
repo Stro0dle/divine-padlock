@@ -1,7 +1,4 @@
-/**
- * Mod start-up: registration, keyboard routing for SDK screens, and the "ready" callback once
- * the player is logged in (works whether the mod is injected before or after login).
- */
+/** Works whether the mod is injected before or after login. */
 import { waitFor } from "./async";
 import { logger, setLogPrefix } from "./log";
 import { startMessaging } from "./messaging";

@@ -1,7 +1,3 @@
-/**
- * Read / write access to padlock entries (the player's own and those received from others),
- * and the permission checks built on top of them.
- */
 import { cloneDeep } from "lodash-es";
 import {
     canPutPadlock,
@@ -23,7 +19,6 @@ import { baseLockChangeContext, relationshipBetween } from "./relations";
 
 type Group = AssetGroupItemName;
 
-/** The player's padlock entries (created on demand). */
 export function playerLocks(): Partial<Record<Group, PadlockEntry>> {
     return (modStorage.padlock.locks ??= {});
 }
@@ -32,18 +27,18 @@ export function playerLockGroups(): Group[] {
     return Object.keys(modStorage.padlock.locks ?? {}) as Group[];
 }
 
-/** Effective settings of a padlock: its own entry, or its synced configuration if synced. */
+/** The entry, or its synced configuration if synced. */
 export function getPadlockSettings(target: Character | null | undefined, group: Group): PadlockSettings | null {
     const storage = storageOf(target);
     const entry = storage?.padlock.locks?.[group];
     if (!entry) return null;
     const synced = findSyncedConfig(storage.padlock.synced, group);
     const settings = synced ? { ...synced, item: entry.item, owner: entry.owner } : entry;
-    // Strict mode (wearer's choice) keeps the cheat protections on, whatever the stored config says.
+    // Strict mode forces the cheat protections on, whatever the stored config says.
     return storage.padlock.strict ? { ...settings, preventCheatButtons: true, preventCheatCommands: true } : settings;
 }
 
-/** Whether the item carries a Divine Padlock (marker, or base lock matching a known entry). */
+/** Marker, or a base lock matching a known entry. */
 export function isUltimatePadlock(item: Item | null | undefined, target?: Character | null): boolean {
     if (!item) return false;
     if (isMarked(item)) return true;
@@ -51,7 +46,6 @@ export function isUltimatePadlock(item: Item | null | undefined, target?: Charac
     return getPadlockSettings(target, groupOf(item))?.item.name === item.Asset.Name;
 }
 
-/** Whether `actor` holds the key of the padlock on `wearer`'s `group`. */
 export function hasKeyToPadlock(group: Group, actor: Character, wearer: Character): boolean {
     if (!actor.CanInteract()) return false;
     return holdsKeyTo(group, actor, wearer);
@@ -60,16 +54,12 @@ export function hasKeyToPadlock(group: Group, actor: Character, wearer: Characte
 /** How long the wearer can still change or remove a padlock they put on themselves. */
 export const SELF_SETUP_MS = 5 * 60_000;
 
-/** The wearer put this padlock on themselves. */
 export function isSelfPlaced(wearer: Character, group: Group): boolean {
     const entry = storageOf(wearer)?.padlock.locks?.[group];
     return !!entry && entry.owner === wearer.MemberNumber;
 }
 
-/**
- * End of the setup window of a padlock the wearer put on themselves, or `null` once it is over
- * (or the time is unknown: it then fails closed).
- */
+/** `null` once the setup window is over or the time is unknown (fails closed). */
 export function selfSetupEndsAt(wearer: Character, group: Group): number | null {
     const entry = storageOf(wearer)?.padlock.locks?.[group];
     if (!entry || entry.owner !== wearer.MemberNumber || typeof entry.placedAt !== "number") return null;
@@ -78,22 +68,19 @@ export function selfSetupEndsAt(wearer: Character, group: Group): number | null 
     return now !== null && now < end ? end : null;
 }
 
-/**
- * Single key: only whoever applied the padlock (never the wearer) has a key, plus the wearer's BC
- * owner as a safety; no combination opens it.
- */
+/** Only the placer (never the wearer) and the wearer's BC owner hold a key; no combination opens it. */
 export function hasSoleKey(wearer: Character | null | undefined, group: Group): boolean {
     const settings = getPadlockSettings(wearer, group);
     return !!settings?.soleKey && settings.owner !== wearer?.MemberNumber;
 }
 
-/** Like {@link hasKeyToPadlock}, but ignores whether `actor` can currently use their hands. */
+/** Like {@link hasKeyToPadlock}, ignoring whether `actor` can use their hands. */
 export function holdsKeyTo(group: Group, actor: Character, wearer: Character): boolean {
     const settings = getPadlockSettings(wearer, group);
     if (!settings) return false;
     const member = actor.MemberNumber;
     if (member === undefined) return false;
-    // A padlock the wearer put on themselves: no key for them once its setup window is over.
+    // Self-placed: no key for the wearer once the setup window is over.
     if (member === wearer.MemberNumber && settings.owner === member) return selfSetupEndsAt(wearer, group) !== null;
     if (settings.soleKey && settings.owner !== wearer.MemberNumber) return member === settings.owner || wearer.IsOwnedByCharacter(actor);
     if (member === settings.owner || settings.memberNumbers?.includes(member)) return true;
@@ -118,12 +105,7 @@ export function isGroupSyncedWithConfig(target: Character, group: Group, config:
     return isGroupSyncedWith(storageOf(target)?.padlock.synced, group, config);
 }
 
-/* ---------------------------- player mutations ---------------------------- */
-
-/**
- * Copies the synced configuration of `group` into its own entry, so changing that padlock alone
- * starts from the settings it really has.
- */
+/** So editing this padlock alone starts from the settings it really has. */
 export function materializeSyncedConfig(group: Group): void {
     const entry = playerLocks()[group];
     const synced = findSyncedConfig(modStorage.padlock.synced, group);
@@ -145,7 +127,6 @@ export function assignSyncedConfig(groups: readonly Group[], config: PadlockConf
     return valid;
 }
 
-/** Removes synced entries pointing at groups that no longer hold a padlock. */
 export function pruneOrphanedSync(): boolean {
     const locks = modStorage.padlock.locks ?? {};
     const { list, changed } = pruneSyncedConfigs(modStorage.padlock.synced, (g) => Boolean(locks[g]));
@@ -153,7 +134,7 @@ export function pruneOrphanedSync(): boolean {
     return changed;
 }
 
-/** Why a padlock entry is removed; logged so keyholders can tell it from tampering. */
+/** Logged so keyholders can tell a removal from tampering. */
 export interface RemovalReason {
     kind: RemovalKind
     by?: number
@@ -175,7 +156,6 @@ export function getSavedItemData(item: Item): SavedItem {
     });
 }
 
-/** Registers the padlock currently worn on `group` as applied by `ownerId`. */
 export function registerPadlock(group: Group, ownerId: number): void {
     const item = InventoryGet(Player, group);
     if (!item) return;

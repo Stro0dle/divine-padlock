@@ -1,8 +1,4 @@
-/**
- * Strict mode: the safeword frees nothing. BC's safeword runs untouched (Revert or Release, leaving
- * the room included); right after, everything the player wore (restraints, locks, clothes, pose)
- * is put back as it was just before.
- */
+/** Strict mode: BC's safeword runs untouched, then everything worn and the pose are put back. */
 import { t } from "@/i18n";
 import { toasts } from "@/sdk/ui/toasts";
 import { modStorage } from "@/storage";
@@ -50,8 +46,7 @@ export function registerStrictSafeword(): void {
             try {
                 return next(args);
             } finally {
-                // Let the safeword finish (leaving the room, screen change) before dressing back,
-                // and dress back even if it failed halfway.
+                // Let the safeword finish (room leave, screen change); dress back even if it failed.
                 setTimeout(() => putBack(before), 500);
             }
         });

@@ -1,8 +1,7 @@
-/** Translated labels for enum values shown in the UI. */
 import { BaseLock } from "@/core/roles";
 import { t } from "@/i18n";
 
-/** Works for put, key holder and remote roles (they share their string values). */
+/** Put, key holder and remote roles share their string values. */
 export function roleLabel(role: string): string {
     return t(`common.minimum_roles.${role}`);
 }
@@ -17,7 +16,6 @@ export function baseLockLabel(baseLock: BaseLock): string {
     return t(BASE_LOCK_KEYS[baseLock]);
 }
 
-/** Date and time without seconds, in the player's locale. */
 export function formatDateTime(value: string | number | Date): string {
     return new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }

@@ -1,10 +1,4 @@
-/**
- * Penalty: each cheat attempt the wearer makes, each failed escape (struggle or lock picking on a
- * padlock they have no key to: a success is undone anyway), and each wrong combination entered on
- * one of their padlocks (by the wearer or anyone else), adds the padlock's penalty to its timer.
- * Applied on the wearer's own client (every combination is checked there), only on padlocks
- * that already have a running timer, and once per attempt.
- */
+/** Cheats, failed escapes and wrong combinations extend running timers only, once per attempt. */
 import type { PadlockConfig } from "@/core/types";
 import { penalizedUnlockTime } from "@/core/timerRules";
 import { t } from "@/i18n";
@@ -21,12 +15,12 @@ import { hook, HookPriority } from "@/utils/hooks";
 const ATTEMPT_WINDOW = 10_000;
 let lastPenalty = -Infinity;
 
-/** The stored config holding the timer of `group` (its synced config, if any). */
+/** The synced config if any, else the padlock entry. */
 function timerConfig(group: AssetGroupItemName): PadlockConfig | undefined {
     return modStorage.padlock.synced?.find((config) => config.groupNames?.includes(group)) ?? playerLocks()[group];
 }
 
-/** Adds the penalty of the padlocks on `groups` (once per stored config). Returns the largest added. */
+/** Once per stored config. Returns the largest minutes added. */
 function applyPenalty(groups: readonly AssetGroupItemName[], detail: string): number {
     const time = eventTime();
     const done = new Set<PadlockConfig>();
@@ -45,7 +39,7 @@ function applyPenalty(groups: readonly AssetGroupItemName[], detail: string): nu
     return added;
 }
 
-/** Applies the penalty of every worn padlock that has one. Returns the minutes added (largest). */
+/** Returns the largest minutes added. */
 export function penalizeCheatAttempt(detail: string): number {
     const now = performance.now();
     if (now - lastPenalty < ATTEMPT_WINDOW) return 0;
@@ -56,10 +50,7 @@ export function penalizeCheatAttempt(detail: string): number {
     return added;
 }
 
-/**
- * A wrong combination was entered by `by` (the wearer or anyone else) on the wearer's padlocks
- * on `groups`: adds their penalty. The combination limiter already bounds how often this runs.
- */
+/** The combination limiter already bounds how often this runs. */
 export function penalizeWrongCombination(groups: readonly AssetGroupItemName[], by: number): number {
     const self = by === Player.MemberNumber;
     const added = applyPenalty(groups, self ? "wrong combination" : `wrong combination by ${by}`);
@@ -71,10 +62,9 @@ export function penalizeWrongCombination(groups: readonly AssetGroupItemName[], 
     return added;
 }
 
-/** Escape the wearer is trying right now (struggle or lock picking on one of their padlocks). */
+/** Struggle or lock picking in progress on one of the wearer's padlocks. */
 let escape: { group: AssetGroupItemName; game: string } | null = null;
 
-/** A failed escape from the padlock on `group` adds its penalty. */
 function penalizeEscapeAttempt(group: AssetGroupItemName): void {
     const added = applyPenalty([group], "escape attempt");
     if (added === 0) return;

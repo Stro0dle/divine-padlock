@@ -1,22 +1,12 @@
 /**
- * Full-canvas screens built from DOM widgets.
- *
- * Every screen is a "shell" laid over BC's canvas: a header (mark, title, close button) and a
- * body, optionally split into a side navigation and a scrolling page. Widgets flow inside the
- * shell (`parent`), sized in `em`; the shell's font size follows the canvas, so the layout scales
- * with the window. Widgets can still be pinned to canvas coordinates (`x` / `y`), e.g. over a
- * character drawn on the canvas.
- *
- * A screen owns everything it creates: elements, listeners and timers are recorded in a scope
- * and released on unload (each navigation page gets its own scope, released when leaving it).
+ * DOM screens over BC's canvas. The shell's font size follows the canvas, so `em` layouts scale.
+ * Everything a screen creates is recorded in a scope and released on unload (one scope per nav page).
  */
 import { faCheck, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { icon } from "./icons";
 import { logger } from "../log";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, computeBox, type Anchor, type Placement } from "./layout";
 import { ensureStyles } from "./styles";
-
-/* ------------------------------ navigation ------------------------------ */
 
 let current: Screen | null = null;
 
@@ -54,8 +44,6 @@ export function closeScreens(): void {
     switchTo(null);
 }
 
-/* -------------------------------- scopes -------------------------------- */
-
 interface Placed {
     element: HTMLElement
     placement: Placement
@@ -82,8 +70,6 @@ class Scope {
     }
 }
 
-/* --------------------------------- DOM ---------------------------------- */
-
 /** Creates an element; `text` is set as text, never parsed as HTML. */
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text?: string): HTMLElementTagNameMap[K] {
     const element = document.createElement(tag);
@@ -92,7 +78,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = ""
     return element;
 }
 
-/** Calls `read`, treating a throw as `fallback` (state getters may run before data is ready). */
+/** A throw yields `fallback`: getters may run before data is ready. */
 function safely<T>(read: () => T, fallback: T): T {
     try {
         return read();
@@ -101,10 +87,8 @@ function safely<T>(read: () => T, fallback: T): T {
     }
 }
 
-/* -------------------------------- widgets ------------------------------- */
-
 export interface Box extends Placement {
-    /** Put the widget inside this element (flow layout) instead of pinning it on the canvas. */
+    /** Flow inside this element instead of pinning on the canvas. */
     parent?: HTMLElement
     style?: Partial<CSSStyleDeclaration>
     className?: string
@@ -117,7 +101,6 @@ export interface Tooltip {
 
 export interface ButtonOptions extends Box {
     text?: string
-    /** Image URL or an SVG element. */
     icon?: string | SVGElement
     variant?: "primary" | "secondary" | "ghost" | "danger"
     tooltip?: Tooltip
@@ -158,13 +141,13 @@ export interface ToggleOptions extends Box {
 
 export interface SegmentedOptions<T> extends Box {
     items: readonly { label: string; value: T }[]
-    /** Current value; a function is re-read every frame (the value may change elsewhere). */
+    /** A function is re-read every frame. */
     value: T | (() => T)
     onChange?: (value: T) => void
-    /** Disabled values cannot be picked; re-evaluated every frame. */
+    /** Re-evaluated every frame. */
     isDisabled?: (value: T) => boolean
     vertical?: boolean
-    /** Shows the choices as a pop-up menu instead of a row of buttons. */
+    /** Pop-up menu instead of a button row. */
     menu?: boolean
     label?: string
 }
@@ -176,11 +159,9 @@ export interface SelectOptions extends Box {
 }
 
 export interface SectionOptions extends Box {
-    /** Heading above the group; omit for an untitled group. */
     title?: string
-    /** Explanation shown in small text under the group. */
     description?: string
-    /** Extra nodes shown at the right of the heading (chips, small buttons). */
+    /** Nodes right of the heading. */
     aside?: Node[]
 }
 
@@ -192,9 +173,8 @@ export interface RowOptions extends Box {
 export interface NavItem {
     label: string
     icon?: SVGElement
-    /** Colour of the icon tile (any CSS colour); the accent by default. */
+    /** Icon tile colour; the accent by default. */
     tint?: string
-    /** Builds the page inside `page`. */
     load: (page: HTMLElement) => void
     run?: () => void
     unload?: () => void
@@ -205,12 +185,11 @@ export interface NavOptions {
     initial?: number
     /** Called after a page loaded. */
     onSelect?: (index: number) => void
-    /** Small text at the bottom of the navigation. */
     note?: string
 }
 
 export interface NavHandle {
-    /** Column holding the page; append footers here. */
+    /** Append footers here. */
     column: HTMLElement
     select(index: number): void
 }
@@ -221,7 +200,7 @@ function isDisabledElement(element: Element): boolean {
     return element.getAttribute(DISABLED_ATTR) === "true";
 }
 
-/** Apple system colours (dark appearance), for icon tiles. */
+/** Icon tile colours (Apple system palette, dark). */
 export const TINT = {
     bronze: "#d1a94f",
     orange: "#ff9f0a",
@@ -238,35 +217,28 @@ function tileInk(tint: string): string {
     return tint === TINT.yellow ? "#3d3000" : tint === TINT.bronze ? "#2b1d06" : "#fff";
 }
 
-/** Font size of the shell, in size units (1 unit = 1% of the canvas' smaller side). */
+/** Size units (1 = 1% of the canvas' smaller side). */
 const SHELL_FONT_SIZE = 2.2;
 
-/* -------------------------------- screen -------------------------------- */
-
 export abstract class Screen {
-    /** Shown in the header. */
     public abstract get title(): string;
-    /** Smaller line under the title; empty for none. */
     protected get subtitle(): string {
         return "";
     }
-    /** Image shown before the title (a data URL); `null` for none. */
+    /** Data URL shown before the title. */
     protected get brandImage(): string | null {
         return null;
     }
-    /** Screen shown again when this one exits. */
     public returnTo: Screen | null = null;
 
-    /** Body of the shell: build the screen in here. */
     protected body!: HTMLElement;
     private shellElement!: HTMLElement;
-    /** Title block; moved into the side navigation when the screen has one. */
+    /** Moved into the side navigation when there is one. */
     private brandElement!: HTMLElement;
 
     private root = new Scope();
-    /** Scope new widgets / listeners are recorded in (a page's scope while that page loads). */
+    /** The page's scope while that page loads. */
     private scope = this.root;
-    /** Scope of the open navigation page, if any. */
     private pageScope: Scope | null = null;
     private pageRun: (() => void) | null = null;
 
@@ -274,10 +246,8 @@ export abstract class Screen {
     protected onRun?(): void;
     protected onClick?(): void;
     protected onUnload?(): void;
-    /** Runs on Escape / the close button, before leaving. */
+    /** Escape / close button, before leaving. */
     protected onExit?(): void;
-
-    /* ---------------------------- lifecycle ---------------------------- */
 
     public load(): void {
         ensureStyles();
@@ -315,7 +285,6 @@ export abstract class Screen {
         }
     }
 
-    /** Leaves the screen (Escape / close button). */
     public exit(): void {
         this.onExit?.();
         if (current === this) switchTo(this.returnTo);
@@ -326,7 +295,6 @@ export abstract class Screen {
         openScreen(screen);
     }
 
-    /** Re-applies every pinned widget's position (window resize). */
     public relayout(): void {
         if (typeof MainCanvas === "undefined" || !MainCanvas?.canvas) return;
         const canvas = MainCanvas.canvas.getBoundingClientRect();
@@ -339,12 +307,11 @@ export abstract class Screen {
         }
     }
 
-    /** Dark backdrop painted on BC's canvas under the shell (what is drawn later shows on top). */
+    /** Painted on BC's canvas under the shell; later canvas draws show on top. */
     private static paintBackdrop(): void {
         if (typeof MainCanvas === "undefined" || !MainCanvas) return;
         const ctx = MainCanvas;
         ctx.save();
-        // Soft sepia parchment, a touch lighter at the top.
         const light = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
         light.addColorStop(0, "#ddd0b4");
         light.addColorStop(1, "#d1c2a2");
@@ -384,9 +351,7 @@ export abstract class Screen {
         shell.append(header, this.body);
     }
 
-    /* ------------------------- resource tracking ------------------------ */
-
-    /** Adds a listener removed automatically with the current scope. */
+    /** Removed with the current scope. */
     protected listen<K extends keyof WindowEventMap>(target: Window, type: K, listener: (event: WindowEventMap[K]) => void): void;
     protected listen(target: EventTarget, type: string, listener: (event: Event) => void): void;
     protected listen(target: EventTarget, type: string, listener: (event: any) => void): void {
@@ -418,7 +383,7 @@ export abstract class Screen {
         this.scope.refreshers.push(refresh);
     }
 
-    /** Records `element` in the current scope and places it (flow child, or pinned on the canvas). */
+    /** Records `element` in the current scope; flow child or pinned on the canvas. */
     protected mount<E extends HTMLElement>(element: E, box: Box): E {
         element.classList.add("up-el");
         if (box.className) element.classList.add(...box.className.split(" ").filter(Boolean));
@@ -439,8 +404,6 @@ export abstract class Screen {
         host.append(el("span", `up-tooltip up-tooltip--${tooltip.side ?? "left"}`, tooltip.text));
         host.setAttribute("aria-label", tooltip.text);
     }
-
-    /* ------------------------------ widgets ----------------------------- */
 
     protected button(options: ButtonOptions): HTMLElement {
         const element = document.createElement(options.href ? "a" : "button") as HTMLAnchorElement | HTMLButtonElement;
@@ -499,7 +462,6 @@ export abstract class Screen {
         return this.mount(element, options);
     }
 
-    /** On / off switch with a label and an optional description. */
     protected toggle(options: ToggleOptions): HTMLElement {
         const element = el("div", "up-switch");
         element.setAttribute("role", "switch");
@@ -533,7 +495,6 @@ export abstract class Screen {
         return this.mount(element, options);
     }
 
-    /** Row of mutually exclusive options; every option stays visible. */
     protected segmented<T>(options: SegmentedOptions<T>): HTMLElement {
         if (options.menu) return this.popup(options);
         const element = el("div", `up-seg${options.vertical ? " up-seg--vertical" : ""}`);
@@ -571,7 +532,6 @@ export abstract class Screen {
         return this.mount(element, options);
     }
 
-    /** Pop-up menu variant of {@link segmented}. */
     private popup<T>(options: SegmentedOptions<T>): HTMLElement {
         const element = el("select", "up-input up-popup");
         if (options.label) element.setAttribute("aria-label", options.label);
@@ -623,7 +583,7 @@ export abstract class Screen {
         return this.mount(el("div"), options);
     }
 
-    /** Group of rows (heading above, explanation below); returns the group's body to build into. */
+    /** Returns the group's body. */
     protected section(options: SectionOptions): HTMLElement {
         const element = el("section", "up-section");
         if (options.title || options.aside?.length) {
@@ -643,7 +603,7 @@ export abstract class Screen {
         return body;
     }
 
-    /** Row with a label on the left; returns the slot on the right to put the control in. */
+    /** Returns the control slot on the right. */
     protected row(options: RowOptions): HTMLElement {
         const element = el("div", "up-form-row");
         const texts = el("div", "up-form-row__texts");
@@ -655,18 +615,16 @@ export abstract class Screen {
         return slot;
     }
 
-    /** Title and introduction at the top of a page. */
     protected pageHead(parent: HTMLElement, title: string, text?: string): void {
         const head = this.mount(el("div", "up-page-head"), { parent });
         head.append(el("h2", "up-page-head__title", title));
         if (text) head.append(el("p", "up-page-head__text", text));
     }
 
-    /** Side navigation; each page lives in its own scope, released when leaving it. */
+    /** Each page has its own scope, released when leaving it. */
     protected nav(options: NavOptions): NavHandle {
         this.shellElement.classList.add("up-shell--nav");
         this.body.classList.add("up-shell__body--nav");
-        // Full-height pane on the left: the screen's title, then the pages.
         const sidebar = this.mount(el("aside", "up-sidebar"), { parent: this.body });
         sidebar.append(this.brandElement);
         const navElement = this.mount(el("nav", "up-nav"), { parent: sidebar });
@@ -740,7 +698,6 @@ export abstract class Screen {
     }
 }
 
-/** Check mark icon, for custom check boxes. */
 export function checkIcon(): SVGElement {
     return icon(faCheck);
 }

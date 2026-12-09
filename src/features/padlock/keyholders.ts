@@ -1,16 +1,4 @@
-/**
- * Keyholder-side protection: the padlocks the player holds the key to are remembered in a
- * ledger stored on the player's own computer, so the wearer cannot erase it.
- *
- * - When a padlock vanishes, the wearer's event log is fetched: an unlock it records (key,
- *   combination, timer...) is fine, anything else raises a local alert.
- * - When a wearer of our padlocks joins without their mod answering, or the mod stops
- *   answering pings, the player is alerted.
- * - Alerts offer a "re-lock" button. Nothing is ever re-locked without a click, and BC's own
- *   item permissions still apply.
- *
- * Wearer side: answers log requests from keyholders and pings.
- */
+/** Keyholder ledger, kept on the keyholder's client so the wearer cannot erase it. Re-locks always need a click. */
 import { PADLOCK_ASSET_NAME } from "@/config";
 import { findRemovalEvent, isRemovalKind, sanitizeEventLog, type PadlockEvent } from "@/core/eventLog";
 import { observeWearer, sanitizeLook, type LedgerItemLook, type LedgerPadlock } from "@/core/ledger";
@@ -44,12 +32,7 @@ const PING_MISSES_ALERT = 2;
 /** Tolerance between the wearer's and the keyholder's clocks. */
 const CLOCK_MARGIN = 2 * 60_000;
 
-/* ------------------------------- wearer side ------------------------------- */
-
-/**
- * Who may read the player's padlock log: current keyholders, the player's owner and lovers, and
- * anyone who appears in it (who put, changed or opened a padlock).
- */
+/** Keyholders, owner, lovers, and anyone who appears in the log. */
 function mayReadLog(reader: Character): boolean {
     if (playerLockGroups().some((group) => holdsKeyTo(group, reader, Player))) return true;
     const relation = relationshipBetween(reader, Player);
@@ -57,13 +40,10 @@ function mayReadLog(reader: Character): boolean {
     return playerEventLog().some((event) => event.by === reader.MemberNumber);
 }
 
-/** Most groups a removal question may name (BC has fewer item groups than this). */
+/** BC has fewer item groups than this. */
 const MAX_ASKED_GROUPS = 40;
 
-/**
- * Only how padlocks on `groups` came off since `since`: what a former keyholder needs to tell a
- * legitimate removal from tampering, once the padlock (and so their key) is gone.
- */
+/** Removals only: lets a former keyholder tell a legitimate removal from tampering once the key is gone. */
 function removalEvents(groups: unknown, since: unknown): PadlockEvent[] | undefined {
     if (!Array.isArray(groups) || groups.length === 0 || groups.length > MAX_ASKED_GROUPS || !groups.every(isItemGroupName)) return undefined;
     const from = typeof since === "number" && Number.isFinite(since) ? since : 0;
@@ -82,23 +62,18 @@ function registerWearerRequests(): void {
     onRequest<object>(PING_REQUEST, null, () => ({ enabled: modStorage.padlock.enabled === true, padlocks: playerLockGroups().length }));
 }
 
-/**
- * Asks `wearer` for their padlock event log (`null` when they don't answer or refuse). Naming
- * `about` gets at least the removals of those padlocks since `about.since`, even without a key.
- */
+/** `null` on no answer or refusal. `about` gets those padlocks' removals even without a key. */
 export async function fetchEventLog(wearer: Character, about?: { groups: Group[]; since: number }): Promise<PadlockEvent[] | null> {
     if (typeof wearer.MemberNumber !== "number") return null;
     const result = await request<{ log?: unknown }>(LOG_REQUEST, { target: wearer.MemberNumber, data: about ?? {}, timeoutMs: 6000 });
     return result.ok ? sanitizeEventLog(result.data?.log) : null;
 }
 
-/* ----------------------------- keyholder side ------------------------------ */
-
-/** When each member's snapshot was last received, and when they (re)joined. Monotonic ms. */
+/** Monotonic ms (`performance.now()`). */
 const lastSnapshot = new Map<number, number>();
 const joinedAt = new Map<number, number>();
 const missedPings = new Map<number, number>();
-/** Alerts already shown this session (one per wearer and reason). */
+/** One alert per wearer and reason per session. */
 const alerted = new Set<string>();
 
 const ledger = () => (modStorage.ledger ??= {});
@@ -109,10 +84,7 @@ function alertOnce(key: string, show: () => void): void {
     show();
 }
 
-/**
- * Lock to put back: the Divine Padlock when the wearer's mod accepts it from us, otherwise the
- * remembered base lock if BC lets us use it, otherwise an exclusive padlock. `null` if none is allowed.
- */
+/** Divine Padlock if accepted, else the saved base lock, else exclusive; `null` if none allowed. */
 function relockLockName(wearer: Character, padlock: LedgerPadlock): string | null {
     if (wearer.UltimatePadlock?.padlock.enabled && canPutPadlockOn(Player, wearer)) return PADLOCK_ASSET_NAME;
     const candidates: string[] = [];
@@ -122,11 +94,10 @@ function relockLockName(wearer: Character, padlock: LedgerPadlock): string | nul
     return candidates.find((name) => !InventoryIsPermissionBlocked(wearer, name as AssetName, "ItemMisc")) ?? null;
 }
 
-/** Lock properties never carried over when an item is put back (the lock is applied afresh). */
+/** Dropped from the saved look: the lock is applied afresh. */
 const LOCK_PROPERTIES = ["LockedBy", "LockMemberNumber", "LockPickSeed", "CombinationNumber", "Password", "Hint", "LockSet",
     "RemoveTimer", "RemoveItem", "ShowTimer", "EnableRandomInput", "MemberNumberList", "UltimatePadlock"];
 
-/** How a worn item looks, without its lock (see {@link LedgerItemLook}). */
 function lookOf(item: Item): LedgerItemLook | undefined {
     const property = { ...(ItemPropertiesCompress(item) as Record<string, unknown>) };
     for (const key of LOCK_PROPERTIES) delete property[key];
@@ -134,7 +105,7 @@ function lookOf(item: Item): LedgerItemLook | undefined {
     return sanitizeLook({ color: item.Color, craft: item.Craft, property });
 }
 
-/** Puts the vanished item back on `wearer` as it was (same look), unlocked. `null` if BC refuses. */
+/** Same look, unlocked. `null` if BC refuses. */
 function putItemBack(wearer: Character, group: Group, padlock: LedgerPadlock): Item | null {
     if (InventoryIsPermissionBlocked(wearer, padlock.item as AssetName, group)) return null;
     const item = ServerBundledItemToAppearanceItem(wearer.AssetFamily, {
@@ -150,7 +121,6 @@ function putItemBack(wearer: Character, group: Group, padlock: LedgerPadlock): I
     return InventoryGet(wearer, group);
 }
 
-/** The padlock's saved settings, as an update the wearer's mod accepts from a keyholder. */
 function settingsUpdate(padlock: LedgerPadlock): PadlockUpdateDto | null {
     const config = padlock.config ? sanitizePublicConfig(padlock.config as Record<string, unknown>) : null;
     if (!config) return null;
@@ -171,7 +141,7 @@ function settingsUpdate(padlock: LedgerPadlock): PadlockUpdateDto | null {
     return update;
 }
 
-/** Once the wearer's mod has registered the new padlock, gives it back its saved settings. */
+/** Waits for the wearer's mod to register the padlock first. */
 async function restoreSettings(wearer: Character, group: Group, padlock: LedgerPadlock): Promise<void> {
     const update = settingsUpdate(padlock);
     if (!update) return;
@@ -180,10 +150,7 @@ async function restoreSettings(wearer: Character, group: Group, padlock: LedgerP
     toasts.info({ message: t("ledger.relock_settings"), duration: 6000 });
 }
 
-/**
- * Puts the padlock back: on the item if it is still worn, otherwise the item itself first (same
- * look), then the padlock and its saved settings. BC's item permissions always apply.
- */
+/** Puts the item back first if it is gone. BC's item permissions always apply. */
 export function relock(memberNumber: number, group: Group, padlock: LedgerPadlock): void {
     const wearer = findCharacter(memberNumber);
     if (!wearer) return void toasts.warning({ message: t("ledger.relock_not_here") });
@@ -207,7 +174,6 @@ export function relock(memberNumber: number, group: Group, padlock: LedgerPadloc
     if (lockName === PADLOCK_ASSET_NAME && !wearer.UltimatePadlock?.padlock.locks?.[group]) void restoreSettings(wearer, group, padlock);
 }
 
-/** Local chat alert with one "re-lock" button per padlock. */
 function showAlert(text: string, memberNumber: number, padlocks: { group: Group; padlock: LedgerPadlock }[]): void {
     const container = document.createElement("div");
     const message = document.createElement("div");
@@ -247,7 +213,6 @@ async function checkMissing(wearer: Character, vanished: { group: Group; padlock
     alertOnce(key, () => showAlert(text, memberNumber, unexplained));
 }
 
-/** Updates the ledger with a snapshot just received from `wearer`. */
 function observe(wearer: Character): void {
     const memberNumber = wearer.MemberNumber;
     const storage = wearer.UltimatePadlock;
@@ -285,15 +250,11 @@ function observe(wearer: Character): void {
     }
 }
 
-/**
- * Padlocks the player put on `memberNumber` themselves. A missing, stopped or switched-off mod is
- * only reported to whoever put a padlock on: nobody else is told.
- */
+/** Missing, stopped or disabled mods are only reported to whoever put the padlock on. */
 function placedPadlocks(memberNumber: number): { group: Group; padlock: LedgerPadlock }[] {
     return ledgerPadlocks(memberNumber).filter(({ padlock }) => padlock.placedBy === Player.MemberNumber);
 }
 
-/** A wearer of padlocks we put on is in the room: their mod must answer soon. */
 function expectSnapshot(memberNumber: number): void {
     if (memberNumber === Player.MemberNumber || placedPadlocks(memberNumber).length === 0) return;
     const since = performance.now();
@@ -301,7 +262,7 @@ function expectSnapshot(memberNumber: number): void {
     setTimeout(async () => {
         if (!findCharacter(memberNumber) || joinedAt.get(memberNumber) !== since) return;
         if ((lastSnapshot.get(memberNumber) ?? -1) >= since) return;
-        // No snapshot (it is only sent on first contact): make sure with a ping before alerting.
+        // Snapshots are only sent on first contact: confirm with a ping before alerting.
         if ((await request(PING_REQUEST, { target: memberNumber, timeoutMs: 8000 })).ok) return;
         const wearer = findCharacter(memberNumber);
         const padlocks = placedPadlocks(memberNumber);
@@ -311,7 +272,6 @@ function expectSnapshot(memberNumber: number): void {
     }, SNAPSHOT_GRACE);
 }
 
-/** Pings wearers of our padlocks present in the room; repeated silence raises an alert. */
 async function pingWearers(): Promise<void> {
     if (!ServerPlayerIsInChatRoom()) return;
     for (const wearer of ChatRoomCharacter ?? []) {

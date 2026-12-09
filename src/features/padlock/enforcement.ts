@@ -1,8 +1,4 @@
-/**
- * Enforcement loop: whenever the player's appearance changes, every padlocked slot is compared
- * with its saved item. Changes made by a keyholder are accepted; anything else is restored.
- * Also handles unlock timers and a watchdog for silent in-memory tampering.
- */
+/** Restores padlocked slots changed without a key; also runs timers and the tamper watchdog. */
 import { cloneDeep } from "lodash-es";
 import { TIMING } from "@/config";
 import { colorsEqual, comparablePropertiesEqual, craftsEqual } from "@/core/items";
@@ -38,14 +34,9 @@ import { sendAction } from "@/sdk/messaging";
 
 type Group = AssetGroupItemName;
 
-/* ------------------------- remotely applied padlocks ------------------------- */
-
 const pendingRemotePadlocks = new Map<Group, { ownerId: number; expiresAt: number }>();
 
-/**
- * Another player told us they put a padlock on `group`. The item update may arrive before or
- * after that message, so the request is kept for a short while and retried.
- */
+/** The item update may arrive before or after this message, so registration is retried briefly. */
 export function expectRemotePadlock(group: Group, ownerId: number): void {
     pendingRemotePadlocks.set(group, { ownerId, expiresAt: Date.now() + TIMING.pendingRemotePadlockTtl });
     if (!tryRegisterPendingPadlock(group)) {
@@ -74,8 +65,6 @@ function tryRegisterPendingPadlock(group: Group): boolean {
 export function forgetPendingPadlock(group: Group): void {
     pendingRemotePadlocks.delete(group);
 }
-
-/* ------------------------------ restore loop ------------------------------ */
 
 let checking = false;
 
@@ -153,7 +142,7 @@ function recordRestoreTrigger(): void {
     setTimeout(() => checkPadlocks(Player, false), restoreCooldown.remaining);
 }
 
-/** Unregistered marked locks: register them if `source` was allowed to put them, otherwise remove them. */
+/** Registers unknown marked locks if `source` could put them, otherwise removes them. */
 function handleUnregisteredLocks(source: Character | null): { appearanceChanged: boolean; storageChanged: boolean } {
     let appearanceChanged = false;
     let storageChanged = false;
@@ -178,11 +167,7 @@ function handleUnregisteredLocks(source: Character | null): { appearanceChanged:
     return { appearanceChanged, storageChanged };
 }
 
-/**
- * Checks every padlocked slot of the player.
- * @param source - Character who caused the change (`null` when unknown).
- * @param forceRestore - Boot / room sync: never accept changes nor register unknown locks.
- */
+/** `forceRestore`: boot / room sync, never accept changes nor register unknown locks. */
 export function checkPadlocks(source: Character | null, forceRestore = false): void {
     if (!modStorage.padlock.enabled || checking) return;
     checking = true;
@@ -209,8 +194,7 @@ export function checkPadlocks(source: Character | null, forceRestore = false): v
             const { intact, lockIntact, nameSame } = isSlotIntact(current, settings, baseLock);
             if (intact) continue;
 
-            // Only a keyholder running Divine Padlock (or the player) can open it: someone without the
-            // mod who removes the item, even with the right role, gets it put back.
+            // Keyholders without the mod get the item put back, even with the right role.
             const keyholderChange = source !== null && runsUltimatePadlock(source) &&
                 hasKeyToPadlock(group, source, Player) && (!forceRestore || lockIntact);
             if (keyholderChange) {
@@ -262,18 +246,15 @@ function runsUltimatePadlock(character: Character): boolean {
     return character.IsPlayer() || !!character.UltimatePadlock;
 }
 
-/** Reacts to a change of the player's appearance caused by `source`. */
 export function onPlayerAppearanceChange(source: Character | null): void {
     if (source?.IsPlayer() && isSelfSyncSuppressed()) return;
     checkPadlocks(source, false);
 }
 
-/** Restores asynchronously (used from hooks that must return first). */
+/** For hooks that must return first. */
 export function scheduleRestore(): void {
     setTimeout(() => checkPadlocks(null, false), 0);
 }
-
-/* --------------------------- timers and watchdog --------------------------- */
 
 const tamperedSince = new Map<Group, number>();
 
@@ -299,7 +280,7 @@ function expireTimers(): void {
     }
 }
 
-/** Catches silent in-memory tampering (direct `Appearance` edits by cheat mods). */
+/** Catches direct `Appearance` edits by cheat mods. */
 function watchTampering(): void {
     if (!ServerPlayerIsInChatRoom() || checking || isSelfSyncSuppressed() || !isExternalContext()) return;
     const now = Date.now();

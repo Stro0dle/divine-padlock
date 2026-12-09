@@ -1,7 +1,4 @@
-/**
- * DOM modal used for dialogs and the changelog. Clicks and keystrokes never leak to the BC
- * canvas underneath; Escape dismisses it.
- */
+/** Clicks and keystrokes never leak to the BC canvas underneath. */
 import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
 import { icon } from "./icons";
 import { ensureStyles } from "./styles";
@@ -14,14 +11,14 @@ export interface ModalButton {
 
 export interface ModalOptions {
     title: string
-    /** Paragraphs (strings, inserted as text) or ready-made nodes. */
+    /** Strings are inserted as text. */
     body: (string | Node)[]
-    /** Highlight the first paragraph as a warning. */
+    /** Highlights the first paragraph. */
     warning?: boolean
     buttons: ModalButton[]
-    /** Close when clicking the backdrop or pressing Escape (default true). */
+    /** Backdrop click / Escape closes it. Default true. */
     dismissible?: boolean
-    /** Called when the modal closes without a button (backdrop, Escape, replaced by another modal). */
+    /** Closed without a button (backdrop, Escape, replaced by another modal). */
     onDismiss?: () => void
 }
 
@@ -32,7 +29,7 @@ interface OpenModal {
 
 let current: OpenModal | null = null;
 
-/** Mod-wide look of every modal: an image beside the title, an icon on the main button. */
+/** `mark`: image beside the title; `primaryIcon`: on the main button. */
 export interface ModalTheme {
     mark?: string
     primaryIcon?: IconDefinition
@@ -56,7 +53,7 @@ function close(dismissed: boolean): void {
     if (dismissed) modal.onDismiss?.();
 }
 
-/** Closes the open modal, if any (counts as a dismissal). */
+/** Counts as a dismissal. */
 export function closeModal(): void {
     close(true);
 }

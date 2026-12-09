@@ -1,12 +1,6 @@
 /**
- * What the wearer shares with the room, and how received data is validated.
- *
- * The public snapshot strips:
- * - profiles (they contain plain-text combinations),
- * - item restore data (colour / craft / properties: only the wearer needs them, and big
- *   outfits would otherwise overflow BC's hidden message size),
- * - combination hashes and salts (only `{ type }` is shared, see `combination.ts`),
- * - wrong-attempt records, the event log (sent on request to keyholders) and the ledger.
+ * Room snapshot omits profiles (plain-text combinations), combination secrets, attempts, log, ledger,
+ * and item restore data (big outfits would overflow BC's hidden message size).
  */
 import { LIMITS } from "../config";
 import { isPenaltyMinutes } from "./timerRules";
@@ -59,7 +53,7 @@ export function buildPublicSnapshot(storage: ModStorage, version: string): ModSt
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isGroupName = (v: unknown): v is Group => typeof v === "string" && /^Item\w{1,40}$/.test(v);
 
-/** Validates a public padlock config (no combination secrets are ever kept). */
+/** Never keeps combination secrets. */
 export function sanitizePublicConfig(raw: Record<string, unknown>): PadlockConfig {
     return sanitizeConfig(raw);
 }
@@ -81,10 +75,7 @@ function sanitizeConfig(raw: Record<string, unknown>): PadlockConfig {
     return config;
 }
 
-/**
- * Validates a storage snapshot received from another player. Unknown or malformed fields are
- * dropped; returns `null` when the payload is not a storage object at all.
- */
+/** Drops unknown or malformed fields; `null` when not a storage object. */
 export function sanitizeRemoteStorage(raw: unknown): ModStorage | null {
     if (!isObject(raw) || !isObject(raw.padlock)) return null;
     const padlock = raw.padlock;

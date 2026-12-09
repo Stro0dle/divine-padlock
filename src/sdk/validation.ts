@@ -1,7 +1,3 @@
-/**
- * Validation of untrusted payloads against decorated classes (class-validator).
- * Unknown properties are stripped; anything that is not a plain object is rejected.
- */
 import "reflect-metadata";
 import { plainToInstance, type ClassConstructor } from "class-transformer";
 import { validate } from "class-validator";

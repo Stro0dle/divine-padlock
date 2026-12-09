@@ -1,7 +1,4 @@
-/**
- * Remote control: allowed players can edit the wearer's appearance from anywhere with
- * `/connect <member number>`. Transport: BC beeps (works across rooms).
- */
+/** `/connect`: allowed players edit the wearer's appearance from any room, over BC beeps. */
 import { MOD_KEY, MOD_NAME } from "@/config";
 import { canRemoteConnect } from "@/core/roles";
 import { relationshipWithPlayer } from "@/features/padlock/relations";
@@ -19,7 +16,7 @@ const REQUEST = {
     update: "remoteControlUpdate"
 } as const;
 
-/** Members currently allowed to submit one appearance update. */
+/** Each may submit one appearance update. */
 const activeControllers = new Set<number>();
 
 export function canControlPlayer(memberNumber: number): boolean {
@@ -27,7 +24,7 @@ export function canControlPlayer(memberNumber: number): boolean {
     return canRemoteConnect(modStorage.remoteControl.connectMinimumRole, relationshipWithPlayer(memberNumber));
 }
 
-/** "<b>Name (number)</b> text" as a chat-log node (the name comes from the network: never HTML). */
+/** The name comes from the network: never set it as HTML. */
 function noteFrom(sender: RequestSender, text: string): Node {
     const note = document.createElement("span");
     const who = document.createElement("b");

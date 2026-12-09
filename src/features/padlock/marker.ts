@@ -1,7 +1,4 @@
-/**
- * The item-level marker telling that a BC base lock is in fact a Divine Padlock.
- * It travels with appearance bundles thanks to the ItemProperties hooks (see `integration.ts`).
- */
+/** Marks a BC base lock as a Divine Padlock; kept in bundles by the ItemProperties hooks in `integration.ts`. */
 import { BaseLock, isBaseLock } from "@/core/roles";
 
 export function isMarked(item: Item | null | undefined): boolean {
@@ -17,7 +14,7 @@ export function unmark(item: Item | null | undefined): void {
     if (item?.Property) delete item.Property.UltimatePadlock;
 }
 
-/** Whether the item is locked with one of the base locks Divine Padlock disguises itself as. */
+/** Base locks Divine Padlock disguises itself as. */
 export function hasBaseLock(item: Item | null | undefined): boolean {
     return isBaseLock(item?.Property?.LockedBy);
 }

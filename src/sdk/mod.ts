@@ -1,17 +1,8 @@
-/**
- * Mod registration and function hooking.
- *
- * Hooks go through the community `bondage-club-mod-sdk`: it is the shared registry every BC mod
- * uses, so hooks from different mods chain instead of overwriting each other and conflicts are
- * reported. This module is the only place that talks to it.
- */
+/** Only module talking to bondage-club-mod-sdk (shared registry, so mods' hooks chain). */
 import bcModSdkImport, { type GetDotedPathType, type ModSDKGlobalAPI, type ModSDKModAPI, type PatchHook } from "bondage-club-mod-sdk";
 import { logger } from "./log";
 
-/**
- * The SDK ships as CommonJS with `exports.default`. Bundled from an ESM package, the default
- * import is the whole `exports` object (`{ default: api }`), not the API: unwrap it.
- */
+/** CJS interop: the bundled default import may be `{ default: api }`. */
 function resolveSdk(imported: unknown): ModSDKGlobalAPI {
     const candidate = imported as Partial<ModSDKGlobalAPI> & { default?: ModSDKGlobalAPI };
     if (typeof candidate?.registerMod === "function") return candidate as ModSDKGlobalAPI;
@@ -22,9 +13,8 @@ function resolveSdk(imported: unknown): ModSDKGlobalAPI {
 const bcModSdk = resolveSdk(bcModSdkImport);
 
 export interface ModInfo {
-    /** Display name, e.g. "Divine Padlock". */
     name: string
-    /** Storage / network key, e.g. "ULTIMATE_PADLOCK". Must be unique among mods. */
+    /** Storage / network key; unique among mods. */
     key: string
     version: string
     repository?: string
@@ -63,10 +53,7 @@ function requireApi(): ModSDKModAPI {
     return api;
 }
 
-/**
- * Hooks a BC function (dots reach into objects, e.g. `"ElementButton.CreateForAsset"`).
- * Returns a function removing the hook. A failure is logged and yields a no-op remover.
- */
+/** Dots reach into objects (`"ElementButton.CreateForAsset"`). Returns the unhook; a no-op on failure. */
 export function hook<TFunctionName extends string>(
     functionName: TFunctionName,
     priority: HookPriority,
@@ -80,7 +67,7 @@ export function hook<TFunctionName extends string>(
     }
 }
 
-/** Calls the unmodified BC function, bypassing every mod's hooks. */
+/** Bypasses every mod's hooks. */
 export function callOriginal<TFunctionName extends string>(
     functionName: TFunctionName,
     args: [...Parameters<GetDotedPathType<typeof globalThis, TFunctionName>>],

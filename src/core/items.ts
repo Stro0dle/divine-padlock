@@ -1,6 +1,3 @@
-/**
- * Pure helpers used to decide whether a padlocked item was modified.
- */
 import { isEqual } from "lodash-es";
 import { COMPARED_CRAFT_KEYS, COMPARED_ITEM_PROPERTIES } from "../config";
 
@@ -10,7 +7,6 @@ function isPlainObject(value: unknown): value is Props {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Keeps only `keys` that are present on `props` (own properties). */
 export function pickProperties(props: unknown, keys: readonly string[] = COMPARED_ITEM_PROPERTIES): Props {
     const result: Props = {};
     if (!isPlainObject(props)) return result;
@@ -20,10 +16,7 @@ export function pickProperties(props: unknown, keys: readonly string[] = COMPARE
     return result;
 }
 
-/**
- * Normalises properties so harmless differences (undefined values, reordered or duplicated
- * `Effect` entries, undefined `TypeRecord` keys) never trigger a restore loop.
- */
+/** Harmless differences (undefined values, `Effect` order/duplicates) must not trigger a restore loop. */
 export function normalizeProperties(props: unknown): Props {
     const result: Props = {};
     if (!isPlainObject(props)) return result;
@@ -44,7 +37,6 @@ export function normalizeProperties(props: unknown): Props {
     return result;
 }
 
-/** Compares only the properties that matter for a padlocked item. */
 export function comparablePropertiesEqual(
     a: unknown,
     b: unknown,
@@ -53,7 +45,6 @@ export function comparablePropertiesEqual(
     return isEqual(normalizeProperties(pickProperties(a, keys)), normalizeProperties(pickProperties(b, keys)));
 }
 
-/** Reduces a crafting record to the compared fields, with stable defaults. */
 export function toComparableCraft(craft: unknown): Props | undefined {
     if (!isPlainObject(craft)) return undefined;
     const partial = pickProperties(craft, COMPARED_CRAFT_KEYS);
@@ -68,7 +59,7 @@ export function craftsEqual(a: unknown, b: unknown): boolean {
     return isEqual(toComparableCraft(a), toComparableCraft(b));
 }
 
-/** Treats `undefined`, `"Default"` and `["Default", ...]` as the same "default" colour. */
+/** `undefined`, `"Default"` and `["Default", ...]` are the same colour. */
 function normalizeColor(color: unknown): unknown {
     if (color === undefined || color === null || color === "Default") return undefined;
     if (Array.isArray(color)) {

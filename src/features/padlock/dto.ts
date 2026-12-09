@@ -1,7 +1,3 @@
-/**
- * Validation schemas of every padlock packet. The SDK validates incoming packets against
- * these classes before our handlers run; all sizes are bounded.
- */
 import {
     ArrayMaxSize,
     IsArray,
@@ -115,7 +111,6 @@ export class PadlockUpdateDto implements PadlockUpdate {
     combinationToUnlock?: string;
 }
 
-/** Every padlock packet is addressed to exactly one wearer. */
 abstract class TargetedMessage {
     @IsInt()
     targetMemberNumber!: number;
@@ -160,14 +155,13 @@ export class CombinationMessage extends TargetedMessage {
     combination!: string;
 }
 
-/** Asks the wearer to check a combination; answered with a {@link CombinationResultMessage}. */
+/** Answered with a {@link CombinationResultMessage}. */
 export class VerifyCombinationMessage extends CombinationMessage {
     @IsString()
     @MaxLength(40)
     nonce!: string;
 }
 
-/** The wearer's answer to a single-key request. */
 export class SoleKeyAnswerMessage extends TargetedMessage {
     @IsIn(["pending", "accepted", "refused"])
     answer!: "pending" | "accepted" | "refused";

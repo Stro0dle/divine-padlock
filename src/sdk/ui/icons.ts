@@ -1,14 +1,8 @@
-/**
- * Font Awesome Free icons (https://fontawesome.com, CC BY 4.0) rendered as inline SVG elements.
- *
- * Only the icon definitions are bundled (no Font Awesome CSS or web font), so icons work offline
- * and inherit `currentColor` like text.
- */
+/** Font Awesome Free icons (CC BY 4.0) as inline SVG; no FA CSS or font bundled. */
 import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-/** Builds an `<svg>` element for a Font Awesome icon definition. */
 export function icon(definition: IconDefinition): SVGElement {
     const [width, height, , , pathData] = definition.icon;
     const svg = document.createElementNS(SVG_NS, "svg");

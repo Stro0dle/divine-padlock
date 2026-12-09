@@ -1,6 +1,4 @@
-/**
- * Bridges Bondage Club characters to the pure permission model of `core/roles.ts`.
- */
+/** Bridges BC characters to the pure permission model in `core/roles.ts`. */
 import {
     BaseLock,
     type BaseLockChangeContext,
@@ -20,7 +18,7 @@ export function relationshipBetween(actor: Character, wearer: Character): Relati
     };
 }
 
-/** Relationship of a (possibly absent) member towards the player, from the player's own lists. */
+/** Works for absent members: uses the player's own lists. */
 export function relationshipWithPlayer(memberNumber: number): Relationship {
     return {
         isSelf: memberNumber === Player.MemberNumber,
@@ -32,7 +30,7 @@ export function relationshipWithPlayer(memberNumber: number): Relationship {
     };
 }
 
-/** Member numbers of the character's lovers (from both BC sources of truth). */
+/** Merges both BC sources of truth. */
 export function loverMemberNumbers(character: Character): number[] {
     const numbers = new Set<number>();
     try {
@@ -57,7 +55,7 @@ export function wearerLockState(wearer: Character): WearerLockState {
     };
 }
 
-/** Member number written on the BC base lock so BC's own checks agree with Divine Padlock. */
+/** Written on the BC base lock so BC's own checks agree with Divine Padlock. */
 export function effectiveLockMemberNumber(wearer: Character, owner: number, baseLock: BaseLock): number {
     if (baseLock === BaseLock.LOVERS) {
         const lovers = loverMemberNumbers(wearer);
@@ -80,7 +78,7 @@ export function baseLockChangeContext(actor: Character, wearer: Character, padlo
     };
 }
 
-/** BC's own lover / owner rules (only meaningful when the wearer is the player). */
+/** BC's lover / owner rules; only meaningful when the wearer is the player. */
 export function isBaseLockAllowedByPlayerRules(actor: Character, baseLock: BaseLock): boolean {
     if (baseLock === BaseLock.LOVERS && Player.IsOwnedByCharacter(actor) && LogQuery("BlockLoverLockOwner", "LoverRule")) {
         return false;

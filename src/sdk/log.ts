@@ -1,5 +1,3 @@
-/** Console logger prefixed with the mod name. */
-
 let prefix = "[mod]";
 
 export function setLogPrefix(name: string): void {

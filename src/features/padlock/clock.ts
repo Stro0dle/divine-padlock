@@ -1,10 +1,4 @@
-/**
- * Server-anchored time used by unlock timers and the combination limiter.
- *
- * BC sets `CurrentTime` from the server at login and advances it with the animation-frame
- * clock, which ignores system date changes; the server then resends its time every minute
- * (`ServerInfo`). Changing the computer's date therefore no longer opens a timed padlock.
- */
+/** Server-anchored time, so changing the computer's date cannot open a timed padlock. */
 import { TrustedClock } from "@/core/trustedClock";
 import { hook, HookPriority } from "@/utils/hooks";
 import { logPadlockEvent, setEventClock } from "./eventLog";
@@ -12,15 +6,15 @@ import { playerLockGroups } from "./registry";
 
 const clock = new TrustedClock(() => performance.now());
 
-/** A system clock change bigger than this is logged. */
+/** System clock jumps above this are logged. */
 const DRIFT_THRESHOLD = 5 * 60_000;
 
-/** Trusted current time, or `null` while unknown (callers must fail closed). */
+/** `null` while unknown: callers must fail closed. */
 export function trustedNow(): number | null {
     return clock.now();
 }
 
-/** Time stamp for logs: trusted when known, the local clock otherwise. */
+/** Falls back to the local clock for logs. */
 export function eventTime(): number {
     return clock.now() ?? Date.now();
 }
@@ -45,8 +39,7 @@ export function startTrustedClock(): void {
     setEventClock(eventTime);
 
     hook("ServerInfo", HookPriority.OBSERVE, (args, next) => {
-        // The drift is measured right after a fresh server sample, so a computer that slept
-        // (monotonic clock paused) is never mistaken for a changed system date.
+        // Measured right after a server sample, so a sleeping computer is not taken for a date change.
         if (clock.sample(args[0]?.Time)) checkClockDrift();
         return next(args);
     });

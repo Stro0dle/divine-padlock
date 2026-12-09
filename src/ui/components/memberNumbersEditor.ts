@@ -1,6 +1,3 @@
-/**
- * Chip-style editor for the member numbers that always hold the key of a padlock.
- */
 import { parseMemberNumbersInput, sanitizeMemberNumbers } from "@/core/updates";
 import { t } from "@/i18n";
 import { toasts } from "@/sdk/ui/toasts";
@@ -9,14 +6,14 @@ import { nickname } from "@/sdk/characters";
 export interface MemberNumbersEditorOptions {
     getNumbers(): number[]
     setNumbers(numbers: number[]): void
-    /** Read-only (no key, or base lock is not exclusive). */
+    /** No key, or base lock is not exclusive. */
     disabled: boolean
-    /** Shown instead of the input placeholder when disabled. */
+    /** Placeholder when disabled. */
     disabledReason: string
 }
 
 export interface MemberNumbersEditor {
-    /** Adds whatever valid numbers are still typed in the input (called before saving). */
+    /** Adds numbers still typed in the input; call before saving. */
     commitPending(): void
 }
 

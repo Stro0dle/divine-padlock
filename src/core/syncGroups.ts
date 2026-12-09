@@ -1,7 +1,4 @@
-/**
- * Immutable operations on the list of synced padlock configurations.
- * A group name belongs to at most one synced configuration.
- */
+/** Immutable ops on synced configs. A group belongs to at most one config. */
 import { cloneDeep, isEqual } from "lodash-es";
 import { BaseLock, KeyHolderRole } from "./roles";
 import type { PadlockConfig, SyncedConfig } from "./types";
@@ -25,10 +22,7 @@ export function withoutGroups(list: readonly SyncedConfig[] | undefined, groups:
     return result;
 }
 
-/**
- * Assigns `groups` to `config`. Groups are first removed from any other config; if an
- * identical config already exists the groups are merged into it.
- */
+/** Moves `groups` to `config`, merging into an identical existing config if any. */
 export function withGroupsAssigned(
     list: readonly SyncedConfig[] | undefined,
     groups: readonly Group[],
@@ -47,13 +41,12 @@ export function withGroupsAssigned(
     return result;
 }
 
-/** Returns the config `group` is synced with, without its `groupNames`. */
+/** Without `groupNames`. */
 export function findSyncedConfig(list: readonly SyncedConfig[] | undefined, group: Group): PadlockConfig | null {
     const entry = list?.find((c) => c.groupNames?.includes(group));
     return entry ? splitConfig(entry) : null;
 }
 
-/** Removes groups for which `keep` returns false; reports whether anything changed. */
 export function pruneSyncedConfigs(
     list: readonly SyncedConfig[] | undefined,
     keep: (group: Group) => boolean
@@ -71,16 +64,13 @@ export function pruneSyncedConfigs(
     return { list: result, changed };
 }
 
-/** Removes secrets (combination hash / salt) so configs can be compared across players. */
+/** Strips the combination hash/salt. */
 export function publicConfig<T extends PadlockConfig>(config: T): T {
     if (!config.combination) return config;
     return { ...config, combination: { type: config.combination.type } };
 }
 
-/**
- * The config with every unset option replaced by the value it means (no note = "", no role =
- * Public, ...), so two configs that behave the same compare equal. Secrets are removed.
- */
+/** Fills defaults so behaviourally identical configs compare equal. Secrets removed. */
 export function comparableConfig(config: PadlockConfig): PadlockConfig {
     const comparable: PadlockConfig = {
         baseLock: config.baseLock ?? BaseLock.EXCLUSIVE,
@@ -99,7 +89,6 @@ export function comparableConfig(config: PadlockConfig): PadlockConfig {
     return comparable;
 }
 
-/** Whether `group` is synced with a config equivalent to `config` (secrets ignored). */
 export function isGroupSyncedWith(
     list: readonly SyncedConfig[] | undefined,
     group: Group,

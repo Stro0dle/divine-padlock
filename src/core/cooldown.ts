@@ -1,7 +1,4 @@
-/**
- * Safety valve against restore loops: if padlocks get restored too many times too quickly
- * (usually because another mod keeps fighting over the same item), restoring is paused.
- */
+/** Pauses restoring when another mod keeps fighting over the same item (restore loop). */
 import { TIMING } from "../config";
 
 export class TriggerCooldown {
@@ -16,16 +13,11 @@ export class TriggerCooldown {
         private readonly now: () => number = Date.now
     ) {}
 
-    /** Whether restoring is currently paused. */
     get active(): boolean {
         return this.now() < this.activeUntil;
     }
 
-    /**
-     * Records one restore. Returns `true` when this restore trips the cooldown.
-     * Matches the original behaviour: every `maxTriggers + 1` restores the burst is
-     * measured; if it happened inside `window`, the cooldown starts.
-     */
+    /** `true` when this restore trips the cooldown. Checked every `maxTriggers + 1` restores. */
     recordTrigger(): boolean {
         const now = this.now();
         if (this.count === 0) this.firstTriggerAt = now;
@@ -39,7 +31,7 @@ export class TriggerCooldown {
         return false;
     }
 
-    /** Milliseconds left before restoring resumes. */
+    /** Ms. */
     get remaining(): number {
         return Math.max(0, this.activeUntil - this.now());
     }

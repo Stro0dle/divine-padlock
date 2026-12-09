@@ -1,4 +1,3 @@
-/** Entry of the mod in BC's Preferences > Extensions menu. */
 import settingsIcon from "@/assets/settings-icon.png";
 import { MOD_KEY, MOD_NAME } from "@/config";
 import { closeScreens, currentScreen, openScreen } from "@/sdk/ui/screen";

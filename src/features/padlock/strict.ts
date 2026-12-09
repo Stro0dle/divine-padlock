@@ -1,7 +1,4 @@
-/**
- * Strict mode: the wearer's own switches, and requests from their owner and keyholders.
- * Every request is checked here, on the wearer's side, against `core/strict.ts`.
- */
+/** Every strict request is checked on the wearer's side against `core/strict.ts`. */
 import {
     canMakeStrictPermanent,
     canUnlockStrict,
@@ -31,8 +28,6 @@ const isStrictAction = (value: unknown): value is StrictAction => STRICT_ACTIONS
 
 type StrictAnswer = { result: "ok" } | { result: "refused" };
 
-/* ------------------------------- wearer side ------------------------------- */
-
 export function playerStrictState(): StrictState {
     return modStorage.padlock;
 }
@@ -55,7 +50,7 @@ export function playerCanMakeStrictPermanent(): boolean {
     return canMakeStrictPermanent(playerStrictState());
 }
 
-/** Turns strict mode on, for `by` (the player or their owner), and applies it to worn padlocks. */
+/** `by`: the player or their owner. Also applies to worn padlocks. */
 function turnOn(by: number): boolean {
     const padlock = modStorage.padlock;
     const now = trustedNow();
@@ -89,20 +84,19 @@ function turnOff(by: number): void {
     saveStorage();
 }
 
-/** The player turns strict mode on. Fails only while the server time is unknown. */
+/** Fails only while the server time is unknown. */
 export function enablePlayerStrict(): boolean {
     if (modStorage.padlock.strict) return true;
     return turnOn(Player.MemberNumber);
 }
 
-/** The player turns strict mode off, if nothing keeps them from it. */
 export function disablePlayerStrict(): boolean {
     if (!modStorage.padlock.strict || playerStrictBlock() !== null) return false;
     turnOff(Player.MemberNumber);
     return true;
 }
 
-/** The player makes strict mode permanent. Irreversible. */
+/** Irreversible. */
 export function makePlayerStrictPermanent(): boolean {
     if (!playerCanMakeStrictPermanent()) return false;
     const padlock = modStorage.padlock;
@@ -116,7 +110,7 @@ export function makePlayerStrictPermanent(): boolean {
     return true;
 }
 
-/** Applies a request from `member` (`character` when in the room). Returns whether it was allowed. */
+/** `character` is set when `member` is in the room. Returns whether it was allowed. */
 export function applyStrictRequest(action: StrictAction, member: number, character: Character | undefined): boolean {
     const state = playerStrictState();
     const ctx = playerStrictContext();
@@ -175,9 +169,6 @@ function registerWearerRequest(): void {
     });
 }
 
-/* ------------------------------ requester side ------------------------------ */
-
-/** Asks `target`'s mod to apply `action`; the outcome is shown as a toast. */
 export async function sendStrictRequest(target: number, action: StrictAction): Promise<boolean> {
     const inRoom = !!findCharacter(target);
     const response = await request<{ result?: unknown }>(STRICT_REQUEST, {
