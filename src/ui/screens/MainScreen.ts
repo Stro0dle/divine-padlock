@@ -176,7 +176,6 @@ export class MainScreen extends Screen {
         });
 
         this.strictSection(page);
-        this.container({ parent: page, className: "up-footnote" }).append(el("p", "up-text up-text--small", t("settings.padlock.escape_tip")));
     }
 
     private strictSection(page: HTMLElement): void {

@@ -75,4 +75,4 @@ export async function loadPadlockFeature(): Promise<void> {
     startWatchdog();
 }
 
-export { countPadlocks, getPadlockSettings, hasKeyToPadlock, isUltimatePadlock } from "./registry";
+export { getPadlockSettings, hasKeyToPadlock, isUltimatePadlock } from "./registry";

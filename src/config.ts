@@ -36,9 +36,6 @@ export const PADLOCK_ASSET_NAME = "UltimatePadlock";
 /** Name of the custom screen used to inspect / edit a padlock. */
 export const INSPECT_SCREEN_NAME = "InspectUltimatePadlock";
 
-/** Prefix used for the Magic School rescue dialog globals (`MagicSchoolLaboratory<prefix>...`). */
-export const DIALOG_FUNCTION_PREFIX = "UltimatePadlock";
-
 /** Restore / anti-tamper timings (milliseconds). */
 export const TIMING = {
     /** Max restores allowed inside `cooldownWindow` before the safety cooldown trips. */
@@ -91,9 +88,6 @@ export const LIMITS = {
     /** Wearers remembered by a keyholder's ledger. */
     ledgerWearersMax: 50
 } as const;
-
-/** Price, in BC money, the Magic School teacher asks for each padlock removed. */
-export const RESCUE_PRICE_PER_PADLOCK = 750;
 
 /** Chat commands blocked while a padlock with "prevent cheat commands" is worn. */
 export const BLOCKED_CHEAT_COMMANDS: readonly string[] = [

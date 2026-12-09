@@ -168,7 +168,6 @@ const CSS = `
 .up-section__body > :is(.up-button:not(.up-button--wide), .up-seg) { align-self: flex-start; }
 .up-section__body > :is(.up-switch, .up-form-row, .up-link-row) + :is(.up-switch, .up-form-row, .up-link-row) { border-top: 1px solid var(--up-line); }
 .up-section__description { margin: 0; padding: 0 0.6em; font-size: 0.78em; line-height: 1.4; color: var(--up-muted); white-space: pre-line; }
-.up-footnote { padding: 0 0.47em; }
 .up-placeholder { padding: 1.2em 0; }
 
 .up-form-row { display: flex; align-items: center; justify-content: space-between; gap: 1em; min-height: 2.7em; padding: 0.45em 0; }

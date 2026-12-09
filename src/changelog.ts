@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.16.2",
+        changes: [
+            "The Magic School witch no longer removes padlocks."
+        ]
+    },
+    {
         version: "1.16.1",
         changes: [
             "Softer, darker colors, easier on the eyes."

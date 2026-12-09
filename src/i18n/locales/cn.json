@@ -12,7 +12,7 @@
         "name_of_profile": "配置名称",
         "confirm_profile_overwriting": "已有配置使用这个名字。要替换它吗？",
         "confirm_padlock_removing": "取下这把锁？",
-        "confirm_strict_mode": "开启严格模式？保护始终开启，只接受 8 位以上密码，女巫不会帮你，安全词无法解脱。不能收紧物品权限，不能拉黑或屏蔽你的主人和钥匙持有者，戴着挂锁时不能换装。至少持续 7 天，并持续到挂锁全部取下。你的主人可以开启或关闭。",
+        "confirm_strict_mode": "开启严格模式？保护始终开启，只接受 8 位以上密码，安全词无法解脱。不能收紧物品权限，不能拉黑或屏蔽你的主人和钥匙持有者，戴着挂锁时不能换装。至少持续 7 天，并持续到挂锁全部取下。你的主人可以开启或关闭。",
         "confirm_strict_permanent": "让严格模式永久生效？任何人都无法再关闭，安全词永远无法解脱，你也不能解除主从关系。请始终加载本模组：没有它时，给你上锁的人会收到警告。"
     },
     "common": {
@@ -36,10 +36,9 @@
         "padlock": {
             "minimum_role_to_put_padlock": "谁可以给我上锁",
             "description": "你无法自己取下的挂锁。允许前不会生效。",
-            "escape_tip": "被困住了？魔法学校的女巫可以取下挂锁（高难度或严格模式除外）。",
             "locked_while_worn": "戴着挂锁时无法更改。",
             "strict_tooltip": "戴着挂锁时无法更改。",
-            "strict_description": "保护始终开启。只接受 8 位以上密码。女巫不会帮你。安全词无法解脱。不能收紧物品权限，不能拉黑主人或钥匙持有者，戴锁时不能换装。至少持续 7 天，并持续到挂锁全部取下。",
+            "strict_description": "保护始终开启。只接受 8 位以上密码。安全词无法解脱。不能收紧物品权限，不能拉黑主人或钥匙持有者，戴锁时不能换装。至少持续 7 天，并持续到挂锁全部取下。",
             "name": "锁",
             "access_title": "谁可以给我上锁",
             "enabled_description": "允许别人给你上锁。",
@@ -134,7 +133,6 @@
                 "unlocked_key": "用钥匙解锁",
                 "unlocked_combination": "用密码解锁",
                 "unlocked_timer": "计时器到期",
-                "unlocked_rescue": "被魔法学校的女巫移除",
                 "released_invalid": "已解除（底层锁无效）",
                 "config_changed": "配置已更改",
                 "restored": "锁已恢复",

@@ -5,7 +5,6 @@ import { MOD_KEY, MOD_NAME, MOD_REPOSITORY_URL, MOD_VERSION } from "@/config";
 import { announceUpdateIfNeeded } from "@/changelog";
 import { loadPadlockFeature } from "@/features/padlock";
 import { loadRemoteControl } from "@/features/remoteControl";
-import { loadRescueDialog } from "@/features/rescue";
 import { t } from "@/i18n";
 import { bootstrap } from "@/sdk/bootstrap";
 import { logger } from "@/sdk/log";
@@ -20,7 +19,6 @@ function initialize(): void {
     loadStorage();
     setModalTheme({ mark: PADLOCK_IMAGE, primaryIcon: faFeatherPointed });
     registerSettingsMenu();
-    loadRescueDialog();
     loadRemoteControl();
     loadPadlockFeature().catch((error) => logger.error("Failed to load the Divine Lockpadlock:", error));
 

@@ -33,14 +33,13 @@ Do not use both at the same time.
 - **Log**: the padlock's "Log" tab shows who put it, changed it or opened it (and how), restores and blocked cheat attempts.
 - **Keyholder alerts**: whoever put a padlock on is warned in their chat, with a "re-lock" button, when it vanishes without a recorded unlock (the wearer's mod tells them how it came off, even once their key is gone).
 - **Padlocks put on yourself**: you have 5 minutes to set them up (timer, keyholders, combination...); after that you cannot open or change them yourself, not even with their combination. When the wearer's mod is missing, stops answering or is switched off, only the player who put the padlock on is warned.
-- **Strict mode** (in the settings): cheat protections always on, cheat commands of other mods blocked (room-exit commands such as `/leave` only while you could not leave normally), passwords of 8+ characters only, no Magic School rescue, the mod cannot be switched off, the safeword frees nothing (BC's safeword still runs, then everything worn is put back right away), the item permission cannot be made stricter, the owner and keyholders cannot be blacklisted or ghosted, and the wearer cannot change their own outfit while wearing a Divine Lockpadlock.
+- **Strict mode** (in the settings): cheat protections always on, cheat commands of other mods blocked (room-exit commands such as `/leave` only while you could not leave normally), passwords of 8+ characters only, the mod cannot be switched off, the safeword frees nothing (BC's safeword still runs, then everything worn is put back right away), the item permission cannot be made stricter, the owner and keyholders cannot be blacklisted or ghosted, and the wearer cannot change their own outfit while wearing a Divine Lockpadlock.
   - Once turned on, it stays on for at least 7 days and while a padlock is worn.
   - The wearer can make it **permanent** at any time, even tied up or padlocked (only turning strict mode off is restricted): nobody can turn it off any more, and the wearer can no longer break their ownership (the owner can still release them). The account is then marked, and whoever put a padlock on the wearer is warned when the wearer is in a room without the mod (a web page cannot stop its own loader from being removed, so install it with Tampermonkey).
   - The wearer's BC owner can turn it on and off at any time (unless permanent), and lock it so the wearer cannot turn it off, whatever the wearer chose: padlock Overview or Protection page, or `/strict <member number> on|off|lock|unlock`.
   - Optional (wearer's choice): keyholders can lock it; then only that keyholder or the owner can unlock it (`/strict <member number> lock|unlock`).
 - **Opaque padlocks**: a blind wearer never sees their padlock's settings, and keyholders can hide them from the wearer with an option.
 - **Remote wardrobe**: `/connect <member number>` lets allowed players dress you from another room.
-- **Magic School rescue**: the laboratory teacher removes your padlocks for a fee (low difficulty only, not in strict mode).
 
 Settings: **Preferences → Extensions → Divine Lockpadlock**. By default nobody can put a padlock on you until you enable it there.
 
@@ -56,7 +55,7 @@ Everything runs in the wearer's browser, so nothing is 100% cheat-proof: the aim
 | Timers use the server time (`ServerInfo` + monotonic clock), never the PC clock; no server time = timers wait | `core/trustedClock.ts`, `features/padlock/clock.ts` |
 | Event log, readable by keyholders in the padlock's "Log" tab | `core/eventLog.ts`, `features/padlock/eventLog.ts` |
 | Keyholder ledger stored on the keyholder's side: alerts on unexplained removals, missing or silent mod, protection off; "re-lock" button | `core/ledger.ts`, `features/padlock/keyholders.ts` |
-| Strict mode | `core/updates.ts`, `features/padlock/registry.ts`, `features/rescue.ts` |
+| Strict mode | `core/updates.ts`, `features/padlock/registry.ts` |
 
 The official BC safeword is left untouched on purpose.
 
@@ -114,7 +113,6 @@ src/
       inspect.ts         Custom inspect screen
       roomBadge.ts       Badge drawn above Divine Lockpadlock users
     remoteControl/     /connect
-    rescue.ts          Magic School teacher dialog
   ui/                  Settings menu, screens (settings window, padlock editor), sync selection, components
   i18n/                Bundled translations (en, ru, cn: Simplified Chinese, also used for tw)
 tests/                 Vitest

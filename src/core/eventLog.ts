@@ -12,7 +12,6 @@ export const REMOVAL_KINDS = [
     "unlocked_key",
     "unlocked_combination",
     "unlocked_timer",
-    "unlocked_rescue",
     "released_invalid"
 ] as const;
 export type RemovalKind = (typeof REMOVAL_KINDS)[number];

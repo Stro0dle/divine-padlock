@@ -62,7 +62,7 @@ export interface ModStorage {
     version: string
     /**
      * Strict mode (see `core/strict.ts` for who may turn it on and off): cheat protections
-     * always on, passwords only, no Magic School rescue.
+     * always on, passwords only.
      */
     padlock: StrictState & {
         /** Forced on while padlocks are worn (see storage `withDefaults`). */

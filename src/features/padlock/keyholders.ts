@@ -3,7 +3,7 @@
  * ledger stored on the player's own computer, so the wearer cannot erase it.
  *
  * - When a padlock vanishes, the wearer's event log is fetched: an unlock it records (key,
- *   combination, timer, rescue...) is fine, anything else raises a local alert.
+ *   combination, timer...) is fine, anything else raises a local alert.
  * - When a wearer of our padlocks joins without their mod answering, or the mod stops
  *   answering pings, the player is alerted.
  * - Alerts offer a "re-lock" button. Nothing is ever re-locked without a click, and BC's own

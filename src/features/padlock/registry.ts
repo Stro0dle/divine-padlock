@@ -51,12 +51,6 @@ export function isUltimatePadlock(item: Item | null | undefined, target?: Charac
     return getPadlockSettings(target, groupOf(item))?.item.name === item.Asset.Name;
 }
 
-export function countPadlocks(target: Character): number {
-    let count = 0;
-    for (const item of target.Appearance) if (isUltimatePadlock(item, target)) count++;
-    return count;
-}
-
 /** Whether `actor` holds the key of the padlock on `wearer`'s `group`. */
 export function hasKeyToPadlock(group: Group, actor: Character, wearer: Character): boolean {
     if (!actor.CanInteract()) return false;

@@ -83,7 +83,7 @@ function registerLockHooks(): void {
             unmark(item);
             const group = groupOf(item);
             if (target?.IsPlayer() && playerLocks()[group] && (internalAction.active || hasKeyToPadlock(group, Player, Player))) {
-                // Timer, combination and rescue unlocks remove (and log) their entry before unlocking.
+                // Timer and combination unlocks remove (and log) their entry before unlocking.
                 removePadlockEntry(group, internalAction.active
                     ? { kind: "released_invalid" }
                     : { kind: "unlocked_key", by: Player.MemberNumber });
