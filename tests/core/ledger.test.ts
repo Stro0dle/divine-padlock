@@ -74,6 +74,16 @@ describe("ledger item look and settings", () => {
         expect(JSON.stringify(padlock.config)).not.toContain("\"h\"");
     });
 
+    it("remembers who put the padlock on, and drops a bad value", () => {
+        const { state } = observeWearer({}, 42, "Alice", [arms, legs],
+            [{ group: arms, item: "Cuffs", placedBy: 7 }, { group: legs, item: "Cuffs", placedBy: -1 }], 1000);
+        expect(state["42"].padlocks.ItemArms?.placedBy).toBe(7);
+        expect(state["42"].padlocks.ItemLegs?.placedBy).toBeUndefined();
+        const back = sanitizeLedger(JSON.parse(JSON.stringify(state)));
+        expect(back["42"].padlocks.ItemArms?.placedBy).toBe(7);
+        expect(sanitizeLedger({ 42: { name: "A", seenAt: 1, padlocks: { ItemArms: { item: "C", seenAt: 1, placedBy: "7" } } } })["42"].padlocks.ItemArms?.placedBy).toBeUndefined();
+    });
+
     it("drops a look that is too big or malformed", () => {
         const { state } = observeWearer({}, 42, "Alice", [], [{
             group: "ItemArms" as AssetGroupItemName, item: "Cuffs", look: { property: { Text: "x".repeat(10_000) } }

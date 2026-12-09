@@ -181,7 +181,7 @@
         "mod_missing": "На $name были ваши Ultimate Padlock, но мод не отвечает (удалён или выключен?).",
         "mod_stopped": "Мод Ultimate Padlock у $name перестал отвечать.",
         "relock_sent": "Запрос на запирание отправлен; игра носителя всё равно проверит ваши права.",
-        "strict_mod_missing": "$name в постоянном строгом режиме, но мод Ultimate Padlock не запущен (удалён или отключён?)."
+        "strict_mod_missing": "$name в постоянном строгом режиме и носит ваши замки, но мод Ultimate Padlock не запущен (удалён или отключён?)."
     },
     "anti_cheat": {
         "command_blocked": "Команда $command заблокирована (строгий режим или защита замка)."

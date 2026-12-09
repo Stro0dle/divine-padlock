@@ -28,6 +28,8 @@ export interface LedgerPadlock {
     look?: LedgerItemLook
     /** The padlock's public settings (never the combination, which stays with the wearer). */
     config?: PadlockConfig
+    /** Member number of whoever put the padlock on. */
+    placedBy?: number
 }
 
 export interface LedgerWearer {
@@ -45,6 +47,7 @@ export interface ObservedPadlock {
     baseLock?: BaseLock
     look?: LedgerItemLook
     config?: PadlockConfig
+    placedBy?: number
 }
 
 export interface LedgerUpdate {
@@ -55,6 +58,7 @@ export interface LedgerUpdate {
 
 const isGroupName = (v: unknown): v is Group => typeof v === "string" && /^Item\w{1,40}$/.test(v);
 const isTime = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
+const isMember = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
 
 /**
  * Records what the wearer currently wears.
@@ -89,6 +93,7 @@ export function observeWearer(
             const look = sanitizeLook(p.look);
             if (look) padlock.look = look;
             if (p.config) padlock.config = sanitizePublicConfig(p.config as Record<string, unknown>);
+            if (isMember(p.placedBy)) padlock.placedBy = p.placedBy;
             padlocks[p.group] = padlock;
         }
         next[key] = { name: name.slice(0, 60), seenAt: now, padlocks };
@@ -155,6 +160,7 @@ export function sanitizeLedger(raw: unknown, max: number = LIMITS.ledgerWearersM
             const look = sanitizeLook(p.look);
             if (look) padlock.look = look;
             if (isPlainObject(p.config)) padlock.config = sanitizePublicConfig(p.config);
+            if (isMember(p.placedBy)) padlock.placedBy = p.placedBy;
             padlocks[group] = padlock;
         }
         if (Object.keys(padlocks).length === 0) continue;

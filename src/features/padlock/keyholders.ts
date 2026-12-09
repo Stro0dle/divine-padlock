@@ -240,7 +240,8 @@ function observe(wearer: Character): void {
                 item: locks[group]!.item.name,
                 baseLock: settings?.baseLock,
                 look: worn && worn.Asset.Name === locks[group]!.item.name ? lookOf(worn) : undefined,
-                config: settings ?? undefined
+                config: settings ?? undefined,
+                placedBy: locks[group]!.owner
             };
         });
 
@@ -251,19 +252,23 @@ function observe(wearer: Character): void {
     schedulePersist();
 
     if (missing.length > 0) void checkMissing(wearer, missing);
-    if (keyed.length > 0 && !storage.padlock.enabled) {
+    // A switched-off mod is only reported to whoever put a padlock on: nobody else is told.
+    if (!storage.padlock.enabled && keyed.some((p) => p.placedBy === Player.MemberNumber)) {
         alertOnce(`${memberNumber}:disabled`, () => showAlert(t("ledger.disabled", { name: nickname(wearer) }), memberNumber, []));
     }
 }
 
-/** Whether `memberNumber`'s mod must be running: they wear our padlocks or are in permanent strict mode. */
-function mustRunMod(memberNumber: number): boolean {
-    return ledgerPadlocks(memberNumber).length > 0 || hasPermanentStrictMark(findCharacter(memberNumber));
+/**
+ * Padlocks the player put on `memberNumber` themselves. A missing, stopped or switched-off mod is
+ * only reported to whoever put a padlock on: nobody else is told.
+ */
+function placedPadlocks(memberNumber: number): { group: Group; padlock: LedgerPadlock }[] {
+    return ledgerPadlocks(memberNumber).filter(({ padlock }) => padlock.placedBy === Player.MemberNumber);
 }
 
-/** A wearer of our padlocks, or a player in permanent strict mode, is in the room: their mod must answer soon. */
+/** A wearer of padlocks we put on is in the room: their mod must answer soon. */
 function expectSnapshot(memberNumber: number): void {
-    if (memberNumber === Player.MemberNumber || !mustRunMod(memberNumber)) return;
+    if (memberNumber === Player.MemberNumber || placedPadlocks(memberNumber).length === 0) return;
     const since = performance.now();
     joinedAt.set(memberNumber, since);
     setTimeout(async () => {
@@ -272,15 +277,10 @@ function expectSnapshot(memberNumber: number): void {
         // No snapshot (it is only sent on first contact): make sure with a ping before alerting.
         if ((await request(PING_REQUEST, { target: memberNumber, timeoutMs: 8000 })).ok) return;
         const wearer = findCharacter(memberNumber);
-        if (!wearer) return;
-        const padlocks = ledgerPadlocks(memberNumber);
-        if (hasPermanentStrictMark(wearer)) {
-            alertOnce(`${memberNumber}:strict_mod_missing`, () =>
-                showAlert(t("ledger.strict_mod_missing", { name: nickname(wearer) }), memberNumber, padlocks));
-        } else if (padlocks.length > 0) {
-            alertOnce(`${memberNumber}:mod_missing`, () =>
-                showAlert(t("ledger.mod_missing", { name: nickname(wearer) }), memberNumber, padlocks));
-        }
+        const padlocks = placedPadlocks(memberNumber);
+        if (!wearer || padlocks.length === 0) return;
+        const text = hasPermanentStrictMark(wearer) ? "ledger.strict_mod_missing" : "ledger.mod_missing";
+        alertOnce(`${memberNumber}:mod_missing`, () => showAlert(t(text, { name: nickname(wearer) }), memberNumber, padlocks));
     }, SNAPSHOT_GRACE);
 }
 
@@ -290,7 +290,7 @@ async function pingWearers(): Promise<void> {
     for (const wearer of ChatRoomCharacter ?? []) {
         const memberNumber = wearer.MemberNumber;
         if (typeof memberNumber !== "number" || wearer.IsPlayer() || !wearer.UltimatePadlock) continue;
-        if (!mustRunMod(memberNumber)) continue;
+        if (placedPadlocks(memberNumber).length === 0) continue;
         const result = await request(PING_REQUEST, { target: memberNumber, timeoutMs: 8000 });
         if (result.ok) {
             missedPings.delete(memberNumber);
@@ -300,7 +300,7 @@ async function pingWearers(): Promise<void> {
         missedPings.set(memberNumber, misses);
         if (misses >= PING_MISSES_ALERT) {
             alertOnce(`${memberNumber}:mod_stopped`, () =>
-                showAlert(t("ledger.mod_stopped", { name: nickname(wearer) }), memberNumber, ledgerPadlocks(memberNumber)));
+                showAlert(t("ledger.mod_stopped", { name: nickname(wearer) }), memberNumber, placedPadlocks(memberNumber)));
         }
     }
 }

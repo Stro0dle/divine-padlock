@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.6.1",
+        changes: [
+            "When a wearer's mod is missing, stops answering or is switched off, only the player who put the padlock on is warned: other keyholders and the rest of the room are not."
+        ]
+    },
+    {
         version: "1.6.0",
         changes: [
             "Strict mode blocks the cheat commands of other mods (ULTRAbc, BCAR, WCE...), even without a padlock: escaping restraints, changing the outfit, cheating stats or maps. Commands that leave the room (/leave, /quit, /wcegotoroom...) are only refused while you could not leave normally.",
