@@ -129,12 +129,12 @@ export function hasKeyByRole(role: KeyHolderRole | undefined, rel: Relationship)
 export type SoleKeyPermission = "allowed" | "consent" | "denied";
 
 /**
- * Only whoever applied the padlock may give it a single key, never the wearer. A friend or any
- * closer relationship does it directly; anyone else needs the wearer to accept.
+ * Only whoever applied the padlock may give it a single key, never the wearer. Whitelist or any
+ * closer relationship does it directly; anyone else (friends included) needs the wearer to accept.
  */
 export function soleKeyPermission(rel: Relationship, isApplier: boolean): SoleKeyPermission {
     if (rel.isSelf || !isApplier) return "denied";
-    return relationshipRank(rel) > 0 ? "allowed" : "consent";
+    return relationshipRank(rel) >= 2 ? "allowed" : "consent";
 }
 
 /** Whether the actor may configure `role` as the padlock's minimum key holder role. */

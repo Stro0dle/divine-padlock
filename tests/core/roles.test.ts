@@ -182,12 +182,13 @@ describe("canUseBaseLock", () => {
 });
 
 describe("soleKeyPermission", () => {
-    it("lets a friend or closer applier turn it on directly", () => {
-        for (const r of [friend, whitelisted, family, lover, owner]) expect(soleKeyPermission(r, true)).toBe("allowed");
+    it("lets a whitelisted or closer applier turn it on directly", () => {
+        for (const r of [whitelisted, family, lover, owner]) expect(soleKeyPermission(r, true)).toBe("allowed");
     });
 
-    it("needs the wearer's consent for a public applier", () => {
+    it("needs the wearer's consent for a public or friend applier", () => {
         expect(soleKeyPermission(stranger, true)).toBe("consent");
+        expect(soleKeyPermission(friend, true)).toBe("consent");
     });
 
     it("is denied to the wearer and to anyone who did not apply the padlock", () => {

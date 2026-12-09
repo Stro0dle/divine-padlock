@@ -14,6 +14,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.21.0",
+        changes: [
+            "Single key: whitelist and above turn it on directly, others need the wearer's consent.",
+            "The padlock shows as Divine Padlock in BC's menus."
+        ]
+    },
+    {
         version: "1.20.4",
         changes: [
             "Chinese and Russian texts redone."

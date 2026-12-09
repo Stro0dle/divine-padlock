@@ -38,7 +38,7 @@ Do not use both at the same time.
   - The wearer can make it **permanent** at any time, even tied up or padlocked (only turning strict mode off is restricted): nobody can turn it off any more. The account is then marked, and whoever put a padlock on the wearer is warned when the wearer is in a room without the mod (a web page cannot stop its own loader from being removed, so install it with Tampermonkey).
   - The wearer's BC owner can turn it on and off at any time (unless permanent), and lock it so the wearer cannot turn it off, whatever the wearer chose: padlock Overview or Protection page, or `/strict <member number> on|off|lock|unlock`.
   - Optional (wearer's choice): keyholders can lock it; then only that keyholder or the owner can unlock it (`/strict <member number> lock|unlock`).
-- **Single key**: only whoever placed the padlock, and the wearer's BC owner as a safety, can unlock it; roles, member numbers and the combination stop working. Friends and closer turn it on directly; anyone else needs the wearer to accept a popup.
+- **Single key**: only whoever placed the padlock, and the wearer's BC owner as a safety, can unlock it; roles, member numbers and the combination stop working. Whitelist and closer turn it on directly; anyone else needs the wearer to accept a popup.
 - **Opaque padlocks**: a blind wearer never sees their padlock's settings, and keyholders can hide them from the wearer with an option.
 - **Remote wardrobe**: `/connect <member number>` lets allowed players dress you from another room.
 
