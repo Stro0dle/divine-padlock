@@ -14,6 +14,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.8.1",
+        changes: [
+            "Strict mode can be made permanent at any time, even while tied up or wearing padlocks: only turning it off is restricted.",
+            "Your BC owner can keep you from turning strict mode off (button on the padlock's Overview and Protection pages, or /strict <number> lock), even if you did not allow keyholder locks. Only your owner can then unlock it."
+        ]
+    },
+    {
         version: "1.8.0",
         changes: [
             "Timer: keyholders can add or remove time in one click (+1 h, +1 day, −1 h, −1 day) and hide the end date from the wearer, who then only sees that a timer runs.",

@@ -4,6 +4,7 @@ import {
     canMakeStrictPermanent,
     canUnlockStrict,
     keyholderCanLockStrict,
+    ownerCanLockStrict,
     ownerCanSetStrict,
     sanitizeStrictState,
     STRICT_MIN_DURATION_MS,
@@ -22,7 +23,6 @@ const ctx = (overrides: Partial<StrictContext> = {}): StrictContext => ({
     self: SELF,
     now: AFTER,
     wearsPadlocks: false,
-    restrained: false,
     isOwner: (member) => member === OWNER,
     ...overrides
 });
@@ -61,18 +61,28 @@ describe("wearerStrictBlock", () => {
 });
 
 describe("canMakeStrictPermanent", () => {
-    it("needs 7 days, no padlock and not being tied up", () => {
-        expect(canMakeStrictPermanent(own(), ctx())).toBe(true);
-        expect(canMakeStrictPermanent(own(), ctx({ now: AFTER - 1 }))).toBe(false);
-        expect(canMakeStrictPermanent(own(), ctx({ now: null }))).toBe(false);
-        expect(canMakeStrictPermanent(own(), ctx({ wearsPadlocks: true }))).toBe(false);
-        expect(canMakeStrictPermanent(own(), ctx({ restrained: true }))).toBe(false);
+    it("is possible at once, even tied up and padlocked", () => {
+        expect(canMakeStrictPermanent(own())).toBe(true);
+        expect(canMakeStrictPermanent({ strict: true })).toBe(true);
+        expect(canMakeStrictPermanent(own({ strictBy: OWNER, strictLockedBy: KEYHOLDER }))).toBe(true);
     });
 
-    it("needs strict mode on, with a known start, not already permanent", () => {
-        expect(canMakeStrictPermanent({}, ctx())).toBe(false);
-        expect(canMakeStrictPermanent({ strict: true }, ctx())).toBe(false);
-        expect(canMakeStrictPermanent(own({ strictPermanent: true }), ctx())).toBe(false);
+    it("needs strict mode on, not already permanent", () => {
+        expect(canMakeStrictPermanent({})).toBe(false);
+        expect(canMakeStrictPermanent(own({ strictPermanent: true }))).toBe(false);
+    });
+});
+
+describe("ownerCanLockStrict", () => {
+    it("ignores the wearer's keyholder-lock option", () => {
+        expect(ownerCanLockStrict(own())).toBe(true);
+        expect(ownerCanLockStrict(own({ allowStrictLock: true }))).toBe(true);
+    });
+
+    it("needs strict mode on, unlocked, not permanent", () => {
+        expect(ownerCanLockStrict({})).toBe(false);
+        expect(ownerCanLockStrict(own({ strictLockedBy: KEYHOLDER }))).toBe(false);
+        expect(ownerCanLockStrict(own({ strictPermanent: true }))).toBe(false);
     });
 });
 

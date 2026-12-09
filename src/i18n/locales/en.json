@@ -12,7 +12,7 @@
         "name_of_profile": "Name of profile",
         "confirm_profile_overwriting": "Profile with this name already exists. Do you want to overwrite it?",
         "confirm_padlock_removing": "Are you sure you want to remove padlock?",
-        "confirm_strict_mode": "Enable strict mode? Cheat protections will always be on, cheat commands of other mods will be blocked, only passwords of 8+ characters will be accepted, the Magic School witch will no longer remove your padlocks and the safeword will free nothing (everything you wore is put back right after). You will not be able to make your item permission stricter, to blacklist or ghost your owner or keyholders, or to change your outfit while you wear an Ultimate Padlock. It stays on for at least 7 days and as long as you wear a padlock. Your BC owner can turn it on and off.",
+        "confirm_strict_mode": "Enable strict mode? Cheat protections will always be on, cheat commands of other mods will be blocked, only passwords of 8+ characters will be accepted, the Magic School witch will no longer remove your padlocks and the safeword will free nothing (everything you wore is put back right after). You will not be able to make your item permission stricter, to blacklist or ghost your owner or keyholders, or to change your outfit while you wear an Ultimate Padlock. It stays on for at least 7 days and as long as you wear a padlock. Your BC owner can turn it on and off, and keep you from turning it off.",
         "confirm_strict_permanent": "Make strict mode permanent? Nobody will ever be able to turn it off again: not you, not your owner, not a keyholder. This cannot be undone, the safeword will never free you again, and you will not be able to break your ownership yourself. The mod must then always be loaded (install it with Tampermonkey): when you play without it, whoever put a padlock on you is warned."
     },
     "common": {
@@ -39,7 +39,7 @@
             "escape_tip": "Stuck? The witch of the Magic School can remove your padlocks, unless you play on a high difficulty or use strict mode.",
             "locked_while_worn": "Cannot be turned off while you wear a padlock.",
             "strict_tooltip": "Cannot be turned off while you wear a padlock.",
-            "strict_description": "Cheat protections stay on, cheat commands of other mods are blocked, only passwords of 8 characters or more are accepted, the Magic School witch cannot help and the safeword frees nothing. Your item permission cannot be made stricter, your owner and keyholders cannot be blacklisted or ghosted, and you cannot change your outfit while you wear an Ultimate Padlock. Once on, it stays on for at least 7 days and while you wear a padlock. Your BC owner can turn it on and off.",
+            "strict_description": "Cheat protections stay on, cheat commands of other mods are blocked, only passwords of 8 characters or more are accepted, the Magic School witch cannot help and the safeword frees nothing. Your item permission cannot be made stricter, your owner and keyholders cannot be blacklisted or ghosted, and you cannot change your outfit while you wear an Ultimate Padlock. Once on, it stays on for at least 7 days and while you wear a padlock. Your BC owner can turn it on and off, and keep you from turning it off.",
             "name": "Padlock",
             "access_title": "Who can lock me",
             "enabled_description": "Allow Ultimate Padlocks to be put on you.",
@@ -54,10 +54,10 @@
             "strict_status_free": "You can turn it off.",
             "strict_no_server_time": "The server time is not known yet: try again in a moment.",
             "strict_permanent_title": "Make permanent",
-            "strict_permanent_description": "Possible 7 days after turning strict mode on, when you are not tied up and wear no padlock. Nobody can undo it.",
+            "strict_permanent_description": "Possible at any time, even tied up or wearing padlocks. Nobody can undo it.",
             "strict_permanent_button": "Make permanent",
             "strict_allow_lock": "Keyholders can lock strict mode",
-            "strict_allow_lock_description": "A keyholder of a padlock you wear can then lock strict mode: only they or your owner can unlock it. This option cannot be turned off while strict mode is locked.",
+            "strict_allow_lock_description": "A keyholder of a padlock you wear can then lock strict mode: only they or your owner can unlock it. Your owner can lock it even without this option. This option cannot be turned off while strict mode is locked.",
             "locked_strict": "Always on in strict mode."
         },
         "profiles": {
@@ -194,8 +194,9 @@
             "strict_turn_on": "Turn on strict mode",
             "strict_turn_off": "Turn off strict mode",
             "strict_lock": "Lock strict mode",
+            "strict_owner_lock": "Keep the wearer from turning strict mode off",
             "strict_unlock": "Unlock strict mode",
-            "strict_control_description": "The wearer's owner can turn strict mode on and off. A keyholder can lock it if the wearer allows it.",
+            "strict_control_description": "The wearer's owner can turn strict mode on and off, and keep the wearer from turning it off. A keyholder can lock it if the wearer allows it.",
             "timer_hidden": "Hidden by a keyholder",
             "timer_minus_day": "−1 day",
             "timer_minus_hour": "−1 h",

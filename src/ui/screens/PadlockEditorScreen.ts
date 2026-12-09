@@ -21,7 +21,7 @@ import type { PadlockConfig, PadlockProfile } from "@/core/types";
 import { isStrictCombination, type PadlockUpdate } from "@/core/updates";
 import { PENALTY_CHOICES, shiftedUnlockTime } from "@/core/timerRules";
 import { eventTime } from "@/features/padlock/clock";
-import { keyholderCanLockStrict, ownerCanSetStrict, type StrictState } from "@/core/strict";
+import { keyholderCanLockStrict, ownerCanLockStrict, ownerCanSetStrict, type StrictState } from "@/core/strict";
 import type { PadlockEvent } from "@/core/eventLog";
 import {
     applyPlayerUpdate,
@@ -394,6 +394,9 @@ export class PadlockEditorScreen extends Screen {
         if (isOwner && ownerCanSetStrict(state)) actions.push(state.strict ? [tx("strict_turn_off"), "off"] : [tx("strict_turn_on"), "on"]);
         if (state.strictLockedBy !== undefined && !state.strictPermanent && (state.strictLockedBy === Player.MemberNumber || isOwner)) {
             actions.push([tx("strict_unlock"), "unlock"]);
+        } else if (isOwner && ownerCanLockStrict(state) && state.strictBy !== Player.MemberNumber) {
+            // Turned on by the wearer: the owner can still keep them from turning it off.
+            actions.push([tx("strict_owner_lock"), "lock"]);
         } else if (keyholderCanLockStrict(state) && holdsKeyTo(this.group!, Player, this.target)) {
             actions.push([tx("strict_lock"), "lock"]);
         }
@@ -695,6 +698,8 @@ export class PadlockEditorScreen extends Screen {
                 this.settings.preventCheatButtons = checked;
             }
         });
+
+        if (this.strictTarget && !this.target.IsPlayer()) this.strictControls(page);
 
         const penalty = this.section({ parent: page, title: tx("penalty_title"), description: tx("penalty_description") });
         this.segmented({

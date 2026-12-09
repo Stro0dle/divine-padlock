@@ -4,10 +4,11 @@
  *
  * - The wearer turns strict mode on; it then stays on for at least 7 days and while a padlock
  *   is worn.
- * - After those 7 days, untied and wearing no padlock, the wearer may make it permanent:
- *   nobody can turn it off afterwards, not even their owner.
+ * - Turning it on, or making it permanent, is always possible, even tied up and padlocked:
+ *   only turning it off is restricted. Once permanent, nobody can turn it off, not even the owner.
  * - The wearer's BC owner can turn it on and off at will (unless permanent). While turned on
- *   by the owner, only the owner can turn it off.
+ *   by the owner, only the owner can turn it off. The owner can also lock it whatever the
+ *   wearer chose: only the owner can unlock it then.
  * - If the wearer allows it, a keyholder can lock it: only that keyholder or the owner can
  *   unlock it.
  */
@@ -35,8 +36,6 @@ export interface StrictContext {
     /** Trusted current time, `null` while unknown (rules then fail closed). */
     now: number | null
     wearsPadlocks: boolean
-    /** The wearer is restrained (BC's "tied up"). */
-    restrained: boolean
     /** Whether `member` is the wearer's BC owner right now. */
     isOwner(member: number): boolean
 }
@@ -71,11 +70,9 @@ export function wearerStrictBlock(state: StrictState, ctx: StrictContext): Stric
     return null;
 }
 
-/** The wearer may make strict mode permanent: 7 days after turning it on, untied, no padlock. */
-export function canMakeStrictPermanent(state: StrictState, ctx: StrictContext): boolean {
-    if (!state.strict || state.strictPermanent) return false;
-    if (typeof state.strictSince !== "number" || ctx.now === null) return false;
-    return ctx.now >= state.strictSince + STRICT_MIN_DURATION_MS && !ctx.wearsPadlocks && !ctx.restrained;
+/** The wearer may make strict mode permanent whenever it is on (tied up and padlocked included). */
+export function canMakeStrictPermanent(state: StrictState): boolean {
+    return !!state.strict && !state.strictPermanent;
 }
 
 /** The owner turns strict mode on or off: always, unless the wearer made it permanent. */
@@ -86,6 +83,11 @@ export function ownerCanSetStrict(state: StrictState): boolean {
 /** A keyholder may lock strict mode (the wearer allowed it, and it is on and not locked yet). */
 export function keyholderCanLockStrict(state: StrictState): boolean {
     return !!state.allowStrictLock && !!state.strict && !state.strictPermanent && state.strictLockedBy === undefined;
+}
+
+/** The owner may lock strict mode, whether or not the wearer allows keyholder locks. */
+export function ownerCanLockStrict(state: StrictState): boolean {
+    return !!state.strict && !state.strictPermanent && state.strictLockedBy === undefined;
 }
 
 /** The keyholder who locked strict mode, or the owner, may unlock it. */

@@ -6,6 +6,7 @@ import {
     canMakeStrictPermanent,
     canUnlockStrict,
     keyholderCanLockStrict,
+    ownerCanLockStrict,
     ownerCanSetStrict,
     wearerStrictBlock,
     type StrictBlock,
@@ -41,7 +42,6 @@ export function playerStrictContext(): StrictContext {
         self: Player.MemberNumber,
         now: trustedNow(),
         wearsPadlocks: playerLockGroups().length > 0,
-        restrained: Player.IsRestrained(),
         isOwner: (member) => Player.IsOwnedByMemberNumber(member)
     };
 }
@@ -52,7 +52,7 @@ export function playerStrictBlock(): StrictBlock | null {
 }
 
 export function playerCanMakeStrictPermanent(): boolean {
-    return canMakeStrictPermanent(playerStrictState(), playerStrictContext());
+    return canMakeStrictPermanent(playerStrictState());
 }
 
 /** Turns strict mode on, for `by` (the player or their owner), and applies it to worn padlocks. */
@@ -132,6 +132,14 @@ export function applyStrictRequest(action: StrictAction, member: number, charact
             if (state.strict) turnOff(member);
             return true;
         case "lock": {
+            // The owner locks it whatever the wearer chose; a keyholder only if the wearer allows it.
+            if (isOwner) {
+                if (!ownerCanLockStrict(state)) return false;
+                modStorage.padlock.strictLockedBy = member;
+                logPadlockEvent({ kind: "strict_locked", by: member });
+                saveStorage();
+                return true;
+            }
             if (!keyholderCanLockStrict(state)) return false;
             // A keyholder of a padlock worn right now (checked on the wearer's own data).
             const keyholder = !!character && playerLockGroups().some((group) => holdsKeyTo(group, character, Player));
@@ -197,7 +205,7 @@ export function registerStrictControl(): void {
     markPermanentStrict();
     CommandCombine({
         Tag: "strict",
-        Description: "<member number> on | off | lock | unlock: Ultimate Padlock strict mode (owner: on/off, keyholder: lock/unlock)",
+        Description: "<member number> on | off | lock | unlock: Ultimate Padlock strict mode (owner: on/off/lock/unlock, keyholder: lock/unlock)",
         Action: (_text: string, _message: string, args: string[]) => {
             const target = Number.parseInt(args[0] ?? "", 10);
             const action = (args[1] ?? "").toLowerCase();
