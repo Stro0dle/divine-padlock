@@ -47,6 +47,8 @@ pnpm check    # typecheck, tests, build
 
 Every push to `main` publishes the bundle to GitHub Pages.
 
+Test builds go on the `dev` branch, published under `/dev`. Load them with the [dev userscript](https://github.com/Stro0dle/divine-padlock/raw/dev/divine-padlock-dev.user.js), with the normal one disabled.
+
 ## Credits
 
 Special thanks to [leakf](https://www.deviantart.com/leakf) for the huge help and support throughout the making of this mod.
