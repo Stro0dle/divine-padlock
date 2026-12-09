@@ -14,6 +14,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.13.0",
+        changes: [
+            "Commands (/unlock, /leave, /naked...) are only ever blocked while you wear at least one Ultimate Padlock, strict mode included.",
+            "New text when you look at an item held by an Ultimate Padlock."
+        ]
+    },
+    {
         version: "1.12.0",
         changes: [
             "New wording everywhere: room messages (combination, timer, cheat attempts, padlock coming back), notifications and settings were rewritten. \"Remote control\" is now called \"Remote wardrobe\" (still /connect)."

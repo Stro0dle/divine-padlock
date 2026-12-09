@@ -29,6 +29,8 @@ export interface CommandContext {
     padlockProtects: boolean;
     /** The player is in strict mode. */
     strict: boolean;
+    /** The player wears at least one Ultimate Padlock: without one, no command is ever blocked. */
+    wearsPadlock: boolean;
     /** The player may leave where they are (BC's own rules: leash, tether, cannot walk, locked room...). */
     canLeave: () => boolean;
 }
@@ -42,7 +44,7 @@ export function commandName(input: unknown): string | null {
 /** The refused command in `input`, or null when it may run. */
 export function blockedCommand(input: unknown, padlockCommands: readonly string[], ctx: CommandContext): string | null {
     const command = commandName(input);
-    if (!command) return null;
+    if (!command || !ctx.wearsPadlock) return null;
     if (ctx.padlockProtects && padlockCommands.includes(command)) return command;
     if (!ctx.strict) return null;
     if (STRICT_BLOCKED_COMMANDS.includes(command)) return command;

@@ -121,8 +121,8 @@ function registerMenuHooks(): void {
         if (C?.FocusGroup && typeof status === "string" && status.startsWith("This looks like its locked by a") &&
             supportsUltimatePadlock(C) && isUltimatePadlock(InventoryGet(C, C.FocusGroup.Name), C)) {
             args[0] = C.IsPlayer()
-                ? "This looks like it's locked by an Ultimate Padlock, you are totally helpless :3"
-                : `This looks like it's locked by an Ultimate Padlock, ${nickname(C)} is totally helpless :3`;
+                ? "An Ultimate Padlock holds this shut. Only its keyholders, its timer or its combination can open it."
+                : `An Ultimate Padlock holds this shut on ${nickname(C)}. Only its keyholders, its timer or its combination can open it.`;
         }
         return next(args);
     });

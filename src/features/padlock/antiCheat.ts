@@ -223,6 +223,8 @@ function registerCommandGuard(): void {
             padlockProtects: !!modStorage.padlock.enabled &&
                 playerLockGroups().some((group) => getPadlockSettings(Player, group)?.preventCheatCommands),
             strict: modStorage.padlock.strict === true,
+            // Nothing is blocked while no Ultimate Padlock is worn, strict mode included.
+            wearsPadlock: playerLockGroups().length > 0,
             canLeave: playerCanLeave
         });
         if (!command) return next(args);

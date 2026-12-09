@@ -16,32 +16,39 @@ describe("commandName", () => {
 
 describe("blockedCommand", () => {
     it("lets everything through without strict mode or padlock protection", () => {
-        const ctx = { padlockProtects: false, strict: false, canLeave: held };
+        const ctx = { padlockProtects: false, strict: false, wearsPadlock: true, canLeave: held };
         expect(blockedCommand("/untie", PADLOCK, ctx)).toBeNull();
         expect(blockedCommand("/leave", PADLOCK, ctx)).toBeNull();
     });
 
     it("keeps the padlock's own list", () => {
-        const ctx = { padlockProtects: true, strict: false, canLeave: free };
+        const ctx = { padlockProtects: true, strict: false, wearsPadlock: true, canLeave: free };
         expect(blockedCommand("/untie me", PADLOCK, ctx)).toBe("/untie");
         expect(blockedCommand("/naked", PADLOCK, ctx)).toBeNull();
     });
 
-    it("blocks cheat commands in strict mode, even without a padlock", () => {
-        const ctx = { padlockProtects: false, strict: true, canLeave: free };
+    it("blocks nothing while no Ultimate Padlock is worn, even in strict mode", () => {
+        const ctx = { padlockProtects: false, strict: true, wearsPadlock: false, canLeave: held };
+        for (const command of ["/unlock", "/naked", "/totalrelease", "/leave", "/untie"]) {
+            expect(blockedCommand(command, PADLOCK, ctx)).toBeNull();
+        }
+    });
+
+    it("blocks cheat commands in strict mode while a padlock is worn, even without its protection", () => {
+        const ctx = { padlockProtects: false, strict: true, wearsPadlock: true, canLeave: free };
         expect(blockedCommand("/naked", PADLOCK, ctx)).toBe("/naked");
         expect(blockedCommand("/maxstatistics", PADLOCK, ctx)).toBe("/maxstatistics");
         expect(blockedCommand("/totalrelease", PADLOCK, ctx)).toBe("/totalrelease");
     });
 
     it("blocks room exits only when the player is held", () => {
-        expect(blockedCommand("/leave", PADLOCK, { padlockProtects: false, strict: true, canLeave: free })).toBeNull();
-        expect(blockedCommand("/leave", PADLOCK, { padlockProtects: false, strict: true, canLeave: held })).toBe("/leave");
-        expect(blockedCommand("/wcegotoroom", PADLOCK, { padlockProtects: false, strict: true, canLeave: held })).toBe("/wcegotoroom");
+        expect(blockedCommand("/leave", PADLOCK, { padlockProtects: false, strict: true, wearsPadlock: true, canLeave: free })).toBeNull();
+        expect(blockedCommand("/leave", PADLOCK, { padlockProtects: false, strict: true, wearsPadlock: true, canLeave: held })).toBe("/leave");
+        expect(blockedCommand("/wcegotoroom", PADLOCK, { padlockProtects: false, strict: true, wearsPadlock: true, canLeave: held })).toBe("/wcegotoroom");
     });
 
     it("never blocks ordinary or safeword commands", () => {
-        const ctx = { padlockProtects: true, strict: true, canLeave: held };
+        const ctx = { padlockProtects: true, strict: true, wearsPadlock: true, canLeave: held };
         for (const command of ["/me smiles", "/whisper 1 hi", "/strict 1 on", "/connect 1", "/safewordspecific", "/beep 1 hi"]) {
             expect(blockedCommand(command, PADLOCK, ctx)).toBeNull();
         }
