@@ -78,6 +78,12 @@ export function selfSetupEndsAt(wearer: Character, group: Group): number | null 
     return now !== null && now < end ? end : null;
 }
 
+/** Single key: only whoever applied the padlock (never the wearer) has a key, and no combination opens it. */
+export function hasSoleKey(wearer: Character | null | undefined, group: Group): boolean {
+    const settings = getPadlockSettings(wearer, group);
+    return !!settings?.soleKey && settings.owner !== wearer?.MemberNumber;
+}
+
 /** Like {@link hasKeyToPadlock}, but ignores whether `actor` can currently use their hands. */
 export function holdsKeyTo(group: Group, actor: Character, wearer: Character): boolean {
     const settings = getPadlockSettings(wearer, group);
@@ -86,6 +92,7 @@ export function holdsKeyTo(group: Group, actor: Character, wearer: Character): b
     if (member === undefined) return false;
     // A padlock the wearer put on themselves: no key for them once its setup window is over.
     if (member === wearer.MemberNumber && settings.owner === member) return selfSetupEndsAt(wearer, group) !== null;
+    if (settings.soleKey && settings.owner !== wearer.MemberNumber) return member === settings.owner;
     if (member === settings.owner || settings.memberNumbers?.includes(member)) return true;
     return hasKeyByRole(settings.minimumRole, relationshipBetween(actor, wearer));
 }
@@ -109,6 +116,19 @@ export function isGroupSyncedWithConfig(target: Character, group: Group, config:
 }
 
 /* ---------------------------- player mutations ---------------------------- */
+
+/**
+ * Copies the synced configuration of `group` into its own entry, so changing that padlock alone
+ * starts from the settings it really has.
+ */
+export function materializeSyncedConfig(group: Group): void {
+    const entry = playerLocks()[group];
+    const synced = findSyncedConfig(modStorage.padlock.synced, group);
+    if (!entry || !synced) return;
+    const next: PadlockEntry = { ...cloneDeep(synced), item: entry.item, owner: entry.owner };
+    if (entry.placedAt !== undefined) next.placedAt = entry.placedAt;
+    playerLocks()[group] = next;
+}
 
 export function unsyncGroups(groups: readonly Group[]): void {
     if (!modStorage.padlock.synced) return;

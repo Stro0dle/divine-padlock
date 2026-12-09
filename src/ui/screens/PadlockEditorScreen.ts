@@ -43,6 +43,7 @@ import {
     canUseBaseLockOn,
     getPadlockSettings,
     hasKeyToPadlock,
+    hasSoleKey,
     holdsKeyTo,
     isGroupSyncedWithConfig,
     isSelfPlaced,
@@ -158,6 +159,7 @@ export class PadlockEditorScreen extends Screen {
         this.settings.preventCheatCommands ??= false;
         this.settings.preventCheatButtons ??= false;
         this.settings.opaque ??= false;
+        this.settings.soleKey ??= false;
         this.settings.hideTimer ??= false;
         this.settings.penaltyMinutes ??= 0;
         this.settings.baseLock ??= BaseLock.EXCLUSIVE;
@@ -207,9 +209,20 @@ export class PadlockEditorScreen extends Screen {
         return this.isInspect && this.target.IsPlayer() && isSelfPlaced(Player, this.group!) && selfSetupEndsAt(Player, this.group!) === null;
     }
 
+    /** The worn padlock has a single key: only whoever placed it can open it. */
+    private get soleKey(): boolean {
+        return this.isInspect && hasSoleKey(this.target, this.group!);
+    }
+
+    /** Only whoever placed the padlock, never its wearer, can give it a single key. */
+    private get canSetSoleKey(): boolean {
+        if (!this.isInspect) return true;
+        return this.canEdit() && !this.target.IsPlayer() && this.settings.owner === Player.MemberNumber;
+    }
+
     private get acceptsCombination(): boolean {
         // The wearer cannot open a padlock they put on themselves, not even with its combination.
-        return this.isInspect && !!this.settings.combination?.type && !this.selfLocked;
+        return this.isInspect && !!this.settings.combination?.type && !this.selfLocked && !this.soleKey;
     }
 
     private canEdit(): boolean {
@@ -264,6 +277,7 @@ export class PadlockEditorScreen extends Screen {
             preventCheatCommands: s.preventCheatCommands,
             preventCheatButtons: s.preventCheatButtons,
             opaque: s.opaque,
+            soleKey: s.soleKey,
             hideTimer: s.hideTimer,
             penaltyMinutes: s.penaltyMinutes ?? 0,
             unlockTime: s.unlockTime ?? "",
@@ -354,7 +368,8 @@ export class PadlockEditorScreen extends Screen {
         const owner = findCharacter(this.settings.owner);
         this.kv(status, tx("owner"), owner ? `${nickname(owner)} (${this.settings.owner})` : `#${this.settings.owner}`);
         this.kv(status, tx("base_lock"), baseLockLabel(this.settings.baseLock ?? BaseLock.EXCLUSIVE));
-        this.kv(status, tx("minimum_role"), roleLabel(this.settings.minimumRole ?? KeyHolderRole.PUBLIC));
+        if (this.soleKey) this.kv(status, tx("sole_key_title"), owner ? nickname(owner) : `#${this.settings.owner}`);
+        else this.kv(status, tx("minimum_role"), roleLabel(this.settings.minimumRole ?? KeyHolderRole.PUBLIC));
         this.kv(status, tx("unlock_time"), this.timerHidden ? tx("timer_hidden")
             : this.settings.unlockTime ? formatDateTime(this.settings.unlockTime) : tx("no_timer"));
         this.kv(status, tx("combination"), this.settings.combination?.type ? combinationTypeLabel(this.settings.combination.type) : tx("no_combination"));
@@ -373,7 +388,7 @@ export class PadlockEditorScreen extends Screen {
         const methods: [boolean, string][] = [
             [true, tx("unlock_by_key_note")],
             [!!this.settings.unlockTime, tx("unlock_by_timer_note")],
-            [!!this.settings.combination?.type, tx("unlock_by_code_note")]
+            [!!this.settings.combination?.type && !this.soleKey, tx("unlock_by_code_note")]
         ];
         for (const [on, text] of methods) {
             const mark = el("span", `up-mark up-mark--${on ? "on" : "off"}`);
@@ -496,6 +511,7 @@ export class PadlockEditorScreen extends Screen {
         if (this.strictTarget) this.lock.type = "password";
         let hint: HTMLElement | null = null;
         const hintText = () => {
+            if (this.soleKey) return tx("sole_key_no_combination");
             if (this.strictTarget) return tx("strict_password_hint", { min: LIMITS.strictPasswordMinLength });
             return this.lock.type === "pin" ? tx("pin_weak_hint") : "";
         };
@@ -635,6 +651,17 @@ export class PadlockEditorScreen extends Screen {
 
     private loadKeyHoldersPage(page: HTMLElement): void {
         this.pageHead(page, tx("tabs.key_holders"));
+        const soleSection = this.section({ parent: page, description: tx("sole_key_description") });
+        this.toggle({
+            parent: soleSection,
+            label: tx("sole_key_title"),
+            checked: () => !!this.settings.soleKey,
+            disabled: () => !this.canSetSoleKey,
+            onChange: (checked) => {
+                this.settings.soleKey = checked;
+            }
+        });
+
         const roleSection = this.section({ parent: page, description: tx("minimum_role_description") });
         this.segmented({
             parent: this.row({ parent: roleSection, label: tx("minimum_role") }),
@@ -663,6 +690,12 @@ export class PadlockEditorScreen extends Screen {
             },
             disabled: !this.canEdit() || this.settings.baseLock !== BaseLock.EXCLUSIVE,
             disabledReason: tx("member_numbers_exclusive_only")
+        });
+        // A single key replaces roles and member numbers.
+        const others = [roleSection, membersSection].map((body) => body.parentElement!);
+        this.onRefresh(() => {
+            const display = this.settings.soleKey ? "none" : "";
+            for (const section of others) if (section.style.display !== display) section.style.display = display;
         });
     }
 
@@ -893,6 +926,7 @@ export class PadlockEditorScreen extends Screen {
             preventCheatCommands: config.preventCheatCommands,
             preventCheatButtons: config.preventCheatButtons,
             opaque: !!config.opaque,
+            soleKey: !!config.soleKey,
             hideTimer: !!config.hideTimer,
             penaltyMinutes: config.penaltyMinutes ?? 0,
             unlockTime: config.unlockTime,

@@ -105,6 +105,9 @@
             "member_numbers": "Member numbers",
             "minimum_role_description": "This role and above have the key.",
             "member_numbers_description": "These players always have the key.",
+            "sole_key_title": "Single key",
+            "sole_key_description": "Only whoever placed it can unlock it.",
+            "sole_key_no_combination": "Single key: the combination is off.",
             "note_placeholder": "Write a note",
             "prevent_cheat_commands": "Block cheat commands",
             "current_config_description": "This padlock's settings",
@@ -278,6 +281,15 @@
         "list_refused": "Strict mode: your owner and keyholders can't be blacklisted or ghosted ($members).",
         "ownership_locked": "Permanent strict mode: ownership can't be broken.",
         "wardrobe_locked": "Strict mode: no outfit changes while padlocked."
+    },
+    "sole_key": {
+        "request_title": "Single key",
+        "request": "$name wants the only key to your $items.",
+        "accept": "Accept",
+        "refuse": "Refuse",
+        "pending": "Waiting for $name.",
+        "accepted": "$name accepted.",
+        "refused": "$name refused."
     },
     "remote": {
         "updating": "Sending…",

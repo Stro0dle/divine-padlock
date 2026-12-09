@@ -120,3 +120,32 @@ describe("strict mode", () => {
         expect(isStrictCombination("pin", "12345678")).toBe(false);
     });
 });
+
+describe("single key", () => {
+    it("turns on directly when allowed", () => {
+        expect(sanitizePadlockUpdate({ soleKey: true }, ctx({ soleKey: "allowed" }))).toEqual({ valid: true, data: { soleKey: true } });
+    });
+
+    it("waits for the wearer's consent instead of turning on", () => {
+        expect(sanitizePadlockUpdate({ soleKey: true }, ctx({ soleKey: "consent" })))
+            .toEqual({ valid: true, data: {}, soleKeyConsent: true });
+    });
+
+    it("is dropped when denied (absent permission means denied)", () => {
+        expect(sanitizePadlockUpdate({ soleKey: true }, ctx({ soleKey: "denied" }))).toEqual({ valid: true, data: {} });
+        expect(sanitizePadlockUpdate({ soleKey: true }, ctx())).toEqual({ valid: true, data: {} });
+    });
+
+    it("stays on without asking again when it already is", () => {
+        expect(sanitizePadlockUpdate({ soleKey: true }, ctx({ soleKey: "consent", current: { soleKey: true } })))
+            .toEqual({ valid: true, data: { soleKey: true } });
+    });
+
+    it("can always be turned off by an authorized sender", () => {
+        expect(sanitizePadlockUpdate({ soleKey: false }, ctx({ current: { soleKey: true } }))).toEqual({ valid: true, data: { soleKey: false } });
+    });
+
+    it("rejects unauthorized senders", () => {
+        expect(sanitizePadlockUpdate({ soleKey: true }, ctx({ authorized: false, soleKey: "allowed" }))).toEqual({ valid: false });
+    });
+});

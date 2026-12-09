@@ -105,6 +105,9 @@
             "member_numbers": "会员编号",
             "minimum_role_description": "此身份及以上拥有钥匙。",
             "member_numbers_description": "这些玩家始终拥有钥匙。",
+            "sole_key_title": "唯一钥匙",
+            "sole_key_description": "只有上锁的人能解开。",
+            "sole_key_no_combination": "唯一钥匙：密码无效。",
             "note_placeholder": "写一条备注",
             "prevent_cheat_commands": "拦截作弊指令",
             "current_config_description": "这把锁的设置",
@@ -278,6 +281,15 @@
         "list_refused": "严格模式：主人和钥匙持有者不能被拉黑或屏蔽（$members）。",
         "ownership_locked": "永久严格模式：不能解除主从关系。",
         "wardrobe_locked": "严格模式：戴着挂锁时不能换装。"
+    },
+    "sole_key": {
+        "request_title": "唯一钥匙",
+        "request": "$name 想独占你的 $items 的钥匙。",
+        "accept": "接受",
+        "refuse": "拒绝",
+        "pending": "等待 $name 回复。",
+        "accepted": "$name 已接受。",
+        "refused": "$name 已拒绝。"
     },
     "remote": {
         "updating": "发送中…",

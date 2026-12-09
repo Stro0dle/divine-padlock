@@ -29,6 +29,8 @@ export interface PadlockConfig {
     unlockTime?: string
     /** The wearer does not see when the timer ends. */
     hideTimer?: boolean
+    /** Only whoever applied the padlock has a key, and the combination no longer opens it. */
+    soleKey?: boolean
     /** Minutes added to the timer each time the wearer tries to cheat (absent: off). */
     penaltyMinutes?: number
     /** Full data in the wearer's own storage, only `{ type }` in what other players receive. */

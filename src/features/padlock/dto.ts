@@ -90,6 +90,10 @@ export class PadlockUpdateDto implements PadlockUpdate {
 
     @IsOptional()
     @IsBoolean()
+    soleKey?: boolean;
+
+    @IsOptional()
+    @IsBoolean()
     hideTimer?: boolean;
 
     @IsOptional()
@@ -161,6 +165,12 @@ export class VerifyCombinationMessage extends CombinationMessage {
     @IsString()
     @MaxLength(40)
     nonce!: string;
+}
+
+/** The wearer's answer to a single-key request. */
+export class SoleKeyAnswerMessage extends TargetedMessage {
+    @IsIn(["pending", "accepted", "refused"])
+    answer!: "pending" | "accepted" | "refused";
 }
 
 export class CombinationResultMessage {

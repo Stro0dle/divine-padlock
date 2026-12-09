@@ -7,7 +7,8 @@ import {
     BaseLock,
     isBaseLock,
     KeyHolderRole,
-    minimumRoleForBaseLock
+    minimumRoleForBaseLock,
+    type SoleKeyPermission
 } from "./roles";
 import { CombinationType, isCombinationReset, isCombinationType, isValidCombination } from "./combination";
 import { isPenaltyMinutes } from "./timerRules";
@@ -21,6 +22,8 @@ export interface PadlockUpdate {
     preventCheatCommands?: boolean
     preventCheatButtons?: boolean
     opaque?: boolean
+    /** Only the padlock's applier keeps a key (see {@link UpdateContext.soleKey}). */
+    soleKey?: boolean
     /** ISO date string, `""` removes the timer. */
     unlockTime?: string
     hideTimer?: boolean
@@ -46,14 +49,18 @@ export interface UpdateContext {
     current: {
         baseLock?: BaseLock
         minimumRole?: KeyHolderRole
+        soleKey?: boolean
     }
+    /** What turning the single key on means for this sender (absent: denied). */
+    soleKey?: SoleKeyPermission
     /** Whether the sender may set this key holder role. */
     canSetRole(role: KeyHolderRole): boolean
     /** Whether the sender may switch to this base lock (permissions, applicability and BC rules). */
     canUseBaseLock(baseLock: BaseLock): boolean
 }
 
-export type UpdateResult = { valid: false } | { valid: true; data: SanitizedUpdate };
+/** `soleKeyConsent`: the sender asked for the single key, which waits for the wearer's answer. */
+export type UpdateResult = { valid: false } | { valid: true; data: SanitizedUpdate; soleKeyConsent?: boolean };
 
 /** Strict mode only accepts passwords of at least `LIMITS.strictPasswordMinLength` characters. */
 export function isStrictCombination(type: CombinationType, value: string): boolean {
@@ -133,6 +140,13 @@ export function sanitizePadlockUpdate(update: PadlockUpdate, ctx: UpdateContext)
     if (typeof update.hideTimer === "boolean") data.hideTimer = update.hideTimer;
     if (isPenaltyMinutes(update.penaltyMinutes)) data.penaltyMinutes = update.penaltyMinutes;
 
+    // Kept when already on (synced configs replace every field); turning it on needs permission.
+    let soleKeyConsent = false;
+    if (typeof update.soleKey === "boolean") {
+        if (!update.soleKey || ctx.current.soleKey || ctx.soleKey === "allowed") data.soleKey = update.soleKey;
+        else if (ctx.soleKey === "consent") soleKeyConsent = true;
+    }
+
     const effectiveBaseLock = data.baseLock ?? ctx.current.baseLock ?? BaseLock.EXCLUSIVE;
     if (data.baseLock !== undefined || data.minimumRole !== undefined) {
         data.minimumRole = minimumRoleForBaseLock(effectiveBaseLock, data.minimumRole ?? ctx.current.minimumRole);
@@ -141,5 +155,5 @@ export function sanitizePadlockUpdate(update: PadlockUpdate, ctx: UpdateContext)
     if (effectiveBaseLock !== BaseLock.EXCLUSIVE && (data.baseLock !== undefined || update.memberNumbers !== undefined)) {
         data.memberNumbers = [];
     }
-    return { valid: true, data };
+    return soleKeyConsent ? { valid: true, data, soleKeyConsent } : { valid: true, data };
 }

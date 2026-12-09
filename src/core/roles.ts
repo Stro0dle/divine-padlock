@@ -125,6 +125,18 @@ export function hasKeyByRole(role: KeyHolderRole | undefined, rel: Relationship)
     return meetsRole(role ?? KeyHolderRole.PUBLIC, rel);
 }
 
+/** What happens when the actor turns a padlock's single key on: only its applier then keeps a key. */
+export type SoleKeyPermission = "allowed" | "consent" | "denied";
+
+/**
+ * Only whoever applied the padlock may give it a single key, never the wearer. A friend or any
+ * closer relationship does it directly; anyone else needs the wearer to accept.
+ */
+export function soleKeyPermission(rel: Relationship, isApplier: boolean): SoleKeyPermission {
+    if (rel.isSelf || !isApplier) return "denied";
+    return relationshipRank(rel) > 0 ? "allowed" : "consent";
+}
+
 /** Whether the actor may configure `role` as the padlock's minimum key holder role. */
 export function canSetKeyHolderRole(role: KeyHolderRole, rel: Relationship): boolean {
     if (rel.isSelf) return true;

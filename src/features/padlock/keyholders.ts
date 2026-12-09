@@ -161,6 +161,7 @@ function settingsUpdate(padlock: LedgerPadlock): PadlockUpdateDto | null {
         preventCheatCommands: !!config.preventCheatCommands,
         preventCheatButtons: !!config.preventCheatButtons,
         opaque: !!config.opaque,
+        soleKey: !!config.soleKey,
         hideTimer: !!config.hideTimer,
         penaltyMinutes: config.penaltyMinutes ?? 0
     };

@@ -106,4 +106,13 @@ describe("strict mode and opaque padlocks", () => {
         expect(received.padlock.strictPermanent).toBeUndefined();
         expect(received.padlock.locks?.ItemArms?.opaque).toBe(true);
     });
+
+    it("shares the single key option and reads it back", () => {
+        const source = storage();
+        source.padlock.locks!.ItemArms!.soleKey = true;
+        const received = sanitizeRemoteStorage(JSON.parse(JSON.stringify(buildPublicSnapshot(source, "1.17.0"))))!;
+        expect(received.padlock.locks?.ItemArms?.soleKey).toBe(true);
+        expect(sanitizeRemoteStorage({ padlock: { locks: { ItemArms: { item: { name: "X" }, owner: 1, soleKey: "yes" } } } })
+            ?.padlock.locks?.ItemArms?.soleKey).toBeUndefined();
+    });
 });

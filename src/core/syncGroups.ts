@@ -90,6 +90,7 @@ export function comparableConfig(config: PadlockConfig): PadlockConfig {
         preventCheatCommands: config.preventCheatCommands === true,
         preventCheatButtons: config.preventCheatButtons === true,
         opaque: config.opaque === true,
+        soleKey: config.soleKey === true,
         unlockTime: config.unlockTime || undefined,
         hideTimer: config.hideTimer === true,
         penaltyMinutes: config.penaltyMinutes ?? 0

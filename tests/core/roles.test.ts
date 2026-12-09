@@ -17,6 +17,7 @@ import {
     Relationship,
     RemoteRole,
     resolveSafeBaseLock,
+    soleKeyPermission,
     type BaseLockChangeContext
 } from "@/core/roles";
 
@@ -177,5 +178,21 @@ describe("canUseBaseLock", () => {
         expect(canUseBaseLock(BaseLock.OWNER, ctx({ isLoverPair: true }))).toBe(false);
         expect(canUseBaseLock(BaseLock.OWNER, ctx({ isSelf: true, isOwned: true }))).toBe(true);
         expect(canUseBaseLock(BaseLock.OWNER, ctx({ actorOwnsWearer: true }))).toBe(true);
+    });
+});
+
+describe("soleKeyPermission", () => {
+    it("lets a friend or closer applier turn it on directly", () => {
+        for (const r of [friend, whitelisted, family, lover, owner]) expect(soleKeyPermission(r, true)).toBe("allowed");
+    });
+
+    it("needs the wearer's consent for a public applier", () => {
+        expect(soleKeyPermission(stranger, true)).toBe("consent");
+    });
+
+    it("is denied to the wearer and to anyone who did not apply the padlock", () => {
+        expect(soleKeyPermission(self, true)).toBe("denied");
+        expect(soleKeyPermission(owner, false)).toBe("denied");
+        expect(soleKeyPermission(stranger, false)).toBe("denied");
     });
 });

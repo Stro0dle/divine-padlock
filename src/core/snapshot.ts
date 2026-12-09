@@ -28,6 +28,7 @@ function compactConfig(source: PadlockConfig): PadlockConfig {
     if (source.preventCheatCommands) config.preventCheatCommands = true;
     if (source.preventCheatButtons) config.preventCheatButtons = true;
     if (source.opaque) config.opaque = true;
+    if (source.soleKey) config.soleKey = true;
     if (source.unlockTime) config.unlockTime = source.unlockTime;
     if (source.hideTimer) config.hideTimer = true;
     if (source.penaltyMinutes) config.penaltyMinutes = source.penaltyMinutes;
@@ -72,6 +73,7 @@ function sanitizeConfig(raw: Record<string, unknown>): PadlockConfig {
     if (raw.preventCheatCommands === true) config.preventCheatCommands = true;
     if (raw.preventCheatButtons === true) config.preventCheatButtons = true;
     if (raw.opaque === true) config.opaque = true;
+    if (raw.soleKey === true) config.soleKey = true;
     if (typeof raw.unlockTime === "string" && raw.unlockTime.length <= 40) config.unlockTime = raw.unlockTime;
     if (raw.hideTimer === true) config.hideTimer = true;
     if (isPenaltyMinutes(raw.penaltyMinutes) && raw.penaltyMinutes > 0) config.penaltyMinutes = raw.penaltyMinutes;

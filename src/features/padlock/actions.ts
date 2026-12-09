@@ -11,7 +11,7 @@ import {
     type AttemptState,
     type StoredCombination
 } from "@/core/combination";
-import { isBaseLockApplicable } from "@/core/roles";
+import { isBaseLockApplicable, soleKeyPermission } from "@/core/roles";
 import type { PadlockConfig } from "@/core/types";
 import { sanitizeMemberNumbers, sanitizePadlockUpdate, type PadlockUpdate, type SanitizedUpdate, type UpdateResult } from "@/core/updates";
 import { modStorage, saveStorage, schedulePersist } from "@/storage";
@@ -26,7 +26,9 @@ import {
     getPadlockSettings,
     getSavedItemData,
     hasKeyToPadlock,
+    hasSoleKey,
     isSelfPlaced,
+    materializeSyncedConfig,
     playerLocks,
     removePadlockEntry,
     selfSetupEndsAt,
@@ -34,7 +36,7 @@ import {
     type RemovalReason
 } from "./registry";
 import { penalizeWrongCombination } from "./penalty";
-import { isBaseLockAllowedByPlayerRules, wearerLockState } from "./relations";
+import { isBaseLockAllowedByPlayerRules, relationshipBetween, wearerLockState } from "./relations";
 import { itemDisplayName, nickname } from "@/sdk/characters";
 import { sendAction } from "@/sdk/messaging";
 
@@ -65,7 +67,8 @@ export async function checkPlayerCombinations(sender: number, groups: readonly G
         const stored = getPadlockSettings(Player, group)?.combination as StoredCombination | undefined;
         // The wearer cannot open a padlock they put on themselves, not even with its combination.
         const selfLocked = sender === Player.MemberNumber && isSelfPlaced(Player, group) && selfSetupEndsAt(Player, group) === null;
-        if (stored?.hash && !selfLocked) targets.push({ group, stored });
+        // A single-key padlock opens with its key only.
+        if (stored?.hash && !selfLocked && !hasSoleKey(Player, group)) targets.push({ group, stored });
         else results.set(group, "none");
     }
     if (targets.length === 0) return results;
@@ -124,7 +127,8 @@ export async function validatePlayerUpdate(
     return sanitizePadlockUpdate(update, {
         authorized,
         strict: modStorage.padlock.strict === true,
-        current: { baseLock: settings.baseLock, minimumRole: settings.minimumRole },
+        current: { baseLock: settings.baseLock, minimumRole: settings.minimumRole, soleKey: settings.soleKey },
+        soleKey: soleKeyPermission(relationshipBetween(sender, Player), sender.MemberNumber === entry.owner),
         canSetRole: (role) => canSetKeyHolderRoleOn(sender, Player, role),
         canUseBaseLock: (baseLock) =>
             canUseBaseLockOn(sender, Player, entry.owner, baseLock) &&
@@ -143,6 +147,7 @@ async function checkUpdateCombination(sender: Character, groups: readonly Group[
 
 /** Applies an already validated update, made by member `by`, to the player's padlock on `group` (un-syncs it). */
 export async function applyPlayerUpdate(group: Group, update: SanitizedUpdate, by: number): Promise<void> {
+    materializeSyncedConfig(group);
     const entry = playerLocks()[group];
     if (!entry) return;
     logPadlockEvent({ kind: "config_changed", group, by });
@@ -165,6 +170,10 @@ export async function applyPlayerUpdate(group: Group, update: SanitizedUpdate, b
     if (update.hideTimer !== undefined) {
         if (update.hideTimer) entry.hideTimer = true;
         else delete entry.hideTimer;
+    }
+    if (update.soleKey !== undefined) {
+        if (update.soleKey) entry.soleKey = true;
+        else delete entry.soleKey;
     }
     if (update.penaltyMinutes !== undefined) {
         if (update.penaltyMinutes > 0) entry.penaltyMinutes = update.penaltyMinutes;
@@ -199,6 +208,7 @@ export async function toSyncedConfig(update: SanitizedUpdate): Promise<PadlockCo
     if (update.preventCheatCommands !== undefined) config.preventCheatCommands = update.preventCheatCommands;
     if (update.preventCheatButtons !== undefined) config.preventCheatButtons = update.preventCheatButtons;
     if (update.opaque) config.opaque = true;
+    if (update.soleKey) config.soleKey = true;
     if (update.unlockTime) config.unlockTime = update.unlockTime;
     if (update.hideTimer) config.hideTimer = true;
     if (update.penaltyMinutes) config.penaltyMinutes = update.penaltyMinutes;
@@ -212,14 +222,15 @@ export async function toSyncedConfig(update: SanitizedUpdate): Promise<PadlockCo
  * Validates `update` for each group (as sent by `sender`) and syncs the groups that accept it.
  * Groups receiving the same validated update share one synced configuration.
  * When the update sets no combination, the stored combination of `inheritFrom` is reused, provided
- * the sender is authorized on that padlock too. Returns whether anything was synced.
+ * the sender is authorized on that padlock too. Returns the groups whose single key waits for
+ * the wearer's consent.
  */
 export async function syncPlayerPadlocks(
     sender: Character,
     groups: readonly Group[],
     update: PadlockUpdate,
     inheritFrom?: Group
-): Promise<boolean> {
+): Promise<Group[]> {
     const checks = await checkUpdateCombination(sender, inheritFrom ? [...groups, inheritFrom] : groups, update);
 
     let inherited: StoredCombination | undefined;
@@ -230,9 +241,11 @@ export async function syncPlayerPadlocks(
     }
 
     const buckets: { update: SanitizedUpdate; groups: Group[] }[] = [];
+    const consent: Group[] = [];
     for (const group of new Set(groups)) {
         const result = await validatePlayerUpdate(sender, update, group, checks);
         if (!result.valid) continue;
+        if (result.soleKeyConsent) consent.push(group);
         const bucket = buckets.find((b) => isEqual(b.update, result.data));
         if (bucket) bucket.groups.push(group);
         else buckets.push({ update: result.data, groups: [group] });
@@ -244,7 +257,7 @@ export async function syncPlayerPadlocks(
         applySyncedConfig(bucket.groups, config, false);
     }
     if (buckets.length > 0) saveStorage();
-    return buckets.length > 0;
+    return consent;
 }
 
 /** Syncs `groups` of the player with `config` and re-applies their base locks. */

@@ -22,6 +22,7 @@ import {
     type PadlockUpdateDto
 } from "./dto";
 import { expectRemotePadlock } from "./enforcement";
+import { askSoleKeyConsent, registerSoleKeyPackets } from "./soleKey";
 import { restoreCooldown } from "./guards";
 import { canPutPadlockOn, playerLocks } from "./registry";
 import { logger } from "@/sdk/log";
@@ -44,6 +45,7 @@ const isForPlayer = (data: { targetMemberNumber?: number }) => data.targetMember
 /* ------------------------------- wearer side ------------------------------- */
 
 export function registerPadlockPackets(): void {
+    registerSoleKeyPackets();
     onPacket(PACKET.put, PutPadlockMessage, (data: PutPadlockMessage, sender: Character) => {
         if (!isForPlayer(data) || typeof sender?.MemberNumber !== "number") return;
         if (!modStorage.padlock.enabled || restoreCooldown.active) return;
@@ -59,6 +61,7 @@ export function registerPadlockPackets(): void {
             return;
         }
         await applyPlayerUpdate(data.groupName, result.data, sender.MemberNumber!);
+        if (result.soleKeyConsent) askSoleKeyConsent(sender, [data.groupName]);
         const item = InventoryGet(Player, data.groupName);
         if (item) {
             sendAction(
@@ -69,7 +72,8 @@ export function registerPadlockPackets(): void {
 
     onPacket(PACKET.sync, SyncPadlocksMessage, async (data: SyncPadlocksMessage, sender: Character) => {
         if (!isForPlayer(data)) return;
-        await syncPlayerPadlocks(sender, data.groupNames, data.settings, data.inheritCombinationFrom);
+        const consent = await syncPlayerPadlocks(sender, data.groupNames, data.settings, data.inheritCombinationFrom);
+        if (consent.length > 0) askSoleKeyConsent(sender, consent);
     });
 
     onPacket(PACKET.remove, CombinationMessage, async (data: CombinationMessage, sender: Character) => {

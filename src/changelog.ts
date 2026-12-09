@@ -14,6 +14,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.17.0",
+        changes: [
+            "Single key option (Keyholders tab): only whoever placed the padlock can unlock it.",
+            "From someone who is not your friend or closer, it needs your OK."
+        ]
+    },
+    {
         version: "1.16.2",
         changes: [
             "The Magic School witch no longer removes padlocks."
