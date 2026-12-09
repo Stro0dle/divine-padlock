@@ -26,8 +26,10 @@ import {
     getPadlockSettings,
     getSavedItemData,
     hasKeyToPadlock,
+    isSelfPlaced,
     playerLocks,
     removePadlockEntry,
+    selfSetupEndsAt,
     unsyncGroups,
     type RemovalReason
 } from "./registry";
@@ -61,7 +63,9 @@ export async function checkPlayerCombinations(sender: number, groups: readonly G
     const targets: { group: Group; stored: StoredCombination }[] = [];
     for (const group of new Set(groups)) {
         const stored = getPadlockSettings(Player, group)?.combination as StoredCombination | undefined;
-        if (stored?.hash) targets.push({ group, stored });
+        // The wearer cannot open a padlock they put on themselves, not even with its combination.
+        const selfLocked = sender === Player.MemberNumber && isSelfPlaced(Player, group) && selfSetupEndsAt(Player, group) === null;
+        if (stored?.hash && !selfLocked) targets.push({ group, stored });
         else results.set(group, "none");
     }
     if (targets.length === 0) return results;

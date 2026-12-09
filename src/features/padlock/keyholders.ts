@@ -12,7 +12,7 @@
  * Wearer side: answers log requests from keyholders and pings.
  */
 import { PADLOCK_ASSET_NAME } from "@/config";
-import { findRemovalEvent, sanitizeEventLog, type PadlockEvent } from "@/core/eventLog";
+import { findRemovalEvent, isRemovalKind, sanitizeEventLog, type PadlockEvent } from "@/core/eventLog";
 import { observeWearer, sanitizeLook, type LedgerItemLook, type LedgerPadlock } from "@/core/ledger";
 import { sanitizePublicConfig } from "@/core/snapshot";
 import { BaseLock } from "@/core/roles";
@@ -28,7 +28,7 @@ import { canPutPadlockOn, getPadlockSettings, holdsKeyTo, playerLockGroups } fro
 import { relationshipBetween } from "./relations";
 import { sendPadlockUpdate } from "./network";
 import { hasPermanentStrictMark } from "./strictMark";
-import type { PadlockUpdateDto } from "./dto";
+import { isItemGroupName, type PadlockUpdateDto } from "./dto";
 import { waitFor } from "@/sdk/async";
 
 type Group = AssetGroupItemName;
@@ -57,18 +57,38 @@ function mayReadLog(reader: Character): boolean {
     return playerEventLog().some((event) => event.by === reader.MemberNumber);
 }
 
+/** Most groups a removal question may name (BC has fewer item groups than this). */
+const MAX_ASKED_GROUPS = 40;
+
+/**
+ * Only how padlocks on `groups` came off since `since`: what a former keyholder needs to tell a
+ * legitimate removal from tampering, once the padlock (and so their key) is gone.
+ */
+function removalEvents(groups: unknown, since: unknown): PadlockEvent[] | undefined {
+    if (!Array.isArray(groups) || groups.length === 0 || groups.length > MAX_ASKED_GROUPS || !groups.every(isItemGroupName)) return undefined;
+    const from = typeof since === "number" && Number.isFinite(since) ? since : 0;
+    const asked = new Set<string>(groups);
+    return playerEventLog().filter((event) => event.t >= from && !!event.group && asked.has(event.group) && isRemovalKind(event.kind));
+}
+
 function registerWearerRequests(): void {
-    onRequest<object>(LOG_REQUEST, null, (_data, sender) => {
-        if (!sender.character || !mayReadLog(sender.character)) return undefined;
-        return { log: [...playerEventLog()] };
+    onRequest<{ groups?: unknown; since?: unknown }>(LOG_REQUEST, null, (data, sender) => {
+        if (!sender.character) return undefined;
+        if (mayReadLog(sender.character)) return { log: [...playerEventLog()] };
+        // Anyone else in the room only learns how the padlocks they ask about were removed.
+        const removals = removalEvents(data?.groups, data?.since);
+        return removals ? { log: removals } : undefined;
     });
     onRequest<object>(PING_REQUEST, null, () => ({ enabled: modStorage.padlock.enabled === true, padlocks: playerLockGroups().length }));
 }
 
-/** Asks `wearer` for their padlock event log (`null` when they don't answer or refuse). */
-export async function fetchEventLog(wearer: Character): Promise<PadlockEvent[] | null> {
+/**
+ * Asks `wearer` for their padlock event log (`null` when they don't answer or refuse). Naming
+ * `about` gets at least the removals of those padlocks since `about.since`, even without a key.
+ */
+export async function fetchEventLog(wearer: Character, about?: { groups: Group[]; since: number }): Promise<PadlockEvent[] | null> {
     if (typeof wearer.MemberNumber !== "number") return null;
-    const result = await request<{ log?: unknown }>(LOG_REQUEST, { target: wearer.MemberNumber, timeoutMs: 6000 });
+    const result = await request<{ log?: unknown }>(LOG_REQUEST, { target: wearer.MemberNumber, data: about ?? {}, timeoutMs: 6000 });
     return result.ok ? sanitizeEventLog(result.data?.log) : null;
 }
 
@@ -209,9 +229,13 @@ function ledgerPadlocks(memberNumber: number): { group: Group; padlock: LedgerPa
     return Object.entries(entry?.padlocks ?? {}).map(([group, padlock]) => ({ group: group as Group, padlock: padlock! }));
 }
 
-async function checkMissing(wearer: Character, missing: { group: Group; padlock: LedgerPadlock }[]): Promise<void> {
+async function checkMissing(wearer: Character, vanished: { group: Group; padlock: LedgerPadlock }[]): Promise<void> {
+    // Like a missing mod, a vanished padlock is only reported to whoever put it on.
+    const missing = vanished.filter(({ padlock }) => padlock.placedBy === Player.MemberNumber);
+    if (missing.length === 0) return;
     const memberNumber = wearer.MemberNumber!;
-    const log = await fetchEventLog(wearer);
+    const since = Math.min(...missing.map(({ padlock }) => padlock.seenAt)) - CLOCK_MARGIN;
+    const log = await fetchEventLog(wearer, { groups: missing.map(({ group }) => group), since });
     const unexplained = missing.filter(({ group, padlock }) => !log || !findRemovalEvent(log, group, padlock.seenAt - CLOCK_MARGIN));
     if (unexplained.length === 0) return;
     const items = unexplained.map(({ padlock }) => padlock.item).join(", ");

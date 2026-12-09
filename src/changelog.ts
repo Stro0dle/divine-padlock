@@ -14,6 +14,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.11.0",
+        changes: [
+            "A padlock you put on yourself can be changed or removed by you for 5 minutes only. After that you cannot open or change it yourself, not even with its combination: only its keyholders, its timer, or someone else with the combination can.",
+            "No more false \"padlock disappeared\" alerts after a normal unlock: the wearer's mod now tells how the padlock came off even to someone who no longer holds its key. These alerts only go to whoever put the padlock on."
+        ]
+    },
+    {
         version: "1.10.0",
         changes: [
             "Chinese translation (Simplified): used when Bondage Club is set to Chinese.",

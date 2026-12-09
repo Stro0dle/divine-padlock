@@ -44,7 +44,9 @@ import {
     hasKeyToPadlock,
     holdsKeyTo,
     isGroupSyncedWithConfig,
-    isUltimatePadlock
+    isSelfPlaced,
+    isUltimatePadlock,
+    selfSetupEndsAt
 } from "@/features/padlock/registry";
 import { t } from "@/i18n";
 import { findCharacter, itemDisplayName, nickname } from "@/sdk/characters";
@@ -195,8 +197,14 @@ export class PadlockEditorScreen extends Screen {
             !!this.settings.unlockTime && !hasKeyToPadlock(this.group!, Player, Player);
     }
 
+    /** The wearer looks at a padlock they put on themselves whose setup window is over. */
+    private get selfLocked(): boolean {
+        return this.isInspect && this.target.IsPlayer() && isSelfPlaced(Player, this.group!) && selfSetupEndsAt(Player, this.group!) === null;
+    }
+
     private get acceptsCombination(): boolean {
-        return this.isInspect && !!this.settings.combination?.type;
+        // The wearer cannot open a padlock they put on themselves, not even with its combination.
+        return this.isInspect && !!this.settings.combination?.type && !this.selfLocked;
     }
 
     private canEdit(): boolean {
@@ -347,6 +355,14 @@ export class PadlockEditorScreen extends Screen {
         this.kv(status, tx("combination"), this.settings.combination?.type ? combinationTypeLabel(this.settings.combination.type) : tx("no_combination"));
         const strict = storageOf(this.target)?.padlock;
         if (this.isInspect && strict?.strict) this.kv(status, t("settings.padlock.strict_title"), this.strictLabel(strict));
+        if (this.isInspect && this.target.IsPlayer() && isSelfPlaced(Player, this.group!)) {
+            const end = selfSetupEndsAt(Player, this.group!);
+            this.text({
+                parent: status,
+                text: end !== null ? tx("self_setup_open", { time: formatDateTime(new Date(end).toISOString()) }) : tx("self_locked"),
+                tone: "warning"
+            });
+        }
 
         const ways = this.section({ parent: page, title: tx("padlock_can_be_unlocked") });
         const methods: [boolean, string][] = [

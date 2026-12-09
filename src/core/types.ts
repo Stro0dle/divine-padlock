@@ -40,6 +40,8 @@ export interface PadlockEntry extends PadlockConfig {
     item: SavedItem
     /** Member number of whoever applied the padlock. */
     owner: number
+    /** Time (ms) it was put on; starts the setup window of a padlock the wearer put on themselves. */
+    placedAt?: number
 }
 
 /** A configuration shared by several padlocks (see "Syncing" tab). */

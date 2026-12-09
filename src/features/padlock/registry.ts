@@ -16,6 +16,7 @@ import { findSyncedConfig, isGroupSyncedWith, pruneSyncedConfigs, withGroupsAssi
 import type { RemovalKind } from "@/core/eventLog";
 import type { PadlockConfig, PadlockEntry, PadlockSettings, SavedItem } from "@/core/types";
 import { modStorage, storageOf } from "@/storage";
+import { eventTime, trustedNow } from "./clock";
 import { logPadlockEvent } from "./eventLog";
 import { groupOf, hasBaseLock, isMarked, lockedBy, mark } from "./marker";
 import { baseLockChangeContext, relationshipBetween } from "./relations";
@@ -62,12 +63,35 @@ export function hasKeyToPadlock(group: Group, actor: Character, wearer: Characte
     return holdsKeyTo(group, actor, wearer);
 }
 
+/** How long the wearer can still change or remove a padlock they put on themselves. */
+export const SELF_SETUP_MS = 5 * 60_000;
+
+/** The wearer put this padlock on themselves. */
+export function isSelfPlaced(wearer: Character, group: Group): boolean {
+    const entry = storageOf(wearer)?.padlock.locks?.[group];
+    return !!entry && entry.owner === wearer.MemberNumber;
+}
+
+/**
+ * End of the setup window of a padlock the wearer put on themselves, or `null` once it is over
+ * (or the time is unknown: it then fails closed).
+ */
+export function selfSetupEndsAt(wearer: Character, group: Group): number | null {
+    const entry = storageOf(wearer)?.padlock.locks?.[group];
+    if (!entry || entry.owner !== wearer.MemberNumber || typeof entry.placedAt !== "number") return null;
+    const end = entry.placedAt + SELF_SETUP_MS;
+    const now = trustedNow();
+    return now !== null && now < end ? end : null;
+}
+
 /** Like {@link hasKeyToPadlock}, but ignores whether `actor` can currently use their hands. */
 export function holdsKeyTo(group: Group, actor: Character, wearer: Character): boolean {
     const settings = getPadlockSettings(wearer, group);
     if (!settings) return false;
     const member = actor.MemberNumber;
     if (member === undefined) return false;
+    // A padlock the wearer put on themselves: no key for them once its setup window is over.
+    if (member === wearer.MemberNumber && settings.owner === member) return selfSetupEndsAt(wearer, group) !== null;
     if (member === settings.owner || settings.memberNumbers?.includes(member)) return true;
     return hasKeyByRole(settings.minimumRole, relationshipBetween(actor, wearer));
 }
@@ -141,7 +165,7 @@ export function registerPadlock(group: Group, ownerId: number): void {
     // A brand-new padlock never inherits a stale synced configuration.
     unsyncGroups([group]);
     mark(item);
-    const entry: PadlockEntry = { item: getSavedItemData(item), owner: ownerId };
+    const entry: PadlockEntry = { item: getSavedItemData(item), owner: ownerId, placedAt: eventTime() };
     const baseLock = lockedBy(item);
     if (baseLock && baseLock !== BaseLock.EXCLUSIVE) {
         entry.baseLock = baseLock;
