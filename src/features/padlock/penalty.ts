@@ -1,11 +1,14 @@
 /**
- * Cheat penalty: each cheat attempt the wearer makes adds the padlock's penalty to its timer.
- * Only on the wearer's own client (an attempt on someone else is blocked on the cheater's side),
- * only on padlocks that already have a running timer, and once per attempt.
+ * Penalty: each cheat attempt the wearer makes, and each wrong combination entered on one of
+ * their padlocks (by the wearer or anyone else), adds the padlock's penalty to its timer.
+ * Applied on the wearer's own client (every combination is checked there), only on padlocks
+ * that already have a running timer, and once per attempt.
  */
 import type { PadlockConfig } from "@/core/types";
 import { penalizedUnlockTime } from "@/core/timerRules";
 import { t } from "@/i18n";
+import { findCharacter, nickname } from "@/sdk/characters";
+import { sendAction } from "@/sdk/messaging";
 import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, saveStorage } from "@/storage";
 import { eventTime } from "./clock";
@@ -21,15 +24,12 @@ function timerConfig(group: AssetGroupItemName): PadlockConfig | undefined {
     return modStorage.padlock.synced?.find((config) => config.groupNames?.includes(group)) ?? playerLocks()[group];
 }
 
-/** Applies the penalty of every worn padlock that has one. Returns the minutes added (largest). */
-export function penalizeCheatAttempt(detail: string): number {
-    const now = performance.now();
-    if (now - lastPenalty < ATTEMPT_WINDOW) return 0;
-
+/** Adds the penalty of the padlocks on `groups` (once per stored config). Returns the largest added. */
+function applyPenalty(groups: readonly AssetGroupItemName[], detail: string): number {
     const time = eventTime();
     const done = new Set<PadlockConfig>();
     let added = 0;
-    for (const group of playerLockGroups()) {
+    for (const group of groups) {
         const config = timerConfig(group);
         if (!config || done.has(config)) continue;
         done.add(config);
@@ -39,9 +39,32 @@ export function penalizeCheatAttempt(detail: string): number {
         added = Math.max(added, config.penaltyMinutes ?? 0);
         logPadlockEvent({ kind: "penalty", group, detail: `+${config.penaltyMinutes} min (${detail})` });
     }
+    if (added > 0) saveStorage();
+    return added;
+}
+
+/** Applies the penalty of every worn padlock that has one. Returns the minutes added (largest). */
+export function penalizeCheatAttempt(detail: string): number {
+    const now = performance.now();
+    if (now - lastPenalty < ATTEMPT_WINDOW) return 0;
+    const added = applyPenalty(playerLockGroups(), detail);
     if (added === 0) return 0;
     lastPenalty = now;
-    saveStorage();
     toasts.warning({ message: t("penalty.applied", { minutes: added }), duration: 8000 });
+    return added;
+}
+
+/**
+ * A wrong combination was entered by `by` (the wearer or anyone else) on the wearer's padlocks
+ * on `groups`: adds their penalty. The combination limiter already bounds how often this runs.
+ */
+export function penalizeWrongCombination(groups: readonly AssetGroupItemName[], by: number): number {
+    const self = by === Player.MemberNumber;
+    const added = applyPenalty(groups, self ? "wrong combination" : `wrong combination by ${by}`);
+    if (added === 0) return 0;
+    toasts.warning({ message: t("penalty.wrong_combination", { minutes: added }), duration: 8000 });
+    const guesser = findCharacter(by);
+    const who = guesser ? nickname(guesser) : `#${by}`;
+    sendAction(`${who} entered a wrong combination: ${added} min added to the Ultimate Padlock timer of ${nickname(Player)}`);
     return added;
 }

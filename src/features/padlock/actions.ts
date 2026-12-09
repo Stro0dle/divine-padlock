@@ -31,6 +31,7 @@ import {
     unsyncGroups,
     type RemovalReason
 } from "./registry";
+import { penalizeWrongCombination } from "./penalty";
 import { isBaseLockAllowedByPlayerRules, wearerLockState } from "./relations";
 import { itemDisplayName, nickname } from "@/sdk/characters";
 import { sendAction } from "@/sdk/messaging";
@@ -80,6 +81,8 @@ export async function checkPlayerCombinations(sender: number, groups: readonly G
         limit.recordSuccess(sender);
     } else {
         limit.recordFailure(sender);
+        // Each wrong guess, by the wearer or anyone else, adds the padlock's penalty to its timer.
+        penalizeWrongCombination(targets.map(({ group }) => group), sender);
         if (limit.isBlocked(sender)) {
             logPadlockEvent({ kind: "combination_lockout", by: sender, detail: `${Math.ceil(limit.blockedFor(sender) / 60_000)} min` });
         }

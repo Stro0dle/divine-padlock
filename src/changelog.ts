@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.9.0",
+        changes: [
+            "Penalty: each wrong combination entered on a padlock, by the wearer or by anyone else, now also adds the padlock's penalty to its timer. The room is told who entered it. Set it in the padlock's Protection tab (only on a running timer)."
+        ]
+    },
+    {
         version: "1.8.1",
         changes: [
             "Strict mode can be made permanent at any time, even while tied up or wearing padlocks: only turning it off is restricted.",
