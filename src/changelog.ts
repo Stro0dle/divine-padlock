@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.7.0",
+        changes: [
+            "Strict mode: the safeword frees nothing. BC's safeword still runs, then everything you wore (restraints, locks, clothes, pose) is put back right away, even outside a room and even for items without an Ultimate Padlock."
+        ]
+    },
+    {
         version: "1.6.1",
         changes: [
             "When a wearer's mod is missing, stops answering or is switched off, only the player who put the padlock on is warned: other keyholders and the rest of the room are not."

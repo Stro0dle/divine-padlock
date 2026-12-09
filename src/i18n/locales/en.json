@@ -12,8 +12,8 @@
         "name_of_profile": "Name of profile",
         "confirm_profile_overwriting": "Profile with this name already exists. Do you want to overwrite it?",
         "confirm_padlock_removing": "Are you sure you want to remove padlock?",
-        "confirm_strict_mode": "Enable strict mode? Cheat protections will always be on, only passwords of 8+ characters will be accepted and the Magic School witch will no longer remove your padlocks. It stays on for at least 7 days and as long as you wear a padlock. Your BC owner can turn it on and off.",
-        "confirm_strict_permanent": "Make strict mode permanent? Nobody will ever be able to turn it off again: not you, not your owner, not a keyholder. This cannot be undone. The mod must then always be loaded (install it with Tampermonkey): when you play without it, whoever put a padlock on you is warned."
+        "confirm_strict_mode": "Enable strict mode? Cheat protections will always be on, cheat commands of other mods will be blocked, only passwords of 8+ characters will be accepted, the Magic School witch will no longer remove your padlocks and the safeword will free nothing (everything you wore is put back right after). It stays on for at least 7 days and as long as you wear a padlock. Your BC owner can turn it on and off.",
+        "confirm_strict_permanent": "Make strict mode permanent? Nobody will ever be able to turn it off again: not you, not your owner, not a keyholder. This cannot be undone, and the safeword will never free you again. The mod must then always be loaded (install it with Tampermonkey): when you play without it, whoever put a padlock on you is warned."
     },
     "common": {
         "padlock": "Ultimate Padlock",
@@ -39,7 +39,7 @@
             "escape_tip": "Stuck? The witch of the Magic School can remove your padlocks, unless you play on a high difficulty or use strict mode.",
             "locked_while_worn": "Cannot be turned off while you wear a padlock.",
             "strict_tooltip": "Cannot be turned off while you wear a padlock.",
-            "strict_description": "Cheat protections stay on, only passwords of 8 characters or more are accepted, and the Magic School witch cannot help. Once on, it stays on for at least 7 days and while you wear a padlock. Your BC owner can turn it on and off.",
+            "strict_description": "Cheat protections stay on, cheat commands of other mods are blocked, only passwords of 8 characters or more are accepted, the Magic School witch cannot help and the safeword frees nothing (everything you wore is put back right after). Once on, it stays on for at least 7 days and while you wear a padlock. Your BC owner can turn it on and off.",
             "name": "Padlock",
             "access_title": "Who can lock me",
             "enabled_description": "Allow Ultimate Padlocks to be put on you.",
@@ -145,7 +145,8 @@
                 "strict_disabled": "Strict mode disabled",
                 "strict_permanent": "Strict mode made permanent",
                 "strict_locked": "Strict mode locked",
-                "strict_unlocked": "Strict mode unlocked"
+                "strict_unlocked": "Strict mode unlocked",
+                "safeword_undone": "Safeword used: everything put back (strict mode)"
             },
             "subtitle_profile": "Padlock profile",
             "status": "Status",
@@ -239,5 +240,8 @@
     },
     "anti_cheat": {
         "command_blocked": "The command $command is blocked (strict mode or padlock protection)."
+    },
+    "strict": {
+        "safeword_undone": "Strict mode: the safeword frees nothing. Everything you wore has been put back."
     }
 }

@@ -23,7 +23,7 @@ export const STRICT_EVENT_KINDS = [
     "strict_disabled",
     "strict_permanent",
     "strict_locked",
-    "strict_unlocked"
+    "strict_unlocked", "safeword_undone"
 ] as const;
 
 export const EVENT_KINDS = [

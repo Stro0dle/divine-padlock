@@ -14,6 +14,7 @@ import { startKeyholderProtection } from "./keyholders";
 import { applyEffectiveBaseLock, buildRestoredItem, scheduleAppearancePush } from "./lockItem";
 import { registerPadlockPackets } from "./network";
 import { registerStrictControl } from "./strict";
+import { registerStrictSafeword } from "./safeword";
 import { getPadlockSettings, getSavedItemData, playerLockGroups, pruneOrphanedSync, removePadlockEntry } from "./registry";
 import { wearerLockState } from "./relations";
 
@@ -65,6 +66,7 @@ export async function loadPadlockFeature(): Promise<void> {
     registerStrictControl();
     registerIntegrationHooks();
     registerAntiCheat();
+    registerStrictSafeword();
     startKeyholderProtection();
 
     checkPadlocks(Player, true);

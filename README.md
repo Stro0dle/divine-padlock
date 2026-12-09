@@ -31,7 +31,7 @@ Do not use both at the same time.
 - **Profiles and syncing**: save a configuration and apply it to several padlocks at once.
 - **Log**: the padlock's "Log" tab shows who put it, changed it or opened it (and how), restores and blocked cheat attempts.
 - **Keyholder alerts**: keyholders are warned in their chat, with a "re-lock" button, when one of their padlocks vanishes without a recorded unlock. When the wearer's mod is missing, stops answering or is switched off, only the player who put the padlock on is warned.
-- **Strict mode** (in the settings): cheat protections always on, cheat commands of other mods blocked (room-exit commands such as `/leave` only while you could not leave normally), passwords of 8+ characters only, no Magic School rescue, and the mod cannot be switched off.
+- **Strict mode** (in the settings): cheat protections always on, cheat commands of other mods blocked (room-exit commands such as `/leave` only while you could not leave normally), passwords of 8+ characters only, no Magic School rescue, the mod cannot be switched off, and the safeword frees nothing: BC's safeword still runs, then everything worn (restraints, locks, clothes) is put back right away.
   - Once turned on, it stays on for at least 7 days and while a padlock is worn.
   - After 7 days, untied and wearing no padlock, the wearer can make it **permanent**: nobody can turn it off any more. The account is then marked, and whoever put a padlock on the wearer is warned when the wearer is in a room without the mod (a web page cannot stop its own loader from being removed, so install it with Tampermonkey).
   - The wearer's BC owner can turn it on and off at any time (unless permanent): padlock Overview page or `/strict <member number> on|off`.
