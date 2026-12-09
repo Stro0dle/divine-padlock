@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampPermission, isPenaltyMinutes, parsePenaltyInput, penalizedUnlockTime, shiftedUnlockTime, stripProtectedAdditions } from "@/core/timerRules";
+import { isPenaltyMinutes, parsePenaltyInput, penalizedUnlockTime, shiftedUnlockTime } from "@/core/timerRules";
 
 const NOW = Date.UTC(2026, 11, 9, 12);
 const H = 3_600_000;
@@ -64,23 +64,5 @@ describe("parsePenaltyInput", () => {
         expect(parsePenaltyInput("0")).toBeNull();
         expect(parsePenaltyInput("31d")).toBeNull();
         expect(parsePenaltyInput("-5")).toBeNull();
-    });
-});
-
-describe("clampPermission", () => {
-    it("refuses a stricter level in strict mode only", () => {
-        expect(clampPermission(3, 1, true)).toEqual({ level: 1, refused: true });
-        expect(clampPermission(0, 1, true)).toEqual({ level: 0, refused: false });
-        expect(clampPermission(3, 1, false)).toEqual({ level: 3, refused: false });
-    });
-});
-
-describe("stripProtectedAdditions", () => {
-    it("removes protected members newly added, keeps those already listed", () => {
-        const result = stripProtectedAdditions([5, 7, 9], [5], new Set([5, 7]));
-        expect(result).toEqual({ list: [5, 9], removed: [7] });
-    });
-    it("changes nothing without protected additions", () => {
-        expect(stripProtectedAdditions([1, 2], [1], new Set([7]))).toEqual({ list: [1, 2], removed: [] });
     });
 });

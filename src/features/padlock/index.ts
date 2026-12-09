@@ -16,7 +16,6 @@ import { registerPadlockPackets } from "./network";
 import { registerEscapePenalty } from "./penalty";
 import { registerStrictControl } from "./strict";
 import { registerStrictSafeword } from "./safeword";
-import { registerStrictRules } from "./strictRules";
 import { getPadlockSettings, getSavedItemData, playerLockGroups, pruneOrphanedSync, removePadlockEntry } from "./registry";
 import { wearerLockState } from "./relations";
 
@@ -70,7 +69,6 @@ export async function loadPadlockFeature(): Promise<void> {
     registerAntiCheat();
     registerEscapePenalty();
     registerStrictSafeword();
-    registerStrictRules();
     startKeyholderProtection();
 
     checkPadlocks(Player, true);

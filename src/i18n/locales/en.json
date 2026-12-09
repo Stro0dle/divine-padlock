@@ -12,8 +12,8 @@
         "name_of_profile": "Profile name",
         "confirm_profile_overwriting": "A profile already has this name. Replace it?",
         "confirm_padlock_removing": "Take this padlock off?",
-        "confirm_strict_mode": "Enable strict mode? Protections always on, passwords of 8+ characters only, and the safeword frees nothing. You can't make your item permission stricter, blacklist or ghost your owner or keyholders, or change your outfit while padlocked. Lasts at least 7 days and while padlocked. Your owner can turn it on or off.",
-        "confirm_strict_permanent": "Make strict mode permanent? Nobody can ever turn it off, the safeword will never free you, and you can't break your ownership. Keep the mod always loaded: if you play without it, whoever padlocked you is warned."
+        "confirm_strict_mode": "Enable strict mode? Protections always on, passwords of 8+ characters only, and the safeword frees nothing. Lasts at least 7 days and while padlocked. Your owner can turn it on or off.",
+        "confirm_strict_permanent": "Make strict mode permanent? Nobody can ever turn it off and the safeword will never free you. Keep the mod always loaded: if you play without it, whoever padlocked you is warned."
     },
     "common": {
         "padlock": "Divine Lockpadlock",
@@ -38,7 +38,7 @@
             "description": "Padlocks you can't remove yourself. Off until you allow them.",
             "locked_while_worn": "Locked while you wear a padlock.",
             "strict_tooltip": "Locked while you wear a padlock.",
-            "strict_description": "Protections always on. Passwords of 8+ characters only. The safeword frees nothing. No stricter item permission, no blacklisting your owner or keyholders, no outfit changes while padlocked. Lasts at least 7 days and while padlocked.",
+            "strict_description": "Protections always on. Passwords of 8+ characters only. The safeword frees nothing. Lasts at least 7 days and while padlocked.",
             "name": "Padlocks",
             "access_title": "Who can lock me",
             "enabled_description": "Let others padlock you.",
@@ -276,12 +276,6 @@
         "applied": "Cheat penalty: +$minutes min.",
         "wrong_combination": "Wrong combination: +$minutes min.",
         "escape": "Escape failed: +$minutes min."
-    },
-    "strict_rules": {
-        "permission_kept": "Strict mode: item permission can't be made stricter.",
-        "list_refused": "Strict mode: your owner and keyholders can't be blacklisted or ghosted ($members).",
-        "ownership_locked": "Permanent strict mode: ownership can't be broken.",
-        "wardrobe_locked": "Strict mode: no outfit changes while padlocked."
     },
     "sole_key": {
         "request_title": "Single key",

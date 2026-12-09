@@ -1,6 +1,5 @@
 /**
- * Pure rules for the padlock timer (keyholder adjustments, cheat penalties) and for what strict mode
- * lets the wearer change on their account (item permission, black and ghost lists).
+ * Pure rules for the padlock timer (keyholder adjustments, cheat penalties).
  */
 
 /** Preset penalties, in minutes added to the timer per attempt (0: off). Any whole number up to the max can be set. */
@@ -49,28 +48,4 @@ export function shiftedUnlockTime(unlockTime: string | undefined, deltaMs: numbe
     const end = unlockTime ? new Date(unlockTime).getTime() : Number.NaN;
     if (!Number.isFinite(end)) return deltaMs > 0 ? iso(now + deltaMs) : "";
     return iso(Math.max(now, Math.max(end, now) + deltaMs));
-}
-
-/**
- * Strict mode: the item permission may only open up. Returns the level to keep and whether the
- * requested one was refused. Higher levels are more restrictive (BC's AllowedInteractions).
- */
-export function clampPermission(requested: number, floor: number, strict: boolean): { level: number; refused: boolean } {
-    if (strict && requested > floor) return { level: floor, refused: true };
-    return { level: requested, refused: false };
-}
-
-/**
- * Strict mode: protected members newly put on a black or ghost list are taken off again; members
- * already on it stay (they were there before).
- */
-export function stripProtectedAdditions(
-    next: readonly number[],
-    known: readonly number[],
-    protectedMembers: ReadonlySet<number>
-): { list: number[]; removed: number[] } {
-    const before = new Set(known);
-    const removed = next.filter((member) => !before.has(member) && protectedMembers.has(member));
-    if (removed.length === 0) return { list: [...next], removed };
-    return { list: next.filter((member) => !removed.includes(member)), removed };
 }
