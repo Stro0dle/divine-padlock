@@ -61,7 +61,8 @@ const CSS = `
 .up-shell__header { display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: 0 0.3em; }
 /* With a side navigation the shell fills the canvas: a sidebar pane on the left, the page on the right. */
 .up-shell--nav { padding: 0; position: relative; }
-.up-shell--nav .up-shell__header { position: absolute; top: 0.9em; right: 1.1em; z-index: 2; padding: 0; }
+/* Above the page column, whose widgets carry z-index 10 (.up-el). */
+.up-shell--nav .up-shell__header { position: absolute; top: 0.9em; right: 1.1em; z-index: 20; padding: 0; }
 .up-shell--nav .up-shell__body { margin-top: 0; }
 .up-brand { display: flex; align-items: center; gap: 0.85em; min-width: 0; }
 .up-brand__texts { min-width: 0; }
