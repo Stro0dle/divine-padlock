@@ -54,6 +54,7 @@ const CSS = `
 .up-el ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 1em; }
 .up-el ::-webkit-scrollbar-track { background: transparent; }
 .up-el :focus-visible { outline: 0.15em solid var(--up-accent); outline-offset: 0.12em; }
+.up-el .up-input:focus-visible, .up-input:focus-visible { outline: none; }
 
 /* ------------------------------- shell ------------------------------- */
 .up-shell { display: flex; flex-direction: column; padding: 1.1em 1.4em 1.2em; line-height: 1.38; }
@@ -99,7 +100,7 @@ const CSS = `
 .up-nav__tile {
     --up-tile: var(--up-accent);
     width: 1.75em; height: 1.75em; border-radius: 0.42em; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    background: var(--up-tile); color: #fff; box-shadow: inset 0 0.05em 0 rgba(255, 255, 255, 0.22);
+    background: var(--up-tile); color: var(--up-tile-ink, #fff); box-shadow: inset 0 0.05em 0 rgba(255, 255, 255, 0.22);
 }
 .up-nav__tile svg { width: 0.95em; height: 0.95em; }
 .up-nav__item[aria-current="page"] .up-nav__tile { box-shadow: inset 0 0.05em 0 rgba(255, 255, 255, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.25); }
@@ -134,7 +135,7 @@ const CSS = `
 .up-section__icon {
     --up-tile: var(--up-accent);
     width: 1.9em; height: 1.9em; border-radius: 0.46em; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    background: var(--up-tile); color: #fff; box-shadow: inset 0 0.05em 0 rgba(255, 255, 255, 0.22);
+    background: var(--up-tile); color: var(--up-tile-ink, #fff); box-shadow: inset 0 0.05em 0 rgba(255, 255, 255, 0.22);
     align-self: flex-start;
 }
 .up-section__icon svg { width: 1em; height: 1em; }

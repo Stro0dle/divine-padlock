@@ -227,6 +227,11 @@ export const TINT = {
     gray: "#8e8e93"
 } as const;
 
+/** Glyph colour that stays legible on a tile of colour `tint`. */
+function tileInk(tint: string): string {
+    return tint === TINT.yellow ? "#3d3000" : "#fff";
+}
+
 /** Font size of the shell, in size units (1 unit = 1% of the canvas' smaller side). */
 const SHELL_FONT_SIZE = 2.2;
 
@@ -580,7 +585,10 @@ export abstract class Screen {
         const head = el("div", "up-section__head");
         if (options.icon) {
             const tile = el("div", "up-section__icon");
-            if (options.tint) tile.style.setProperty("--up-tile", options.tint);
+            if (options.tint) {
+                tile.style.setProperty("--up-tile", options.tint);
+                tile.style.setProperty("--up-tile-ink", tileInk(options.tint));
+            }
             tile.append(options.icon);
             head.append(tile);
         }
@@ -633,7 +641,10 @@ export abstract class Screen {
             button.type = "button";
             if (item.icon) {
                 const tile = el("span", "up-nav__tile");
-                if (item.tint) tile.style.setProperty("--up-tile", item.tint);
+                if (item.tint) {
+                    tile.style.setProperty("--up-tile", item.tint);
+                    tile.style.setProperty("--up-tile-ink", tileInk(item.tint));
+                }
                 tile.append(item.icon);
                 button.append(tile);
             }
