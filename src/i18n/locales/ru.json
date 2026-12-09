@@ -78,7 +78,6 @@
                 "syncing": "Синхронизация",
                 "log": "Журнал"
             },
-            "protected_from_cheats": "Защищено от читов",
             "padlock_can_be_unlocked": "Способы открыть",
             "password_placeholder": "Пароль",
             "pin_placeholder": "ПИН-Код",
@@ -164,7 +163,6 @@
             "show_room_indicator": "Показывать значок замка над игроками",
             "subtitle": "Настройки",
             "overview": "Обзор",
-            "tagline": "Замки без читов: ключники, комбинации, таймеры и журнал.",
             "worn_padlocks": "Надето замков",
             "padlocks_status": "Замки",
             "display": "Отображение",

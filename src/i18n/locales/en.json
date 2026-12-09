@@ -1,6 +1,6 @@
 {
     "toasts": {
-        "mod_loaded": "$name is ready",
+        "mod_loaded": "$name is ready, enjoy :3",
         "correct_combination": "Combination accepted",
         "profile_saved": "Saved to your profiles",
         "combination_reset": "Combination removed",
@@ -8,12 +8,12 @@
         "profile_applied": "Profile applied"
     },
     "dialogs": {
-        "confirm_config_deleting": "Delete this profile?",
+        "confirm_config_deleting": "Are you sure you want to delete this profile?",
         "name_of_profile": "Profile name",
-        "confirm_profile_overwriting": "A profile already has this name. Replace it?",
-        "confirm_padlock_removing": "Take this padlock off?",
-        "confirm_strict_mode": "Enable strict mode? Protections always on, passwords of 8+ characters only, and the safeword frees nothing. Lasts at least 7 days and while padlocked. Your owner can turn it on or off.",
-        "confirm_strict_permanent": "Make strict mode permanent? Nobody can ever turn it off and the safeword will never free you. Keep the mod always loaded: if you play without it, whoever padlocked you is warned."
+        "confirm_profile_overwriting": "A profile already has this name. Do you want to replace it?",
+        "confirm_padlock_removing": "Are you sure you want to unlock this item?",
+        "confirm_strict_mode": "Are you sure you want to enable strict mode? Cheat protections always on, passwords of 8+ characters only, and the safeword does nothing. Lasts at least 7 days and while padlocked. Your owner can turn it on or off.",
+        "confirm_strict_permanent": "Are you sure you want to make strict mode permanent? Nobody can ever turn it off and the safeword will never free you. Keep the mod always loaded: if you play without it, whoever padlocked you is warned."
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -35,25 +35,25 @@
         "enabled": "Allowed",
         "padlock": {
             "minimum_role_to_put_padlock": "Who can put one on me",
-            "description": "Padlocks you can't remove yourself. Off until you allow them.",
+            "description": "A padlock you can't remove yourself even with cheats. Off by default until you allow them.",
             "locked_while_worn": "Locked while you wear a padlock.",
             "strict_tooltip": "Locked while you wear a padlock.",
-            "strict_description": "Protections always on. Passwords of 8+ characters only. The safeword frees nothing. Lasts at least 7 days and while padlocked.",
+            "strict_description": "Cheat protections always on. Passwords of 8+ characters only. The safeword does nothing. Lasts at least 7 days and while padlocked.",
             "name": "Padlocks",
             "access_title": "Who can lock me",
-            "enabled_description": "Let others padlock you.",
+            "enabled_description": "Let others lock you.",
             "strict_title": "Strict mode",
             "strict_enable": "Enable strict mode",
             "strict_disable": "Disable strict mode",
             "strict_permanent_short": "Permanent",
             "strict_status_permanent": "Permanent.",
-            "strict_status_forced": "Turned on by your owner $name.",
+            "strict_status_forced": "Turned on by your owner $name, good luck :3",
             "strict_status_locked": "Locked by $name.",
-            "strict_status_minimum": "Stays on until $date.",
-            "strict_status_free": "You can turn it off.",
+            "strict_status_minimum": "Strict mode stays on until $date, no rush:3",
+            "strict_status_free": "You can turn it off now.",
             "strict_no_server_time": "Server time unknown. Try again shortly.",
-            "strict_permanent_title": "Make permanent",
-            "strict_permanent_description": "Nobody can undo it.",
+            "strict_permanent_title": "Make permanent.",
+            "strict_permanent_description": "Nobody can undo it. Not even your owner, think carefully before enable this.",
             "strict_permanent_button": "Make permanent",
             "strict_allow_lock": "Keyholders can lock it",
             "strict_allow_lock_description": "Only that keyholder or your owner can unlock it.",
@@ -70,11 +70,11 @@
         "remote_control": {
             "name": "Remote wardrobe",
             "notify_others": "Announce it in the room",
-            "minimum_role_to_connect_remotely": "Who can connect",
+            "minimum_role_to_connect_remotely": "Who can connect?",
             "description": "Lets allowed players change your look from another room. To connect: /connect [member number].",
             "access_title": "Access",
             "enabled_description": "Allow remote changes.",
-            "notify_others_description": "Tell the room when someone connects."
+            "notify_others_description": "Announce in chatroom when someone connects."
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -91,7 +91,6 @@
                 "syncing": "Sync",
                 "log": "Log"
             },
-            "protected_from_cheats": "Cheat-proof",
             "padlock_can_be_unlocked": "Ways to unlock",
             "password_placeholder": "Password",
             "pin_placeholder": "PIN",
@@ -108,16 +107,16 @@
             "sole_key_title": "Single key",
             "sole_key_description": "Only whoever placed it, and the wearer's owner, can unlock it.",
             "sole_key_no_combination": "Single key: the combination is off.",
-            "note_placeholder": "Write a note",
+            "note_placeholder": "Write a note for other player to see",
             "prevent_cheat_commands": "Block cheat commands",
             "current_config_description": "This padlock's settings",
             "unlock_by_key_note": "With the key",
             "unlock_by_timer_note": "When the timer ends",
             "unlock_by_code_note": "With the combination",
             "prevent_cheat_buttons": "Block cheat buttons",
-            "prevent_cheat_buttons_description": "Blocks other mods' release and unlock buttons.",
+            "prevent_cheat_buttons_description": "Blocks other mods' release and unlock buttons and commands.",
             "wrong_combination": "Wrong combination",
-            "too_many_attempts": "Too many attempts. Try later.",
+            "too_many_attempts": "Too many attempts. Try again later.",
             "clear_all": "Clear all",
             "add": "Add",
             "member_numbers_input_placeholder": "Member number, then Enter",
@@ -164,7 +163,7 @@
             "clear": "Clear",
             "note_description": "Visible to anyone who inspects the padlock.",
             "protection_description": "The padlock always comes back if removed. These also block other mods.",
-            "prevent_cheat_commands_description": "Blocks other mods' unlock and release commands.",
+            "prevent_cheat_commands_description": "Blocks other addons' unlock and release commands.",
             "log_description": "Newest first.",
             "sync_source": "Settings to apply",
             "sync_source_description": "Copy these settings or a profile to other padlocks.",
@@ -186,7 +185,7 @@
             "sync_nothing": "No padlock to sync.",
             "read_only": "Read only: you don't have the key.",
             "unlock_with_pin_description": "Enter the 6 digits.",
-            "opaque_blind": "You are blind: settings hidden.",
+            "opaque_blind": "You are blinded: settings are hidden.",
             "opaque_option": "Settings hidden from you.",
             "opaque_title": "Wearer",
             "opaque_description": "The wearer only sees that it is locked.",
@@ -206,7 +205,7 @@
             "hide_timer_label": "Hide the end date from the wearer",
             "hide_timer_description": "The wearer sees a timer, not its end.",
             "penalty_title": "Penalty",
-            "penalty_description": "Added to the timer for each cheat, escape attempt or wrong combination. Only with a running timer.",
+            "penalty_description": "Added to the timer for each cheat attempt, failed escape or wrong combination. Only with a running timer.",
             "penalty_label": "Added per attempt",
             "penalty_off": "Off",
             "penalty_minutes": "$count min",
@@ -223,10 +222,9 @@
             "log_page": "Page $current of $total"
         },
         "main": {
-            "show_room_indicator": "Show the padlock icon above players",
+            "show_room_indicator": "Show the divine padlock icon above players",
             "subtitle": "Settings",
             "overview": "Overview",
-            "tagline": "Cheat-proof padlocks: keyholders, combinations, timers and a log.",
             "worn_padlocks": "Padlocks worn",
             "padlocks_status": "Padlocks allowed",
             "display": "Display",
@@ -235,28 +233,28 @@
             "source_code": "Source code",
             "report_bug": "Report a bug",
             "language": "Language",
-            "language_auto": "Same as Bondage Club"
+            "language_auto": "Same as your Bondage Club's language"
         }
     },
     "changelog": {
         "title": "$name changelog",
-        "updated": "$name updated to $version. Click to see what's new.",
+        "updated": "$name updated to $version. Click here to see what's new :3",
         "close": "Close"
     },
     "ledger": {
         "relock": "Re-lock: $item",
-        "relock_not_here": "The wearer isn't here.",
+        "relock_not_here": "The wearer isn't not present in the room. They ran away probably :3",
         "relock_already_locked": "This item is already locked.",
         "relock_not_allowed": "You can't lock this item.",
         "unexplained": "$name's padlock on $items is gone, with no unlock in the log.",
         "no_log": "$name's padlock on $items is gone. No log available.",
-        "disabled": "$name turned padlocks off while wearing some.",
+        "disabled": "$name turned padlocks off while wearing some. What a jerk.",
         "mod_missing": "$name wore your padlocks, but their mod doesn't answer.",
         "mod_stopped": "$name's mod stopped answering.",
         "relock_sent": "Lock request sent.",
         "relock_slot_taken": "Another item is there. Remove it first.",
         "relock_settings": "Settings restored. Set the combination again if needed.",
-        "strict_mod_missing": "$name is in permanent strict mode with your padlocks, but their mod is off."
+        "strict_mod_missing": "$name is in permanent strict mode with your padlocks, but their addon is off."
     },
     "strict_control": {
         "no_answer": "No answer.",
@@ -267,13 +265,13 @@
         "done_unlock": "Strict mode unlocked"
     },
     "anti_cheat": {
-        "command_blocked": "$command is blocked."
+        "command_blocked": "Nice try, but $command is blocked by Divine Padlock :3"
     },
     "strict": {
-        "safeword_undone": "Strict mode: safeword undone, everything is back."
+        "safeword_undone": "Your attempt to use safeword to escape is blocked by Divine Padlock, not so fast :3"
     },
     "penalty": {
-        "applied": "Cheat penalty: +$minutes min.",
+        "applied": "No cheating silly~ Penalty for you: +$minutes min :3",
         "wrong_combination": "Wrong combination: +$minutes min.",
         "escape": "Escape failed: +$minutes min."
     },
@@ -298,6 +296,6 @@
         "offline": "No answer.",
         "rejected": "Connection refused",
         "failed": "Failed",
-        "failed_menu": "Their item menu didn't open."
+        "failed_menu": "Their item menu didn't open. Try again later."
     }
 }

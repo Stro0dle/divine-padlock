@@ -91,7 +91,6 @@
                 "syncing": "同步",
                 "log": "日志"
             },
-            "protected_from_cheats": "防作弊",
             "padlock_can_be_unlocked": "解锁方式",
             "password_placeholder": "密码",
             "pin_placeholder": "PIN 码",
@@ -226,7 +225,6 @@
             "show_room_indicator": "在玩家头上显示挂锁图标",
             "subtitle": "设置",
             "overview": "概览",
-            "tagline": "防作弊挂锁：钥匙持有者、密码、计时器和日志。",
             "worn_padlocks": "佩戴的锁",
             "padlocks_status": "允许上锁",
             "display": "显示",
