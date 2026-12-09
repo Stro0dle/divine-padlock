@@ -10,7 +10,8 @@
  * A screen owns everything it creates: elements, listeners and timers are recorded in a scope
  * and released on unload (each navigation page gets its own scope, released when leaving it).
  */
-import { createElement, Check, X } from "lucide";
+import { faCheck, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { icon } from "./icons";
 import { logger } from "../log";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, computeBox, type Anchor, type Placement } from "./layout";
 import { ensureStyles } from "./styles";
@@ -176,6 +177,8 @@ export interface SectionOptions extends Box {
     title: string
     description?: string
     icon?: SVGElement
+    /** Colour of the icon tile (any CSS colour); the accent by default. */
+    tint?: string
     /** Extra nodes shown at the right of the heading (chips, small buttons). */
     aside?: Node[]
 }
@@ -183,6 +186,8 @@ export interface SectionOptions extends Box {
 export interface NavItem {
     label: string
     icon?: SVGElement
+    /** Colour of the icon tile (any CSS colour); the accent by default. */
+    tint?: string
     /** Builds the page inside `page`. */
     load: (page: HTMLElement) => void
     run?: () => void
@@ -209,6 +214,18 @@ const DISABLED_ATTR = "aria-disabled";
 function isDisabledElement(element: Element): boolean {
     return element.getAttribute(DISABLED_ATTR) === "true";
 }
+
+/** Apple system colours (dark appearance), for icon tiles. */
+export const TINT = {
+    bronze: "#c98a3d",
+    orange: "#ff9f0a",
+    yellow: "#ffd60a",
+    green: "#30d158",
+    blue: "#0a84ff",
+    purple: "#bf5af2",
+    red: "#ff453a",
+    gray: "#8e8e93"
+} as const;
 
 /** Font size of the shell, in size units (1 unit = 1% of the canvas' smaller side). */
 const SHELL_FONT_SIZE = 2.2;
@@ -314,15 +331,20 @@ export abstract class Screen {
         if (typeof MainCanvas === "undefined" || !MainCanvas) return;
         const ctx = MainCanvas;
         ctx.save();
-        const base = ctx.createLinearGradient(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-        base.addColorStop(0, "#1e1610");
-        base.addColorStop(1, "#0d0a07");
+        const base = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
+        base.addColorStop(0, "#1c1c1e");
+        base.addColorStop(1, "#0f0f11");
         ctx.fillStyle = base;
         ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-        const glow = ctx.createRadialGradient(220, 0, 0, 220, 0, 950);
-        glow.addColorStop(0, "rgba(201, 138, 61, 0.18)");
-        glow.addColorStop(1, "rgba(201, 138, 61, 0)");
-        ctx.fillStyle = glow;
+        const warm = ctx.createRadialGradient(260, -80, 0, 260, -80, 1000);
+        warm.addColorStop(0, "rgba(212, 150, 75, 0.13)");
+        warm.addColorStop(1, "rgba(212, 150, 75, 0)");
+        ctx.fillStyle = warm;
+        ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        const cool = ctx.createRadialGradient(1850, 1050, 0, 1850, 1050, 900);
+        cool.addColorStop(0, "rgba(94, 92, 230, 0.07)");
+        cool.addColorStop(1, "rgba(94, 92, 230, 0)");
+        ctx.fillStyle = cool;
         ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
         ctx.restore();
     }
@@ -332,8 +354,8 @@ export abstract class Screen {
         const header = el("header", "up-shell__header");
         const brand = el("div", "up-brand");
         const mark = el("div", "up-brand__mark");
-        const icon = this.icon;
-        if (icon) mark.append(icon);
+        const markIcon = this.icon;
+        if (markIcon) mark.append(markIcon);
         const texts = el("div", "up-brand__texts");
         texts.append(el("h1", "up-brand__title", this.title));
         if (this.subtitle) texts.append(el("p", "up-brand__subtitle", this.subtitle));
@@ -341,7 +363,7 @@ export abstract class Screen {
 
         const close = el("button", "up-iconbtn");
         close.type = "button";
-        close.append(createElement(X));
+        close.append(icon(faXmark));
         Screen.tooltip(close, { text: "Back", side: "left" });
         close.addEventListener("click", () => this.exit());
         header.append(brand, close);
@@ -557,9 +579,10 @@ export abstract class Screen {
         const element = el("section", "up-section");
         const head = el("div", "up-section__head");
         if (options.icon) {
-            const icon = el("div", "up-section__icon");
-            icon.append(options.icon);
-            head.append(icon);
+            const tile = el("div", "up-section__icon");
+            if (options.tint) tile.style.setProperty("--up-tile", options.tint);
+            tile.append(options.icon);
+            head.append(tile);
         }
         const texts = el("div", "up-section__texts");
         texts.append(el("h2", "up-section__title", options.title));
@@ -608,7 +631,12 @@ export abstract class Screen {
         const buttons = options.items.map((item, index) => {
             const button = el("button", "up-nav__item");
             button.type = "button";
-            if (item.icon) button.append(item.icon);
+            if (item.icon) {
+                const tile = el("span", "up-nav__tile");
+                if (item.tint) tile.style.setProperty("--up-tile", item.tint);
+                tile.append(item.icon);
+                button.append(tile);
+            }
             button.append(el("span", "", item.label));
             button.addEventListener("click", () => select(index));
             navElement.append(button);
@@ -651,7 +679,7 @@ export abstract class Screen {
 
 /** Check mark icon, for custom check boxes. */
 export function checkIcon(): SVGElement {
-    return createElement(Check);
+    return icon(faCheck);
 }
 
 export type { Anchor };

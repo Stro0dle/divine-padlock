@@ -5,9 +5,9 @@
  */
 import { cloneDeep } from "lodash-es";
 import {
-    createElement, BookmarkPlus, Check, KeyRound, Layers, LockKeyhole, ScrollText, Shield, ShieldCheck,
-    ListChecks, StickyNote, Timer, Unlock, UserRound, Users, X
-} from "lucide";
+    faBookmark, faCheck, faClockRotateLeft, faKey, faLayerGroup, faListCheck, faLock, faLockOpen, faNoteSticky, faShieldHalved, faStopwatch, faUser, faUserShield, faUsers, faXmark
+} from "@fortawesome/free-solid-svg-icons";
+import { icon } from "@/sdk/ui/icons";
 import { LIMITS } from "@/config";
 import type { CombinationType } from "@/core/combination";
 import {
@@ -47,7 +47,7 @@ import { t } from "@/i18n";
 import { findCharacter, itemDisplayName, nickname } from "@/sdk/characters";
 import { possessive, sendAction } from "@/sdk/messaging";
 import { confirmDialog, promptDialog } from "@/sdk/ui/dialogs";
-import { checkIcon, el, Screen, type NavItem } from "@/sdk/ui/screen";
+import { checkIcon, el, Screen, TINT, type NavItem } from "@/sdk/ui/screen";
 import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, saveStorage, storageOf } from "@/storage";
 import { renderMemberNumbersEditor, type MemberNumbersEditor } from "../components/memberNumbersEditor";
@@ -76,9 +76,9 @@ const CURRENT_SOURCE = "";
 /** Off-screen character used to draw the syncing zones; reused between openings. */
 let previewCharacter: Character | null = null;
 
-function chip(text: string, tone?: "ok" | "info" | "warn" | "danger" | "accent", icon?: SVGElement): HTMLElement {
+function chip(text: string, tone?: "ok" | "info" | "warn" | "danger" | "accent", glyph?: SVGElement): HTMLElement {
     const element = el("span", `up-chip${tone ? ` up-chip--${tone}` : ""}`);
-    if (icon) element.append(icon);
+    if (glyph) element.append(glyph);
     element.append(document.createTextNode(text));
     return element;
 }
@@ -109,7 +109,7 @@ export class PadlockEditorScreen extends Screen {
             this.profileName = null;
             const { item: _item, ...settings } = cloneDeep(getPadlockSettings(args.target, args.group.Name)!);
             this.settings = settings;
-            this.lock = { type: "password", value: "", changed: false, cleared: false };
+            this.lock = { type: settings.combination?.type ?? "password", value: "", changed: false, cleared: false };
         } else {
             const { name, combination, ...config } = cloneDeep(args.profile);
             this.target = Player;
@@ -138,7 +138,7 @@ export class PadlockEditorScreen extends Screen {
     }
 
     protected override get icon(): SVGElement {
-        return createElement(LockKeyhole);
+        return icon(faLock);
     }
 
     private get isInspect(): boolean {
@@ -293,8 +293,8 @@ export class PadlockEditorScreen extends Screen {
         const status = this.section({
             parent: left,
             title: tx("status"),
-            icon: createElement(LockKeyhole),
-            aside: [chip(tx("protected_from_cheats"), "ok", createElement(ShieldCheck))]
+            icon: icon(faLock),
+            aside: [chip(tx("protected_from_cheats"), "ok", icon(faUserShield))]
         });
         const list = this.container({ parent: status, className: "up-kv" });
         const owner = findCharacter(this.settings.owner);
@@ -305,11 +305,11 @@ export class PadlockEditorScreen extends Screen {
         this.kv(list, tx("combination"), this.settings.combination?.type ? combinationTypeLabel(this.settings.combination.type) : tx("no_combination"));
         if (this.strictTarget) this.kv(list, t("settings.padlock.strict_title"), chip(t("common.on"), "ok"));
         this.button({
-            parent: status, text: tx("save_as_profile"), icon: createElement(BookmarkPlus),
+            parent: status, text: tx("save_as_profile"), icon: icon(faBookmark),
             onClick: () => void this.exportProfile()
         });
 
-        const ways = this.section({ parent: right, title: tx("padlock_can_be_unlocked"), icon: createElement(Unlock) });
+        const ways = this.section({ parent: right, title: tx("padlock_can_be_unlocked"), icon: icon(faLockOpen) });
         const checklist = this.mount(el("ul", "up-checklist"), { parent: ways });
         const methods: [boolean, string][] = [
             [true, tx("unlock_by_key_note")],
@@ -319,7 +319,7 @@ export class PadlockEditorScreen extends Screen {
         for (const [on, text] of methods) {
             const item = el("li", `up-checklist__item up-checklist__item--${on ? "on" : "off"}`);
             const mark = el("span", "up-checklist__mark");
-            mark.append(createElement(on ? Check : X));
+            mark.append(icon(on ? faCheck : faXmark));
             item.append(mark, el("span", "", text));
             checklist.append(item);
         }
@@ -332,7 +332,7 @@ export class PadlockEditorScreen extends Screen {
             parent,
             title: tx("unlock_with_combination"),
             description: this.settings.combination!.type === "pin" ? tx("unlock_with_pin_description") : tx("unlock_with_combination_description"),
-            icon: createElement(KeyRound)
+            icon: icon(faKey)
         });
         if (this.settings.combination!.type === "password") {
             const input = this.input({
@@ -370,7 +370,7 @@ export class PadlockEditorScreen extends Screen {
             });
         }
         this.button({
-            parent: section, text: tx("remove_padlock"), icon: createElement(Unlock), variant: "danger",
+            parent: section, text: tx("remove_padlock"), icon: icon(faLockOpen), variant: "danger",
             disabled: () => !this.unlock.correct,
             onClick: () => void this.removeWithCombination()
         });
@@ -385,7 +385,7 @@ export class PadlockEditorScreen extends Screen {
         const right = this.container({ parent: columns, className: "up-stack" });
 
         const combinationSection = this.section({
-            parent: left, title: tx("combination"), description: tx("combination_description"), icon: createElement(KeyRound)
+            parent: left, title: tx("combination"), description: tx("combination_description"), icon: icon(faKey)
         });
         if (this.strictTarget) this.lock.type = "password";
         let hint: HTMLElement | null = null;
@@ -448,7 +448,7 @@ export class PadlockEditorScreen extends Screen {
         hint.hidden = hintText() === "";
 
         const timerSection = this.section({
-            parent: right, title: tx("unlock_time"), description: tx("timer_description"), icon: createElement(Timer)
+            parent: right, title: tx("unlock_time"), description: tx("timer_description"), icon: icon(faStopwatch)
         });
         let localValue = "";
         if (this.settings.unlockTime) {
@@ -476,7 +476,7 @@ export class PadlockEditorScreen extends Screen {
         });
 
         const baseSection = this.section({
-            parent: right, title: tx("base_lock"), description: tx("base_lock_description"), icon: createElement(Layers)
+            parent: right, title: tx("base_lock"), description: tx("base_lock_description"), icon: icon(faLayerGroup)
         });
         this.segmented({
             parent: baseSection,
@@ -499,7 +499,7 @@ export class PadlockEditorScreen extends Screen {
     private loadKeyHoldersPage(page: HTMLElement): void {
         const columns = this.container({ parent: page, className: "up-grid up-grid--2" });
         const roleSection = this.section({
-            parent: columns, title: tx("minimum_role"), description: tx("minimum_role_description"), icon: createElement(Users)
+            parent: columns, title: tx("minimum_role"), description: tx("minimum_role_description"), icon: icon(faUsers)
         });
         this.segmented({
             parent: roleSection,
@@ -518,7 +518,7 @@ export class PadlockEditorScreen extends Screen {
         });
 
         const membersSection = this.section({
-            parent: columns, title: tx("member_numbers"), description: tx("member_numbers_description"), icon: createElement(UserRound)
+            parent: columns, title: tx("member_numbers"), description: tx("member_numbers_description"), icon: icon(faUser)
         });
         const container = this.container({ parent: membersSection });
         this.memberNumbersEditor = renderMemberNumbersEditor(container, {
@@ -534,7 +534,7 @@ export class PadlockEditorScreen extends Screen {
     /* ---------------------------------- note ---------------------------------- */
 
     private loadNotePage(page: HTMLElement): void {
-        const section = this.section({ parent: page, title: tx("tabs.note"), description: tx("note_description"), icon: createElement(StickyNote) });
+        const section = this.section({ parent: page, title: tx("tabs.note"), description: tx("note_description"), icon: icon(faNoteSticky) });
         const counter = el("span", "up-chip");
         const updateCounter = () => {
             counter.textContent = `${(this.settings.note ?? "").length} / ${LIMITS.noteMaxLength}`;
@@ -561,7 +561,7 @@ export class PadlockEditorScreen extends Screen {
 
     private loadProtectionPage(page: HTMLElement): void {
         const section = this.section({
-            parent: page, title: tx("tabs.advanced"), description: tx("protection_description"), icon: createElement(Shield)
+            parent: page, title: tx("tabs.advanced"), description: tx("protection_description"), icon: icon(faShieldHalved)
         });
         if (this.strictTarget) this.text({ parent: section, text: tx("strict_mode_active"), tone: "success" });
         this.toggle({
@@ -589,7 +589,7 @@ export class PadlockEditorScreen extends Screen {
     /* ----------------------------------- log ----------------------------------- */
 
     private loadLogPage(page: HTMLElement): void {
-        const section = this.section({ parent: page, title: tx("tabs.log"), description: tx("log_description"), icon: createElement(ScrollText) });
+        const section = this.section({ parent: page, title: tx("tabs.log"), description: tx("log_description"), icon: icon(faClockRotateLeft) });
         const list = this.container({ parent: section, className: "up-event-log" });
         const render = (events: readonly PadlockEvent[] | null) => {
             list.replaceChildren();
@@ -701,7 +701,7 @@ export class PadlockEditorScreen extends Screen {
         const left = this.container({ parent: layout, className: "up-sync__side" });
         this.container({ parent: layout }); // the character is drawn on the canvas behind this column
 
-        const source = this.section({ parent: left, title: tx("sync_source"), description: tx("sync_source_description"), icon: createElement(Layers) });
+        const source = this.section({ parent: left, title: tx("sync_source"), description: tx("sync_source_description"), icon: icon(faLayerGroup) });
         this.select({
             parent: source,
             options: [
@@ -720,7 +720,7 @@ export class PadlockEditorScreen extends Screen {
         for (const button of [selectAll, selectNone]) button.type = "button";
         const zonesSection = this.section({
             parent: left, className: "up-sync__zones",
-            title: tx("sync_zones"), description: tx("sync_hint"), icon: createElement(ListChecks), aside: [selectAll, selectNone]
+            title: tx("sync_zones"), description: tx("sync_hint"), icon: icon(faListCheck), aside: [selectAll, selectNone]
         });
         const list = this.container({ parent: zonesSection, className: "up-sync__list" });
         const legend = this.container({ parent: zonesSection, className: "up-legend" });
@@ -737,7 +737,7 @@ export class PadlockEditorScreen extends Screen {
             legend.append(item);
         }
         const syncButton = this.button({
-            parent: left, variant: "primary", className: "up-button--wide", icon: createElement(Layers),
+            parent: left, variant: "primary", className: "up-button--wide", icon: icon(faLayerGroup),
             text: tx("sync_count", { count: 0 }),
             disabled: () => this.selection.size === 0,
             onClick: () => void this.syncSelectedZones()
@@ -860,25 +860,25 @@ export class PadlockEditorScreen extends Screen {
         }
 
         const items: (NavItem & { footer: boolean })[] = [];
-        if (this.isInspect) items.push({ label: tx("tabs.general"), icon: createElement(LockKeyhole), footer: false, load: (page) => this.loadOverviewPage(page) });
+        if (this.isInspect) items.push({ label: tx("tabs.general"), icon: icon(faLock), tint: TINT.bronze, footer: false, load: (page) => this.loadOverviewPage(page) });
         items.push(
-            { label: tx("tabs.locking"), icon: createElement(KeyRound), footer: true, load: (page) => this.loadLockingPage(page) },
+            { label: tx("tabs.locking"), icon: icon(faKey), tint: TINT.orange, footer: true, load: (page) => this.loadLockingPage(page) },
             {
-                label: tx("tabs.key_holders"), icon: createElement(Users), footer: true,
+                label: tx("tabs.key_holders"), icon: icon(faUsers), tint: TINT.blue, footer: true,
                 load: (page) => this.loadKeyHoldersPage(page),
                 unload: () => {
                     this.memberNumbersEditor?.commitPending();
                     this.memberNumbersEditor = null;
                 }
             },
-            { label: tx("tabs.note"), icon: createElement(StickyNote), footer: true, load: (page) => this.loadNotePage(page) },
-            { label: tx("tabs.advanced"), icon: createElement(Shield), footer: true, load: (page) => this.loadProtectionPage(page) }
+            { label: tx("tabs.note"), icon: icon(faNoteSticky), tint: TINT.yellow, footer: true, load: (page) => this.loadNotePage(page) },
+            { label: tx("tabs.advanced"), icon: icon(faShieldHalved), tint: TINT.red, footer: true, load: (page) => this.loadProtectionPage(page) }
         );
         if (this.isInspect) {
             items.push(
-                { label: tx("tabs.log"), icon: createElement(ScrollText), footer: false, load: (page) => this.loadLogPage(page) },
+                { label: tx("tabs.log"), icon: icon(faClockRotateLeft), tint: TINT.gray, footer: false, load: (page) => this.loadLogPage(page) },
                 {
-                    label: tx("tabs.syncing"), icon: createElement(Layers), footer: false,
+                    label: tx("tabs.syncing"), icon: icon(faLayerGroup), tint: TINT.purple, footer: false,
                     load: (page) => this.loadSyncPage(page), run: () => this.runSyncPage()
                 }
             );
@@ -895,7 +895,7 @@ export class PadlockEditorScreen extends Screen {
         });
         column.append(footer);
         this.button({
-            parent: footer, text: t("common.save"), icon: createElement(Check), variant: "primary",
+            parent: footer, text: t("common.save"), icon: icon(faCheck), variant: "primary",
             disabled: () => !this.canEdit(),
             onClick: () => void this.save()
         });

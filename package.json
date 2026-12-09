@@ -1,6 +1,6 @@
 {
   "name": "ultimate-padlock",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Ultimate Padlock — a Bondage Club mod adding the Ultimate Padlock (a self-restoring, keyholder-only padlock) and remote appearance control.",
   "author": "Stro0dle",
@@ -39,12 +39,12 @@
     "vitest": "^3.2.7"
   },
   "dependencies": {
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "bc-stubs": "134.0.0",
     "bondage-club-mod-sdk": "^1.2.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.4",
     "lodash-es": "^4.18.1",
-    "lucide": "^1.29.0",
     "reflect-metadata": "^0.2.2"
   }
 }

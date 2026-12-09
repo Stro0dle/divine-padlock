@@ -131,7 +131,8 @@ else is written here. `src/sdk/` never imports from the mod: name, key and versi
 | `characters.ts`, `async.ts`, `log.ts` | Nickname / character lookup / item names, `waitFor`, logger |
 | `ui/screen.ts` | `Screen` base class: shell (header, side navigation, pages), widgets (switches, segmented choices, cards); every element and listener is released on unload |
 | `ui/layout.ts` | Canvas (2000×1000) → page coordinates (pure, tested) |
-| `ui/toasts.ts`, `ui/dialogs.ts`, `ui/modal.ts`, `ui/styles.ts` | Notifications, confirm / prompt, modal, stylesheet (`--up-*` CSS variables) |
+| `ui/toasts.ts`, `ui/dialogs.ts`, `ui/modal.ts`, `ui/styles.ts` | Notifications, confirm / prompt, modal, Apple-style stylesheet (`--up-*` CSS variables) |
+| `ui/icons.ts` | Font Awesome icon definitions rendered as inline SVG |
 
 Messaging notes: incoming packets are taken by a BC "pre" chat handler (they never reach the
 chat log), validated, then handled one at a time per sender (handlers may be async). A response
@@ -153,3 +154,6 @@ key used in the code exists.
 ## License
 
 GPL-3.0-or-later. See `LICENSE` and `NOTICE`.
+
+Icons: [Font Awesome Free](https://fontawesome.com) by Fonticons, Inc., licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

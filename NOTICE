@@ -12,4 +12,5 @@ of the License, or (at your option) any later version. See the LICENSE file.
 
 Third-party components bundled in the build keep their own licenses, notably:
 bondage-club-mod-sdk (MIT), class-validator (MIT), class-transformer (MIT),
-reflect-metadata (Apache-2.0), lodash-es (MIT), lucide (ISC).
+reflect-metadata (Apache-2.0), lodash-es (MIT),
+Font Awesome Free icons (https://fontawesome.com, icons CC BY 4.0, code MIT).

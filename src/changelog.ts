@@ -14,6 +14,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.2.0",
+        changes: [
+            "Apple-style interface: grey grouped cards, iOS switches and segmented controls, coloured icon tiles in the side menu, and Font Awesome icons.",
+            "BCAR ear wiggling, tail wagging and wing flapping no longer trigger the 'external wardrobe button' bypass alert while you are restrained.",
+            "The padlock editor now starts on the padlock's current combination type (password or PIN)."
+        ]
+    },
+    {
         version: "1.1.0",
         changes: [
             "New interface: a dark bronze window with a side menu. Padlock, Profiles and Remote control are now pages of one settings window, and the padlock editor shows the padlock's status and ways to unlock at a glance.",
