@@ -77,7 +77,7 @@ async function accept(sender: Character, ids: Map<Group, string>): Promise<void>
         done = true;
     }
     answer(member, done ? "accepted" : "refused");
-    if (done) sendAction(`${nickname(Player)} gives ${nickname(sender)} the only key`);
+    if (done) sendAction(t("room.sole_key_given", { name: nickname(Player), holder: nickname(sender) }));
 }
 
 /** Requester side: toasts the wearer's answer. */

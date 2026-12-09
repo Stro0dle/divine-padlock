@@ -12,6 +12,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.23.1",
+        changes: [
+            "You can remove a padlock you put on yourself again during its first 5 minutes. After that, you still can't.",
+            "Players without item permissions can still view the padlock's settings.",
+            "Room messages are in your language.",
+            "AFC lovers count as lovers.",
+            "New base lock: Mistress Padlock."
+        ]
+    },
+    {
         version: "1.23.0",
         changes: [
             "You can never remove a padlock you put on yourself. You can still change it for 5 minutes.",

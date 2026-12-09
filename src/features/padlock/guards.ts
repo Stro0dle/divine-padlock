@@ -5,6 +5,7 @@ import { createScopeFlag } from "@/utils/hooks";
 import { logPadlockEvent } from "./eventLog";
 import { nickname } from "@/sdk/characters";
 import { sendAction } from "@/sdk/messaging";
+import { t } from "@/i18n";
 
 /** Our own unlocks / restores. */
 export const internalAction = createScopeFlag();
@@ -66,7 +67,7 @@ export function notifyBypassAttempt(actionLabel: string, target: Character): voi
     // The label goes to the log only.
     sendAction(
         target.IsPlayer()
-            ? `${actor} tries to remove the padlock`
-            : `${actor} tries to remove ${nickname(target)}'s padlock`
+            ? t("room.bypass_self", { name: actor })
+            : t("room.bypass_other", { name: actor, wearer: nickname(target) })
     );
 }

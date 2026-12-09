@@ -82,7 +82,8 @@
             "base_padlocks": {
                 "exclusive_padlock": "专属锁",
                 "lovers_padlock": "恋人锁",
-                "owner_padlock": "主人锁"
+                "owner_padlock": "主人锁",
+                "mistress_padlock": "女主人锁"
             },
             "tabs": {
                 "general": "概览",
@@ -122,7 +123,7 @@
             "clear_all": "全部清除",
             "add": "添加",
             "member_numbers_input_placeholder": "输入会员编号",
-            "member_numbers_exclusive_only": "仅限专属基础锁",
+            "member_numbers_exclusive_only": "不适用于主人锁或恋人锁",
             "member_numbers_disabled": "仅限专属基础锁。",
             "member_numbers_empty": "暂无。",
             "member_numbers_invalid": "只能输入数字。",
@@ -221,7 +222,7 @@
             "penalty_custom_label": "自定义惩罚",
             "penalty_custom_placeholder": "例如 45、2h、3d",
             "penalty_custom_invalid": "1 分钟到 30 天，例如 45、2h、3d。",
-            "self_setup_open": "自己上的锁：你没法自己取下它。$time 之前还可以更改。慎重选择哦 :3",
+            "self_setup_open": "自己上的锁：$time 之前你可以更改或取下它。之后就没法自己打开了。慎重选择哦 :3",
             "self_locked": "自己上的锁：你已经没法打开或更改它了。祝你好运 :3",
             "log_previous": "‹ 较新",
             "log_next": "较旧 ›",
@@ -318,5 +319,27 @@
             "room": "对方不在房间里。",
             "rate": "尝试次数过多，等一分钟吧。"
         }
+    },
+    "room": {
+        "config_self": "$name 修改了自己的锁",
+        "config_other": "$name 修改了 $wearer 的锁",
+        "cheat": "$name 尝试 $command",
+        "outfit_locked": "$name 的服装已锁定",
+        "look_changes": "$name 的服装改变了",
+        "unlocked_one": "$name 的 $items 已解锁",
+        "unlocked_many": "$name 的 $items 已解锁",
+        "relocked_one": "$name 的 $items 重新上锁",
+        "relocked_many": "$name 的 $items 重新上锁",
+        "paused": "锁暂停 $minutes 分钟",
+        "bypass_self": "$name 试图移除锁",
+        "bypass_other": "$name 试图移除 $wearer 的锁",
+        "strict_on": "$name 为 $wearer 开启了严格模式",
+        "strict_off": "$name 为 $wearer 关闭了严格模式",
+        "strict_lock": "$name 为 $wearer 锁定了严格模式",
+        "strict_unlock": "$name 为 $wearer 解锁了严格模式",
+        "sole_key_given": "$name 把唯一的钥匙交给了 $holder",
+        "wrong_combination": "$name 输入了错误的密码：+$minutes 分钟",
+        "escape": "$name 试图逃脱：+$minutes 分钟",
+        "combination_unlock": "$name 解锁了 $wearer 的 $items"
     }
 }

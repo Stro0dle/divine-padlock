@@ -82,7 +82,8 @@
             "base_padlocks": {
                 "exclusive_padlock": "Kłódka ekskluzywna",
                 "lovers_padlock": "Kłódka kochanków",
-                "owner_padlock": "Kłódka właściciela"
+                "owner_padlock": "Kłódka właściciela",
+                "mistress_padlock": "Kłódka Pani"
             },
             "tabs": {
                 "general": "Przegląd",
@@ -122,7 +123,7 @@
             "clear_all": "Wyczyść wszystko",
             "add": "Dodaj",
             "member_numbers_input_placeholder": "Wpisz numery członkowskie",
-            "member_numbers_exclusive_only": "Tylko z ekskluzywnym zamkiem bazowym",
+            "member_numbers_exclusive_only": "Nie z kłódkami właściciela ani kochanków",
             "member_numbers_disabled": "Tylko z ekskluzywnym zamkiem bazowym.",
             "member_numbers_empty": "Jeszcze brak.",
             "member_numbers_invalid": "Tylko cyfry.",
@@ -221,7 +222,7 @@
             "penalty_custom_label": "Własna kara",
             "penalty_custom_placeholder": "np. 45, 2h, 3d",
             "penalty_custom_invalid": "Od 1 min do 30 dni, np. 45, 2h, 3d.",
-            "self_setup_open": "Założona przez ciebie: nie zdejmiesz jej samodzielnie. Możesz ją jeszcze zmienić do $time. Wybieraj mądrze :3",
+            "self_setup_open": "Założona przez ciebie: możesz ją zmienić albo zdjąć do $time. Potem nie otworzysz jej już samodzielnie. Wybieraj mądrze :3",
             "self_locked": "Założona przez ciebie: nie możesz już jej otworzyć ani zmienić. Powodzenia :3",
             "log_previous": "‹ Nowsze",
             "log_next": "Starsze ›",
@@ -318,5 +319,27 @@
             "room": "Nie jest w żadnym pokoju.",
             "rate": "Za dużo prób. Poczekaj minutę."
         }
+    },
+    "room": {
+        "config_self": "$name zmienia swoją kłódkę",
+        "config_other": "$name zmienia kłódkę $wearer",
+        "cheat": "$name próbuje $command",
+        "outfit_locked": "Strój $name jest zablokowany",
+        "look_changes": "Strój $name się zmienia",
+        "unlocked_one": "$items ($name) jest odblokowany",
+        "unlocked_many": "$items ($name) są odblokowane",
+        "relocked_one": "$items ($name) znów jest zablokowany",
+        "relocked_many": "$items ($name) znów są zablokowane",
+        "paused": "Kłódki wstrzymane na $minutes min",
+        "bypass_self": "$name próbuje zdjąć kłódkę",
+        "bypass_other": "$name próbuje zdjąć kłódkę $wearer",
+        "strict_on": "$name włącza tryb ścisły dla $wearer",
+        "strict_off": "$name wyłącza tryb ścisły dla $wearer",
+        "strict_lock": "$name blokuje tryb ścisły dla $wearer",
+        "strict_unlock": "$name odblokowuje tryb ścisły dla $wearer",
+        "sole_key_given": "$name daje $holder jedyny klucz",
+        "wrong_combination": "$name wpisuje złą kombinację: +$minutes min",
+        "escape": "$name próbuje uciec: +$minutes min",
+        "combination_unlock": "$name odblokowuje $items ($wearer)"
     }
 }

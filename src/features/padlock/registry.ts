@@ -57,13 +57,7 @@ export function hasKeyToPadlock(group: Group, actor: Character, wearer: Characte
     return holdsKeyTo(group, actor, wearer);
 }
 
-/** The wearer never removes a padlock they put on themselves: the timer or another keyholder does. */
-export function canRemovePadlock(group: Group, actor: Character, wearer: Character): boolean {
-    if (actor.MemberNumber === wearer.MemberNumber && isSelfPlaced(wearer, group)) return false;
-    return hasKeyToPadlock(group, actor, wearer);
-}
-
-/** How long the wearer can still change a padlock they put on themselves. */
+/** How long the wearer can still change or remove a padlock they put on themselves. */
 export const SELF_SETUP_MS = 5 * 60_000;
 
 export function isSelfPlaced(wearer: Character, group: Group): boolean {

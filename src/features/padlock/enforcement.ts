@@ -21,7 +21,6 @@ import {
     canPutPadlockOn,
     getPadlockSettings,
     getSavedItemData,
-    canRemovePadlock,
     hasKeyToPadlock,
     playerLockGroups,
     playerLocks,
@@ -36,6 +35,7 @@ import { trackOnlineTime } from "./onlineTimer";
 import { logger } from "@/sdk/log";
 import { itemDisplayName, nickname } from "@/sdk/characters";
 import { sendAction } from "@/sdk/messaging";
+import { t } from "@/i18n";
 
 type Group = AssetGroupItemName;
 
@@ -133,17 +133,13 @@ function restoreSlot(group: Group, settings: PadlockSettings, current: Item | nu
 function announceRestores(itemNames: string[]): void {
     if (itemNames.length === 0) return;
     const who = nickname(Player);
-    sendAction(itemNames.length === 1
-        ? `${who}'s ${itemNames[0]} is locked again`
-        : `${who}'s ${itemNames.join(", ")} are locked again`);
+    sendAction(t(itemNames.length === 1 ? "room.relocked_one" : "room.relocked_many", { name: who, items: itemNames.join(", ") }));
 }
 
 function recordRestoreTrigger(): void {
     if (!restoreCooldown.recordTrigger()) return;
     const minutes = Math.round(TIMING.cooldownDuration / 60_000);
-    sendAction(
-        `Padlocks paused for ${minutes} min`
-    );
+    sendAction(t("room.paused", { minutes }));
     setTimeout(() => checkPadlocks(Player, false), restoreCooldown.remaining);
 }
 
@@ -201,8 +197,7 @@ export function checkPadlocks(source: Character | null, forceRestore = false): v
 
             // Keyholders without the mod get the item put back, even with the right role.
             const keyholderChange = source !== null && runsUltimatePadlock(source) &&
-                hasKeyToPadlock(group, source, Player) && (!forceRestore || lockIntact) &&
-                (lockIntact || canRemovePadlock(group, source, Player));
+                hasKeyToPadlock(group, source, Player) && (!forceRestore || lockIntact);
             if (keyholderChange) {
                 if (lockIntact) locks[group]!.item = getSavedItemData(current!);
                 else removePadlockEntry(group, { kind: "unlocked_key", by: source!.MemberNumber });
@@ -269,7 +264,7 @@ export function restoreOutfit(state: WornState): void {
     CharacterRefresh(Player, false);
     scheduleAppearancePush(350);
     if (!ServerPlayerIsInChatRoom()) return;
-    announce("outfit", (times) => `${nickname(Player)}'s outfit is locked${repeated(times)}`);
+    announce("outfit", (times) => t("room.outfit_locked", { name: nickname(Player) }) + repeated(times));
     recordRestoreTrigger();
 }
 
@@ -292,7 +287,7 @@ function announceUnlocked(name: string): void {
         const names = unlockedNames;
         unlockedNames = [];
         const who = nickname(Player);
-        sendAction(names.length === 1 ? `${who}'s ${names[0]} is unlocked` : `${who}'s ${names.join(", ")} are unlocked`);
+        sendAction(t(names.length === 1 ? "room.unlocked_one" : "room.unlocked_many", { name: who, items: names.join(", ") }));
     }, UNLOCK_ANNOUNCE_DELAY_MS);
 }
 

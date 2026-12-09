@@ -152,19 +152,12 @@ export function applyStrictRequest(action: StrictAction, member: number, charact
     }
 }
 
-const ANNOUNCEMENTS: Record<StrictAction, string> = {
-    on: "turns on strict mode for",
-    off: "turns off strict mode for",
-    lock: "locks strict mode for",
-    unlock: "unlocks strict mode for"
-};
-
 function registerWearerRequest(): void {
     onRequest<{ action?: unknown }>(STRICT_REQUEST, null, (data, sender): StrictAnswer => {
         const action = data?.action;
         if (!isStrictAction(action) || !applyStrictRequest(action, sender.memberNumber, sender.character)) return { result: "refused" };
         const who = sender.character ? nickname(sender.character) : sender.name;
-        sendAction(`${who} ${ANNOUNCEMENTS[action]} ${nickname(Player)}`);
+        sendAction(t(`room.strict_${action}`, { name: who, wearer: nickname(Player) }));
         return { result: "ok" };
     });
 }

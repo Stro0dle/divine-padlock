@@ -90,13 +90,14 @@ function relockLockName(wearer: Character, padlock: LedgerPadlock): string | nul
     const candidates: string[] = [];
     if (padlock.baseLock === BaseLock.OWNER && DialogCanUseOwnerLockOn(wearer)) candidates.push(BaseLock.OWNER);
     if (padlock.baseLock === BaseLock.LOVERS && DialogCanUseLoverLockOn(wearer)) candidates.push(BaseLock.LOVERS);
+    if (padlock.baseLock && padlock.baseLock !== BaseLock.OWNER && padlock.baseLock !== BaseLock.LOVERS) candidates.push(padlock.baseLock);
     candidates.push(BaseLock.EXCLUSIVE);
     return candidates.find((name) => !InventoryIsPermissionBlocked(wearer, name as AssetName, "ItemMisc")) ?? null;
 }
 
 /** Dropped from the saved look: the lock is applied afresh. */
 const LOCK_PROPERTIES = ["LockedBy", "LockMemberNumber", "LockPickSeed", "CombinationNumber", "Password", "Hint", "LockSet",
-    "RemoveTimer", "RemoveItem", "ShowTimer", "EnableRandomInput", "MemberNumberList", "UltimatePadlock"];
+    "RemoveTimer", "RemoveItem", "ShowTimer", "EnableRandomInput", "MemberNumberList", "MemberNumberListKeys", "UltimatePadlock"];
 
 function lookOf(item: Item): LedgerItemLook | undefined {
     const property = { ...(ItemPropertiesCompress(item) as Record<string, unknown>) };

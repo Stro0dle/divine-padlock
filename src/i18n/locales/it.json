@@ -82,7 +82,8 @@
             "base_padlocks": {
                 "exclusive_padlock": "Lucchetto esclusivo",
                 "lovers_padlock": "Lucchetto degli amanti",
-                "owner_padlock": "Lucchetto del proprietario"
+                "owner_padlock": "Lucchetto del proprietario",
+                "mistress_padlock": "Lucchetto della Padrona"
             },
             "tabs": {
                 "general": "Panoramica",
@@ -122,7 +123,7 @@
             "clear_all": "Cancella tutto",
             "add": "Aggiungi",
             "member_numbers_input_placeholder": "Inserisci i numeri membro",
-            "member_numbers_exclusive_only": "Solo con lucchetto base esclusivo",
+            "member_numbers_exclusive_only": "Non con lucchetti del padrone o degli amanti",
             "member_numbers_disabled": "Solo con lucchetto base esclusivo.",
             "member_numbers_empty": "Ancora nessuno.",
             "member_numbers_invalid": "Solo cifre.",
@@ -221,7 +222,7 @@
             "penalty_custom_label": "Penalità personalizzata",
             "penalty_custom_placeholder": "es. 45, 2h, 3d",
             "penalty_custom_invalid": "Da 1 min a 30 giorni, es. 45, 2h, 3d.",
-            "self_setup_open": "Messo da te: non puoi toglierlo da solo. Puoi ancora cambiarlo fino a $time. Scegli bene :3",
+            "self_setup_open": "Messo da te: puoi cambiarlo o toglierlo fino alle $time. Dopo non potrai più aprirlo da solo. Scegli bene :3",
             "self_locked": "Messo da te: non puoi più aprirlo né cambiarlo. Buona fortuna :3",
             "log_previous": "‹ Più recenti",
             "log_next": "Meno recenti ›",
@@ -318,5 +319,27 @@
             "room": "Non è in una stanza.",
             "rate": "Troppi tentativi. Aspetta un minuto."
         }
+    },
+    "room": {
+        "config_self": "$name modifica il proprio lucchetto",
+        "config_other": "$name modifica il lucchetto di $wearer",
+        "cheat": "$name prova $command",
+        "outfit_locked": "L'outfit di $name è bloccato",
+        "look_changes": "L'outfit di $name cambia",
+        "unlocked_one": "$items di $name è sbloccato",
+        "unlocked_many": "$items di $name sono sbloccati",
+        "relocked_one": "$items di $name è di nuovo bloccato",
+        "relocked_many": "$items di $name sono di nuovo bloccati",
+        "paused": "Lucchetti in pausa per $minutes min",
+        "bypass_self": "$name prova a togliere il lucchetto",
+        "bypass_other": "$name prova a togliere il lucchetto di $wearer",
+        "strict_on": "$name attiva la modalità rigida per $wearer",
+        "strict_off": "$name disattiva la modalità rigida per $wearer",
+        "strict_lock": "$name blocca la modalità rigida per $wearer",
+        "strict_unlock": "$name sblocca la modalità rigida per $wearer",
+        "sole_key_given": "$name dà a $holder l'unica chiave",
+        "wrong_combination": "$name inserisce una combinazione sbagliata: +$minutes min",
+        "escape": "$name prova a scappare: +$minutes min",
+        "combination_unlock": "$name sblocca $items di $wearer"
     }
 }

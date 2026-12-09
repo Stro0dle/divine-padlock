@@ -82,7 +82,8 @@
             "base_padlocks": {
                 "exclusive_padlock": "Cadeado exclusivo",
                 "lovers_padlock": "Cadeado de amantes",
-                "owner_padlock": "Cadeado de dono"
+                "owner_padlock": "Cadeado de dono",
+                "mistress_padlock": "Cadeado de Senhora"
             },
             "tabs": {
                 "general": "Visão geral",
@@ -122,7 +123,7 @@
             "clear_all": "Limpar tudo",
             "add": "Adicionar",
             "member_numbers_input_placeholder": "Digite números de membro",
-            "member_numbers_exclusive_only": "Só com cadeado base exclusivo",
+            "member_numbers_exclusive_only": "Não com cadeados de dono ou de amantes",
             "member_numbers_disabled": "Só com cadeado base exclusivo.",
             "member_numbers_empty": "Nenhum ainda.",
             "member_numbers_invalid": "Só números.",
@@ -221,7 +222,7 @@
             "penalty_custom_label": "Penalidade personalizada",
             "penalty_custom_placeholder": "ex.: 45, 2h, 3d",
             "penalty_custom_invalid": "De 1 min a 30 dias, ex.: 45, 2h, 3d.",
-            "self_setup_open": "Colocado por você: você não consegue tirar sozinho. Ainda dá pra mudar até $time. Escolha bem :3",
+            "self_setup_open": "Colocado por você: dá pra mudar ou tirar até $time. Depois disso, você não consegue mais abrir sozinho. Escolha bem :3",
             "self_locked": "Colocado por você: não dá mais pra abrir nem mudar. Boa sorte :3",
             "log_previous": "‹ Mais recentes",
             "log_next": "Mais antigos ›",
@@ -318,5 +319,27 @@
             "room": "Não está em nenhuma sala.",
             "rate": "Tentativas demais. Espere um minuto."
         }
+    },
+    "room": {
+        "config_self": "$name altera o próprio cadeado",
+        "config_other": "$name altera o cadeado de $wearer",
+        "cheat": "$name tenta $command",
+        "outfit_locked": "A roupa de $name está trancada",
+        "look_changes": "A roupa de $name muda",
+        "unlocked_one": "$items de $name está destrancado",
+        "unlocked_many": "$items de $name estão destrancados",
+        "relocked_one": "$items de $name está trancado de novo",
+        "relocked_many": "$items de $name estão trancados de novo",
+        "paused": "Cadeados em pausa por $minutes min",
+        "bypass_self": "$name tenta remover o cadeado",
+        "bypass_other": "$name tenta remover o cadeado de $wearer",
+        "strict_on": "$name ativa o modo estrito de $wearer",
+        "strict_off": "$name desativa o modo estrito de $wearer",
+        "strict_lock": "$name tranca o modo estrito de $wearer",
+        "strict_unlock": "$name destranca o modo estrito de $wearer",
+        "sole_key_given": "$name dá a $holder a única chave",
+        "wrong_combination": "$name digita uma combinação errada: +$minutes min",
+        "escape": "$name tenta escapar: +$minutes min",
+        "combination_unlock": "$name destranca $items de $wearer"
     }
 }

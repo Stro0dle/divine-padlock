@@ -82,7 +82,8 @@
             "base_padlocks": {
                 "exclusive_padlock": "Exclusive Padlock",
                 "lovers_padlock": "Lovers Padlock",
-                "owner_padlock": "Owner Padlock"
+                "owner_padlock": "Owner Padlock",
+                "mistress_padlock": "Mistress Padlock"
             },
             "tabs": {
                 "general": "Overview",
@@ -122,7 +123,7 @@
             "clear_all": "Clear all",
             "add": "Add",
             "member_numbers_input_placeholder": "Enter member numbers",
-            "member_numbers_exclusive_only": "Exclusive base lock only",
+            "member_numbers_exclusive_only": "Not with Owner or Lovers locks",
             "member_numbers_disabled": "Exclusive base lock only.",
             "member_numbers_empty": "None yet.",
             "member_numbers_invalid": "Digits only.",
@@ -221,7 +222,7 @@
             "penalty_custom_label": "Custom penalty",
             "penalty_custom_placeholder": "e.g. 45, 2h, 3d",
             "penalty_custom_invalid": "1 min to 30 days, e.g. 45, 2h, 3d.",
-            "self_setup_open": "Self-placed: you can't remove it yourself. You can still change it until $time. Choose wisely :3",
+            "self_setup_open": "Self-placed: you can change or remove it until $time. After that, you can't open it yourself. Choose wisely :3",
             "self_locked": "Self-placed: you can no longer open or change it. Good luck :3",
             "log_previous": "‹ Newer",
             "log_next": "Older ›",
@@ -318,5 +319,27 @@
             "room": "They aren't in a room.",
             "rate": "Too many attempts. Wait a minute."
         }
+    },
+    "room": {
+        "config_self": "$name changes the padlock",
+        "config_other": "$name changes $wearer's padlock",
+        "cheat": "$name tries $command",
+        "outfit_locked": "$name's outfit is locked",
+        "look_changes": "$name's look changes",
+        "unlocked_one": "$name's $items is unlocked",
+        "unlocked_many": "$name's $items are unlocked",
+        "relocked_one": "$name's $items is locked again",
+        "relocked_many": "$name's $items are locked again",
+        "paused": "Padlocks paused for $minutes min",
+        "bypass_self": "$name tries to remove the padlock",
+        "bypass_other": "$name tries to remove $wearer's padlock",
+        "strict_on": "$name turns on strict mode for $wearer",
+        "strict_off": "$name turns off strict mode for $wearer",
+        "strict_lock": "$name locks strict mode for $wearer",
+        "strict_unlock": "$name unlocks strict mode for $wearer",
+        "sole_key_given": "$name gives $holder the only key",
+        "wrong_combination": "$name enters a wrong combination: +$minutes min",
+        "escape": "$name tries to escape: +$minutes min",
+        "combination_unlock": "$name unlocks $wearer's $items"
     }
 }

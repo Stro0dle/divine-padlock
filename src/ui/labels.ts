@@ -9,7 +9,8 @@ export function roleLabel(role: string): string {
 const BASE_LOCK_KEYS: Record<BaseLock, string> = {
     [BaseLock.EXCLUSIVE]: "settings.padlock_editor.base_padlocks.exclusive_padlock",
     [BaseLock.LOVERS]: "settings.padlock_editor.base_padlocks.lovers_padlock",
-    [BaseLock.OWNER]: "settings.padlock_editor.base_padlocks.owner_padlock"
+    [BaseLock.OWNER]: "settings.padlock_editor.base_padlocks.owner_padlock",
+    [BaseLock.MISTRESS]: "settings.padlock_editor.base_padlocks.mistress_padlock"
 };
 
 export function baseLockLabel(baseLock: BaseLock): string {

@@ -55,10 +55,3 @@ export function shiftedUnlockTime(unlockTime: string | undefined, deltaMs: numbe
     if (!Number.isFinite(end)) return deltaMs > 0 ? iso(now + deltaMs) : "";
     return iso(Math.max(now, Math.max(end, now) + deltaMs));
 }
-
-/** On a padlock they put on themselves, the wearer can't make the timer end now or earlier. */
-export function selfTimerAllowed(unlockTime: string, now: number | null): boolean {
-    if (unlockTime === "") return true;
-    const end = new Date(unlockTime).getTime();
-    return now !== null && Number.isFinite(end) && end > now;
-}

@@ -8,7 +8,7 @@ import { modStorage, saveStorage } from "@/storage";
 import { eventTime } from "./clock";
 import { announce, repeated } from "./announce";
 import { logPadlockEvent } from "./eventLog";
-import { canRemovePadlock, playerLockGroups, playerLocks, storedTimerConfig } from "./registry";
+import { hasKeyToPadlock, playerLockGroups, playerLocks, storedTimerConfig } from "./registry";
 import { hook, HookPriority } from "@/utils/hooks";
 
 /** One click on a cheat button runs several guarded functions: they count as one attempt. */
@@ -53,7 +53,7 @@ export function penalizeWrongCombination(groups: readonly AssetGroupItemName[], 
     toasts.warning({ message: t("penalty.wrong_combination", { minutes: added }), duration: 8000 });
     const guesser = findCharacter(by);
     const who = guesser ? nickname(guesser) : `#${by}`;
-    announce(`wrong:${by}`, (times, minutes) => `${who} enters a wrong combination: +${minutes} min${repeated(times)}`, added);
+    announce(`wrong:${by}`, (times, minutes) => t("room.wrong_combination", { name: who, minutes }) + repeated(times), added);
     return added;
 }
 
@@ -64,14 +64,14 @@ function penalizeEscapeAttempt(group: AssetGroupItemName): void {
     const added = applyPenalty([group], "escape attempt");
     if (added === 0) return;
     toasts.warning({ message: t("penalty.escape", { minutes: added }), duration: 8000 });
-    announce("escape", (times, minutes) => `${nickname(Player)} tries to escape: +${minutes} min${repeated(times)}`, added);
+    announce("escape", (times, minutes) => t("room.escape", { name: nickname(Player), minutes }) + repeated(times), added);
 }
 
 export function registerEscapePenalty(): void {
     hook("StruggleMinigameStart", HookPriority.OBSERVE, (args, next) => {
         const [C, game, prevItem] = args;
         const group = prevItem?.Asset?.Group?.Name as AssetGroupItemName | undefined;
-        escape = C?.IsPlayer() && group && playerLocks()[group] && !canRemovePadlock(group, Player, Player)
+        escape = C?.IsPlayer() && group && playerLocks()[group] && !hasKeyToPadlock(group, Player, Player)
             ? { group, game }
             : null;
         return next(args);

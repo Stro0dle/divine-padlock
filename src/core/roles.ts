@@ -4,11 +4,17 @@
 export enum BaseLock {
     EXCLUSIVE = "ExclusivePadlock",
     LOVERS = "LoversPadlock",
-    OWNER = "OwnerPadlock"
+    OWNER = "OwnerPadlock",
+    MISTRESS = "MistressPadlock"
 }
 
 /** Display order. */
-export const BASE_LOCKS: readonly BaseLock[] = [BaseLock.EXCLUSIVE, BaseLock.LOVERS, BaseLock.OWNER];
+export const BASE_LOCKS: readonly BaseLock[] = [BaseLock.EXCLUSIVE, BaseLock.MISTRESS, BaseLock.LOVERS, BaseLock.OWNER];
+
+/** Lovers and owner locks decide their keyholders themselves. */
+export function allowsMemberNumbers(baseLock: BaseLock): boolean {
+    return baseLock !== BaseLock.LOVERS && baseLock !== BaseLock.OWNER;
+}
 
 const BASE_LOCK_SET: ReadonlySet<string> = new Set<string>(BASE_LOCKS);
 
@@ -148,10 +154,9 @@ export interface WearerLockState {
 
 export function isBaseLockApplicable(baseLock: BaseLock, wearer: WearerLockState): boolean {
     switch (baseLock) {
-        case BaseLock.EXCLUSIVE: return true;
         case BaseLock.LOVERS: return wearer.hasLovers;
         case BaseLock.OWNER: return wearer.isOwned;
-        default: return false;
+        default: return isBaseLock(baseLock);
     }
 }
 
@@ -171,13 +176,11 @@ export interface BaseLockChangeContext extends WearerLockState {
 export function canUseBaseLock(baseLock: BaseLock, ctx: BaseLockChangeContext): boolean {
     if (!ctx.actorIsPadlockOwner && !ctx.actorOwnsWearer) return false;
     switch (baseLock) {
-        case BaseLock.EXCLUSIVE:
-            return true;
         case BaseLock.LOVERS:
             return ctx.actorOwnsWearer || (ctx.isSelf && ctx.hasLovers) || ctx.isLoverPair;
         case BaseLock.OWNER:
             return ctx.actorOwnsWearer || (ctx.isSelf && ctx.isOwned);
         default:
-            return false;
+            return isBaseLock(baseLock);
     }
 }

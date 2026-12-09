@@ -15,7 +15,7 @@ import {
     restoreCooldown,
     safewordAction
 } from "./guards";
-import { canRemovePadlock, getPadlockSettings, playerLockGroups } from "./registry";
+import { getPadlockSettings, hasKeyToPadlock, playerLockGroups } from "./registry";
 import { blockedCommand } from "@/core/commands";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
@@ -34,7 +34,7 @@ export function isGroupProtected(group: Group | string | null | undefined, targe
     if (!group || !target) return false;
     if (!protectedGroups(target).includes(group as Group)) return false;
     if (!getPadlockSettings(target, group as Group)?.preventCheatButtons) return false;
-    return !canRemovePadlock(group as Group, Player, target);
+    return !hasKeyToPadlock(group as Group, Player, target);
 }
 
 export function hasProtectedPadlock(target: Character | null | undefined): boolean {
@@ -217,7 +217,7 @@ function registerCommandGuard(): void {
             canLeave: playerCanLeave
         });
         if (!command) return next(args);
-        announce(`cheat:${command}`, (times) => `${nickname(Player)} tries ${command}${repeated(times)}`);
+        announce(`cheat:${command}`, (times) => t("room.cheat", { name: nickname(Player), command }) + repeated(times));
         logPadlockEvent({ kind: "bypass_blocked", detail: command });
         penalizeCheatAttempt(command);
         ChatRoomSendLocal(t("anti_cheat.command_blocked", { command }), 10_000);

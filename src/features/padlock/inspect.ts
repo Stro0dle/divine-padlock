@@ -1,4 +1,5 @@
 import { INSPECT_SCREEN_NAME, MOD_NAME, TIMING } from "@/config";
+import { BASE_LOCKS } from "@/core/roles";
 import { PadlockEditorScreen } from "@/ui/screens/PadlockEditorScreen";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { getPadlockSettings, isUltimatePadlock } from "./registry";
@@ -99,7 +100,7 @@ export function registerInspectScreen(): void {
     });
 
     // Fallback for BC's base-lock screen; since R134 `...DrawHook` is captured by reference, so hook `...Draw`.
-    for (const lock of ["OwnerPadlock", "LoversPadlock", "ExclusivePadlock"]) {
+    for (const lock of BASE_LOCKS) {
         hookOptional(`InventoryItemMisc${lock}Draw`, HookPriority.ADD_BEHAVIOR, (args, next) => {
             const C = CurrentCharacter;
             const item = C?.FocusGroup ? InventoryGet(C, C.FocusGroup.Name) : null;

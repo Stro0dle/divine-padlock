@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { cloneDeep, isEqual } from "lodash-es";
 import {
     AttemptLimiter,
@@ -9,7 +10,6 @@ import {
 } from "@/core/combination";
 import { changedConfigFields, type ConfigField } from "@/core/configChanges";
 import { isBaseLockApplicable, soleKeyPermission } from "@/core/roles";
-import { selfTimerAllowed } from "@/core/timerRules";
 import type { PadlockConfig } from "@/core/types";
 import { sanitizeMemberNumbers, sanitizePadlockUpdate, type PadlockUpdate, type SanitizedUpdate, type UpdateResult } from "@/core/updates";
 import { modStorage, saveStorage, schedulePersist } from "@/storage";
@@ -29,6 +29,7 @@ import {
     materializeSyncedConfig,
     playerLocks,
     removePadlockEntry,
+    selfSetupEndsAt,
     unsyncGroups,
     type RemovalReason
 } from "./registry";
@@ -58,8 +59,8 @@ export async function checkPlayerCombinations(sender: number, groups: readonly G
     const targets: { group: Group; stored: StoredCombination }[] = [];
     for (const group of new Set(groups)) {
         const stored = getPadlockSettings(Player, group)?.combination as StoredCombination | undefined;
-        // The wearer cannot open a padlock they put on themselves with its combination.
-        const selfLocked = sender === Player.MemberNumber && isSelfPlaced(Player, group);
+        // A self-locked wearer cannot use the combination.
+        const selfLocked = sender === Player.MemberNumber && isSelfPlaced(Player, group) && selfSetupEndsAt(Player, group) === null;
         // Sole-key padlocks open with the key only.
         if (stored?.hash && !selfLocked && !hasSoleKey(Player, group)) targets.push({ group, stored });
         else results.set(group, "none");
@@ -122,10 +123,6 @@ export async function validatePlayerUpdate(
             isBaseLockApplicable(baseLock, wearerLockState(Player)) &&
             isBaseLockAllowedByPlayerRules(sender, baseLock)
     });
-    if (result.valid && result.data.unlockTime !== undefined && sender.MemberNumber === Player.MemberNumber &&
-        isSelfPlaced(Player, group) && !selfTimerAllowed(result.data.unlockTime, trustedNow())) {
-        delete result.data.unlockTime;
-    }
     return result;
 }
 
@@ -293,6 +290,5 @@ export function unlockPlayerPadlock(group: Group, reason: RemovalReason, announc
 }
 
 export function combinationUnlockMessage(opener: Character): (itemName: string) => string {
-    return (itemName) =>
-        `${nickname(opener)} unlocks ${nickname(Player)}'s ${itemName}`;
+    return (itemName) => t("room.combination_unlock", { name: nickname(opener), wearer: nickname(Player), items: itemName });
 }

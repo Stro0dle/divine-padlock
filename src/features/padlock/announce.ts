@@ -1,5 +1,6 @@
 import { nickname } from "@/sdk/characters";
-import { possessive, sendAction } from "@/sdk/messaging";
+import { sendAction } from "@/sdk/messaging";
+import { t } from "@/i18n";
 
 /** Repeats of one key within this window become a single summary line. */
 const WINDOW_MS = 10_000;
@@ -45,7 +46,7 @@ export const repeated = (times: number) => (times > 1 ? ` (×${times})` : "");
 
 export function announceConfigChange(by: Character): void {
     const text = by.IsPlayer()
-        ? `${nickname(Player)} changes ${possessive(Player)} padlock`
-        : `${nickname(by)} changes ${nickname(Player)}'s padlock`;
+        ? t("room.config_self", { name: nickname(Player) })
+        : t("room.config_other", { name: nickname(by), wearer: nickname(Player) });
     announce(`config:${by.MemberNumber}`, () => text);
 }

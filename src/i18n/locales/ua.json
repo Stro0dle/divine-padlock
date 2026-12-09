@@ -82,7 +82,8 @@
             "base_padlocks": {
                 "exclusive_padlock": "Ексклюзивний замок",
                 "lovers_padlock": "Замок коханих",
-                "owner_padlock": "Замок власника"
+                "owner_padlock": "Замок власника",
+                "mistress_padlock": "Замок Пані"
             },
             "tabs": {
                 "general": "Огляд",
@@ -122,7 +123,7 @@
             "clear_all": "Очистити все",
             "add": "Додати",
             "member_numbers_input_placeholder": "Введи номери учасників",
-            "member_numbers_exclusive_only": "Лише з ексклюзивним базовим замком",
+            "member_numbers_exclusive_only": "Не із замками власника чи коханих",
             "member_numbers_disabled": "Лише з ексклюзивним базовим замком.",
             "member_numbers_empty": "Поки немає.",
             "member_numbers_invalid": "Лише цифри.",
@@ -221,7 +222,7 @@
             "penalty_custom_label": "Свій штраф",
             "penalty_custom_placeholder": "напр. 45, 2h, 3d",
             "penalty_custom_invalid": "Від 1 хв до 30 днів, напр. 45, 2h, 3d.",
-            "self_setup_open": "Повішено тобою: самостійно його не зняти. Змінити можна до $time. Обирай з розумом :3",
+            "self_setup_open": "Повішено тобою: можна змінити чи зняти до $time. Потім самостійно його вже не відімкнути. Обирай з розумом :3",
             "self_locked": "Повішено тобою: відімкнути чи змінити його вже не можна. Щасти :3",
             "log_previous": "‹ Новіші",
             "log_next": "Старіші ›",
@@ -318,5 +319,27 @@
             "room": "Цей гравець не в кімнаті.",
             "rate": "Забагато спроб. Зачекай хвилину."
         }
+    },
+    "room": {
+        "config_self": "$name змінює свій замок",
+        "config_other": "$name змінює замок $wearer",
+        "cheat": "$name пробує $command",
+        "outfit_locked": "Вбрання $name заблоковано",
+        "look_changes": "Вбрання $name змінюється",
+        "unlocked_one": "$items ($name) розблоковано",
+        "unlocked_many": "$items ($name) розблоковано",
+        "relocked_one": "$items ($name) знову заблоковано",
+        "relocked_many": "$items ($name) знову заблоковано",
+        "paused": "Замки на паузі на $minutes хв",
+        "bypass_self": "$name намагається зняти замок",
+        "bypass_other": "$name намагається зняти замок $wearer",
+        "strict_on": "$name вмикає суворий режим для $wearer",
+        "strict_off": "$name вимикає суворий режим для $wearer",
+        "strict_lock": "$name блокує суворий режим для $wearer",
+        "strict_unlock": "$name розблоковує суворий режим для $wearer",
+        "sole_key_given": "$name віддає $holder єдиний ключ",
+        "wrong_combination": "$name вводить неправильну комбінацію: +$minutes хв",
+        "escape": "$name намагається втекти: +$minutes хв",
+        "combination_unlock": "$name розблоковує $items ($wearer)"
     }
 }

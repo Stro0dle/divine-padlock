@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/sdk/messaging", () => ({ sendAction: vi.fn(), possessive: () => "their" }));
+vi.mock("@/sdk/messaging", () => ({ sendAction: vi.fn() }));
+vi.mock("@/i18n", () => ({ t: (key: string) => key }));
 vi.mock("@/sdk/characters", () => ({ nickname: () => "Tester" }));
 
 const { announce, repeated } = await import("@/features/padlock/announce");

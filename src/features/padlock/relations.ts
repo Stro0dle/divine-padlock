@@ -5,6 +5,12 @@ import {
     type Relationship,
     type WearerLockState
 } from "@/core/roles";
+import { afcLoverNumbers } from "@/core/afcLovers";
+
+/** The wearer's own AFC list decides, never the actor's. */
+function isAfcLoverOf(wearer: Character, member: number | undefined): boolean {
+    return typeof member === "number" && afcLoverNumbers(wearer.OnlineSharedSettings).includes(member);
+}
 
 export function relationshipBetween(actor: Character, wearer: Character): Relationship {
     const isSelf = actor.MemberNumber === wearer.MemberNumber;
@@ -13,7 +19,7 @@ export function relationshipBetween(actor: Character, wearer: Character): Relati
         isFriend: (actor.IsPlayer() && actor.HasOnFriendlist(wearer)) || (wearer.IsPlayer() && wearer.HasOnFriendlist(actor)),
         isWhitelisted: wearer.HasOnWhitelist(actor),
         isFamily: actor.IsInFamilyOfMemberNumber(wearer.MemberNumber ?? -1),
-        isLover: actor.IsLoverOfCharacter(wearer) || wearer.IsLoverOfCharacter(actor),
+        isLover: actor.IsLoverOfCharacter(wearer) || wearer.IsLoverOfCharacter(actor) || isAfcLoverOf(wearer, actor.MemberNumber),
         isOwner: wearer.IsOwnedByCharacter(actor)
     };
 }
@@ -25,7 +31,7 @@ export function relationshipWithPlayer(memberNumber: number): Relationship {
         isFriend: Player.FriendList?.includes(memberNumber) ?? false,
         isWhitelisted: Player.WhiteList.includes(memberNumber),
         isFamily: Player.IsInFamilyOfMemberNumber(memberNumber),
-        isLover: Player.IsLoverOfMemberNumber(memberNumber),
+        isLover: Player.IsLoverOfMemberNumber(memberNumber) || isAfcLoverOf(Player, memberNumber),
         isOwner: Player.IsOwnedByMemberNumber(memberNumber)
     };
 }

@@ -2,6 +2,7 @@
 import { LIMITS } from "../config";
 import {
     BaseLock,
+    allowsMemberNumbers,
     isBaseLock,
     KeyHolderRole,
     minimumRoleForBaseLock,
@@ -143,8 +144,7 @@ export function sanitizePadlockUpdate(update: PadlockUpdate, ctx: UpdateContext)
     if (data.baseLock !== undefined || data.minimumRole !== undefined) {
         data.minimumRole = minimumRoleForBaseLock(effectiveBaseLock, data.minimumRole ?? ctx.current.minimumRole);
     }
-    // Member-number keyholders only apply to exclusive locks.
-    if (effectiveBaseLock !== BaseLock.EXCLUSIVE && (data.baseLock !== undefined || update.memberNumbers !== undefined)) {
+    if (!allowsMemberNumbers(effectiveBaseLock) && (data.baseLock !== undefined || update.memberNumbers !== undefined)) {
         data.memberNumbers = [];
     }
     return soleKeyConsent ? { valid: true, data, soleKeyConsent } : { valid: true, data };

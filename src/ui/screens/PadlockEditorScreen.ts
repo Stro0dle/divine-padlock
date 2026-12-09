@@ -6,6 +6,7 @@ import { icon } from "@/sdk/ui/icons";
 import { LIMITS } from "@/config";
 import type { CombinationType } from "@/core/combination";
 import {
+    allowsMemberNumbers,
     BASE_LOCKS,
     BaseLock,
     KEY_HOLDER_ROLES,
@@ -211,8 +212,9 @@ export class PadlockEditorScreen extends Screen {
             !!this.settings.unlockTime && !hasKeyToPadlock(this.group!, Player, Player);
     }
 
-    private get selfPlaced(): boolean {
-        return this.isInspect && this.target.IsPlayer() && isSelfPlaced(Player, this.group!);
+    /** Wearer's self-placed padlock whose setup window is over. */
+    private get selfLocked(): boolean {
+        return this.isInspect && this.target.IsPlayer() && isSelfPlaced(Player, this.group!) && selfSetupEndsAt(Player, this.group!) === null;
     }
 
     /** Only whoever placed it can open it. */
@@ -229,7 +231,7 @@ export class PadlockEditorScreen extends Screen {
 
     private get acceptsCombination(): boolean {
         // The wearer cannot open a padlock they put on themselves, not even with its combination.
-        return this.isInspect && !!this.settings.combination?.type && !this.selfPlaced && !this.soleKey;
+        return this.isInspect && !!this.settings.combination?.type && !this.selfLocked && !this.soleKey;
     }
 
     private canEdit(): boolean {
@@ -667,7 +669,7 @@ export class PadlockEditorScreen extends Screen {
             onChange: (value) => {
                 this.settings.baseLock = value;
                 this.settings.minimumRole = minimumRoleForBaseLock(value, this.settings.minimumRole);
-                if (value !== BaseLock.EXCLUSIVE) this.settings.memberNumbers = [];
+                if (!allowsMemberNumbers(value)) this.settings.memberNumbers = [];
                 mountMembers();
             },
             isDisabled: (value) =>
@@ -702,7 +704,7 @@ export class PadlockEditorScreen extends Screen {
                 setNumbers: (numbers) => {
                     this.settings.memberNumbers = numbers;
                 },
-                disabled: !this.canEdit() || this.settings.baseLock !== BaseLock.EXCLUSIVE,
+                disabled: !this.canEdit() || !allowsMemberNumbers(this.settings.baseLock ?? BaseLock.EXCLUSIVE),
                 disabledReason: tx("member_numbers_exclusive_only")
             });
         };

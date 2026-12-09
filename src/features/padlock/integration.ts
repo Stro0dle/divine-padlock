@@ -9,7 +9,7 @@ import { groupOf, hasBaseLock, isMarked, mark, unmark } from "./marker";
 import {
     canPutPadlockOn,
     getPadlockSettings,
-    canRemovePadlock,
+    hasKeyToPadlock,
     isUltimatePadlock,
     outfitLockedFor,
     playerLocks,
@@ -79,7 +79,7 @@ function registerLockHooks(): void {
         if (!supportsUltimatePadlock(target) || !isUltimatePadlock(item, target)) return next(args);
         const group = groupOf(item);
         if (!getPadlockSettings(target, group)) return next(args);
-        return canRemovePadlock(group, Player, target);
+        return hasKeyToPadlock(group, Player, target);
     });
 
     // A legitimate unlock (keyholder / internal) drops the marker and the entry.
@@ -89,7 +89,7 @@ function registerLockHooks(): void {
         if (item && isUltimatePadlock(item, target)) {
             unmark(item);
             const group = groupOf(item);
-            if (target?.IsPlayer() && playerLocks()[group] && (internalAction.active || canRemovePadlock(group, Player, Player))) {
+            if (target?.IsPlayer() && playerLocks()[group] && (internalAction.active || hasKeyToPadlock(group, Player, Player))) {
                 // Timer and combination unlocks remove (and log) their entry before unlocking.
                 removePadlockEntry(group, internalAction.active
                     ? { kind: "released_invalid" }
@@ -132,6 +132,17 @@ function registerMenuHooks(): void {
                 : `Locked by a Divine Padlock on ${nickname(C)}.`;
         }
         return next(args);
+    });
+
+    // Inspect stays open without item permissions: the settings are read-only.
+    hook("DialogMenuButtonBuild", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const result = next(args);
+        const [C] = args;
+        if (DialogMenuMode === "locked" && C?.FocusGroup && Array.isArray(DialogMenuButton) &&
+            supportsUltimatePadlock(C) && isUltimatePadlock(InventoryGet(C, C.FocusGroup.Name), C)) {
+            DialogMenuButton = DialogMenuButton.map((button) => (button === "InspectLockDisabled" ? "InspectLock" : button));
+        }
+        return result;
     });
 
     hook("ElementButton.CreateForAsset", HookPriority.OBSERVE, (args, next) => {

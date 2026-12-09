@@ -82,7 +82,8 @@
             "base_padlocks": {
                 "exclusive_padlock": "전용 자물쇠",
                 "lovers_padlock": "연인 자물쇠",
-                "owner_padlock": "주인 자물쇠"
+                "owner_padlock": "주인 자물쇠",
+                "mistress_padlock": "여주인 자물쇠"
             },
             "tabs": {
                 "general": "개요",
@@ -122,7 +123,7 @@
             "clear_all": "전부 지우기",
             "add": "추가",
             "member_numbers_input_placeholder": "회원 번호 입력",
-            "member_numbers_exclusive_only": "전용 기본 잠금에서만",
+            "member_numbers_exclusive_only": "주인 자물쇠나 연인 자물쇠에는 불가",
             "member_numbers_disabled": "전용 기본 잠금에서만.",
             "member_numbers_empty": "아직 없어.",
             "member_numbers_invalid": "숫자만.",
@@ -221,7 +222,7 @@
             "penalty_custom_label": "페널티 직접 입력",
             "penalty_custom_placeholder": "예: 45, 2h, 3d",
             "penalty_custom_invalid": "1분에서 30일까지. 예: 45, 2h, 3d.",
-            "self_setup_open": "스스로 채운 자물쇠: 스스로 뗄 수 없어. $time까지는 바꿀 수 있어. 신중하게 골라 :3",
+            "self_setup_open": "스스로 채운 자물쇠: $time까지는 바꾸거나 뗄 수 있어. 그 뒤엔 스스로 못 열어. 신중하게 골라 :3",
             "self_locked": "스스로 채운 자물쇠: 이제 열 수도 바꿀 수도 없어. 행운을 빌어 :3",
             "log_previous": "‹ 최신",
             "log_next": "이전 ›",
@@ -318,5 +319,27 @@
             "room": "상대가 방에 없어.",
             "rate": "시도가 너무 많아. 1분 기다려."
         }
+    },
+    "room": {
+        "config_self": "$name 님이 자신의 자물쇠를 변경",
+        "config_other": "$name 님이 $wearer 님의 자물쇠를 변경",
+        "cheat": "$name 님이 $command 시도",
+        "outfit_locked": "$name 님의 의상이 잠김",
+        "look_changes": "$name 님의 의상이 바뀜",
+        "unlocked_one": "$name 님의 $items 잠금 해제",
+        "unlocked_many": "$name 님의 $items 잠금 해제",
+        "relocked_one": "$name 님의 $items 다시 잠김",
+        "relocked_many": "$name 님의 $items 다시 잠김",
+        "paused": "자물쇠 $minutes분 일시 정지",
+        "bypass_self": "$name 님이 자물쇠를 풀려고 함",
+        "bypass_other": "$name 님이 $wearer 님의 자물쇠를 풀려고 함",
+        "strict_on": "$name 님이 $wearer 님의 엄격 모드를 켬",
+        "strict_off": "$name 님이 $wearer 님의 엄격 모드를 끔",
+        "strict_lock": "$name 님이 $wearer 님의 엄격 모드를 잠금",
+        "strict_unlock": "$name 님이 $wearer 님의 엄격 모드 잠금을 해제",
+        "sole_key_given": "$name 님이 $holder 님에게 하나뿐인 열쇠를 줌",
+        "wrong_combination": "$name 님이 잘못된 조합을 입력: +$minutes분",
+        "escape": "$name 님이 탈출을 시도: +$minutes분",
+        "combination_unlock": "$name 님이 $wearer 님의 $items 잠금을 해제"
     }
 }

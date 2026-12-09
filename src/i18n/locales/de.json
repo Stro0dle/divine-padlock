@@ -82,7 +82,8 @@
             "base_padlocks": {
                 "exclusive_padlock": "Exklusives Schloss",
                 "lovers_padlock": "Liebhaberschloss",
-                "owner_padlock": "Besitzerschloss"
+                "owner_padlock": "Besitzerschloss",
+                "mistress_padlock": "Herrinnenschloss"
             },
             "tabs": {
                 "general": "Übersicht",
@@ -122,7 +123,7 @@
             "clear_all": "Alle löschen",
             "add": "Hinzufügen",
             "member_numbers_input_placeholder": "Mitgliedsnummern eingeben",
-            "member_numbers_exclusive_only": "Nur mit exklusivem Basisschloss",
+            "member_numbers_exclusive_only": "Nicht mit Besitzer- oder Liebhaberschlössern",
             "member_numbers_disabled": "Nur mit exklusivem Basisschloss.",
             "member_numbers_empty": "Noch keine.",
             "member_numbers_invalid": "Nur Ziffern.",
@@ -221,7 +222,7 @@
             "penalty_custom_label": "Eigene Strafe",
             "penalty_custom_placeholder": "z. B. 45, 2h, 3d",
             "penalty_custom_invalid": "1 Min. bis 30 Tage, z. B. 45, 2h, 3d.",
-            "self_setup_open": "Selbst angelegt: du kannst es nicht selbst abnehmen. Ändern kannst du es noch bis $time. Wähl weise :3",
+            "self_setup_open": "Selbst angelegt: du kannst es bis $time ändern oder abnehmen. Danach kriegst du es selbst nicht mehr auf. Wähl weise :3",
             "self_locked": "Selbst angelegt: du kannst es nicht mehr öffnen oder ändern. Viel Glück :3",
             "log_previous": "‹ Neuer",
             "log_next": "Älter ›",
@@ -318,5 +319,27 @@
             "room": "Nicht in einem Raum.",
             "rate": "Zu viele Versuche. Warte eine Minute."
         }
+    },
+    "room": {
+        "config_self": "$name ändert das eigene Schloss",
+        "config_other": "$name ändert das Schloss von $wearer",
+        "cheat": "$name versucht $command",
+        "outfit_locked": "Das Outfit von $name ist gesperrt",
+        "look_changes": "Das Outfit von $name ändert sich",
+        "unlocked_one": "$items von $name ist entsperrt",
+        "unlocked_many": "$items von $name sind entsperrt",
+        "relocked_one": "$items von $name ist wieder gesperrt",
+        "relocked_many": "$items von $name sind wieder gesperrt",
+        "paused": "Schlösser für $minutes Min. pausiert",
+        "bypass_self": "$name versucht, das Schloss zu entfernen",
+        "bypass_other": "$name versucht, das Schloss von $wearer zu entfernen",
+        "strict_on": "$name schaltet den Strengen Modus für $wearer ein",
+        "strict_off": "$name schaltet den Strengen Modus für $wearer aus",
+        "strict_lock": "$name sperrt den Strengen Modus für $wearer",
+        "strict_unlock": "$name entsperrt den Strengen Modus für $wearer",
+        "sole_key_given": "$name gibt $holder den einzigen Schlüssel",
+        "wrong_combination": "$name gibt eine falsche Kombination ein: +$minutes Min.",
+        "escape": "$name versucht zu entkommen: +$minutes Min.",
+        "combination_unlock": "$name entsperrt $items von $wearer"
     }
 }

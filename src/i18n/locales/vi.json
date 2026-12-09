@@ -82,7 +82,8 @@
             "base_padlocks": {
                 "exclusive_padlock": "Ổ khóa độc quyền",
                 "lovers_padlock": "Ổ khóa người yêu",
-                "owner_padlock": "Ổ khóa chủ nhân"
+                "owner_padlock": "Ổ khóa chủ nhân",
+                "mistress_padlock": "Ổ khóa của Nữ chủ"
             },
             "tabs": {
                 "general": "Tổng quan",
@@ -122,7 +123,7 @@
             "clear_all": "Xóa hết",
             "add": "Thêm",
             "member_numbers_input_placeholder": "Nhập số thành viên",
-            "member_numbers_exclusive_only": "Chỉ với khóa gốc độc quyền",
+            "member_numbers_exclusive_only": "Không dùng với ổ khóa của chủ hoặc người yêu",
             "member_numbers_disabled": "Chỉ với khóa gốc độc quyền.",
             "member_numbers_empty": "Chưa có ai.",
             "member_numbers_invalid": "Chỉ nhập chữ số.",
@@ -221,7 +222,7 @@
             "penalty_custom_label": "Mức phạt tùy chỉnh",
             "penalty_custom_placeholder": "vd: 45, 2h, 3d",
             "penalty_custom_invalid": "Từ 1 phút đến 30 ngày, vd: 45, 2h, 3d.",
-            "self_setup_open": "Tự khóa: bạn không tự tháo được đâu. Vẫn sửa được đến $time. Chọn cho khôn nhé :3",
+            "self_setup_open": "Tự khóa: bạn có thể sửa hoặc tháo nó đến $time. Sau đó thì không tự mở được nữa đâu. Chọn cho khôn nhé :3",
             "self_locked": "Tự khóa: bạn không mở hay sửa được nữa rồi. Chúc may mắn :3",
             "log_previous": "‹ Mới hơn",
             "log_next": "Cũ hơn ›",
@@ -318,5 +319,27 @@
             "room": "Họ không ở trong phòng nào.",
             "rate": "Thử quá nhiều lần. Đợi một phút nhé."
         }
+    },
+    "room": {
+        "config_self": "$name thay đổi ổ khóa của mình",
+        "config_other": "$name thay đổi ổ khóa của $wearer",
+        "cheat": "$name thử $command",
+        "outfit_locked": "Trang phục của $name bị khóa",
+        "look_changes": "Trang phục của $name thay đổi",
+        "unlocked_one": "$items của $name đã được mở khóa",
+        "unlocked_many": "$items của $name đã được mở khóa",
+        "relocked_one": "$items của $name bị khóa lại",
+        "relocked_many": "$items của $name bị khóa lại",
+        "paused": "Ổ khóa tạm dừng $minutes phút",
+        "bypass_self": "$name cố tháo ổ khóa",
+        "bypass_other": "$name cố tháo ổ khóa của $wearer",
+        "strict_on": "$name bật chế độ nghiêm ngặt cho $wearer",
+        "strict_off": "$name tắt chế độ nghiêm ngặt cho $wearer",
+        "strict_lock": "$name khóa chế độ nghiêm ngặt cho $wearer",
+        "strict_unlock": "$name mở khóa chế độ nghiêm ngặt cho $wearer",
+        "sole_key_given": "$name trao chìa khóa duy nhất cho $holder",
+        "wrong_combination": "$name nhập sai mã: +$minutes phút",
+        "escape": "$name cố trốn thoát: +$minutes phút",
+        "combination_unlock": "$name mở khóa $items của $wearer"
     }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPenaltyMinutes, parsePenaltyInput, penalizedUnlockTime, shiftedUnlockTime, pauseOfflineTimers, selfTimerAllowed } from "@/core/timerRules";
+import { isPenaltyMinutes, parsePenaltyInput, penalizedUnlockTime, shiftedUnlockTime, pauseOfflineTimers } from "@/core/timerRules";
 
 const NOW = Date.UTC(2026, 11, 9, 12);
 const H = 3_600_000;
@@ -84,20 +84,5 @@ describe("pauseOfflineTimers", () => {
         expect(pauseOfflineTimers([config("2026-01-01T14:00:00.000Z")], now - 60_000, now)).toBe(0);
         expect(pauseOfflineTimers([config("2026-01-01T14:00:00.000Z")], undefined, now)).toBe(0);
         expect(pauseOfflineTimers([config("2026-01-01T09:00:00.000Z")], at("2026-01-01T10:00:00.000Z"), now)).toBe(0);
-    });
-});
-
-describe("selfTimerAllowed", () => {
-    const now = Date.parse("2026-06-01T12:00:00.000Z");
-    it("refuses an end now or in the past", () => {
-        expect(selfTimerAllowed("2026-06-01T12:00:00.000Z", now)).toBe(false);
-        expect(selfTimerAllowed("2026-06-01T11:00:00.000Z", now)).toBe(false);
-    });
-    it("accepts a future end or no timer", () => {
-        expect(selfTimerAllowed("2026-06-01T13:00:00.000Z", now)).toBe(true);
-        expect(selfTimerAllowed("", now)).toBe(true);
-    });
-    it("fails closed without a trusted time", () => {
-        expect(selfTimerAllowed("2099-01-01T00:00:00.000Z", null)).toBe(false);
     });
 });

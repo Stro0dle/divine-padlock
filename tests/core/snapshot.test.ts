@@ -73,7 +73,7 @@ describe("sanitizeRemoteStorage", () => {
                 enabled: "yes",
                 putMinimumRole: "everyone",
                 locks: {
-                    ItemArms: { item: { name: "Cuffs" }, owner: 1, minimumRole: "god", baseLock: "MetalPadlock" },
+                    ItemArms: { item: { name: "Cuffs" }, owner: 1, minimumRole: "god", baseLock: "TimerPadlock" },
                     ItemLegs: { item: {}, owner: 1 },
                     NotAGroup: { item: { name: "X" }, owner: 1 },
                     ItemNeck: { item: { name: "Collar" }, owner: "1" }

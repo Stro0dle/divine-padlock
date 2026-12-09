@@ -82,7 +82,8 @@
             "base_padlocks": {
                 "exclusive_padlock": "専用南京錠",
                 "lovers_padlock": "恋人の南京錠",
-                "owner_padlock": "オーナー南京錠"
+                "owner_padlock": "オーナー南京錠",
+                "mistress_padlock": "女王様の錠"
             },
             "tabs": {
                 "general": "概要",
@@ -122,7 +123,7 @@
             "clear_all": "すべてクリア",
             "add": "追加",
             "member_numbers_input_placeholder": "メンバー番号を入力",
-            "member_numbers_exclusive_only": "専用ベースロックのみ",
+            "member_numbers_exclusive_only": "オーナー錠・恋人錠では不可",
             "member_numbers_disabled": "専用ベースロックのみ。",
             "member_numbers_empty": "まだなし。",
             "member_numbers_invalid": "数字のみ。",
@@ -221,7 +222,7 @@
             "penalty_custom_label": "カスタムペナルティ",
             "penalty_custom_placeholder": "例：45、2h、3d",
             "penalty_custom_invalid": "1分〜30日。例：45、2h、3d。",
-            "self_setup_open": "自分でかけた南京錠：自分では外せない。$time までは変更できる。よく考えて選んでね :3",
+            "self_setup_open": "自分でかけた南京錠：$time までは変更も取り外しもできる。それを過ぎたら自分では開けられない。よく考えて選んでね :3",
             "self_locked": "自分でかけた南京錠：もう開けることも変えることもできない。がんばってね :3",
             "log_previous": "‹ 新しい",
             "log_next": "古い ›",
@@ -318,5 +319,27 @@
             "room": "相手が部屋にいない。",
             "rate": "試しすぎ。1分待ってね。"
         }
+    },
+    "room": {
+        "config_self": "$name が自分の錠を変更",
+        "config_other": "$name が $wearer の錠を変更",
+        "cheat": "$name が $command を試みる",
+        "outfit_locked": "$name の服装はロック中",
+        "look_changes": "$name の服装が変わる",
+        "unlocked_one": "$name の $items のロックが外れた",
+        "unlocked_many": "$name の $items のロックが外れた",
+        "relocked_one": "$name の $items が再びロックされた",
+        "relocked_many": "$name の $items が再びロックされた",
+        "paused": "錠を $minutes 分間一時停止",
+        "bypass_self": "$name が錠を外そうとする",
+        "bypass_other": "$name が $wearer の錠を外そうとする",
+        "strict_on": "$name が $wearer のストリクトモードをオン",
+        "strict_off": "$name が $wearer のストリクトモードをオフ",
+        "strict_lock": "$name が $wearer のストリクトモードをロック",
+        "strict_unlock": "$name が $wearer のストリクトモードのロックを解除",
+        "sole_key_given": "$name が $holder に唯一の鍵を渡す",
+        "wrong_combination": "$name が間違った番号を入力：+$minutes 分",
+        "escape": "$name が逃げようとする：+$minutes 分",
+        "combination_unlock": "$name が $wearer の $items のロックを外す"
     }
 }

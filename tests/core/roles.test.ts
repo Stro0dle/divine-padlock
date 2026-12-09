@@ -125,7 +125,8 @@ describe("canRemoteConnect", () => {
 describe("base locks", () => {
     it("recognises base lock asset names", () => {
         expect(isBaseLock("OwnerPadlock")).toBe(true);
-        expect(isBaseLock("MetalPadlock")).toBe(false);
+        expect(isBaseLock("MistressPadlock")).toBe(true);
+        expect(isBaseLock("TimerPadlock")).toBe(false);
         expect(isBaseLock(undefined)).toBe(false);
     });
 

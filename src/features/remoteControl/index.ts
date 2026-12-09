@@ -144,7 +144,7 @@ function registerRequestHandlers(): void {
         note.append(" ", undoButton());
         sendLocal(note);
         if (modStorage.remoteControl.notifyOthers ?? true) {
-            announce("remote", (times) => `${nickname(Player)}'s look changes${repeated(times)}`);
+            announce("remote", (times) => t("room.look_changes", { name: nickname(Player) }) + repeated(times));
         }
         return { wasChanged: true };
     });

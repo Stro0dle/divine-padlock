@@ -24,7 +24,7 @@ Use only one of the two.
   - a note anyone inspecting it can read,
   - blocking of other mods' cheat buttons and commands.
 - **Single key**: only whoever placed the padlock can open it, plus the wearer's owner as a safety. Whitelist and closer turn it on directly; anyone else needs the wearer to accept.
-- **Self-bondage**: you can never remove a padlock you put on yourself. You have 5 minutes to set it up, then you can't change it either.
+- **Self-bondage**: on a padlock you put on yourself, you have 5 minutes to set it up. After that, you can't open it yourself.
 - **Strict mode**: cheat protections always on, long passwords only, and the safeword frees nothing. It lasts at least 7 days and while padlocked. The wearer can make it permanent; their owner can turn it on, off or lock it.
 - **Hidden settings**: keyholders can hide the settings from the wearer, who still sees who placed the padlock.
 - **Profiles and sync**: save a setup and apply it to several padlocks at once.
