@@ -89,6 +89,7 @@ export function comparableConfig(config: PadlockConfig): PadlockConfig {
         note: config.note ?? "",
         preventCheatCommands: config.preventCheatCommands === true,
         preventCheatButtons: config.preventCheatButtons === true,
+        opaque: config.opaque === true,
         unlockTime: config.unlockTime || undefined
     };
     if (config.combination?.type) comparable.combination = { type: config.combination.type };

@@ -19,6 +19,7 @@ export interface PadlockUpdate {
     note?: string
     preventCheatCommands?: boolean
     preventCheatButtons?: boolean
+    opaque?: boolean
     /** ISO date string, `""` removes the timer. */
     unlockTime?: string
     /** New combination, `value: ""` removes it. */
@@ -124,6 +125,7 @@ export function sanitizePadlockUpdate(update: PadlockUpdate, ctx: UpdateContext)
     if (typeof update.note === "string") data.note = sanitizeNote(update.note);
     if (typeof update.preventCheatCommands === "boolean") data.preventCheatCommands = update.preventCheatCommands || !!ctx.strict;
     if (typeof update.preventCheatButtons === "boolean") data.preventCheatButtons = update.preventCheatButtons || !!ctx.strict;
+    if (typeof update.opaque === "boolean") data.opaque = update.opaque;
 
     const effectiveBaseLock = data.baseLock ?? ctx.current.baseLock ?? BaseLock.EXCLUSIVE;
     if (data.baseLock !== undefined || data.minimumRole !== undefined) {

@@ -14,6 +14,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.5.0",
+        changes: [
+            "Strict mode now stays on for at least 7 days once you turn it on (and still while you wear a padlock).",
+            "After those 7 days, when you are not tied up and wear no padlock, you can make strict mode permanent: nobody can ever turn it off again.",
+            "Your BC owner can turn your strict mode on and off at any time (padlock's Overview page or /strict <member number> on|off), unless you made it permanent. While they turned it on, only they can turn it off.",
+            "New option: let your keyholders lock strict mode. Once locked, only that keyholder or your owner can unlock it (/strict <member number> lock|unlock).",
+            "Opaque padlocks: a blind wearer cannot see their padlock's settings, and keyholders can hide them from the wearer with a new option on the Protection page.",
+            "The log records strict mode changes."
+        ]
+    },
+    {
         version: "1.4.2",
         changes: [
             "Fixed the close button (top right) not responding to clicks."

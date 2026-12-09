@@ -31,7 +31,12 @@ Do not use both at the same time.
 - **Profiles and syncing**: save a configuration and apply it to several padlocks at once.
 - **Log**: the padlock's "Log" tab shows who put it, changed it or opened it (and how), restores and blocked cheat attempts.
 - **Keyholder alerts**: keyholders are warned in their chat, with a "re-lock" button, when one of their padlocks vanishes without a recorded unlock, or when the wearer's mod is missing or stops answering.
-- **Strict mode** (wearer's choice, in the settings): cheat protections always on, passwords of 8+ characters only, no Magic School rescue. It cannot be turned off while a padlock is worn.
+- **Strict mode** (in the settings): cheat protections always on, passwords of 8+ characters only, no Magic School rescue.
+  - Once turned on, it stays on for at least 7 days and while a padlock is worn.
+  - After 7 days, untied and wearing no padlock, the wearer can make it **permanent**: nobody can turn it off any more.
+  - The wearer's BC owner can turn it on and off at any time (unless permanent): padlock Overview page or `/strict <member number> on|off`.
+  - Optional (wearer's choice): keyholders can lock it; then only that keyholder or the owner can unlock it (`/strict <member number> lock|unlock`).
+- **Opaque padlocks**: a blind wearer never sees their padlock's settings, and keyholders can hide them from the wearer with an option.
 - **Remote control**: `/connect <member number>` lets allowed players change your appearance from anywhere.
 - **Magic School rescue**: the laboratory teacher removes your padlocks for a fee (low difficulty only, not in strict mode).
 

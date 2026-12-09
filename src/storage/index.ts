@@ -10,6 +10,7 @@ import { sanitizeAttemptState } from "@/core/combination";
 import { sanitizeEventLog } from "@/core/eventLog";
 import { sanitizeLedger } from "@/core/ledger";
 import { buildPublicSnapshot, sanitizeRemoteStorage } from "@/core/snapshot";
+import { assignStrictState, sanitizeStrictState } from "@/core/strict";
 import { createDefaultStorage, type ModStorage } from "@/core/types";
 import { debounce, hook, HookPriority } from "@/utils/hooks";
 import { logger } from "@/sdk/log";
@@ -58,6 +59,7 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     padlock.attempts = sanitizeAttemptState(padlock.attempts);
     padlock.log = sanitizeEventLog(padlock.log);
     storage.ledger = sanitizeLedger(storage.ledger);
+    assignStrictState(padlock, sanitizeStrictState(padlock as Record<string, unknown>));
     // Protection cannot be switched off while padlocks are worn, not even by editing the save.
     if (Object.keys(padlock.locks ?? {}).length > 0) padlock.enabled = true;
     return storage;

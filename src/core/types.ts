@@ -5,6 +5,7 @@ import type { BaseLock, KeyHolderRole, PutRole, RemoteRole } from "./roles";
 import type { AttemptState, CombinationType, PublicCombination, StoredCombination } from "./combination";
 import type { PadlockEvent } from "./eventLog";
 import type { LedgerState } from "./ledger";
+import type { StrictState } from "./strict";
 
 /** Snapshot of the item a padlock protects, used to restore it when tampered with. */
 export interface SavedItem {
@@ -22,6 +23,8 @@ export interface PadlockConfig {
     note?: string
     preventCheatCommands?: boolean
     preventCheatButtons?: boolean
+    /** The wearer cannot see this padlock's settings (they never can while blind). */
+    opaque?: boolean
     /** ISO date string. */
     unlockTime?: string
     /** Full data in the wearer's own storage, only `{ type }` in what other players receive. */
@@ -51,14 +54,13 @@ export interface PadlockProfile extends Omit<PadlockConfig, "combination"> {
 
 export interface ModStorage {
     version: string
-    padlock: {
+    /**
+     * Strict mode (see `core/strict.ts` for who may turn it on and off): cheat protections
+     * always on, passwords only, no Magic School rescue.
+     */
+    padlock: StrictState & {
         /** Forced on while padlocks are worn (see storage `withDefaults`). */
         enabled?: boolean
-        /**
-         * Strict mode, chosen by the wearer: cheat protections always on, passwords only, no
-         * Magic School rescue. Cannot be turned off while padlocks are worn.
-         */
-        strict?: boolean
         putMinimumRole?: PutRole
         profiles?: PadlockProfile[]
         synced?: SyncedConfig[]

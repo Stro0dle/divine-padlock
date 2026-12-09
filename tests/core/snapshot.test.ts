@@ -95,3 +95,15 @@ describe("sanitizeRemoteStorage", () => {
         expect(received?.padlock.locks?.ItemArms?.minimumRole).toBe(KeyHolderRole.LOVER);
     });
 });
+
+describe("strict mode and opaque padlocks", () => {
+    it("shares the strict state and the opaque option, and reads them back", () => {
+        const source = storage();
+        Object.assign(source.padlock, { strict: true, strictSince: 1000, strictBy: 7, strictLockedBy: 8, allowStrictLock: true });
+        source.padlock.locks!.ItemArms!.opaque = true;
+        const received = sanitizeRemoteStorage(JSON.parse(JSON.stringify(buildPublicSnapshot(source, "1.5.0"))))!;
+        expect(received.padlock).toMatchObject({ strict: true, strictSince: 1000, strictBy: 7, strictLockedBy: 8, allowStrictLock: true });
+        expect(received.padlock.strictPermanent).toBeUndefined();
+        expect(received.padlock.locks?.ItemArms?.opaque).toBe(true);
+    });
+});

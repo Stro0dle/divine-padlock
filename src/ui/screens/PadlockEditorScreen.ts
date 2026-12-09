@@ -19,6 +19,7 @@ import {
 import { publicConfig } from "@/core/syncGroups";
 import type { PadlockConfig, PadlockProfile } from "@/core/types";
 import { isStrictCombination, type PadlockUpdate } from "@/core/updates";
+import { keyholderCanLockStrict, ownerCanSetStrict, type StrictState } from "@/core/strict";
 import type { PadlockEvent } from "@/core/eventLog";
 import {
     applyPlayerUpdate,
@@ -33,11 +34,13 @@ import { playerEventLog } from "@/features/padlock/eventLog";
 import { returnFromInspectScreen } from "@/features/padlock/inspect";
 import { fetchEventLog } from "@/features/padlock/keyholders";
 import { requestCombinationCheck, sendPadlockSync, sendPadlockUpdate, sendRemovePadlock } from "@/features/padlock/network";
+import { sendStrictRequest, type StrictAction } from "@/features/padlock/strict";
 import {
     canSetKeyHolderRoleOn,
     canUseBaseLockOn,
     getPadlockSettings,
     hasKeyToPadlock,
+    holdsKeyTo,
     isGroupSyncedWithConfig,
     isUltimatePadlock
 } from "@/features/padlock/registry";
@@ -141,6 +144,7 @@ export class PadlockEditorScreen extends Screen {
         this.settings.memberNumbers ??= [];
         this.settings.preventCheatCommands ??= false;
         this.settings.preventCheatButtons ??= false;
+        this.settings.opaque ??= false;
         this.settings.baseLock ??= BaseLock.EXCLUSIVE;
         this.settings.note ??= "";
     }
@@ -163,6 +167,14 @@ export class PadlockEditorScreen extends Screen {
     /** The wearer uses strict mode (passwords only, cheat protections always on). */
     private get strictTarget(): boolean {
         return this.isInspect && storageOf(this.target)?.padlock.strict === true;
+    }
+
+    /**
+     * The wearer looks at their own padlock without seeing its settings: always while blind,
+     * otherwise when someone turned the padlock's "hide from the wearer" option on.
+     */
+    private get opaque(): boolean {
+        return this.isInspect && this.target.IsPlayer() && (Player.IsBlind() || !!this.settings.opaque);
     }
 
     private get acceptsCombination(): boolean {
@@ -220,6 +232,7 @@ export class PadlockEditorScreen extends Screen {
             note: s.note,
             preventCheatCommands: s.preventCheatCommands,
             preventCheatButtons: s.preventCheatButtons,
+            opaque: s.opaque,
             unlockTime: s.unlockTime ?? "",
             combinationToUnlock: this.unlock.value || undefined,
             combinationToLock: this.lock.changed ? { type: this.lock.type, value: this.lock.value } : undefined
@@ -309,7 +322,8 @@ export class PadlockEditorScreen extends Screen {
         this.kv(status, tx("minimum_role"), roleLabel(this.settings.minimumRole ?? KeyHolderRole.PUBLIC));
         this.kv(status, tx("unlock_time"), this.settings.unlockTime ? formatDateTime(this.settings.unlockTime) : tx("no_timer"));
         this.kv(status, tx("combination"), this.settings.combination?.type ? combinationTypeLabel(this.settings.combination.type) : tx("no_combination"));
-        if (this.strictTarget) this.kv(status, t("settings.padlock.strict_title"), t("common.on"));
+        const strict = storageOf(this.target)?.padlock;
+        if (this.isInspect && strict?.strict) this.kv(status, t("settings.padlock.strict_title"), this.strictLabel(strict));
 
         const ways = this.section({ parent: page, title: tx("padlock_can_be_unlocked") });
         const methods: [boolean, string][] = [
@@ -324,9 +338,55 @@ export class PadlockEditorScreen extends Screen {
         }
 
         if (this.acceptsCombination) this.unlockSection(page);
+        if (this.isInspect && !this.target.IsPlayer()) this.strictControls(page);
 
         const actions = this.section({ parent: page });
         this.button({ parent: actions, text: tx("save_as_profile"), className: "up-link-row", onClick: () => void this.exportProfile() });
+    }
+
+    /** What the wearer sees of an opaque padlock: that it is locked, and the combination field. */
+    private loadOpaquePage(page: HTMLElement): void {
+        this.pageHead(page, tx("tabs.general"));
+        const section = this.section({ parent: page });
+        this.text({ parent: section, text: Player.IsBlind() ? tx("opaque_blind") : tx("opaque_option"), tone: "muted" });
+        if (this.acceptsCombination) this.unlockSection(page);
+    }
+
+    private strictLabel(state: StrictState): string {
+        if (state.strictPermanent) return t("settings.padlock.strict_permanent_short");
+        if (state.strictLockedBy !== undefined) {
+            const locker = findCharacter(state.strictLockedBy);
+            return tx("strict_locked_by", { name: locker ? nickname(locker) : `#${state.strictLockedBy}` });
+        }
+        return t("common.on");
+    }
+
+    /** Buttons for the wearer's owner (on / off) and keyholders (lock / unlock), checked again by the wearer. */
+    private strictControls(page: HTMLElement): void {
+        const state = storageOf(this.target)?.padlock;
+        const member = this.target.MemberNumber;
+        if (!state || typeof member !== "number") return;
+        const isOwner = this.target.IsOwnedByCharacter(Player);
+        const actions: [string, StrictAction][] = [];
+        if (isOwner && ownerCanSetStrict(state)) actions.push(state.strict ? [tx("strict_turn_off"), "off"] : [tx("strict_turn_on"), "on"]);
+        if (state.strictLockedBy !== undefined && !state.strictPermanent && (state.strictLockedBy === Player.MemberNumber || isOwner)) {
+            actions.push([tx("strict_unlock"), "unlock"]);
+        } else if (keyholderCanLockStrict(state) && holdsKeyTo(this.group!, Player, this.target)) {
+            actions.push([tx("strict_lock"), "lock"]);
+        }
+        if (actions.length === 0) return;
+        const section = this.section({ parent: page, title: t("settings.padlock.strict_title"), description: tx("strict_control_description") });
+        let sent = false;
+        for (const [text, action] of actions) {
+            this.button({
+                parent: section, text, className: "up-link-row",
+                disabled: () => sent,
+                onClick: async () => {
+                    sent = true;
+                    if (!(await sendStrictRequest(member, action))) sent = false;
+                }
+            });
+        }
     }
 
     private unlockSection(parent: HTMLElement): void {
@@ -577,6 +637,17 @@ export class PadlockEditorScreen extends Screen {
             disabled: () => !this.canEdit() || this.strictTarget,
             onChange: (checked) => {
                 this.settings.preventCheatButtons = checked;
+            }
+        });
+
+        const wearer = this.section({ parent: page, title: tx("opaque_title"), description: tx("opaque_description") });
+        this.toggle({
+            parent: wearer,
+            label: tx("opaque_label"),
+            checked: () => !!this.settings.opaque,
+            disabled: () => !this.canEdit(),
+            onChange: (checked) => {
+                this.settings.opaque = checked;
             }
         });
     }
@@ -858,6 +929,11 @@ export class PadlockEditorScreen extends Screen {
         }
 
         const items: (NavItem & { footer: boolean })[] = [];
+        if (this.opaque) {
+            // Nothing else is reachable: no settings, log, sync or "save as profile".
+            this.nav({ items: [{ label: tx("tabs.general"), icon: icon(faLock), tint: TINT.bronze, load: (page) => this.loadOpaquePage(page) }] });
+            return;
+        }
         if (this.isInspect) items.push({ label: tx("tabs.general"), icon: icon(faLock), tint: TINT.bronze, footer: false, load: (page) => this.loadOverviewPage(page) });
         items.push(
             { label: tx("tabs.locking"), icon: icon(faKey), tint: TINT.orange, footer: true, load: (page) => this.loadLockingPage(page) },

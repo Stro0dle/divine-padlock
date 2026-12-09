@@ -13,6 +13,7 @@ import { isCombinationType } from "./combination";
 import { isBaseLock, isKeyHolderRole, isPutRole, isRemoteRole } from "./roles";
 import { sanitizeMemberNumbers, sanitizeNote } from "./updates";
 import { publicConfig } from "./syncGroups";
+import { sanitizeStrictState } from "./strict";
 import type { ModStorage, PadlockConfig, PadlockEntry, SyncedConfig } from "./types";
 
 type Group = AssetGroupItemName;
@@ -25,6 +26,7 @@ function compactConfig(source: PadlockConfig): PadlockConfig {
     if (source.note) config.note = source.note;
     if (source.preventCheatCommands) config.preventCheatCommands = true;
     if (source.preventCheatButtons) config.preventCheatButtons = true;
+    if (source.opaque) config.opaque = true;
     if (source.unlockTime) config.unlockTime = source.unlockTime;
     if (source.combination) config.combination = { type: source.combination.type };
     return config;
@@ -42,7 +44,7 @@ export function buildPublicSnapshot(storage: ModStorage, version: string): ModSt
         misc: {},
         padlock: {
             enabled: storage.padlock.enabled,
-            strict: storage.padlock.strict === true,
+            ...sanitizeStrictState(storage.padlock as Record<string, unknown>),
             putMinimumRole: storage.padlock.putMinimumRole,
             synced: (storage.padlock.synced ?? []).map((s) => ({ ...publicConfig(compactConfig(s)), groupNames: [...s.groupNames] })),
             locks
@@ -61,6 +63,7 @@ function sanitizeConfig(raw: Record<string, unknown>): PadlockConfig {
     if (typeof raw.note === "string") config.note = sanitizeNote(raw.note);
     if (raw.preventCheatCommands === true) config.preventCheatCommands = true;
     if (raw.preventCheatButtons === true) config.preventCheatButtons = true;
+    if (raw.opaque === true) config.opaque = true;
     if (typeof raw.unlockTime === "string" && raw.unlockTime.length <= 40) config.unlockTime = raw.unlockTime;
     if (isObject(raw.combination) && isCombinationType(raw.combination.type)) config.combination = { type: raw.combination.type };
     return config;
@@ -105,7 +108,7 @@ export function sanitizeRemoteStorage(raw: unknown): ModStorage | null {
         },
         padlock: {
             enabled: padlock.enabled === true,
-            strict: padlock.strict === true,
+            ...sanitizeStrictState(padlock),
             putMinimumRole: isPutRole(padlock.putMinimumRole) ? padlock.putMinimumRole : undefined,
             synced,
             locks

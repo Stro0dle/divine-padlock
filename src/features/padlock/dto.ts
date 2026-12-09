@@ -84,6 +84,10 @@ export class PadlockUpdateDto implements PadlockUpdate {
     preventCheatButtons?: boolean;
 
     @IsOptional()
+    @IsBoolean()
+    opaque?: boolean;
+
+    @IsOptional()
     @ValidateWith((dto: PadlockUpdateDto) => isValidUnlockTime(dto.unlockTime))
     unlockTime?: string;
 

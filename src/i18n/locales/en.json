@@ -12,7 +12,8 @@
         "name_of_profile": "Name of profile",
         "confirm_profile_overwriting": "Profile with this name already exists. Do you want to overwrite it?",
         "confirm_padlock_removing": "Are you sure you want to remove padlock?",
-        "confirm_strict_mode": "Enable strict mode? Cheat protections will always be on, only passwords of 8+ characters will be accepted and the Magic School witch will no longer remove your padlocks. You will not be able to turn it off while you wear a padlock."
+        "confirm_strict_mode": "Enable strict mode? Cheat protections will always be on, only passwords of 8+ characters will be accepted and the Magic School witch will no longer remove your padlocks. It stays on for at least 7 days and as long as you wear a padlock. Your BC owner can turn it on and off.",
+        "confirm_strict_permanent": "Make strict mode permanent? Nobody will ever be able to turn it off again: not you, not your owner, not a keyholder. This cannot be undone."
     },
     "common": {
         "padlock": "Ultimate Padlock",
@@ -38,13 +39,25 @@
             "escape_tip": "Stuck? The witch of the Magic School can remove your padlocks, unless you play on a high difficulty or use strict mode.",
             "locked_while_worn": "Cannot be turned off while you wear a padlock.",
             "strict_tooltip": "Cannot be turned off while you wear a padlock.",
-            "strict_description": "Cheat protections stay on, only passwords of 8 characters or more are accepted, and the Magic School witch cannot help. An Owner or Lovers base lock also keeps the item locked in BC itself.",
+            "strict_description": "Cheat protections stay on, only passwords of 8 characters or more are accepted, and the Magic School witch cannot help. Once on, it stays on for at least 7 days and while you wear a padlock. Your BC owner can turn it on and off.",
             "name": "Padlock",
             "access_title": "Who can lock me",
             "enabled_description": "Allow Ultimate Padlocks to be put on you.",
             "strict_title": "Strict mode",
             "strict_enable": "Enable strict mode",
-            "strict_disable": "Disable strict mode"
+            "strict_disable": "Disable strict mode",
+            "strict_permanent_short": "Permanent",
+            "strict_status_permanent": "Permanent: nobody can turn it off.",
+            "strict_status_forced": "Turned on by your owner $name: only they can turn it off.",
+            "strict_status_locked": "Locked by $name: only they or your owner can unlock it.",
+            "strict_status_minimum": "Stays on until $date.",
+            "strict_status_free": "You can turn it off.",
+            "strict_no_server_time": "The server time is not known yet: try again in a moment.",
+            "strict_permanent_title": "Make permanent",
+            "strict_permanent_description": "Possible 7 days after turning strict mode on, when you are not tied up and wear no padlock. Nobody can undo it.",
+            "strict_permanent_button": "Make permanent",
+            "strict_allow_lock": "Keyholders can lock strict mode",
+            "strict_allow_lock_description": "A keyholder of a padlock you wear can then lock strict mode: only they or your owner can unlock it. This option cannot be turned off while strict mode is locked."
         },
         "profiles": {
             "name": "Profiles",
@@ -127,7 +140,11 @@
                 "bypass_blocked": "Cheat attempt blocked",
                 "combination_lockout": "Too many wrong combinations, locked out",
                 "clock_changed": "Computer clock changed",
-                "strict_enabled": "Strict mode enabled"
+                "strict_enabled": "Strict mode enabled",
+                "strict_disabled": "Strict mode disabled",
+                "strict_permanent": "Strict mode made permanent",
+                "strict_locked": "Strict mode locked",
+                "strict_unlocked": "Strict mode unlocked"
             },
             "subtitle_profile": "Padlock profile",
             "status": "Status",
@@ -164,7 +181,18 @@
             "zone_limited": "Not allowed",
             "sync_nothing": "No Ultimate Padlock to sync.",
             "read_only": "You do not hold the key to this padlock: read only.",
-            "unlock_with_pin_description": "Type the 6 digits: the PIN is checked as soon as the last one is entered. The right PIN lets you edit or remove the padlock."
+            "unlock_with_pin_description": "Type the 6 digits: the PIN is checked as soon as the last one is entered. The right PIN lets you edit or remove the padlock.",
+            "opaque_blind": "You are blind: you cannot see this padlock's settings.",
+            "opaque_option": "This padlock's settings are hidden from you.",
+            "opaque_title": "Wearer",
+            "opaque_description": "The wearer then only sees that the padlock is locked. A blind wearer never sees the settings.",
+            "opaque_label": "Hide the settings from the wearer",
+            "strict_locked_by": "Locked by $name",
+            "strict_turn_on": "Turn on strict mode",
+            "strict_turn_off": "Turn off strict mode",
+            "strict_lock": "Lock strict mode",
+            "strict_unlock": "Unlock strict mode",
+            "strict_control_description": "The wearer's owner can turn strict mode on and off. A keyholder can lock it if the wearer allows it."
         },
         "main": {
             "show_room_indicator": "Show the Ultimate Padlock icon above players in chat rooms",
@@ -197,5 +225,13 @@
         "mod_missing": "$name wore your Ultimate Padlocks, but their mod does not answer (removed or disabled?).",
         "mod_stopped": "$name's Ultimate Padlock mod stopped answering.",
         "relock_sent": "Lock request sent; the wearer's game still checks your permissions."
+    },
+    "strict_control": {
+        "no_answer": "No answer: the player may be offline or not using Ultimate Padlock.",
+        "refused": "Refused: you are not allowed to do this right now.",
+        "done_on": "Strict mode turned on",
+        "done_off": "Strict mode turned off",
+        "done_lock": "Strict mode locked",
+        "done_unlock": "Strict mode unlocked"
     }
 }

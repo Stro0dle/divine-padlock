@@ -17,6 +17,15 @@ export const REMOVAL_KINDS = [
 ] as const;
 export type RemovalKind = (typeof REMOVAL_KINDS)[number];
 
+/** Strict mode changes (kept when the log is full, so keyholders can follow them). */
+export const STRICT_EVENT_KINDS = [
+    "strict_enabled",
+    "strict_disabled",
+    "strict_permanent",
+    "strict_locked",
+    "strict_unlocked"
+] as const;
+
 export const EVENT_KINDS = [
     "locked",
     ...REMOVAL_KINDS,
@@ -25,7 +34,7 @@ export const EVENT_KINDS = [
     "bypass_blocked",
     "combination_lockout",
     "clock_changed",
-    "strict_enabled"
+    ...STRICT_EVENT_KINDS
 ] as const;
 export type PadlockEventKind = (typeof EVENT_KINDS)[number];
 
@@ -47,7 +56,7 @@ const DETAIL_MAX_LENGTH = 80;
 export const isRemovalKind = (kind: unknown): kind is RemovalKind => typeof kind === "string" && REMOVAL_KIND_SET.has(kind);
 
 /** Events keyholders need to explain a removal; evicted last when the log is full. */
-const KEPT_KINDS: ReadonlySet<string> = new Set<string>([...REMOVAL_KINDS, "locked", "strict_enabled"]);
+const KEPT_KINDS: ReadonlySet<string> = new Set<string>([...REMOVAL_KINDS, "locked", ...STRICT_EVENT_KINDS]);
 
 /**
  * Appends an event and keeps at most `max`. When full, the oldest routine event (restore,

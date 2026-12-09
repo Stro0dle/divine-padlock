@@ -7,12 +7,21 @@ import { icon } from "@/sdk/ui/icons";
 import { MOD_NAME, MOD_REPOSITORY_URL, MOD_VERSION } from "@/config";
 import { showChangelog } from "@/changelog";
 import { PUT_ROLES, PutRole, REMOTE_ROLES, RemoteRole } from "@/core/roles";
+import { canChangeStrictLockOption, strictMinimumEndsAt } from "@/core/strict";
 import type { PadlockProfile } from "@/core/types";
-import { logPadlockEvent } from "@/features/padlock/eventLog";
+import {
+    disablePlayerStrict,
+    enablePlayerStrict,
+    makePlayerStrictPermanent,
+    playerCanMakeStrictPermanent,
+    playerStrictBlock
+} from "@/features/padlock/strict";
 import { t } from "@/i18n";
 import { confirmDialog } from "@/sdk/ui/dialogs";
 import { closeModal } from "@/sdk/ui/modal";
 import { closeScreens, el, Screen, TINT } from "@/sdk/ui/screen";
+import { toasts } from "@/sdk/ui/toasts";
+import { findCharacter, nickname } from "@/sdk/characters";
 import { modStorage, saveStorage } from "@/storage";
 import { baseLockLabel, formatDateTime, roleLabel } from "../labels";
 import { PadlockEditorScreen } from "./PadlockEditorScreen";
@@ -20,17 +29,31 @@ import { PadlockEditorScreen } from "./PadlockEditorScreen";
 /** Settings that weaken the padlocks are frozen while at least one padlock is worn. */
 const wearsPadlocks = () => Object.keys(modStorage.padlock.locks ?? {}).length > 0;
 
-/** Turns strict mode on and applies it to the padlocks already worn. */
-function enableStrictMode(): void {
+const tp = (key: string, params?: Record<string, string | number>) => t(`settings.padlock.${key}`, params);
+
+function memberLabel(member: number | undefined): string {
+    const character = findCharacter(member);
+    return character ? `${nickname(character)} (${member})` : `#${member}`;
+}
+
+/** Strict mode in one word (overview). */
+function strictValue(): string {
     const padlock = modStorage.padlock;
-    padlock.strict = true;
-    for (const config of [...Object.values(padlock.locks ?? {}), ...(padlock.synced ?? [])]) {
-        if (!config) continue;
-        config.preventCheatButtons = true;
-        config.preventCheatCommands = true;
+    if (!padlock.strict) return t("common.off");
+    return padlock.strictPermanent ? tp("strict_permanent_short") : t("common.on");
+}
+
+/** Why strict mode cannot be turned off yet, or that it can. */
+function strictStatus(): string {
+    const padlock = modStorage.padlock;
+    switch (playerStrictBlock()) {
+        case "permanent": return tp("strict_status_permanent");
+        case "forced": return tp("strict_status_forced", { name: memberLabel(padlock.strictBy) });
+        case "locked": return tp("strict_status_locked", { name: memberLabel(padlock.strictLockedBy) });
+        case "minimum": return tp("strict_status_minimum", { date: formatDateTime(strictMinimumEndsAt(padlock)!) });
+        case "worn": return tp("strict_tooltip");
+        default: return tp("strict_status_free");
     }
-    logPadlockEvent({ kind: "strict_enabled" });
-    saveStorage();
 }
 
 /** Page shown when the window opens again (e.g. back from the profile editor). */
@@ -78,7 +101,7 @@ export class MainScreen extends Screen {
         const status = this.section({ parent: page });
         this.value(status, t("settings.main.worn_padlocks"), String(Object.keys(padlock.locks ?? {}).length));
         this.value(status, t("settings.main.padlocks_status"), padlock.enabled ? t("common.on") : t("common.off"));
-        this.value(status, t("settings.padlock.strict_title"), padlock.strict ? t("common.on") : t("common.off"));
+        this.value(status, t("settings.padlock.strict_title"), strictValue());
         this.value(status, t("settings.profiles.name"), String(padlock.profiles?.length ?? 0));
 
         const display = this.section({ parent: page, title: t("settings.main.display") });
@@ -128,36 +151,59 @@ export class MainScreen extends Screen {
             }
         });
 
-        const strict = this.section({ parent: page, description: t("settings.padlock.strict_description") });
-        const slot = this.row({
-            parent: strict,
-            label: t("settings.padlock.strict_title"),
-            description: modStorage.padlock.strict && wearsPadlocks() ? t("settings.padlock.strict_tooltip") : undefined
-        });
-        if (modStorage.padlock.strict) {
+        this.strictSection(page);
+        this.container({ parent: page, className: "up-footnote" }).append(el("p", "up-text up-text--small", t("settings.padlock.escape_tip")));
+    }
+
+    private strictSection(page: HTMLElement): void {
+        const padlock = modStorage.padlock;
+        const section = this.section({ parent: page, title: tp("strict_title"), description: tp("strict_description") });
+        const slot = this.row({ parent: section, label: tp("strict_title"), description: padlock.strict ? strictStatus() : undefined });
+        if (!padlock.strict) {
             this.button({
                 parent: slot,
-                text: t("settings.padlock.strict_disable"),
-                disabled: () => wearsPadlocks(),
-                onClick: () => {
-                    if (wearsPadlocks()) return;
-                    modStorage.padlock.strict = false;
-                    saveStorage();
+                text: tp("strict_enable"),
+                onClick: async () => {
+                    if (!(await confirmDialog(t("dialogs.confirm_strict_mode")))) return;
+                    if (!enablePlayerStrict()) toasts.error({ message: tp("strict_no_server_time"), duration: 6000 });
                     this.reloadPage();
                 }
             });
-        } else {
+        } else if (!padlock.strictPermanent) {
             this.button({
                 parent: slot,
-                text: t("settings.padlock.strict_enable"),
+                text: tp("strict_disable"),
+                disabled: () => playerStrictBlock() !== null,
+                onClick: () => {
+                    if (disablePlayerStrict()) this.reloadPage();
+                }
+            });
+            const permanent = this.row({ parent: section, label: tp("strict_permanent_title"), description: tp("strict_permanent_description") });
+            this.button({
+                parent: permanent,
+                text: tp("strict_permanent_button"),
+                variant: "danger",
+                disabled: () => !playerCanMakeStrictPermanent(),
                 onClick: async () => {
-                    if (!(await confirmDialog(t("dialogs.confirm_strict_mode")))) return;
-                    enableStrictMode();
-                    this.reloadPage();
+                    if (!(await confirmDialog(t("dialogs.confirm_strict_permanent"), { ok: tp("strict_permanent_button") }))) return;
+                    if (makePlayerStrictPermanent()) this.reloadPage();
                 }
             });
         }
-        this.container({ parent: page, className: "up-footnote" }).append(el("p", "up-text up-text--small", t("settings.padlock.escape_tip")));
+        if (padlock.strictPermanent) return;
+        this.toggle({
+            parent: section,
+            label: tp("strict_allow_lock"),
+            description: tp("strict_allow_lock_description"),
+            checked: () => !!modStorage.padlock.allowStrictLock,
+            disabled: () => !canChangeStrictLockOption(modStorage.padlock),
+            onChange: (checked) => {
+                if (!canChangeStrictLockOption(modStorage.padlock)) return;
+                if (checked) modStorage.padlock.allowStrictLock = true;
+                else delete modStorage.padlock.allowStrictLock;
+                saveStorage();
+            }
+        });
     }
 
     /** Rebuilds the open page (after a change that alters its layout). */
