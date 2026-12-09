@@ -74,12 +74,6 @@ export function penalizeWrongCombination(groups: readonly AssetGroupItemName[], 
 /** Escape the wearer is trying right now (struggle or lock picking on one of their padlocks). */
 let escape: { group: AssetGroupItemName; game: string } | null = null;
 
-/** The minigame was really played, not just opened and closed. */
-function escapeWasTried(game: string): boolean {
-    if (game === "LockPick") return StruggleLockPickTotalTries > 0 || StruggleLockPickProgressCurrentTries > 0;
-    return StruggleProgress > 0 || StruggleProgressStruggleCount > 0;
-}
-
 /** A failed escape from the padlock on `group` adds its penalty. */
 function penalizeEscapeAttempt(group: AssetGroupItemName): void {
     const added = applyPenalty([group], "escape attempt");
@@ -100,8 +94,8 @@ export function registerEscapePenalty(): void {
     hook("StruggleMinigameStop", HookPriority.OBSERVE, (args, next) => {
         const attempt = escape;
         escape = null;
-        // Read before BC resets the minigame state.
-        if (attempt && StruggleProgressCurrentMinigame === attempt.game && escapeWasTried(attempt.game)) {
+        // Starting the minigame is the attempt: cancelling it (Escape, back, leaving) still counts.
+        if (attempt && StruggleProgressCurrentMinigame === attempt.game && playerLocks()[attempt.group]) {
             penalizeEscapeAttempt(attempt.group);
         }
         return next(args);
