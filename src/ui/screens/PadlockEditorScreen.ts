@@ -285,7 +285,7 @@ export class PadlockEditorScreen extends Screen {
                 if (result.valid) {
                     await applyPlayerUpdate(this.group!, result.data, Player.MemberNumber);
                     const item = InventoryGet(Player, this.group!);
-                    if (item) sendAction(`${nickname(Player)} adjusts the Divine Lockpadlock on ${possessive(Player)} ${itemDisplayName(item)}`);
+                    if (item) sendAction(`${nickname(Player)} changes the padlock on ${possessive(Player)} ${itemDisplayName(item)}`);
                 }
             } else {
                 sendPadlockUpdate(this.target, this.group!, update);

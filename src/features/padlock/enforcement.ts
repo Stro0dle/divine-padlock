@@ -140,15 +140,15 @@ function announceRestores(itemNames: string[]): void {
     if (itemNames.length === 0) return;
     const who = nickname(Player);
     sendAction(itemNames.length === 1
-        ? `The Divine Lockpadlock snaps back onto ${who}'s ${itemNames[0]}`
-        : `The Divine Lockpadlocks snap back onto ${who}'s ${itemNames.join(", ")}`);
+        ? `The padlock on ${who}'s ${itemNames[0]} is back`
+        : `The padlocks on ${who}'s ${itemNames.join(", ")} are back`);
 }
 
 function recordRestoreTrigger(): void {
     if (!restoreCooldown.recordTrigger()) return;
     const minutes = Math.round(TIMING.cooldownDuration / 60_000);
     sendAction(
-        `Divine Lockpadlock pauses for ${minutes} minutes: something keeps fighting it. A keyholder should take the conflicting padlock off; if this repeats, another mod is interfering.`
+        `Padlocks paused for ${minutes} min: something keeps removing them`
     );
     setTimeout(() => checkPadlocks(Player, false), restoreCooldown.remaining);
 }
@@ -286,7 +286,7 @@ function expireTimers(): void {
         const unlockTime = getPadlockSettings(Player, group)?.unlockTime;
         const item = InventoryGet(Player, group);
         if (!item || !unlockTime || new Date(unlockTime).getTime() > now) continue;
-        sendAction(`Time is up: the Divine Lockpadlock on ${nickname(Player)}'s ${itemDisplayName(item)} clicks open`);
+        sendAction(`Time is up: ${nickname(Player)}'s ${itemDisplayName(item)} is unlocked`);
         removePadlockEntry(group, { kind: "unlocked_timer" });
         tamperedSince.delete(group);
         forgetPendingPadlock(group);

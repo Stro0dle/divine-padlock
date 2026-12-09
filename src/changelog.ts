@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.15.1",
+        changes: [
+            "Shorter, clearer texts and room messages."
+        ]
+    },
+    {
         version: "1.15.0",
         changes: [
             "Ultimate Padlock is now Divine Lockpadlock: a new winged gold padlock, and a gold and ivory look for every screen. Your settings and padlocks are kept."

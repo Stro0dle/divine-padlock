@@ -159,10 +159,10 @@ export function applyStrictRequest(action: StrictAction, member: number, charact
 }
 
 const ANNOUNCEMENTS: Record<StrictAction, string> = {
-    on: "turned on strict mode for",
-    off: "turned off strict mode for",
-    lock: "locked the strict mode of",
-    unlock: "unlocked the strict mode of"
+    on: "turns on strict mode for",
+    off: "turns off strict mode for",
+    lock: "locks strict mode for",
+    unlock: "unlocks strict mode for"
 };
 
 function registerWearerRequest(): void {
@@ -170,7 +170,7 @@ function registerWearerRequest(): void {
         const action = data?.action;
         if (!isStrictAction(action) || !applyStrictRequest(action, sender.memberNumber, sender.character)) return { result: "refused" };
         const who = sender.character ? nickname(sender.character) : sender.name;
-        sendAction(`${who} ${ANNOUNCEMENTS[action]} ${nickname(Player)} (Divine Lockpadlock)`);
+        sendAction(`${who} ${ANNOUNCEMENTS[action]} ${nickname(Player)}`);
         return { result: "ok" };
     });
 }
@@ -205,7 +205,7 @@ export function registerStrictControl(): void {
     markPermanentStrict();
     CommandCombine({
         Tag: "strict",
-        Description: "<member number> on | off | lock | unlock: Divine Lockpadlock strict mode (owner: on/off/lock/unlock, keyholder: lock/unlock)",
+        Description: "<member number> on | off | lock | unlock: strict mode",
         Action: (_text: string, _message: string, args: string[]) => {
             const target = Number.parseInt(args[0] ?? "", 10);
             const action = (args[1] ?? "").toLowerCase();

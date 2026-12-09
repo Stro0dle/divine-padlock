@@ -101,9 +101,9 @@ function registerRequestHandlers(): void {
         activeControllers.delete(controller);
         ServerAppearanceLoadFromBundle(Player, Player.AssetFamily, data.bundle, controller);
         ChatRoomCharacterUpdate(Player);
-        sendLocal(noteFrom(sender, "restyled you from afar."));
+        sendLocal(noteFrom(sender, "changed your look remotely."));
         if (modStorage.remoteControl.notifyOthers ?? true) {
-            sendAction(`${nickname(Player)}'s look was changed from afar`);
+            sendAction(`${nickname(Player)}'s look is changed remotely`);
         }
         return { wasChanged: true };
     });
