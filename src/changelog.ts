@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.14.2",
+        changes: [
+            "The padlock log shows 10 lines per page, with Newer / Older buttons."
+        ]
+    },
+    {
         version: "1.14.1",
         changes: [
             "The padlock log and the keyholder alerts show items by the name you see in the game (\"Shiny Armbinder\") instead of their technical name (\"ShinyArmbinder\")."

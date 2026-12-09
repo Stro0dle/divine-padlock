@@ -216,7 +216,10 @@
             "penalty_custom_placeholder": "e.g. 45, 2h, 3d",
             "penalty_custom_invalid": "Enter a duration from 1 min to 30 days, e.g. 45, 2h or 3d.",
             "self_setup_open": "You put this padlock on yourself: you can change or remove it until $time. After that you will not be able to open it yourself, not even with its combination: only its keyholders, its timer, or someone else with the combination.",
-            "self_locked": "You put this padlock on yourself: you cannot open or change it any more. Only its keyholders, its timer, or someone else with the combination can open it."
+            "self_locked": "You put this padlock on yourself: you cannot open or change it any more. Only its keyholders, its timer, or someone else with the combination can open it.",
+            "log_previous": "‹ Newer",
+            "log_next": "Older ›",
+            "log_page": "Page $current of $total"
         },
         "main": {
             "show_room_indicator": "Show the Ultimate Padlock icon above players in chat rooms",

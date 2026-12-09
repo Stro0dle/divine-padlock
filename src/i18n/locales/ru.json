@@ -154,7 +154,10 @@
             "zone_limited": "Нельзя",
             "sync_nothing": "Нет замков Ultimate Padlock для синхронизации.",
             "read_only": "У вас нет ключа от этого замка: только просмотр.",
-            "unlock_with_pin_description": "Введите 6 цифр: PIN проверяется сразу после последней. Верный PIN позволяет изменить или снять замок."
+            "unlock_with_pin_description": "Введите 6 цифр: PIN проверяется сразу после последней. Верный PIN позволяет изменить или снять замок.",
+            "log_previous": "‹ Новее",
+            "log_next": "Старше ›",
+            "log_page": "Страница $current из $total"
         },
         "main": {
             "show_room_indicator": "Показывать значок Ultimate Padlock над игроками в комнатах",

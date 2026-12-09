@@ -777,13 +777,38 @@ export class PadlockEditorScreen extends Screen {
         this.pageHead(page, tx("tabs.log"), tx("log_description"));
         const section = this.section({ parent: page });
         const list = this.container({ parent: section, className: "up-event-log" });
+        const pager = this.container({ parent: section, className: "up-row up-row--end" });
+        const PER_PAGE = 10;
+        let current = 0;
         const render = (events: readonly PadlockEvent[] | null) => {
             list.replaceChildren();
+            pager.replaceChildren();
             if (events === null || events.length === 0) {
                 list.append(el("div", "up-empty", events === null ? tx("log_unavailable") : tx("log_empty")));
                 return;
             }
-            for (const event of [...events].reverse()) list.append(this.renderEvent(event));
+            // Most recent first, PER_PAGE lines per page.
+            const newest = [...events].reverse();
+            const pages = Math.ceil(newest.length / PER_PAGE);
+            current = Math.min(current, pages - 1);
+            for (const event of newest.slice(current * PER_PAGE, (current + 1) * PER_PAGE)) list.append(this.renderEvent(event));
+            if (pages <= 1) return;
+            const step = (label: string, target: number) => {
+                const button = el("button", "up-button up-button--ghost", label);
+                button.type = "button";
+                button.disabled = target < 0 || target >= pages;
+                button.addEventListener("click", () => {
+                    if (button.disabled) return;
+                    current = target;
+                    render(events);
+                });
+                return button;
+            };
+            pager.append(
+                step(tx("log_previous"), current - 1),
+                el("span", "up-text up-text--small", tx("log_page", { current: current + 1, total: pages })),
+                step(tx("log_next"), current + 1)
+            );
         };
         if (this.target.IsPlayer()) {
             render(playerEventLog());

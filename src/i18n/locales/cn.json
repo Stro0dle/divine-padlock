@@ -216,7 +216,10 @@
             "penalty_custom_placeholder": "例如 45、2小时、3天",
             "penalty_custom_invalid": "请输入 1 分钟到 30 天之间的时长，例如 45、2小时或 3天。",
             "self_setup_open": "这把锁是你给自己戴上的：在 $time 之前你可以修改或移除它。之后你将无法自己打开它，即使用密码也不行：只有钥匙持有者、计时器，或知道密码的其他人才能打开。",
-            "self_locked": "这把锁是你给自己戴上的：你已经无法打开或修改它。只有钥匙持有者、计时器，或知道密码的其他人才能打开。"
+            "self_locked": "这把锁是你给自己戴上的：你已经无法打开或修改它。只有钥匙持有者、计时器，或知道密码的其他人才能打开。",
+            "log_previous": "‹ 较新",
+            "log_next": "较早 ›",
+            "log_page": "第 $current / $total 页"
         },
         "main": {
             "show_room_indicator": "在聊天室中玩家头顶显示 Ultimate Padlock 图标",
