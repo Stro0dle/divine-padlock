@@ -1,6 +1,5 @@
 /** Profile button opening another player's strict mode page, hosted on its own BC screen. */
 import { MOD_NAME, STRICT_REMOTE_SCREEN_NAME } from "@/config";
-import { t } from "@/i18n";
 import { findCharacter } from "@/sdk/characters";
 import { closeScreens, currentScreen, openScreen } from "@/sdk/ui/screen";
 import { StrictRemoteScreen } from "@/ui/screens/StrictRemoteScreen";
@@ -61,7 +60,7 @@ export function registerStrictRemote(): void {
         const result = next(args);
         if (sheetTarget() && !sheetIsDom()) {
             const [x, y, size] = CANVAS_BUTTON;
-            DrawButton(x, y, size, size, "", "White", "", buttonLabel());
+            DrawButton(x, y, size, size, "", "White", "", MOD_NAME);
             DrawImageResize(PADLOCK_IMAGE, x + 5, y + 5, size - 10, size - 10);
         }
         return result;
@@ -77,7 +76,6 @@ export function registerStrictRemote(): void {
 const BUTTON_ID = "divine-padlock-strict";
 const CANVAS_BUTTON = [160, 60, 60] as const;
 
-const buttonLabel = () => `${MOD_NAME}: ${t("settings.padlock.strict_title")}`;
 const sheetIsDom = () => !!document.getElementById("information-sheet-screen");
 
 /** The profile shown, if it is another player with the mod. */
@@ -95,5 +93,5 @@ function addMenuButton(): void {
     const C = sheetTarget();
     const menu = document.getElementById("information-sheet-screen-menu");
     if (!C || !menu || document.getElementById(BUTTON_ID) || typeof InformationSheetMenuButton !== "function") return;
-    menu.append(InformationSheetMenuButton(BUTTON_ID, () => openFor(C), PADLOCK_IMAGE, buttonLabel()));
+    menu.append(InformationSheetMenuButton(BUTTON_ID, () => openFor(C), PADLOCK_IMAGE, MOD_NAME));
 }

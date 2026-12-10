@@ -125,6 +125,11 @@ describe("sanitizeStrictState", () => {
         expect(sanitizeStrictState({ strict: "yes", strictSince: -1, strictBy: 1.5, strictPermanent: 1 })).toEqual({});
     });
 
+    it("keeps a name only with its member number", () => {
+        expect(sanitizeStrictState({ strict: true, strictBy: OWNER, strictByName: "Aki", strictLockedByName: "Remi" })).toEqual({ strict: true, strictBy: OWNER, strictByName: "Aki" });
+        expect(sanitizeStrictState({ strict: true, strictLockedBy: KEYHOLDER, strictLockedByName: "x".repeat(51) })).toEqual({ strict: true, strictLockedBy: KEYHOLDER });
+    });
+
     it("drops the strict details when strict mode is off", () => {
         expect(sanitizeStrictState({ strict: false, strictPermanent: true, allowStrictLock: true })).toEqual({ allowStrictLock: true });
     });

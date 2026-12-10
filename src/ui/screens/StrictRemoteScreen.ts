@@ -12,9 +12,12 @@ import { formatDateTime } from "../labels";
 
 const tx = (key: string, params?: Record<string, string | number>) => t(`settings.padlock_editor.${key}`, params);
 
-function memberLabel(member: number): string {
+/** Away members: the name kept by the wearer's mod, else their owner's or a friend's name. */
+function memberLabel(member: number, target: Character, kept?: string): string {
     const character = findCharacter(member);
-    return character ? `${nickname(character)} (${member})` : `#${member}`;
+    const name = character ? nickname(character)
+        : kept ?? (target.Ownership?.MemberNumber === member ? target.Ownership.Name : Player.FriendNames?.get(member));
+    return name ? `${name} (${member})` : `#${member}`;
 }
 
 function strictValue(state: StrictState): string {
@@ -79,11 +82,11 @@ export class StrictRemoteScreen extends Screen {
         const value = (label: string, text: string) => this.row({ parent: status, label }).append(el("span", "up-form-row__value", text));
         value(t("settings.padlock.strict_title"), strictValue(state));
         if (state.strict) {
-            if (state.strictBy !== undefined) value(tx("strict_by"), memberLabel(state.strictBy));
+            if (state.strictBy !== undefined) value(tx("strict_by"), memberLabel(state.strictBy, target, state.strictByName));
             if (typeof state.strictSince === "number") value(tx("strict_since"), formatDateTime(state.strictSince));
             const minimum = strictMinimumEndsAt(state);
             if (minimum !== null && !state.strictPermanent) value(tx("strict_minimum"), formatDateTime(minimum));
-            if (!state.strictPermanent) value(tx("strict_locker"), state.strictLockedBy !== undefined ? memberLabel(state.strictLockedBy) : "—");
+            if (!state.strictPermanent) value(tx("strict_locker"), state.strictLockedBy !== undefined ? memberLabel(state.strictLockedBy, target, state.strictLockedByName) : "—");
         }
         value(t("settings.padlock.strict_allow_lock"), state.allowStrictLock ? t("common.on") : t("common.off"));
 

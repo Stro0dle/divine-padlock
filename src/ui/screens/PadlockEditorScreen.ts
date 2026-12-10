@@ -36,7 +36,6 @@ import { playerEventLog } from "@/features/padlock/eventLog";
 import { returnFromInspectScreen } from "@/features/padlock/inspect";
 import { fetchEventLog } from "@/features/padlock/keyholders";
 import { requestCombinationCheck, sendPadlockSync, sendPadlockUpdate, sendRemovePadlock } from "@/features/padlock/network";
-import { sendStrictRequest, strictOptions } from "@/features/padlock/strict";
 import {
     canSetKeyHolderRoleOn,
     canUseBaseLockOn,
@@ -406,7 +405,6 @@ export class PadlockEditorScreen extends Screen {
         }
 
         if (this.acceptsCombination) this.unlockSection(page);
-        if (this.isInspect && !this.target.IsPlayer()) this.strictControls(page);
 
         const actions = this.section({ parent: page });
         this.button({ parent: actions, text: tx("save_as_profile"), className: "up-link-row", onClick: () => void this.exportProfile() });
@@ -425,29 +423,9 @@ export class PadlockEditorScreen extends Screen {
         if (state.strictPermanent) return t("settings.padlock.strict_permanent_short");
         if (state.strictLockedBy !== undefined) {
             const locker = findCharacter(state.strictLockedBy);
-            return tx("strict_locked_by", { name: locker ? nickname(locker) : `#${state.strictLockedBy}` });
+            return tx("strict_locked_by", { name: locker ? nickname(locker) : state.strictLockedByName ?? `#${state.strictLockedBy}` });
         }
         return t("common.on");
-    }
-
-    /** Owner on / off and keyholder lock / unlock; the wearer re-checks them. */
-    private strictControls(page: HTMLElement): void {
-        const member = this.target.MemberNumber;
-        if (typeof member !== "number") return;
-        const actions = strictOptions(this.target, this.group ? [this.group] : []);
-        if (actions.length === 0) return;
-        const section = this.section({ parent: page, title: t("settings.padlock.strict_title"), description: tx("strict_control_description") });
-        let sent = false;
-        for (const [label, action] of actions) {
-            this.button({
-                parent: section, text: tx(label), className: "up-link-row",
-                disabled: () => sent,
-                onClick: async () => {
-                    sent = true;
-                    if (!(await sendStrictRequest(member, action))) sent = false;
-                }
-            });
-        }
     }
 
     private unlockSection(parent: HTMLElement): void {
@@ -767,8 +745,6 @@ export class PadlockEditorScreen extends Screen {
                 this.settings.preventCheatButtons = checked;
             }
         });
-
-        if (this.strictTarget && !this.target.IsPlayer()) this.strictControls(page);
 
         const penalty = this.section({ parent: page, title: tx("penalty_title"), description: tx("penalty_description") });
         const CUSTOM = -1;

@@ -51,7 +51,7 @@ export function playerCanMakeStrictPermanent(): boolean {
 }
 
 /** `by`: the player or their owner. Also applies to worn padlocks. */
-function turnOn(by: number): boolean {
+function turnOn(by: number, name: string): boolean {
     const padlock = modStorage.padlock;
     const now = trustedNow();
     // The 7-day minimum runs on server time: without it, strict mode cannot start.
@@ -68,6 +68,7 @@ function turnOn(by: number): boolean {
         }
     }
     padlock.strictBy = by;
+    padlock.strictByName = name;
     logPadlockEvent({ kind: "strict_enabled", by });
     saveStorage();
     return true;
@@ -78,7 +79,9 @@ function turnOff(by: number): void {
     delete padlock.strict;
     delete padlock.strictSince;
     delete padlock.strictBy;
+    delete padlock.strictByName;
     delete padlock.strictLockedBy;
+    delete padlock.strictLockedByName;
     delete padlock.strictPermanent;
     logPadlockEvent({ kind: "strict_disabled", by });
     saveStorage();
@@ -87,7 +90,7 @@ function turnOff(by: number): void {
 /** Fails only while the server time is unknown. */
 export function enablePlayerStrict(): boolean {
     if (modStorage.padlock.strict) return true;
-    return turnOn(Player.MemberNumber);
+    return turnOn(Player.MemberNumber, CharacterNickname(Player));
 }
 
 export function disablePlayerStrict(): boolean {
@@ -103,6 +106,7 @@ export function makePlayerStrictPermanent(): boolean {
     padlock.strictPermanent = true;
     // Nobody holds it any more: it holds itself.
     delete padlock.strictLockedBy;
+    delete padlock.strictLockedByName;
     delete padlock.allowStrictLock;
     logPadlockEvent({ kind: "strict_permanent", by: Player.MemberNumber });
     saveStorage();
@@ -111,7 +115,7 @@ export function makePlayerStrictPermanent(): boolean {
 }
 
 /** `character` is set when `member` is in the room. Returns whether it was allowed. */
-export function applyStrictRequest(action: StrictAction, member: number, character: Character | undefined): boolean {
+export function applyStrictRequest(action: StrictAction, member: number, character: Character | undefined, name: string): boolean {
     const state = playerStrictState();
     const ctx = playerStrictContext();
     if (member === Player.MemberNumber) return false;
@@ -120,7 +124,7 @@ export function applyStrictRequest(action: StrictAction, member: number, charact
     switch (action) {
         case "on":
             if (!isOwner || !ownerCanSetStrict(state)) return false;
-            return turnOn(member);
+            return turnOn(member, name);
         case "off":
             if (!isOwner || !ownerCanSetStrict(state)) return false;
             if (state.strict) turnOff(member);
@@ -130,6 +134,7 @@ export function applyStrictRequest(action: StrictAction, member: number, charact
             if (isOwner) {
                 if (!ownerCanLockStrict(state)) return false;
                 modStorage.padlock.strictLockedBy = member;
+                modStorage.padlock.strictLockedByName = name;
                 logPadlockEvent({ kind: "strict_locked", by: member });
                 saveStorage();
                 return true;
@@ -139,6 +144,7 @@ export function applyStrictRequest(action: StrictAction, member: number, charact
             const keyholder = !!character && playerLockGroups().some((group) => holdsKeyTo(group, character, Player));
             if (!keyholder) return false;
             modStorage.padlock.strictLockedBy = member;
+            modStorage.padlock.strictLockedByName = name;
             logPadlockEvent({ kind: "strict_locked", by: member });
             saveStorage();
             return true;
@@ -146,6 +152,7 @@ export function applyStrictRequest(action: StrictAction, member: number, charact
         case "unlock":
             if (!canUnlockStrict(state, member, ctx)) return false;
             delete modStorage.padlock.strictLockedBy;
+            delete modStorage.padlock.strictLockedByName;
             logPadlockEvent({ kind: "strict_unlocked", by: member });
             saveStorage();
             return true;
@@ -155,7 +162,7 @@ export function applyStrictRequest(action: StrictAction, member: number, charact
 function registerWearerRequest(): void {
     onRequest<{ action?: unknown }>(STRICT_REQUEST, null, (data, sender): StrictAnswer => {
         const action = data?.action;
-        if (!isStrictAction(action) || !applyStrictRequest(action, sender.memberNumber, sender.character)) return { result: "refused" };
+        if (!isStrictAction(action) || !applyStrictRequest(action, sender.memberNumber, sender.character, sender.name)) return { result: "refused" };
         const who = sender.character ? nickname(sender.character) : sender.name;
         sendAction(t(`room.strict_${action}`, { name: who, wearer: nickname(Player) }));
         return { result: "ok" };

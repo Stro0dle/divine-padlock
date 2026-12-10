@@ -12,8 +12,11 @@ export interface StrictState {
     strictSince?: number
     /** The wearer or their owner. */
     strictBy?: number
+    /** Names as they were then, shown while that member is away. */
+    strictByName?: string
     strictPermanent?: boolean
     strictLockedBy?: number
+    strictLockedByName?: string
     /** Wearer's opt-in: keyholders may lock strict mode. */
     allowStrictLock?: boolean
 }
@@ -84,6 +87,7 @@ export function canChangeStrictLockOption(state: StrictState): boolean {
 }
 
 const isMember = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
+const isName = (value: unknown): value is string => typeof value === "string" && value.trim() !== "" && value.length <= 50;
 
 /** For saved data and snapshots received from others. */
 export function sanitizeStrictState(raw: Record<string, unknown>): StrictState {
@@ -92,9 +96,15 @@ export function sanitizeStrictState(raw: Record<string, unknown>): StrictState {
     if (raw.strict !== true) return state;
     state.strict = true;
     if (typeof raw.strictSince === "number" && Number.isFinite(raw.strictSince) && raw.strictSince > 0) state.strictSince = raw.strictSince;
-    if (isMember(raw.strictBy)) state.strictBy = raw.strictBy;
+    if (isMember(raw.strictBy)) {
+        state.strictBy = raw.strictBy;
+        if (isName(raw.strictByName)) state.strictByName = raw.strictByName;
+    }
     if (raw.strictPermanent === true) state.strictPermanent = true;
-    if (isMember(raw.strictLockedBy)) state.strictLockedBy = raw.strictLockedBy;
+    if (isMember(raw.strictLockedBy)) {
+        state.strictLockedBy = raw.strictLockedBy;
+        if (isName(raw.strictLockedByName)) state.strictLockedByName = raw.strictLockedByName;
+    }
     return state;
 }
 
@@ -104,4 +114,4 @@ export function assignStrictState(target: StrictState, state: StrictState): void
     Object.assign(target, state);
 }
 
-const STRICT_FIELDS = ["strict", "strictSince", "strictBy", "strictPermanent", "strictLockedBy", "allowStrictLock"] as const;
+const STRICT_FIELDS = ["strict", "strictSince", "strictBy", "strictByName", "strictPermanent", "strictLockedBy", "strictLockedByName", "allowStrictLock"] as const;
