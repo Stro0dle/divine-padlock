@@ -12,6 +12,7 @@ import { registerPadlockPackets } from "./network";
 import { registerEscapePenalty } from "./penalty";
 import { registerStrictControl } from "./strict";
 import { registerLockAllCommand } from "./dlock";
+import { registerRoomBadge } from "./roomBadge";
 import { registerStrictSafeword } from "./safeword";
 import { getPadlockSettings, getSavedItemData, playerLockGroups, pruneOrphanedSync, removePadlockEntry } from "./registry";
 import { wearerLockState } from "./relations";
@@ -64,6 +65,7 @@ export async function loadPadlockFeature(): Promise<void> {
     registerStrictControl();
     registerLockAllCommand();
     registerIntegrationHooks();
+    registerRoomBadge();
     registerAntiCheat();
     registerEscapePenalty();
     registerStrictSafeword();

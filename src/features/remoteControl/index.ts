@@ -13,7 +13,7 @@ import { remoteControlState } from "./state";
 import { logger } from "@/sdk/log";
 import { toasts } from "@/sdk/ui/toasts";
 import { t } from "@/i18n";
-import { nickname } from "@/sdk/characters";
+import { findCharacter, nickname } from "@/sdk/characters";
 import { onRequest, request, sendLocal, type RequestSender } from "@/sdk/messaging";
 
 const REQUEST = {
@@ -144,7 +144,9 @@ function registerRequestHandlers(): void {
         note.append(" ", undoButton());
         sendLocal(note);
         if (modStorage.remoteControl.notifyOthers ?? true) {
-            announce("remote", (times) => t("room.look_changes", { name: nickname(Player) }) + repeated(times));
+            const by = findCharacter(controller);
+            const name = by ? nickname(by) : sender.name;
+            announce("remote", (times) => t("room.look_changes", { name, target: nickname(Player) }) + repeated(times));
         }
         return { wasChanged: true };
     });
