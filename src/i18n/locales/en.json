@@ -8,7 +8,7 @@
         "profile_applied": "Profile applied"
     },
     "dialogs": {
-        "confirm_config_deleting": "Are you sure you want to delete this profile?",
+        "confirm_config_deleting": "Are you sure you want to delete this profile? You can't undo it after deleting",
         "name_of_profile": "Profile name",
         "confirm_profile_overwriting": "A profile already has this name. Do you want to replace it?",
         "confirm_padlock_removing": "Are you sure you want to unlock this item?",
@@ -61,8 +61,8 @@
             "strict_permanent_description": "Nobody can undo it. Not even your owner, think carefully before enabling this.",
             "strict_permanent_button": "Make permanent",
             "strict_allow_lock": "Keyholders can lock it",
-            "strict_allow_lock_description": "Only that keyholder or your owner can unlock it.",
-            "locked_strict": "Always on in strict mode."
+            "strict_allow_lock_description": "Only keyholders and your owner can unlock it.",
+            "locked_strict": "Strict mode is on. Good luck."
         },
         "profiles": {
             "name": "Profiles",
@@ -81,7 +81,7 @@
             "enabled_description": "Allow remote changes.",
             "notify_others_description": "Announce in the chatroom when your look is changed.",
             "member_numbers": "Always allowed",
-            "member_numbers_description": "These member numbers can always connect."
+            "member_numbers_description": "These member numbers can always connect and have access to your lock."
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -110,7 +110,7 @@
             "base_lock_description": "The BC lock underneath. Only whoever placed the padlock can change it. Owner and Lovers locks disable member numbers.",
             "minimum_role": "Role with the key",
             "member_numbers": "Member numbers",
-            "minimum_role_description": "This role and above have the key.",
+            "minimum_role_description": "This role and above have the key. Only you don't have it *giggles*",
             "member_numbers_description": "These players always have the key.",
             "sole_key_title": "Single key",
             "sole_key_description": "Only whoever placed it, and the wearer's owner, can unlock it.",
@@ -124,11 +124,11 @@
             "prevent_cheat_buttons": "Block cheat buttons",
             "prevent_cheat_buttons_description": "Blocks other mods' release and unlock buttons.",
             "wrong_combination": "Wrong combination",
-            "too_many_attempts": "Too many attempts. Try again later.",
+            "too_many_attempts": "Too many attempts failed. Try again later.",
             "clear_all": "Clear all",
             "add": "Add",
             "member_numbers_input_placeholder": "Enter member numbers",
-            "member_numbers_exclusive_only": "Not with Owner or Lovers locks",
+            "member_numbers_exclusive_only": "You cannot put member numbers on Owner and Lover lock",
             "member_numbers_disabled": "Exclusive base lock only.",
             "member_numbers_empty": "None yet.",
             "remove_member": "Remove $number",
@@ -174,7 +174,7 @@
             "timer_description": "Unlocks by itself at this time.",
             "clear": "Clear",
             "note_description": "Visible to anyone who inspects the padlock.",
-            "protection_description": "The padlock always comes back if removed. These also block other cheating addons.",
+            "protection_description": "The padlock always comes back if removed. These also block other cheating addon's commands.",
             "prevent_cheat_commands_description": "Blocks other mods' release and unlock commands.",
             "log_description": "Who locked, changed or opened it, and every cheat attempt.",
             "sync_source": "Settings to apply",
@@ -199,10 +199,10 @@
             "unlock_with_pin_description": "Enter the 6 digits.",
             "opaque_option": "Settings are hidden from you.",
             "opaque_title": "Restrictions",
-            "opaque_description": "The wearer only sees which padlock it is.",
+            "opaque_description": "The wearer can only sees which padlock it is.",
             "opaque_label": "Hide the settings from the wearer",
             "lock_outfit_label": "Lock the outfit",
-            "lock_outfit_description": "Only keyholders change clothes or items.",
+            "lock_outfit_description": "Only keyholders can change clothes or items on the wearer.",
             "strict_locked_by": "Locked by $name",
             "strict_turn_on": "Turn on strict mode",
             "strict_turn_off": "Turn off strict mode",
@@ -216,10 +216,10 @@
             "timer_plus_hour": "+1 h",
             "timer_plus_day": "+1 day",
             "hide_timer_label": "Hide the end date from the wearer",
-            "hide_timer_description": "The wearer sees a timer, not its end.",
+            "hide_timer_description": "The wearer sees a timer, not when it ends.",
             "penalty_title": "Penalty",
             "penalty_description": "Added to the timer for each cheat attempt, failed escape or wrong combination. Only with a running timer.",
-            "penalty_label": "Added per attempt",
+            "penalty_label": "Added per escape attempt",
             "penalty_off": "Off",
             "penalty_minutes": "$count min",
             "penalty_hours": "$count h",
@@ -234,8 +234,8 @@
             "log_next": "Older ›",
             "log_page": "Page $current of $total",
             "online_timer_label": "Only while online",
-            "online_timer_description": "Time offline doesn't count.",
-            "remove_on_timer_label": "Remove the item when it ends"
+            "online_timer_description": "Time offline doesn't count. Only when you're online.",
+            "remove_on_timer_label": "Remove the item when the timer ends"
         },
         "main": {
             "show_room_indicator": "Show the Divine Padlock icon above players",
@@ -254,45 +254,45 @@
     },
     "changelog": {
         "title": "$name changelog",
-        "updated": "$name updated to $version. Click here to see what's new :3",
+        "updated": "$name has just been updated to $version OwO. Click here to see what's new :3",
         "close": "Close"
     },
     "ledger": {
         "relock": "Re-lock: $item",
         "relock_not_here": "The wearer isn't in the room. They ran away probably :3",
         "relock_already_locked": "This item is already locked.",
-        "relock_not_allowed": "You can't lock this item.",
-        "unexplained": "$name's padlock on $items is gone, with no unlock in the log.",
-        "no_log": "$name's padlock on $items is gone. No log available.",
+        "relock_not_allowed": "You can't lock this item. Ask the keyholders for permission.",
+        "unexplained": "For some reason $name's padlock on $items is gone, with no unlock in the log.",
+        "no_log": "$name's padlock on $items is gone. We don't have the log for that >.>",
         "disabled": "$name turned padlocks off while wearing some. What a jerk.",
         "mod_missing": "$name wore your padlocks, but their mod doesn't answer.",
-        "mod_stopped": "$name's mod stopped answering.",
-        "relock_sent": "Lock request sent.",
-        "relock_slot_taken": "Another item is there. Remove it first.",
+        "mod_stopped": "$name's mod suddenly stopped answering. Don't ask us why it happens.",
+        "relock_sent": "Lock request sent. Wait a few secs.",
+        "relock_slot_taken": "Another item is in the way, remove it first",
         "relock_settings": "Settings restored. Set the combination again if needed.",
-        "strict_mod_missing": "$name is in permanent strict mode with your padlocks, but their addon is off."
+        "strict_mod_missing": "$name is in permanent strict mode with your padlocks, but their addon is off. Punishment time :D"
     },
     "bc_status": {
-        "locked_self": "Locked by a Divine Padlock.",
-        "locked_other": "Locked by a Divine Padlock on $name.",
-        "outfit_locked": "Outfit locked by a Divine Padlock."
+        "locked_self": "It's locked by a Divine Padlock, look how helpless you're now :3",
+        "locked_other": "Someone used a Divine Padlock on $name, they're so helpless now",
+        "outfit_locked": "Outfit locked by a Divine Padlock. Only the keyholders have privilege to it."
     },
     "dlock": {
-        "command_description": "(member number or name): Divine Padlock on every free item",
+        "command_description": "(member number or name): Apply Divine Padlock on every lockable item",
         "usage": "/dlock (member number or name)",
-        "not_found": "Not in the room.",
-        "not_allowed": "Not allowed.",
-        "nothing": "Nothing to lock."
+        "not_found": "Target is not in the room or offline.",
+        "not_allowed": "You don't have permission to execute the command.",
+        "nothing": "There is no item to lock. Maybe tie them up first?"
     },
     "strict_control": {
         "usage": "/strict (member number) on | off | lock | unlock",
         "command_description": "(member number) on | off | lock | unlock: strict mode",
-        "no_answer": "No answer.",
-        "refused": "Refused.",
-        "done_on": "Strict mode turned on~ you are now protected from cheating :3",
-        "done_off": "Strict mode turned off, you got lucky this time, but not for long :3",
-        "done_lock": "Strict mode locked",
-        "done_unlock": "Strict mode unlocked"
+        "no_answer": "No answer from target.",
+        "refused": "You can't do that to them.",
+        "done_on": "Strict mode turned on~ they are now protected from cheating :3",
+        "done_off": "Strict mode turned off, they got lucky this time, but not for long :3",
+        "done_lock": "Strict mode locked, no turning it off now :3",
+        "done_unlock": "Strict mode unlocked, you're free to get locked next time :3"
     },
     "anti_cheat": {
         "command_blocked": "Nice try, but $command is blocked by Divine Padlock :3"
@@ -307,38 +307,38 @@
     },
     "sole_key": {
         "request_title": "Single key",
-        "request": "$name wants the only key to your $items. Your owner keeps one.",
+        "request": "$name wants the only key to your $items. Your owner also keeps one.",
         "accept": "Accept",
         "refuse": "Refuse",
-        "pending": "Waiting for $name.",
+        "pending": "Waiting for $name to respond.",
         "accepted": "$name accepted.",
         "refused": "$name refused."
     },
     "remote": {
-        "updating": "Sending…",
+        "updating": "Sending your changes…",
         "member_number": "Member number: $number",
-        "applied": "Done",
-        "not_applied": "Not applied",
-        "invalid_target": "Not possible",
-        "self": "That's you.",
+        "applied": "Changes applied",
+        "not_applied": "Changes are not applied",
+        "invalid_target": "Target invalid",
+        "self": "Who even change their clothes remotely on themselves?.",
         "connecting": "Connecting…",
         "not_established": "No connection",
-        "offline": "No answer.",
+        "offline": "Target is probably offline.",
         "rejected": "Connection refused",
-        "failed": "Failed",
+        "failed": "Failed to execute the command. Try again later.",
         "failed_menu": "Their item menu didn't open. Try again later.",
-        "connected_to_you": "connected to you.",
-        "changed_your_look": "changed your look.",
+        "connected_to_you": "connected to you. They can now change your look.",
+        "changed_your_look": "changed your look from another room.",
         "undo": "Undo",
         "undone": "Remote change undone.",
-        "undo_expired": "Too late to undo.",
+        "undo_expired": "Waiting time is expired. You can't undo the changes.",
         "usage": "Usage: /rdress [member number]",
-        "command_description": "[member number]: dress someone from another room ($name)",
+        "command_description": "[member number]: change someone clothes from another room ($name)",
         "reject": {
-            "role": "You aren't allowed.",
-            "outfit": "Outfit locked by a Divine Padlock.",
+            "role": "You aren't allowed to change their look.",
+            "outfit": "Outfit locked by a Divine Padlock. Ask keyholders for permission.",
             "room": "They aren't in a room.",
-            "rate": "Too many attempts. Wait a minute."
+            "rate": "Too many attempts. Try again later."
         }
     },
     "room": {
