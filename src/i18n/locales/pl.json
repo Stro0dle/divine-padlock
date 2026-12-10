@@ -62,6 +62,7 @@
             "strict_permanent_button": "Ustaw na stałe",
             "strict_allow_lock": "Posiadacze klucza mogą go zablokować",
             "strict_allow_lock_description": "Tylko ten posiadacz klucza albo twój właściciel może go odblokować.",
+            "strict_remote_undo": "Cofanie zmian /rdress",
             "locked_strict": "Zawsze włączone w trybie surowym."
         },
         "profiles": {

@@ -131,6 +131,7 @@ describe("sanitizeStrictState", () => {
     });
 
     it("drops the strict details when strict mode is off", () => {
-        expect(sanitizeStrictState({ strict: false, strictPermanent: true, allowStrictLock: true })).toEqual({ allowStrictLock: true });
+        expect(sanitizeStrictState({ strict: false, strictPermanent: true, allowStrictLock: true, remoteUndoOff: true }))
+            .toEqual({ allowStrictLock: true, remoteUndoOff: true });
     });
 });

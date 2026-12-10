@@ -179,19 +179,27 @@ export class MainScreen extends Screen {
         const padlock = modStorage.padlock;
         const section = this.section({ parent: page, title: tp("strict_title"), description: tp("strict_description") });
         const slot = this.row({ parent: section, label: tp("strict_title"), description: padlock.strict ? strictStatus() : undefined });
-        if (padlock.strictPermanent) return;
-        if (padlock.strict) this.strictOnControls(section, slot);
-        else this.strictEnableButton(slot);
+        if (!padlock.strictPermanent) {
+            if (padlock.strict) this.strictOnControls(section, slot);
+            else this.strictEnableButton(slot);
+            this.strictOption(section, "allowStrictLock", tp("strict_allow_lock"), tp("strict_allow_lock_description"));
+        }
+        // Frozen like the lock option, even once permanent.
+        this.strictOption(section, "remoteUndoOff", tp("strict_remote_undo"), undefined, true);
+    }
+
+    /** A wearer's option that only changes while strict mode is neither locked nor permanent. */
+    private strictOption(section: HTMLElement, key: "allowStrictLock" | "remoteUndoOff", label: string, description?: string, inverted = false): void {
         this.toggle({
             parent: section,
-            label: tp("strict_allow_lock"),
-            description: tp("strict_allow_lock_description"),
-            checked: () => !!modStorage.padlock.allowStrictLock,
+            label,
+            description,
+            checked: () => !!modStorage.padlock[key] !== inverted,
             disabled: () => !canChangeStrictLockOption(modStorage.padlock),
             onChange: (checked) => {
                 if (!canChangeStrictLockOption(modStorage.padlock)) return;
-                if (checked) modStorage.padlock.allowStrictLock = true;
-                else delete modStorage.padlock.allowStrictLock;
+                if (checked !== inverted) modStorage.padlock[key] = true;
+                else delete modStorage.padlock[key];
                 saveStorage();
             }
         });

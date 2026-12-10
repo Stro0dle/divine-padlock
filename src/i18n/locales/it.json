@@ -62,6 +62,7 @@
             "strict_permanent_button": "Rendi permanente",
             "strict_allow_lock": "I keyholder possono bloccarla",
             "strict_allow_lock_description": "Solo quel keyholder o il tuo proprietario può sbloccarla.",
+            "strict_remote_undo": "Annulla modifiche /rdress",
             "locked_strict": "Sempre attivo in modalità rigida."
         },
         "profiles": {

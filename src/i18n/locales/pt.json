@@ -62,6 +62,7 @@
             "strict_permanent_button": "Tornar permanente",
             "strict_allow_lock": "Portadores da chave podem travar",
             "strict_allow_lock_description": "Só esse portador da chave ou seu dono pode destravar.",
+            "strict_remote_undo": "Desfazer mudanças do /rdress",
             "locked_strict": "Sempre ativo no modo estrito."
         },
         "profiles": {

@@ -19,6 +19,8 @@ export interface StrictState {
     strictLockedByName?: string
     /** Wearer's opt-in: keyholders may lock strict mode. */
     allowStrictLock?: boolean
+    /** Wearer's choice, frozen with the strict lock: no Undo after a /rdress change. */
+    remoteUndoOff?: boolean
 }
 
 export interface StrictContext {
@@ -93,6 +95,7 @@ const isName = (value: unknown): value is string => typeof value === "string" &&
 export function sanitizeStrictState(raw: Record<string, unknown>): StrictState {
     const state: StrictState = {};
     if (raw.allowStrictLock === true) state.allowStrictLock = true;
+    if (raw.remoteUndoOff === true) state.remoteUndoOff = true;
     if (raw.strict !== true) return state;
     state.strict = true;
     if (typeof raw.strictSince === "number" && Number.isFinite(raw.strictSince) && raw.strictSince > 0) state.strictSince = raw.strictSince;
@@ -114,4 +117,4 @@ export function assignStrictState(target: StrictState, state: StrictState): void
     Object.assign(target, state);
 }
 
-const STRICT_FIELDS = ["strict", "strictSince", "strictBy", "strictByName", "strictPermanent", "strictLockedBy", "strictLockedByName", "allowStrictLock"] as const;
+const STRICT_FIELDS = ["strict", "strictSince", "strictBy", "strictByName", "strictPermanent", "strictLockedBy", "strictLockedByName", "allowStrictLock", "remoteUndoOff"] as const;

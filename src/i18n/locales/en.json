@@ -62,6 +62,7 @@
             "strict_permanent_button": "Make permanent",
             "strict_allow_lock": "Keyholders can lock it",
             "strict_allow_lock_description": "Only keyholders and your owner can unlock it.",
+            "strict_remote_undo": "Undo /rdress changes",
             "locked_strict": "Strict mode is on. Good luck."
         },
         "profiles": {

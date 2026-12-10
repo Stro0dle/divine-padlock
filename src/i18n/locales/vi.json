@@ -62,6 +62,7 @@
             "strict_permanent_button": "Bật vĩnh viễn",
             "strict_allow_lock": "Người giữ chìa được khóa nó",
             "strict_allow_lock_description": "Chỉ người giữ chìa đó hoặc chủ nhân của bạn mới mở được.",
+            "strict_remote_undo": "Hoàn tác thay đổi /rdress",
             "locked_strict": "Luôn bật trong chế độ nghiêm ngặt."
         },
         "profiles": {

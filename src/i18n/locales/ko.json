@@ -62,6 +62,7 @@
             "strict_permanent_button": "영구로 하기",
             "strict_allow_lock": "열쇠 보유자가 잠글 수 있음",
             "strict_allow_lock_description": "그 열쇠 보유자나 주인만 풀 수 있어.",
+            "strict_remote_undo": "/rdress 변경 되돌리기",
             "locked_strict": "엄격 모드에서는 항상 켜짐."
         },
         "profiles": {

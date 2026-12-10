@@ -4,6 +4,7 @@ import { checkPadlocks } from "@/features/padlock/enforcement";
 import { logPadlockEvent } from "@/features/padlock/eventLog";
 import { wornState } from "@/features/padlock/worn";
 import { logger } from "@/sdk/log";
+import { modStorage } from "@/storage";
 import { sendLocal } from "@/sdk/messaging";
 
 const UNDO_WINDOW_MS = 5 * 60_000;
@@ -60,15 +61,16 @@ function undoneAppearance(undo: RemoteChange): { appearance: Item[]; reverted: n
 
 /** Whether undoing now would put at least one slot back. Only the latest change can be undone. */
 export function canUndoRemoteChange(change: RemoteChange): boolean {
-    return change === pending && Date.now() <= change.expiresAt && undoneAppearance(change).reverted > 0;
+    return !modStorage.padlock.remoteUndoOff && change === pending && Date.now() <= change.expiresAt &&
+        undoneAppearance(change).reverted > 0;
 }
 
 export function undoRemoteChange(change: RemoteChange): void {
-    const undo = change === pending ? change : null;
+    const undo = change === pending && !modStorage.padlock.remoteUndoOff ? change : null;
     if (undo) pending = null;
     const result = undo && Date.now() <= undo.expiresAt ? undoneAppearance(undo) : null;
     if (!result || result.reverted === 0) {
-        logger.warn("Remote undo refused:", !undo ? "not the latest change" : !result ? "expired" : "every changed slot changed again or is locked", undo?.changed);
+        logger.warn("Remote undo refused:", !undo ? "not the latest change, or turned off" : !result ? "expired" : "every changed slot changed again or is locked", undo?.changed);
         sendLocal(t("remote.undo_expired"));
         return;
     }

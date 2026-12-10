@@ -62,6 +62,7 @@
             "strict_permanent_button": "永久にする",
             "strict_allow_lock": "鍵の持ち主がロックできる",
             "strict_allow_lock_description": "解除できるのはその鍵の持ち主かオーナーだけ。",
+            "strict_remote_undo": "/rdress の変更を元に戻す",
             "locked_strict": "厳格モード中は常にオン。"
         },
         "profiles": {

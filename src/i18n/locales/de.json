@@ -62,6 +62,7 @@
             "strict_permanent_button": "Dauerhaft machen",
             "strict_allow_lock": "Schlüsselhalter können ihn sperren",
             "strict_allow_lock_description": "Nur dieser Schlüsselhalter oder dein Besitzer kann ihn entsperren.",
+            "strict_remote_undo": "/rdress-Änderungen rückgängig machen",
             "locked_strict": "Im strengen Modus immer an."
         },
         "profiles": {

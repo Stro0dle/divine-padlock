@@ -62,6 +62,7 @@
             "strict_permanent_button": "Rendre permanent",
             "strict_allow_lock": "Les détenteurs de clé peuvent le verrouiller",
             "strict_allow_lock_description": "Seul ce détenteur de clé ou ton propriétaire peut le déverrouiller.",
+            "strict_remote_undo": "Annuler les changements /rdress",
             "locked_strict": "Toujours actif en mode strict."
         },
         "profiles": {

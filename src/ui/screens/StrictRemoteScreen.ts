@@ -52,8 +52,8 @@ export class StrictRemoteScreen extends Screen {
         const target = this.target;
         const state = target ? storageOf(target)?.padlock : undefined;
         if (!target || !state) return "";
-        const { strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock } = state;
-        return JSON.stringify([strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, target.IsOwnedByCharacter(Player)]);
+        const { strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff } = state;
+        return JSON.stringify([strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, target.IsOwnedByCharacter(Player)]);
     }
 
     protected override onLoad(): void {
@@ -89,6 +89,7 @@ export class StrictRemoteScreen extends Screen {
             if (!state.strictPermanent) value(tx("strict_locker"), state.strictLockedBy !== undefined ? memberLabel(state.strictLockedBy, target, state.strictLockedByName) : "—");
         }
         value(t("settings.padlock.strict_allow_lock"), state.allowStrictLock ? t("common.on") : t("common.off"));
+        value(t("settings.padlock.strict_remote_undo"), state.remoteUndoOff ? t("common.off") : t("common.on"));
 
         // Every action is shown; those not allowed stay disabled.
         const allowed = strictOptions(target, Object.keys(state.locks ?? {}) as AssetGroupItemName[]);

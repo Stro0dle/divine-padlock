@@ -62,6 +62,7 @@
             "strict_permanent_button": "Сделать постоянным",
             "strict_allow_lock": "Держатели ключа могут его заблокировать",
             "strict_allow_lock_description": "Разблокировать сможет только этот держатель ключа или твой владелец.",
+            "strict_remote_undo": "Отмена изменений /rdress",
             "locked_strict": "Всегда включено в строгом режиме."
         },
         "profiles": {
