@@ -1,24 +1,25 @@
 import { faShieldHalved } from "@fortawesome/free-solid-svg-icons";
 import { MOD_NAME } from "@/config";
-import type { StrictState } from "@/core/strict";
+import { strictMinimumEndsAt, type StrictState } from "@/core/strict";
 import { PADLOCK_IMAGE } from "@/features/padlock/asset";
-import { sendStrictRequest, strictOptions } from "@/features/padlock/strict";
+import { sendStrictRequest, strictOptions, type StrictAction, type StrictOptionLabel } from "@/features/padlock/strict";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { icon } from "@/sdk/ui/icons";
 import { el, Screen, TINT } from "@/sdk/ui/screen";
 import { storageOf } from "@/storage";
+import { formatDateTime } from "../labels";
 
 const tx = (key: string, params?: Record<string, string | number>) => t(`settings.padlock_editor.${key}`, params);
 
+function memberLabel(member: number): string {
+    const character = findCharacter(member);
+    return character ? `${nickname(character)} (${member})` : `#${member}`;
+}
+
 function strictValue(state: StrictState): string {
     if (!state.strict) return t("common.off");
-    if (state.strictPermanent) return t("settings.padlock.strict_permanent_short");
-    if (state.strictLockedBy !== undefined) {
-        const locker = findCharacter(state.strictLockedBy);
-        return tx("strict_locked_by", { name: locker ? nickname(locker) : `#${state.strictLockedBy}` });
-    }
-    return t("common.on");
+    return state.strictPermanent ? t("settings.padlock.strict_permanent_short") : t("common.on");
 }
 
 /** Another player's strict mode; rebuilt when their snapshot changes. */
@@ -48,8 +49,8 @@ export class StrictRemoteScreen extends Screen {
         const target = this.target;
         const state = target ? storageOf(target)?.padlock : undefined;
         if (!target || !state) return "";
-        const { strict, strictBy, strictPermanent, strictLockedBy, allowStrictLock } = state;
-        return JSON.stringify([strict, strictBy, strictPermanent, strictLockedBy, allowStrictLock, target.IsOwnedByCharacter(Player)]);
+        const { strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock } = state;
+        return JSON.stringify([strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, target.IsOwnedByCharacter(Player)]);
     }
 
     protected override onLoad(): void {
@@ -75,17 +76,35 @@ export class StrictRemoteScreen extends Screen {
 
         this.pageHead(page, t("settings.padlock.strict_title"));
         const status = this.section({ parent: page });
-        this.row({ parent: status, label: t("settings.padlock.strict_title") }).append(el("span", "up-form-row__value", strictValue(state)));
+        const value = (label: string, text: string) => this.row({ parent: status, label }).append(el("span", "up-form-row__value", text));
+        value(t("settings.padlock.strict_title"), strictValue(state));
+        if (state.strict) {
+            if (state.strictBy !== undefined) value(tx("strict_by"), memberLabel(state.strictBy));
+            if (typeof state.strictSince === "number") value(tx("strict_since"), formatDateTime(state.strictSince));
+            const minimum = strictMinimumEndsAt(state);
+            if (minimum !== null && !state.strictPermanent) value(tx("strict_minimum"), formatDateTime(minimum));
+            if (!state.strictPermanent) value(tx("strict_locker"), state.strictLockedBy !== undefined ? memberLabel(state.strictLockedBy) : "—");
+        }
+        value(t("settings.padlock.strict_allow_lock"), state.allowStrictLock ? t("common.on") : t("common.off"));
 
-        const actions = strictOptions(target, Object.keys(state.locks ?? {}) as AssetGroupItemName[]);
-        if (actions.length === 0) return;
+        // Every action is shown; those not allowed stay disabled.
+        const allowed = strictOptions(target, Object.keys(state.locks ?? {}) as AssetGroupItemName[]);
+        const pick = (actions: StrictAction[], fallback: StrictOptionLabel): [StrictOptionLabel, StrictAction | null] => {
+            const found = allowed.find(([, action]) => actions.includes(action));
+            return found ?? [fallback, null];
+        };
+        const buttons = [
+            pick(state.strict ? ["off"] : ["on"], state.strict ? "strict_turn_off" : "strict_turn_on"),
+            pick(state.strictLockedBy !== undefined ? ["unlock"] : ["lock"], state.strictLockedBy !== undefined ? "strict_unlock" : "strict_lock")
+        ];
         const section = this.section({ parent: page, description: tx("strict_control_description") });
         let sent = false;
-        for (const [label, action] of actions) {
+        for (const [label, action] of buttons) {
             this.button({
                 parent: section, text: tx(label), className: "up-link-row",
-                disabled: () => sent,
+                disabled: () => sent || action === null,
                 onClick: async () => {
+                    if (action === null) return;
                     sent = true;
                     if (!(await sendStrictRequest(this.member, action))) sent = false;
                 }
