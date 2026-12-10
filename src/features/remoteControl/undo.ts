@@ -13,6 +13,8 @@ export interface RemoteChange {
     /** Slot → asset the controller left there ("" when emptied). */
     changed: Map<string, string>
     expiresAt: number
+    /** Made from the restraints menu rather than the wardrobe. */
+    restraints: boolean
 }
 
 let pending: RemoteChange | null = null;
@@ -26,13 +28,13 @@ export function beforeRemoteChange(): Item[] {
 }
 
 /** Only the slots the controller really changed can be undone. Null when none did. */
-export function afterRemoteChange(before: Item[]): RemoteChange | null {
+export function afterRemoteChange(before: Item[], restraints: boolean): RemoteChange | null {
     const groups = changedGroups(ServerAppearanceBundle(before), ServerAppearanceBundle(Player.Appearance));
     // Nothing changed: the previous change stays undoable.
     if (groups.length === 0) return null;
     logger.log("Remote change:", groups);
     const changed = new Map(groups.map((group) => [group, slotIn(Player.Appearance, group)?.Asset.Name ?? ""]));
-    pending = { before, changed, expiresAt: Date.now() + UNDO_WINDOW_MS };
+    pending = { before, changed, expiresAt: Date.now() + UNDO_WINDOW_MS, restraints };
     return pending;
 }
 
@@ -76,5 +78,5 @@ export function undoRemoteChange(change: RemoteChange): void {
     checkPadlocks(Player, false);
     ChatRoomCharacterUpdate(Player);
     logPadlockEvent({ kind: "remote_undone" });
-    sendLocal(t("remote.undone"));
+    sendLocal(t(change.restraints ? "remote.restraints_undone" : "remote.undone"));
 }

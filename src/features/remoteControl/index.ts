@@ -131,7 +131,7 @@ function registerRequestHandlers(): void {
         return { bundle: buildPlayerBundle(controller) };
     });
 
-    onRequest<{ bundle?: AppearanceBundle }>(REQUEST.update, null, (data, sender) => {
+    onRequest<{ bundle?: AppearanceBundle; mode?: unknown }>(REQUEST.update, null, (data, sender) => {
         const controller = sender.memberNumber;
         if (!canControlPlayer(controller) || playerOutfitLockedFor(controller) || !activeControllers.has(controller) || !Array.isArray(data?.bundle) || !ServerPlayerIsInChatRoom()) {
             return { wasChanged: false };
@@ -139,17 +139,19 @@ function registerRequestHandlers(): void {
         activeControllers.delete(controller);
         const before = beforeRemoteChange();
         ServerAppearanceLoadFromBundle(Player, Player.AssetFamily, data.bundle, controller);
-        const change = afterRemoteChange(before);
+        const restraints = data.mode === "items";
+        const change = afterRemoteChange(before, restraints);
         if (!change) return { wasChanged: false, unchanged: true };
         ChatRoomCharacterUpdate(Player);
         logPadlockEvent({ kind: "remote_changed", by: controller });
-        const note = noteFrom(sender, t("remote.changed_your_look"));
+        const note = noteFrom(sender, t(restraints ? "remote.changed_your_restraints" : "remote.changed_your_look"));
         if (canUndoRemoteChange(change)) note.append(" ", undoButton(change));
         sendLocal(note);
         if (modStorage.remoteControl.notifyOthers ?? true) {
             const by = findCharacter(controller);
             const name = by ? nickname(by) : sender.name;
-            announce("remote", (times) => t("room.look_changes", { name, target: nickname(Player) }) + repeated(times));
+            const text = t(restraints ? "room.restraint_changes" : "room.look_changes", { name, target: nickname(Player) });
+            announce(restraints ? "remote:restraints" : "remote", (times) => text + repeated(times));
         }
         return { wasChanged: true };
     });
@@ -194,6 +196,7 @@ function stopInteracting(): void {
     remoteControlState.interacting = false;
     remoteControlState.target = null;
     remoteControlState.opened = [];
+    remoteControlState.restraints = false;
 }
 
 async function submitRemoteChanges(target: Character): Promise<void> {
@@ -209,7 +212,7 @@ async function submitRemoteChanges(target: Character): Promise<void> {
     try {
         const response = await request<{ wasChanged?: boolean; unchanged?: boolean }>(REQUEST.update, {
             transport: "beep",
-            data: { bundle: ServerAppearanceBundle(target.Appearance) },
+            data: { bundle: ServerAppearanceBundle(target.Appearance), mode: remoteControlState.restraints ? "items" : "wardrobe" },
             target: target.MemberNumber!
         });
         applied = response.ok && response.data?.wasChanged === true;
@@ -314,6 +317,7 @@ async function connect(targetNumber: number): Promise<void> {
         remoteControlState.interacting = true;
         remoteControlState.target = character;
         remoteControlState.opened = ServerAppearanceBundle(character.Appearance);
+        remoteControlState.restraints = mode === "items";
         character.AllowItem = true;
         if (mode === "items") openItems(character);
         else openWardrobe(character);
