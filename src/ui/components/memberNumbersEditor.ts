@@ -106,8 +106,8 @@ export function renderMemberNumbersEditor(container: HTMLElement, options: Membe
             if (!disabled) {
                 const remove = el("button", "up-members__remove", "×");
                 remove.type = "button";
-                remove.title = `Remove ${memberNumber}`;
-                remove.setAttribute("aria-label", `Remove ${memberNumber}`);
+                remove.title = t("settings.padlock_editor.remove_member", { number: memberNumber });
+                remove.setAttribute("aria-label", remove.title);
                 remove.addEventListener("click", (event) => {
                     event.preventDefault();
                     event.stopPropagation();

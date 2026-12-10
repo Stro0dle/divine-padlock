@@ -6,6 +6,7 @@ import { getPadlockSettings, isUltimatePadlock } from "./registry";
 import { sendPutPadlock } from "./network";
 import { markRemoteLocks } from "./integration";
 import { logger } from "@/sdk/log";
+import { t } from "@/i18n";
 import { sendLocal } from "@/sdk/messaging";
 import { waitFor } from "@/sdk/async";
 import { closeScreens, currentScreen, openScreen } from "@/sdk/ui/screen";
@@ -42,7 +43,7 @@ export async function inspectPadlock(): Promise<void> {
         }
         if (!found) {
             logger.warn(`Padlock data missing for ${target.MemberNumber} on ${group}`);
-            sendLocal(`${MOD_NAME}: no answer.`);
+            sendLocal(`${MOD_NAME}: ${t("common.no_answer")}`);
             DialogLeave();
             return;
         }

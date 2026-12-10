@@ -19,6 +19,7 @@ import {
 import { sendPutPadlock } from "./network";
 import { remoteControlState } from "@/features/remoteControl/state";
 import { findCharacter, nickname } from "@/sdk/characters";
+import { t } from "@/i18n";
 
 export function markRemoteLocks(C: Character | null | undefined): void {
     if (!C || C.IsPlayer() || !C.UltimatePadlock) return;
@@ -128,8 +129,8 @@ function registerMenuHooks(): void {
         if (C?.FocusGroup && typeof status === "string" && status.startsWith("This looks like its locked by a") &&
             supportsUltimatePadlock(C) && isUltimatePadlock(InventoryGet(C, C.FocusGroup.Name), C)) {
             args[0] = C.IsPlayer()
-                ? "Locked by a Divine Padlock."
-                : `Locked by a Divine Padlock on ${nickname(C)}.`;
+                ? t("bc_status.locked_self")
+                : t("bc_status.locked_other", { name: nickname(C) });
         }
         return next(args);
     });
@@ -202,7 +203,7 @@ function registerMenuHooks(): void {
 
     hook("InventoryGroupIsAvailable", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [C, group, activity] = args;
-        if (!activity && outfitBlocks(C, group)) return "Outfit locked by a Divine Padlock.";
+        if (!activity && outfitBlocks(C, group)) return t("bc_status.outfit_locked");
         return next(args);
     });
 

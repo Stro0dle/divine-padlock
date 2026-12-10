@@ -29,7 +29,12 @@
         "reset": "Đặt lại",
         "delete": "Xóa",
         "on": "Bật",
-        "off": "Tắt"
+        "off": "Tắt",
+        "confirm": "Xác nhận",
+        "ok": "OK",
+        "cancel": "Hủy",
+        "back": "Quay lại",
+        "no_answer": "Không có phản hồi."
     },
     "settings": {
         "enabled": "Cho phép",
@@ -126,6 +131,7 @@
             "member_numbers_exclusive_only": "Không dùng với ổ khóa của chủ hoặc người yêu",
             "member_numbers_disabled": "Chỉ với khóa gốc độc quyền.",
             "member_numbers_empty": "Chưa có ai.",
+            "remove_member": "Xóa $number",
             "member_numbers_invalid": "Chỉ nhập chữ số.",
             "strict_password_hint": "Chế độ nghiêm ngặt: tối thiểu $min ký tự.",
             "pin_weak_hint": "PIN có thể bị đoán ra. Mật khẩu an toàn hơn.",
@@ -266,13 +272,21 @@
         "relock_settings": "Đã khôi phục cài đặt. Đặt lại mã khóa nếu cần.",
         "strict_mod_missing": "$name đang ở chế độ nghiêm ngặt vĩnh viễn với ổ khóa của bạn, nhưng addon của họ đang tắt."
     },
+    "bc_status": {
+        "locked_self": "Bị khóa bằng Divine Padlock.",
+        "locked_other": "Bị khóa bằng Divine Padlock trên $name.",
+        "outfit_locked": "Trang phục bị khóa bằng Divine Padlock."
+    },
     "dlock": {
+        "command_description": "(số thành viên hoặc tên): Divine Padlock lên mọi vật phẩm trống",
         "usage": "/dlock (số thành viên hoặc tên)",
         "not_found": "Không có trong phòng.",
         "not_allowed": "Không được phép.",
         "nothing": "Không có gì để khóa."
     },
     "strict_control": {
+        "usage": "/strict (số thành viên) on | off | lock | unlock",
+        "command_description": "(số thành viên) on | off | lock | unlock: chế độ nghiêm ngặt",
         "no_answer": "Không phản hồi.",
         "refused": "Bị từ chối.",
         "done_on": "Đã bật chế độ nghiêm ngặt~ giờ bạn được bảo vệ khỏi gian lận rồi :3",

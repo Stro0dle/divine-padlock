@@ -7,6 +7,7 @@ import { icon } from "./icons";
 import { logger } from "../log";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, computeBox, type Anchor, type Placement } from "./layout";
 import { ensureStyles } from "./styles";
+import { uiTexts } from "./texts";
 
 let current: Screen | null = null;
 
@@ -343,7 +344,7 @@ export abstract class Screen {
         const close = el("button", "up-iconbtn");
         close.type = "button";
         close.append(icon(faXmark));
-        Screen.tooltip(close, { text: "Back", side: "left" });
+        Screen.tooltip(close, { text: uiTexts.back(), side: "left" });
         close.addEventListener("click", () => this.exit());
         header.append(brand, close);
 

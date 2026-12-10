@@ -1,5 +1,6 @@
 /** Dismissing resolves as cancel. */
 import { closeModal, showModal } from "./modal";
+import { uiTexts } from "./texts";
 
 export interface DialogTexts {
     title?: string
@@ -7,10 +8,10 @@ export interface DialogTexts {
     cancel?: string
 }
 
-const DEFAULTS = { title: "Confirm", ok: "OK", cancel: "Cancel" };
+const defaults = () => ({ title: uiTexts.confirm(), ok: uiTexts.ok(), cancel: uiTexts.cancel() });
 
 export function confirmDialog(message: string, texts: DialogTexts = {}): Promise<boolean> {
-    const { title, ok, cancel } = { ...DEFAULTS, ...texts };
+    const { title, ok, cancel } = { ...defaults(), ...texts };
     return new Promise((resolve) => {
         showModal({
             title,
@@ -31,7 +32,7 @@ export interface PromptOptions extends DialogTexts {
 
 /** Resolves the trimmed text, or `null` when cancelled. */
 export function promptDialog(message: string, options: PromptOptions = {}): Promise<string | null> {
-    const { title, ok, cancel } = { ...DEFAULTS, ...options };
+    const { title, ok, cancel } = { ...defaults(), ...options };
     return new Promise((resolve) => {
         const input = document.createElement("input");
         input.type = "text";

@@ -32,7 +32,9 @@ function lockAll(query: string): void {
 export function registerLockAllCommand(): void {
     CommandCombine({
         Tag: "dlock",
-        Description: "(member number or name): Divine Padlock on every free item",
+        get Description() {
+            return t("dlock.command_description");
+        },
         Action: (text: string) => {
             const query = text.trim().split(/\s+/)[0] ?? "";
             if (!query) return sendLocal(t("dlock.usage"));

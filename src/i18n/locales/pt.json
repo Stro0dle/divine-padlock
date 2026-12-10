@@ -29,7 +29,12 @@
         "reset": "Redefinir",
         "delete": "Apagar",
         "on": "Ligado",
-        "off": "Desligado"
+        "off": "Desligado",
+        "confirm": "Confirmar",
+        "ok": "OK",
+        "cancel": "Cancelar",
+        "back": "Voltar",
+        "no_answer": "Sem resposta."
     },
     "settings": {
         "enabled": "Permitido",
@@ -126,6 +131,7 @@
             "member_numbers_exclusive_only": "Não com cadeados de dono ou de amantes",
             "member_numbers_disabled": "Só com cadeado base exclusivo.",
             "member_numbers_empty": "Nenhum ainda.",
+            "remove_member": "Remover $number",
             "member_numbers_invalid": "Só números.",
             "strict_password_hint": "Modo estrito: mínimo de $min caracteres.",
             "pin_weak_hint": "Um PIN pode ser adivinhado. Uma senha é mais segura.",
@@ -266,13 +272,21 @@
         "relock_settings": "Configurações restauradas. Coloque a combinação de novo se precisar.",
         "strict_mod_missing": "$name está no modo estrito permanente com seus cadeados, mas o addon está desligado."
     },
+    "bc_status": {
+        "locked_self": "Trancado por um Divine Padlock.",
+        "locked_other": "Trancado por um Divine Padlock em $name.",
+        "outfit_locked": "Roupa trancada por um Divine Padlock."
+    },
     "dlock": {
+        "command_description": "(número ou nome): Divine Padlock em cada item livre",
         "usage": "/dlock (número ou nome)",
         "not_found": "Não está na sala.",
         "not_allowed": "Não permitido.",
         "nothing": "Nada para trancar."
     },
     "strict_control": {
+        "usage": "/strict (número) on | off | lock | unlock",
+        "command_description": "(número) on | off | lock | unlock: modo estrito",
         "no_answer": "Sem resposta.",
         "refused": "Recusado.",
         "done_on": "Modo estrito ligado~ agora nada de trapaça :3",

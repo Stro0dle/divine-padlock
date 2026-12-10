@@ -29,7 +29,12 @@
         "reset": "Resetuj",
         "delete": "Usuń",
         "on": "Wł.",
-        "off": "Wył."
+        "off": "Wył.",
+        "confirm": "Potwierdź",
+        "ok": "OK",
+        "cancel": "Anuluj",
+        "back": "Wstecz",
+        "no_answer": "Brak odpowiedzi."
     },
     "settings": {
         "enabled": "Dozwolone",
@@ -126,6 +131,7 @@
             "member_numbers_exclusive_only": "Nie z kłódkami właściciela ani kochanków",
             "member_numbers_disabled": "Tylko z ekskluzywnym zamkiem bazowym.",
             "member_numbers_empty": "Jeszcze brak.",
+            "remove_member": "Usuń $number",
             "member_numbers_invalid": "Tylko cyfry.",
             "strict_password_hint": "Tryb surowy: co najmniej $min znaków.",
             "pin_weak_hint": "PIN da się zgadnąć. Hasło jest bezpieczniejsze.",
@@ -266,13 +272,21 @@
         "relock_settings": "Ustawienia przywrócone. W razie potrzeby ustaw kombinację ponownie.",
         "strict_mod_missing": "$name jest w stałym trybie surowym z twoimi kłódkami, ale dodatek jest wyłączony."
     },
+    "bc_status": {
+        "locked_self": "Zamknięte na Divine Padlock.",
+        "locked_other": "Zamknięte na Divine Padlock ($name).",
+        "outfit_locked": "Strój zablokowany przez Divine Padlock."
+    },
     "dlock": {
+        "command_description": "(numer lub imię): Divine Padlock na każdym wolnym przedmiocie",
         "usage": "/dlock (numer lub imię)",
         "not_found": "Nie ma w pokoju.",
         "not_allowed": "Niedozwolone.",
         "nothing": "Nie ma czego zamknąć."
     },
     "strict_control": {
+        "usage": "/strict (numer) on | off | lock | unlock",
+        "command_description": "(numer) on | off | lock | unlock: tryb surowy",
         "no_answer": "Brak odpowiedzi.",
         "refused": "Odmowa.",
         "done_on": "Tryb surowy włączony~ teraz nic nie oszukasz :3",

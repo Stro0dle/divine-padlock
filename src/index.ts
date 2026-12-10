@@ -9,11 +9,18 @@ import { toasts } from "@/sdk/ui/toasts";
 import { loadStorage } from "@/storage";
 import { registerSettingsMenu } from "@/ui/settingsMenu";
 import { setModalTheme } from "@/sdk/ui/modal";
+import { setUiTexts } from "@/sdk/ui/texts";
 import { PADLOCK_IMAGE } from "@/features/padlock/asset";
 import { faFeatherPointed } from "@fortawesome/free-solid-svg-icons";
 
 function initialize(): void {
     loadStorage();
+    setUiTexts({
+        confirm: () => t("common.confirm"),
+        ok: () => t("common.ok"),
+        cancel: () => t("common.cancel"),
+        back: () => t("common.back")
+    });
     setModalTheme({ mark: PADLOCK_IMAGE, primaryIcon: faFeatherPointed });
     registerSettingsMenu();
     loadRemoteControl();

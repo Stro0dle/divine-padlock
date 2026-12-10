@@ -263,7 +263,9 @@ export function loadRemoteControl(): void {
     registerDialogHooks();
     CommandCombine({
         Tag: "rdress",
-        Description: t("remote.command_description", { name: MOD_NAME }),
+        get Description() {
+            return t("remote.command_description", { name: MOD_NAME });
+        },
         Action: (_text: string, _message: string, args: string[]) => {
             const targetNumber = Number.parseInt(args[0] ?? "", 10);
             if (!Number.isSafeInteger(targetNumber) || targetNumber <= 0) {

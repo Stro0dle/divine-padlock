@@ -29,7 +29,12 @@
         "reset": "Restablecer",
         "delete": "Borrar",
         "on": "Activado",
-        "off": "Desactivado"
+        "off": "Desactivado",
+        "confirm": "Confirmar",
+        "ok": "OK",
+        "cancel": "Cancelar",
+        "back": "Volver",
+        "no_answer": "Sin respuesta."
     },
     "settings": {
         "enabled": "Permitido",
@@ -126,6 +131,7 @@
             "member_numbers_exclusive_only": "No con candados de dueño o de amantes",
             "member_numbers_disabled": "Solo con candado base exclusivo.",
             "member_numbers_empty": "Ninguno todavía.",
+            "remove_member": "Quitar $number",
             "member_numbers_invalid": "Solo números.",
             "strict_password_hint": "Modo estricto: mínimo $min caracteres.",
             "pin_weak_hint": "Un PIN se puede adivinar. Una contraseña es más segura.",
@@ -266,13 +272,21 @@
         "relock_settings": "Ajustes restaurados. Vuelve a poner la combinación si hace falta.",
         "strict_mod_missing": "$name está en modo estricto permanente con tus candados, pero su addon está desactivado."
     },
+    "bc_status": {
+        "locked_self": "Cerrado con un Divine Padlock.",
+        "locked_other": "Cerrado con un Divine Padlock en $name.",
+        "outfit_locked": "Atuendo bloqueado por un Divine Padlock."
+    },
     "dlock": {
+        "command_description": "(número o nombre): Divine Padlock en cada objeto libre",
         "usage": "/dlock (número o nombre)",
         "not_found": "No está en la sala.",
         "not_allowed": "No permitido.",
         "nothing": "Nada que cerrar."
     },
     "strict_control": {
+        "usage": "/strict (número) on | off | lock | unlock",
+        "command_description": "(número) on | off | lock | unlock: modo estricto",
         "no_answer": "Sin respuesta.",
         "refused": "Rechazado.",
         "done_on": "Modo estricto activado~ se acabaron las trampas :3",

@@ -29,7 +29,12 @@
         "reset": "Скинути",
         "delete": "Видалити",
         "on": "Увімк.",
-        "off": "Вимк."
+        "off": "Вимк.",
+        "confirm": "Підтвердити",
+        "ok": "OK",
+        "cancel": "Скасувати",
+        "back": "Назад",
+        "no_answer": "Немає відповіді."
     },
     "settings": {
         "enabled": "Дозволено",
@@ -126,6 +131,7 @@
             "member_numbers_exclusive_only": "Не із замками власника чи коханих",
             "member_numbers_disabled": "Лише з ексклюзивним базовим замком.",
             "member_numbers_empty": "Поки немає.",
+            "remove_member": "Прибрати $number",
             "member_numbers_invalid": "Лише цифри.",
             "strict_password_hint": "Суворий режим: щонайменше $min символів.",
             "pin_weak_hint": "PIN можна вгадати. Пароль надійніший.",
@@ -266,13 +272,21 @@
         "relock_settings": "Налаштування відновлено. Якщо треба, задай комбінацію знову.",
         "strict_mod_missing": "$name у постійному суворому режимі з твоїми замками, але мод вимкнено."
     },
+    "bc_status": {
+        "locked_self": "Замкнено на Divine Padlock.",
+        "locked_other": "Замкнено на Divine Padlock ($name).",
+        "outfit_locked": "Вбрання замкнене Divine Padlock."
+    },
     "dlock": {
+        "command_description": "(номер або ім'я): Divine Padlock на кожен вільний предмет",
         "usage": "/dlock (номер або ім'я)",
         "not_found": "Немає в кімнаті.",
         "not_allowed": "Не дозволено.",
         "nothing": "Нічого замикати."
     },
     "strict_control": {
+        "usage": "/strict (номер) on | off | lock | unlock",
+        "command_description": "(номер) on | off | lock | unlock: суворий режим",
         "no_answer": "Немає відповіді.",
         "refused": "Відмовлено.",
         "done_on": "Суворий режим увімкнено~ тепер ти під захистом від читів :3",

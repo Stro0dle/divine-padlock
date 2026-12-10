@@ -29,7 +29,12 @@
         "reset": "초기화",
         "delete": "삭제",
         "on": "켜짐",
-        "off": "꺼짐"
+        "off": "꺼짐",
+        "confirm": "확인",
+        "ok": "확인",
+        "cancel": "취소",
+        "back": "뒤로",
+        "no_answer": "응답 없음."
     },
     "settings": {
         "enabled": "허용",
@@ -126,6 +131,7 @@
             "member_numbers_exclusive_only": "주인 자물쇠나 연인 자물쇠에는 불가",
             "member_numbers_disabled": "전용 기본 잠금에서만.",
             "member_numbers_empty": "아직 없어.",
+            "remove_member": "$number 제거",
             "member_numbers_invalid": "숫자만.",
             "strict_password_hint": "엄격 모드: 최소 $min자.",
             "pin_weak_hint": "PIN은 추측될 수 있어. 비밀번호가 더 안전해.",
@@ -266,13 +272,21 @@
         "relock_settings": "설정 복구됨. 필요하면 암호를 다시 설정해.",
         "strict_mod_missing": "$name 님이 네 자물쇠를 찬 채로 영구 엄격 모드인데, 애드온이 꺼져 있어."
     },
+    "bc_status": {
+        "locked_self": "Divine Padlock으로 잠겨 있음.",
+        "locked_other": "$name 님에게 Divine Padlock으로 잠겨 있음.",
+        "outfit_locked": "의상이 Divine Padlock으로 잠겨 있음."
+    },
     "dlock": {
+        "command_description": "(회원 번호 또는 이름): 비어 있는 모든 아이템에 Divine Padlock",
         "usage": "/dlock (회원 번호 또는 이름)",
         "not_found": "방에 없음.",
         "not_allowed": "허용되지 않음.",
         "nothing": "잠글 게 없음."
     },
     "strict_control": {
+        "usage": "/strict (회원 번호) on | off | lock | unlock",
+        "command_description": "(회원 번호) on | off | lock | unlock: 엄격 모드",
         "no_answer": "응답 없음.",
         "refused": "거절됨.",
         "done_on": "엄격 모드 켜짐~ 이제 치트로부터 보호받아 :3",

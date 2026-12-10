@@ -29,7 +29,12 @@
         "reset": "Réinitialiser",
         "delete": "Supprimer",
         "on": "Activé",
-        "off": "Désactivé"
+        "off": "Désactivé",
+        "confirm": "Confirmer",
+        "ok": "OK",
+        "cancel": "Annuler",
+        "back": "Retour",
+        "no_answer": "Pas de réponse."
     },
     "settings": {
         "enabled": "Autorisé",
@@ -126,6 +131,7 @@
             "member_numbers_exclusive_only": "Pas avec les cadenas du propriétaire ou des amants",
             "member_numbers_disabled": "Cadenas de base exclusif uniquement.",
             "member_numbers_empty": "Aucun pour l'instant.",
+            "remove_member": "Retirer $number",
             "member_numbers_invalid": "Chiffres uniquement.",
             "strict_password_hint": "Mode strict : $min caractères minimum.",
             "pin_weak_hint": "Un code PIN peut se deviner. Un mot de passe est plus sûr.",
@@ -266,13 +272,21 @@
         "relock_settings": "Réglages restaurés. Remets la combinaison si besoin.",
         "strict_mod_missing": "$name est en mode strict permanent avec tes cadenas, mais son addon est désactivé."
     },
+    "bc_status": {
+        "locked_self": "Verrouillé par un Divine Padlock.",
+        "locked_other": "Verrouillé par un Divine Padlock sur $name.",
+        "outfit_locked": "Tenue verrouillée par un Divine Padlock."
+    },
     "dlock": {
+        "command_description": "(numéro ou nom) : Divine Padlock sur chaque objet libre",
         "usage": "/dlock (numéro ou nom)",
         "not_found": "Pas dans la salle.",
         "not_allowed": "Pas autorisé.",
         "nothing": "Rien à verrouiller."
     },
     "strict_control": {
+        "usage": "/strict (numéro) on | off | lock | unlock",
+        "command_description": "(numéro) on | off | lock | unlock : mode strict",
         "no_answer": "Pas de réponse.",
         "refused": "Refusé.",
         "done_on": "Mode strict activé~ plus moyen de tricher :3",

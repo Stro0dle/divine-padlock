@@ -29,7 +29,12 @@
         "reset": "Reimposta",
         "delete": "Elimina",
         "on": "Attivo",
-        "off": "Disattivo"
+        "off": "Disattivo",
+        "confirm": "Conferma",
+        "ok": "OK",
+        "cancel": "Annulla",
+        "back": "Indietro",
+        "no_answer": "Nessuna risposta."
     },
     "settings": {
         "enabled": "Consentito",
@@ -126,6 +131,7 @@
             "member_numbers_exclusive_only": "Non con lucchetti del padrone o degli amanti",
             "member_numbers_disabled": "Solo con lucchetto base esclusivo.",
             "member_numbers_empty": "Ancora nessuno.",
+            "remove_member": "Rimuovi $number",
             "member_numbers_invalid": "Solo cifre.",
             "strict_password_hint": "Modalità rigida: almeno $min caratteri.",
             "pin_weak_hint": "Un PIN si può indovinare. Una password è più sicura.",
@@ -266,13 +272,21 @@
         "relock_settings": "Impostazioni ripristinate. Reimposta la combinazione se serve.",
         "strict_mod_missing": "$name è in modalità rigida permanente con i tuoi lucchetti, ma il suo addon è spento."
     },
+    "bc_status": {
+        "locked_self": "Chiuso da un Divine Padlock.",
+        "locked_other": "Chiuso da un Divine Padlock su $name.",
+        "outfit_locked": "Outfit bloccato da un Divine Padlock."
+    },
     "dlock": {
+        "command_description": "(numero o nome): Divine Padlock su ogni oggetto libero",
         "usage": "/dlock (numero o nome)",
         "not_found": "Non è nella stanza.",
         "not_allowed": "Non permesso.",
         "nothing": "Niente da chiudere."
     },
     "strict_control": {
+        "usage": "/strict (numero) on | off | lock | unlock",
+        "command_description": "(numero) on | off | lock | unlock: modalità rigida",
         "no_answer": "Nessuna risposta.",
         "refused": "Rifiutato.",
         "done_on": "Modalità rigida attivata~ ora sei protetto dai cheat :3",

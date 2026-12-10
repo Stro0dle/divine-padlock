@@ -29,7 +29,12 @@
         "reset": "Сбросить",
         "delete": "Удалить",
         "on": "Вкл.",
-        "off": "Выкл."
+        "off": "Выкл.",
+        "confirm": "Подтвердить",
+        "ok": "OK",
+        "cancel": "Отмена",
+        "back": "Назад",
+        "no_answer": "Нет ответа."
     },
     "settings": {
         "enabled": "Разрешено",
@@ -126,6 +131,7 @@
             "member_numbers_exclusive_only": "Не с замками владельца или любовников",
             "member_numbers_disabled": "Только с эксклюзивным базовым замком.",
             "member_numbers_empty": "Пока нет.",
+            "remove_member": "Убрать $number",
             "member_numbers_invalid": "Только цифры.",
             "strict_password_hint": "Строгий режим: минимум $min символов.",
             "pin_weak_hint": "PIN можно угадать. Пароль надёжнее.",
@@ -266,13 +272,21 @@
         "relock_settings": "Настройки восстановлены. Если нужно, задай комбинацию заново.",
         "strict_mod_missing": "$name в постоянном строгом режиме с твоими замками, но аддон выключен."
     },
+    "bc_status": {
+        "locked_self": "Заперто на Divine Padlock.",
+        "locked_other": "Заперто на Divine Padlock ($name).",
+        "outfit_locked": "Наряд заперт Divine Padlock."
+    },
     "dlock": {
+        "command_description": "(номер или имя): Divine Padlock на каждый свободный предмет",
         "usage": "/dlock (номер или имя)",
         "not_found": "Нет в комнате.",
         "not_allowed": "Не разрешено.",
         "nothing": "Нечего запирать."
     },
     "strict_control": {
+        "usage": "/strict (номер) on | off | lock | unlock",
+        "command_description": "(номер) on | off | lock | unlock: строгий режим",
         "no_answer": "Нет ответа.",
         "refused": "Отказано.",
         "done_on": "Строгий режим включён~ теперь ты под защитой от читов :3",

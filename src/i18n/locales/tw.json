@@ -29,7 +29,12 @@
         "reset": "重設",
         "delete": "刪除",
         "on": "開",
-        "off": "關"
+        "off": "關",
+        "confirm": "確認",
+        "ok": "確定",
+        "cancel": "取消",
+        "back": "返回",
+        "no_answer": "沒有回應。"
     },
     "settings": {
         "enabled": "允許",
@@ -126,6 +131,7 @@
             "member_numbers_exclusive_only": "不適用於主人鎖或戀人鎖",
             "member_numbers_disabled": "僅限專屬基礎鎖。",
             "member_numbers_empty": "還沒有。",
+            "remove_member": "移除 $number",
             "member_numbers_invalid": "只能輸入數字。",
             "strict_password_hint": "嚴格模式：至少 $min 個字元。",
             "pin_weak_hint": "PIN 碼可能被猜到，用密碼比較安全。",
@@ -266,13 +272,21 @@
         "relock_settings": "設定已還原。需要的話請重新設定密碼。",
         "strict_mod_missing": "$name 戴著你的鎖處於永久嚴格模式，但對方的模組關掉了。"
     },
+    "bc_status": {
+        "locked_self": "被 Divine Padlock 鎖住了。",
+        "locked_other": "$name 身上被 Divine Padlock 鎖住了。",
+        "outfit_locked": "服裝被 Divine Padlock 鎖住了。"
+    },
     "dlock": {
+        "command_description": "(會員號或名字)：給每件空閒物品上 Divine Padlock",
         "usage": "/dlock (會員號或名字)",
         "not_found": "不在房間裡。",
         "not_allowed": "不允許。",
         "nothing": "沒有可以上鎖的。"
     },
     "strict_control": {
+        "usage": "/strict (會員號) on | off | lock | unlock",
+        "command_description": "(會員號) on | off | lock | unlock：嚴格模式",
         "no_answer": "沒有回應。",
         "refused": "被拒絕了。",
         "done_on": "嚴格模式已開啟~ 現在你受到防作弊保護了 :3",

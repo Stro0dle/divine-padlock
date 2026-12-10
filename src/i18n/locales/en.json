@@ -29,7 +29,12 @@
         "reset": "Reset",
         "delete": "Delete",
         "on": "On",
-        "off": "Off"
+        "off": "Off",
+        "confirm": "Confirm",
+        "ok": "OK",
+        "cancel": "Cancel",
+        "back": "Back",
+        "no_answer": "No answer."
     },
     "settings": {
         "enabled": "Allowed",
@@ -126,6 +131,7 @@
             "member_numbers_exclusive_only": "Not with Owner or Lovers locks",
             "member_numbers_disabled": "Exclusive base lock only.",
             "member_numbers_empty": "None yet.",
+            "remove_member": "Remove $number",
             "member_numbers_invalid": "Digits only.",
             "strict_password_hint": "Strict mode: $min characters minimum.",
             "pin_weak_hint": "A PIN can be guessed. A password is safer.",
@@ -266,13 +272,21 @@
         "relock_settings": "Settings restored. Set the combination again if needed.",
         "strict_mod_missing": "$name is in permanent strict mode with your padlocks, but their addon is off."
     },
+    "bc_status": {
+        "locked_self": "Locked by a Divine Padlock.",
+        "locked_other": "Locked by a Divine Padlock on $name.",
+        "outfit_locked": "Outfit locked by a Divine Padlock."
+    },
     "dlock": {
+        "command_description": "(member number or name): Divine Padlock on every free item",
         "usage": "/dlock (member number or name)",
         "not_found": "Not in the room.",
         "not_allowed": "Not allowed.",
         "nothing": "Nothing to lock."
     },
     "strict_control": {
+        "usage": "/strict (member number) on | off | lock | unlock",
+        "command_description": "(member number) on | off | lock | unlock: strict mode",
         "no_answer": "No answer.",
         "refused": "Refused.",
         "done_on": "Strict mode turned on~ you are now protected from cheating :3",

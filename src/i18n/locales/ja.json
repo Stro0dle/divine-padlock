@@ -29,7 +29,12 @@
         "reset": "リセット",
         "delete": "削除",
         "on": "オン",
-        "off": "オフ"
+        "off": "オフ",
+        "confirm": "確認",
+        "ok": "OK",
+        "cancel": "キャンセル",
+        "back": "戻る",
+        "no_answer": "応答なし。"
     },
     "settings": {
         "enabled": "許可",
@@ -126,6 +131,7 @@
             "member_numbers_exclusive_only": "オーナー錠・恋人錠では不可",
             "member_numbers_disabled": "専用ベースロックのみ。",
             "member_numbers_empty": "まだなし。",
+            "remove_member": "$number を外す",
             "member_numbers_invalid": "数字のみ。",
             "strict_password_hint": "厳格モード：最低$min文字。",
             "pin_weak_hint": "PINは推測されるかも。パスワードの方が安全。",
@@ -266,13 +272,21 @@
         "relock_settings": "設定を復元。必要ならパスコードをもう一度設定してね。",
         "strict_mod_missing": "$name はあなたの南京錠で永久厳格モード中なのに、アドオンがオフになってる。"
     },
+    "bc_status": {
+        "locked_self": "Divine Padlock でロックされている。",
+        "locked_other": "$name に Divine Padlock でロックされている。",
+        "outfit_locked": "服装が Divine Padlock でロックされている。"
+    },
     "dlock": {
+        "command_description": "(会員番号か名前)：空いているアイテムすべてに Divine Padlock",
         "usage": "/dlock (会員番号か名前)",
         "not_found": "部屋にいない。",
         "not_allowed": "許可されていない。",
         "nothing": "ロックできるものがない。"
     },
     "strict_control": {
+        "usage": "/strict (会員番号) on | off | lock | unlock",
+        "command_description": "(会員番号) on | off | lock | unlock：厳格モード",
         "no_answer": "応答なし。",
         "refused": "拒否された。",
         "done_on": "厳格モードをオン~ これでチートから守られるね :3",

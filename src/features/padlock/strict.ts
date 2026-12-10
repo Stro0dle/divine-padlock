@@ -182,19 +182,19 @@ export async function sendStrictRequest(target: number, action: StrictAction): P
     return true;
 }
 
-const USAGE = "Usage: /strict <member number> on | off | lock | unlock";
-
 export function registerStrictControl(): void {
     registerWearerRequest();
     markPermanentStrict();
     CommandCombine({
         Tag: "strict",
-        Description: "<member number> on | off | lock | unlock: strict mode",
+        get Description() {
+            return t("strict_control.command_description");
+        },
         Action: (_text: string, _message: string, args: string[]) => {
             const target = Number.parseInt(args[0] ?? "", 10);
             const action = (args[1] ?? "").toLowerCase();
             if (!Number.isSafeInteger(target) || target <= 0 || target === Player.MemberNumber || !isStrictAction(action)) {
-                sendLocal(USAGE);
+                sendLocal(t("strict_control.usage"));
                 return;
             }
             void sendStrictRequest(target, action);

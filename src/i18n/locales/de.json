@@ -29,7 +29,12 @@
         "reset": "Zurücksetzen",
         "delete": "Löschen",
         "on": "An",
-        "off": "Aus"
+        "off": "Aus",
+        "confirm": "Bestätigen",
+        "ok": "OK",
+        "cancel": "Abbrechen",
+        "back": "Zurück",
+        "no_answer": "Keine Antwort."
     },
     "settings": {
         "enabled": "Erlaubt",
@@ -126,6 +131,7 @@
             "member_numbers_exclusive_only": "Nicht mit Besitzer- oder Liebhaberschlössern",
             "member_numbers_disabled": "Nur mit exklusivem Basisschloss.",
             "member_numbers_empty": "Noch keine.",
+            "remove_member": "$number entfernen",
             "member_numbers_invalid": "Nur Ziffern.",
             "strict_password_hint": "Strenger Modus: mindestens $min Zeichen.",
             "pin_weak_hint": "Eine PIN kann man erraten. Ein Passwort ist sicherer.",
@@ -266,13 +272,21 @@
         "relock_settings": "Einstellungen wiederhergestellt. Setz die Kombination bei Bedarf neu.",
         "strict_mod_missing": "$name ist mit deinen Schlössern im dauerhaften strengen Modus, aber das Addon ist aus."
     },
+    "bc_status": {
+        "locked_self": "Mit einem Divine Padlock verschlossen.",
+        "locked_other": "An $name mit einem Divine Padlock verschlossen.",
+        "outfit_locked": "Outfit durch ein Divine Padlock gesperrt."
+    },
     "dlock": {
+        "command_description": "(Mitgliedsnummer oder Name): Divine Padlock an jedem freien Gegenstand",
         "usage": "/dlock (Mitgliedsnummer oder Name)",
         "not_found": "Nicht im Raum.",
         "not_allowed": "Nicht erlaubt.",
         "nothing": "Nichts zu verschließen."
     },
     "strict_control": {
+        "usage": "/strict (Mitgliedsnummer) on | off | lock | unlock",
+        "command_description": "(Mitgliedsnummer) on | off | lock | unlock: Strenger Modus",
         "no_answer": "Keine Antwort.",
         "refused": "Abgelehnt.",
         "done_on": "Strenger Modus an~ jetzt bist du vor Cheats geschützt :3",
