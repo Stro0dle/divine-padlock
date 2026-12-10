@@ -50,15 +50,50 @@ export function registerStrictRemote(): void {
         return next(args);
     });
 
-    hookOptional("InformationSheetMenuButtons", HookPriority.ADD_BEHAVIOR, (args, next) => {
-        const buttons = next(args) as HTMLElement[];
-        const [C] = args as [Character];
-        if (!C || C.IsPlayer() || typeof C.MemberNumber !== "number" || !C.UltimatePadlock) return buttons;
-        const target = C.MemberNumber;
-        buttons.push(InformationSheetMenuButton("divine-padlock-strict", () => {
-            member = target;
-            void CommonSetScreen("Character", STRICT_REMOTE_SCREEN_NAME as ModuleScreens["Character"]);
-        }, PADLOCK_IMAGE, `${MOD_NAME}: ${t("settings.padlock.strict_title")}`));
-        return buttons;
+    // Page-element profile (R134+).
+    hookOptional("InformationSheetLoad", HookPriority.ADD_BEHAVIOR, async (args, next) => {
+        await next(args);
+        addMenuButton();
     });
+
+    // Canvas profile (older BC), next to LSCG's button at (90, 60).
+    hookOptional("InformationSheetRun", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const result = next(args);
+        if (sheetTarget() && !sheetIsDom()) {
+            const [x, y, size] = CANVAS_BUTTON;
+            DrawButton(x, y, size, size, "", "White", "", buttonLabel());
+            DrawImageResize(PADLOCK_IMAGE, x + 5, y + 5, size - 10, size - 10);
+        }
+        return result;
+    });
+    hookOptional("InformationSheetClick", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const C = sheetTarget();
+        const [x, y, size] = CANVAS_BUTTON;
+        if (C && !sheetIsDom() && MouseIn(x, y, size, size)) return openFor(C);
+        return next(args);
+    });
+}
+
+const BUTTON_ID = "divine-padlock-strict";
+const CANVAS_BUTTON = [160, 60, 60] as const;
+
+const buttonLabel = () => `${MOD_NAME}: ${t("settings.padlock.strict_title")}`;
+const sheetIsDom = () => !!document.getElementById("information-sheet-screen");
+
+/** The profile shown, if it is another player with the mod. */
+function sheetTarget(): Character | null {
+    const C = InformationSheetSelection as Character | null;
+    return C && !C.IsPlayer() && typeof C.MemberNumber === "number" && C.UltimatePadlock ? C : null;
+}
+
+function openFor(C: Character): void {
+    member = C.MemberNumber!;
+    void CommonSetScreen("Character", STRICT_REMOTE_SCREEN_NAME as ModuleScreens["Character"]);
+}
+
+function addMenuButton(): void {
+    const C = sheetTarget();
+    const menu = document.getElementById("information-sheet-screen-menu");
+    if (!C || !menu || document.getElementById(BUTTON_ID) || typeof InformationSheetMenuButton !== "function") return;
+    menu.append(InformationSheetMenuButton(BUTTON_ID, () => openFor(C), PADLOCK_IMAGE, buttonLabel()));
 }
