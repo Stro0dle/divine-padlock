@@ -342,10 +342,10 @@
         }
     },
     "room": {
-        "config_self": "$name changes the padlock",
-        "config_other": "$name changes $wearer's padlock",
-        "cheat": "$name tries $command",
-        "outfit_locked": "$name's outfit is locked",
+        "config_self": "$name changes the padlock's configuration on themselves",
+        "config_other": "$name changes $wearer's padlock's configuration",
+        "cheat": "Silly $name tries $command to cheat out, but failed miserably",
+        "outfit_locked": "$name's outfit is locked for good, no one can change it now",
         "look_changes": "$name's look changes",
         "unlocked_one": "$name's $items is unlocked",
         "unlocked_many": "$name's $items are unlocked",
