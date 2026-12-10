@@ -358,7 +358,7 @@
         "cheat": "Silly $name tries $command to cheat out, but failed miserably",
         "outfit_locked": "$name's outfit is locked for good, no one can change it now",
         "look_changes": "$name changes $target's clothes, check it out :3",
-        "restraint_changes": "$name changes $target's restraints",
+        "restraint_changes": "$name changes $target's restraints, check it out :3",
         "unlocked_one": "The timer on $name's padlock ran out, so $name's $items is unlocked",
         "unlocked_many": "The timer on $name's padlock ran out, so $name's $items are unlocked",
         "dlock": "$name puts Divine Padlocks on $target ($count)",
