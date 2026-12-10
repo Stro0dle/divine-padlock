@@ -14,7 +14,7 @@ import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { onRequest, request, sendAction, sendLocal } from "@/sdk/messaging";
 import { toasts } from "@/sdk/ui/toasts";
-import { modStorage, saveStorage } from "@/storage";
+import { modStorage, saveStorage, storageOf } from "@/storage";
 import { trustedNow } from "./clock";
 import { logPadlockEvent } from "./eventLog";
 import { holdsKeyTo, playerLockGroups } from "./registry";
@@ -160,6 +160,26 @@ function registerWearerRequest(): void {
         sendAction(t(`room.strict_${action}`, { name: who, wearer: nickname(Player) }));
         return { result: "ok" };
     });
+}
+
+export type StrictOptionLabel = "strict_turn_on" | "strict_turn_off" | "strict_unlock" | "strict_owner_lock" | "strict_lock";
+
+/** What the player may ask of `target`; `groups`: the padlocks a keyholder key counts for. */
+export function strictOptions(target: Character, groups: readonly AssetGroupItemName[]): [StrictOptionLabel, StrictAction][] {
+    const state = storageOf(target)?.padlock;
+    if (!state || target.IsPlayer()) return [];
+    const isOwner = target.IsOwnedByCharacter(Player);
+    const options: [StrictOptionLabel, StrictAction][] = [];
+    if (isOwner && ownerCanSetStrict(state)) options.push(state.strict ? ["strict_turn_off", "off"] : ["strict_turn_on", "on"]);
+    if (state.strictLockedBy !== undefined && !state.strictPermanent && (state.strictLockedBy === Player.MemberNumber || isOwner)) {
+        options.push(["strict_unlock", "unlock"]);
+    } else if (isOwner && ownerCanLockStrict(state) && state.strictBy !== Player.MemberNumber) {
+        // Turned on by the wearer: the owner can still keep them from turning it off.
+        options.push(["strict_owner_lock", "lock"]);
+    } else if (keyholderCanLockStrict(state) && groups.some((group) => holdsKeyTo(group, Player, target))) {
+        options.push(["strict_lock", "lock"]);
+    }
+    return options;
 }
 
 export async function sendStrictRequest(target: number, action: StrictAction): Promise<boolean> {

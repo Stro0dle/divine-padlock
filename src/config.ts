@@ -18,6 +18,8 @@ export const PADLOCK_ASSET_NAME = "UltimatePadlock";
 
 export const INSPECT_SCREEN_NAME = "InspectUltimatePadlock";
 
+export const STRICT_REMOTE_SCREEN_NAME = "UltimatePadlockStrictRemote";
+
 /** Milliseconds. */
 export const TIMING = {
     /** More restores than this within `cooldownWindow` trips the safety cooldown. */

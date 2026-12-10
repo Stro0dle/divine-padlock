@@ -19,7 +19,7 @@ import type { PadlockConfig, PadlockProfile } from "@/core/types";
 import { isStrictCombination, type PadlockUpdate } from "@/core/updates";
 import { PENALTY_CHOICES, parsePenaltyInput, shiftedUnlockTime } from "@/core/timerRules";
 import { eventTime } from "@/features/padlock/clock";
-import { keyholderCanLockStrict, ownerCanLockStrict, ownerCanSetStrict, type StrictState } from "@/core/strict";
+import type { StrictState } from "@/core/strict";
 import type { PadlockEvent } from "@/core/eventLog";
 import {
     applyPlayerUpdate,
@@ -36,14 +36,13 @@ import { playerEventLog } from "@/features/padlock/eventLog";
 import { returnFromInspectScreen } from "@/features/padlock/inspect";
 import { fetchEventLog } from "@/features/padlock/keyholders";
 import { requestCombinationCheck, sendPadlockSync, sendPadlockUpdate, sendRemovePadlock } from "@/features/padlock/network";
-import { sendStrictRequest, type StrictAction } from "@/features/padlock/strict";
+import { sendStrictRequest, strictOptions } from "@/features/padlock/strict";
 import {
     canSetKeyHolderRoleOn,
     canUseBaseLockOn,
     getPadlockSettings,
     hasKeyToPadlock,
     hasSoleKey,
-    holdsKeyTo,
     isGroupSyncedWithConfig,
     isSelfPlaced,
     isUltimatePadlock,
@@ -433,26 +432,15 @@ export class PadlockEditorScreen extends Screen {
 
     /** Owner on / off and keyholder lock / unlock; the wearer re-checks them. */
     private strictControls(page: HTMLElement): void {
-        const state = storageOf(this.target)?.padlock;
         const member = this.target.MemberNumber;
-        if (!state || typeof member !== "number") return;
-        const isOwner = this.target.IsOwnedByCharacter(Player);
-        const actions: [string, StrictAction][] = [];
-        if (isOwner && ownerCanSetStrict(state)) actions.push(state.strict ? [tx("strict_turn_off"), "off"] : [tx("strict_turn_on"), "on"]);
-        if (state.strictLockedBy !== undefined && !state.strictPermanent && (state.strictLockedBy === Player.MemberNumber || isOwner)) {
-            actions.push([tx("strict_unlock"), "unlock"]);
-        } else if (isOwner && ownerCanLockStrict(state) && state.strictBy !== Player.MemberNumber) {
-            // Turned on by the wearer: the owner can still keep them from turning it off.
-            actions.push([tx("strict_owner_lock"), "lock"]);
-        } else if (keyholderCanLockStrict(state) && holdsKeyTo(this.group!, Player, this.target)) {
-            actions.push([tx("strict_lock"), "lock"]);
-        }
+        if (typeof member !== "number") return;
+        const actions = strictOptions(this.target, this.group ? [this.group] : []);
         if (actions.length === 0) return;
         const section = this.section({ parent: page, title: t("settings.padlock.strict_title"), description: tx("strict_control_description") });
         let sent = false;
-        for (const [text, action] of actions) {
+        for (const [label, action] of actions) {
             this.button({
-                parent: section, text, className: "up-link-row",
+                parent: section, text: tx(label), className: "up-link-row",
                 disabled: () => sent,
                 onClick: async () => {
                     sent = true;

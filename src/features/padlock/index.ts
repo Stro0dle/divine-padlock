@@ -11,6 +11,7 @@ import { applyEffectiveBaseLock, buildRestoredItem, scheduleAppearancePush } fro
 import { registerPadlockPackets } from "./network";
 import { registerEscapePenalty } from "./penalty";
 import { registerStrictControl } from "./strict";
+import { registerStrictRemote } from "./strictRemote";
 import { registerLockAllCommand } from "./dlock";
 import { registerRoomBadge } from "./roomBadge";
 import { registerStrictSafeword } from "./safeword";
@@ -63,6 +64,7 @@ export async function loadPadlockFeature(): Promise<void> {
     registerInspectScreen();
     registerPadlockPackets();
     registerStrictControl();
+    registerStrictRemote();
     registerLockAllCommand();
     registerIntegrationHooks();
     registerRoomBadge();
