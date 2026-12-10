@@ -139,7 +139,7 @@ function announceRestores(itemNames: string[]): void {
 function recordRestoreTrigger(): void {
     if (!restoreCooldown.recordTrigger()) return;
     const minutes = Math.round(TIMING.cooldownDuration / 60_000);
-    sendAction(t("room.paused", { minutes }));
+    sendAction(t("room.paused", { name: nickname(Player), minutes }));
     setTimeout(() => checkPadlocks(Player, false), restoreCooldown.remaining);
 }
 

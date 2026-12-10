@@ -48,7 +48,7 @@ describe("translations", () => {
         Object.entries(dictionary).flatMap(([key, value]) =>
             typeof value === "string" ? [[`${prefix}${key}`, value] as [string, string]] : values(value, `${prefix}${key}.`)
         );
-    const placeholders = (text: string) => (text.match(/\$[a-z]+/g) ?? []).sort().join(",");
+    const placeholders = (text: string) => [...new Set(text.match(/\$[a-z]+/g))].sort().join(",");
     const english = new Map(values(en as Dictionary));
 
     it("registers every locale file", () => {
