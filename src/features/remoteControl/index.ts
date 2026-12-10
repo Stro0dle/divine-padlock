@@ -195,6 +195,13 @@ function registerDialogHooks(): void {
         if (!remoteControlState.sendingUpdate) void submitRemoteChanges(target);
     });
 
+    // BC's item messages would go to the controller's room, about someone who may not be in it.
+    hook("ServerSend", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const [command, data] = args as [string, { Type?: unknown } | undefined];
+        if (remoteControlState.interacting && command === "ChatRoomChat" && data?.Type === "Action") return;
+        return next(args);
+    });
+
     // The canvases' opacity only matters while building: reset it then, not every frame.
     hook("CharacterAppearanceBuildCanvas", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [C] = args;
