@@ -72,3 +72,34 @@ function normalizeColor(color: unknown): unknown {
 export function colorsEqual(a: unknown, b: unknown): boolean {
     return isEqual(normalizeColor(a), normalizeColor(b));
 }
+
+/** A worn item as `ServerAppearanceBundle` gives it. */
+export interface WornSlot {
+    Group: string
+    Name: string
+    Color?: unknown
+    Property?: unknown
+    Craft?: unknown
+}
+
+/** Empty lists and objects are the same as nothing. */
+function meaningfulProperties(props: unknown): Props {
+    const result = normalizeProperties(props);
+    for (const [key, value] of Object.entries(result)) {
+        if (typeof value === "object" && value !== null && Object.keys(value).length === 0) delete result[key];
+    }
+    return result;
+}
+
+export function sameWornItem(a: WornSlot | undefined, b: WornSlot | undefined): boolean {
+    if (!a || !b) return a === b;
+    return a.Name === b.Name && colorsEqual(a.Color, b.Color) && craftsEqual(a.Craft, b.Craft) &&
+        isEqual(meaningfulProperties(a.Property), meaningfulProperties(b.Property));
+}
+
+/** Groups whose item really differs. */
+export function changedGroups(before: readonly WornSlot[], after: readonly WornSlot[]): string[] {
+    const slot = (items: readonly WornSlot[], group: string) => items.find((item) => item.Group === group);
+    const groups = new Set([...before, ...after].map((item) => item.Group));
+    return [...groups].filter((group) => !sameWornItem(slot(before, group), slot(after, group)));
+}

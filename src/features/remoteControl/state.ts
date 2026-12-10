@@ -5,7 +5,7 @@ export const remoteControlState = {
     /** The remote character being edited. */
     target: null as Character | null,
     /** Its appearance when opened, to send nothing when unchanged. */
-    opened: "",
+    opened: [] as AppearanceBundle,
     /** Request in flight; prevents double submits. */
     sendingUpdate: false
 };

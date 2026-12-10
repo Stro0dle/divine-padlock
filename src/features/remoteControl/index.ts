@@ -5,7 +5,8 @@ import { relationshipWithPlayer } from "@/features/padlock/relations";
 import { logPadlockEvent } from "@/features/padlock/eventLog";
 import { announce, repeated } from "@/features/padlock/announce";
 import { sanitizeMemberNumbers } from "@/core/updates";
-import { afterRemoteChange, beforeRemoteChange, canUndoRemoteChange, undoRemoteChange } from "./undo";
+import { afterRemoteChange, beforeRemoteChange, canUndoRemoteChange, undoRemoteChange, type RemoteChange } from "./undo";
+import { changedGroups } from "@/core/items";
 import { playerOutfitLockedFor } from "@/features/padlock/registry";
 import { modStorage } from "@/storage";
 import { hook, HookPriority } from "@/utils/hooks";
@@ -52,14 +53,14 @@ function noteFrom(sender: RequestSender, text: string): HTMLElement {
     return note;
 }
 
-function undoButton(): HTMLButtonElement {
+function undoButton(change: RemoteChange): HTMLButtonElement {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "up-button up-button--primary up-local__action";
     button.textContent = t("remote.undo");
     button.addEventListener("click", () => {
         button.disabled = true;
-        undoRemoteChange();
+        undoRemoteChange(change);
     }, { once: true });
     return button;
 }
@@ -138,11 +139,12 @@ function registerRequestHandlers(): void {
         activeControllers.delete(controller);
         const before = beforeRemoteChange();
         ServerAppearanceLoadFromBundle(Player, Player.AssetFamily, data.bundle, controller);
-        if (!afterRemoteChange(before)) return { wasChanged: false, unchanged: true };
+        const change = afterRemoteChange(before);
+        if (!change) return { wasChanged: false, unchanged: true };
         ChatRoomCharacterUpdate(Player);
         logPadlockEvent({ kind: "remote_changed", by: controller });
         const note = noteFrom(sender, t("remote.changed_your_look"));
-        if (canUndoRemoteChange()) note.append(" ", undoButton());
+        if (canUndoRemoteChange(change)) note.append(" ", undoButton(change));
         sendLocal(note);
         if (modStorage.remoteControl.notifyOthers ?? true) {
             const by = findCharacter(controller);
@@ -191,13 +193,11 @@ function openWardrobe(character: Character): void {
 function stopInteracting(): void {
     remoteControlState.interacting = false;
     remoteControlState.target = null;
-    remoteControlState.opened = "";
+    remoteControlState.opened = [];
 }
 
-const appearanceOf = (C: Character) => JSON.stringify(ServerAppearanceBundle(C.Appearance));
-
 async function submitRemoteChanges(target: Character): Promise<void> {
-    if (appearanceOf(target) === remoteControlState.opened) {
+    if (changedGroups(remoteControlState.opened, ServerAppearanceBundle(target.Appearance)).length === 0) {
         stopInteracting();
         if (CurrentCharacter) DialogLeave();
         return;
@@ -313,7 +313,7 @@ async function connect(targetNumber: number): Promise<void> {
         } as ServerAccountDataSynced, targetNumber);
         remoteControlState.interacting = true;
         remoteControlState.target = character;
-        remoteControlState.opened = appearanceOf(character);
+        remoteControlState.opened = ServerAppearanceBundle(character.Appearance);
         character.AllowItem = true;
         if (mode === "items") openItems(character);
         else openWardrobe(character);

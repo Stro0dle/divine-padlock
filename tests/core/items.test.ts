@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+    changedGroups,
     colorsEqual,
     comparablePropertiesEqual,
     craftsEqual,
@@ -54,5 +55,21 @@ describe("colorsEqual", () => {
         expect(colorsEqual(["Default", "Default"], undefined)).toBe(true);
         expect(colorsEqual(["#fff"], ["#fff"])).toBe(true);
         expect(colorsEqual(["#fff"], ["#000"])).toBe(false);
+    });
+});
+
+describe("changedGroups", () => {
+    const gag = { Group: "ItemMouth", Name: "BallGag", Color: ["Default"], Property: { Effect: ["GagLight"], Text: "" } };
+
+    it("ignores harmless differences", () => {
+        const same = { Group: "ItemMouth", Name: "BallGag", Color: "Default", Property: { Text: "", Effect: ["GagLight", "GagLight"], Hide: [] } };
+        expect(changedGroups([gag], [same])).toEqual([]);
+    });
+
+    it("finds added, removed and changed items", () => {
+        const hat = { Group: "Hat", Name: "Beret" };
+        const red = { ...gag, Color: ["#FF0000"] };
+        expect(changedGroups([gag], [red, hat]).sort()).toEqual(["Hat", "ItemMouth"]);
+        expect(changedGroups([gag, hat], [gag])).toEqual(["Hat"]);
     });
 });

@@ -1,4 +1,5 @@
 import { t } from "@/i18n";
+import { changedGroups } from "@/core/items";
 import { checkPadlocks } from "@/features/padlock/enforcement";
 import { logPadlockEvent } from "@/features/padlock/eventLog";
 import { wornState } from "@/features/padlock/worn";
@@ -7,39 +8,36 @@ import { sendLocal } from "@/sdk/messaging";
 
 const UNDO_WINDOW_MS = 5 * 60_000;
 
-interface PendingUndo {
+export interface RemoteChange {
     before: Item[]
     /** Slot → asset the controller left there ("" when emptied). */
     changed: Map<string, string>
     expiresAt: number
 }
 
-let pending: PendingUndo | null = null;
+let pending: RemoteChange | null = null;
 
 const groupOf = (item: Item) => item.Asset.Group.Name;
 const isLocked = (item: Item | undefined) => !!item?.Property?.LockedBy;
 const slotIn = (items: Item[], group: string) => items.find((item) => groupOf(item) === group);
-const slotKey = (item: Item | undefined) => (item ? JSON.stringify([item.Asset.Name, item.Color, item.Property, item.Craft]) : "");
 
 export function beforeRemoteChange(): Item[] {
     return wornState().appearance;
 }
 
-/** Only the slots the controller changed can be undone. Returns whether any changed. */
-export function afterRemoteChange(before: Item[]): boolean {
-    const changed = new Map<string, string>();
-    for (const group of new Set([...before, ...Player.Appearance].map(groupOf))) {
-        const now = slotIn(Player.Appearance, group);
-        if (slotKey(slotIn(before, group)) !== slotKey(now)) changed.set(group, now?.Asset.Name ?? "");
-    }
+/** Only the slots the controller really changed can be undone. Null when none did. */
+export function afterRemoteChange(before: Item[]): RemoteChange | null {
+    const groups = changedGroups(ServerAppearanceBundle(before), ServerAppearanceBundle(Player.Appearance));
     // Nothing changed: the previous change stays undoable.
-    if (changed.size === 0) return false;
+    if (groups.length === 0) return null;
+    logger.log("Remote change:", groups);
+    const changed = new Map(groups.map((group) => [group, slotIn(Player.Appearance, group)?.Asset.Name ?? ""]));
     pending = { before, changed, expiresAt: Date.now() + UNDO_WINDOW_MS };
-    return true;
+    return pending;
 }
 
 /** Changed slots go back, unless changed again since, locked, or out of reach. */
-function undoneAppearance(undo: PendingUndo): { appearance: Item[]; reverted: number } {
+function undoneAppearance(undo: RemoteChange): { appearance: Item[]; reverted: number } {
     const free = Player.CanInteract();
     const appearance = Player.Appearance.filter((item) => !undo.changed.has(groupOf(item)));
     let reverted = 0;
@@ -55,17 +53,17 @@ function undoneAppearance(undo: PendingUndo): { appearance: Item[]; reverted: nu
     return { appearance, reverted };
 }
 
-/** Whether undoing now would put at least one slot back. */
-export function canUndoRemoteChange(): boolean {
-    return !!pending && Date.now() <= pending.expiresAt && undoneAppearance(pending).reverted > 0;
+/** Whether undoing now would put at least one slot back. Only the latest change can be undone. */
+export function canUndoRemoteChange(change: RemoteChange): boolean {
+    return change === pending && Date.now() <= change.expiresAt && undoneAppearance(change).reverted > 0;
 }
 
-export function undoRemoteChange(): void {
-    const undo = pending;
-    pending = null;
+export function undoRemoteChange(change: RemoteChange): void {
+    const undo = change === pending ? change : null;
+    if (undo) pending = null;
     const result = undo && Date.now() <= undo.expiresAt ? undoneAppearance(undo) : null;
     if (!result || result.reverted === 0) {
-        logger.warn("Remote undo refused:", !undo ? "nothing to undo" : !result ? "expired" : "every changed slot changed again or is locked", undo?.changed);
+        logger.warn("Remote undo refused:", !undo ? "not the latest change" : !result ? "expired" : "every changed slot changed again or is locked", undo?.changed);
         sendLocal(t("remote.undo_expired"));
         return;
     }
