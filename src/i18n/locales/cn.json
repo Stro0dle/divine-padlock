@@ -82,7 +82,11 @@
             "enabled_description": "允许远程更改。",
             "notify_others_description": "有人改变你的外观时在聊天室里通知。",
             "member_numbers": "始终允许",
-            "member_numbers_description": "这些会员编号始终可以连接。"
+            "member_numbers_description": "这些会员编号始终可以连接。",
+            "owner_turn_on": "开启 /rdress",
+            "owner_lock": "锁定 /rdress",
+            "owner_unlock": "解锁 /rdress",
+            "owner_description": "只有主人可以开启或锁定。"
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -374,6 +378,9 @@
         "strict_off": "$name 为 $wearer 关闭了严格模式",
         "strict_lock": "$name 为 $wearer 锁定了严格模式",
         "strict_unlock": "$name 为 $wearer 解锁了严格模式",
+        "rdress_on": "$name 为 $wearer 开启了 /rdress",
+        "rdress_lock": "$name 为 $wearer 锁定了 /rdress",
+        "rdress_unlock": "$name 为 $wearer 解锁了 /rdress",
         "sole_key_given": "$name 把唯一的钥匙交给了 $holder",
         "wrong_combination": "$name 输入了错误的密码：+$minutes 分钟",
         "escape": "$name 试图逃脱：+$minutes 分钟",

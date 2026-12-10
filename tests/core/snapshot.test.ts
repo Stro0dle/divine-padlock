@@ -134,4 +134,11 @@ describe("remote wardrobe", () => {
         expect(snapshot.remoteControl.enabled).toBe(true);
         expect(snapshot.remoteControl.memberNumbers).toBeUndefined();
     });
+
+    it("shares the owner's lock and reads it back", () => {
+        const source = storage();
+        source.remoteControl = { enabled: true, lockedBy: 42, lockedByName: "Aki" };
+        const received = sanitizeRemoteStorage(JSON.parse(JSON.stringify(buildPublicSnapshot(source, "1.22.0"))))!;
+        expect(received.remoteControl).toMatchObject({ enabled: true, lockedBy: 42, lockedByName: "Aki" });
+    });
 });

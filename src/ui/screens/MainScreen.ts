@@ -23,6 +23,7 @@ import { modStorage, saveStorage } from "@/storage";
 import { baseLockLabel, formatDateTime, roleLabel } from "../labels";
 import { renderMemberNumbersEditor, type MemberNumbersEditor } from "../components/memberNumbersEditor";
 import { PadlockEditorScreen } from "./PadlockEditorScreen";
+import { playerRemoteLocked } from "@/features/remoteControl/ownerLock";
 
 /** Settings that weaken the padlocks are frozen while at least one padlock is worn. */
 const wearsPadlocks = () => Object.keys(modStorage.padlock.locks ?? {}).length > 0;
@@ -50,6 +51,12 @@ function strictStatus(): string {
         case "worn": return tp("strict_tooltip");
         default: return tp("strict_status_free");
     }
+}
+
+function remoteLockedBy(): string {
+    const { lockedBy, lockedByName } = modStorage.remoteControl;
+    const label = findCharacter(lockedBy) || !lockedByName ? memberLabel(lockedBy) : `${lockedByName} (${lockedBy})`;
+    return tp("strict_status_locked", { name: label });
 }
 
 /** Kept across reopenings (e.g. back from the profile editor). */
@@ -292,9 +299,12 @@ export class MainScreen extends Screen {
         this.toggle({
             parent: access,
             label: t("settings.enabled"),
-            description: t("settings.remote_control.enabled_description"),
-            checked: !!modStorage.remoteControl.enabled,
+            description: playerRemoteLocked() ? remoteLockedBy() : t("settings.remote_control.enabled_description"),
+            checked: () => !!modStorage.remoteControl.enabled,
+            // The owner's lock: only they can turn it off.
+            disabled: playerRemoteLocked,
             onChange: (checked) => {
+                if (playerRemoteLocked()) return;
                 modStorage.remoteControl.enabled = checked;
             }
         });

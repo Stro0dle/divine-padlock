@@ -82,7 +82,11 @@
             "enabled_description": "원격 변경 허용.",
             "notify_others_description": "누가 네 모습을 바꾸면 채팅방에 알려.",
             "member_numbers": "항상 허용",
-            "member_numbers_description": "이 회원 번호들은 항상 연결할 수 있어."
+            "member_numbers_description": "이 회원 번호들은 항상 연결할 수 있어.",
+            "owner_turn_on": "/rdress 켜기",
+            "owner_lock": "/rdress 잠그기",
+            "owner_unlock": "/rdress 잠금 해제",
+            "owner_description": "주인만 켜거나 잠글 수 있어."
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -374,6 +378,9 @@
         "strict_off": "$name 님이 $wearer 님의 엄격 모드를 끔",
         "strict_lock": "$name 님이 $wearer 님의 엄격 모드를 잠금",
         "strict_unlock": "$name 님이 $wearer 님의 엄격 모드 잠금을 해제",
+        "rdress_on": "$name 님이 $wearer 님의 /rdress를 켬",
+        "rdress_lock": "$name 님이 $wearer 님의 /rdress를 잠금",
+        "rdress_unlock": "$name 님이 $wearer 님의 /rdress 잠금을 해제",
         "sole_key_given": "$name 님이 $holder 님에게 하나뿐인 열쇠를 줌",
         "wrong_combination": "$name 님이 잘못된 조합을 입력: +$minutes분",
         "escape": "$name 님이 탈출을 시도: +$minutes분",

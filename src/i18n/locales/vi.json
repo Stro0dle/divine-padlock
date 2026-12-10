@@ -82,7 +82,11 @@
             "enabled_description": "Cho phép thay đổi từ xa.",
             "notify_others_description": "Thông báo trong phòng chat khi có người đổi diện mạo của bạn.",
             "member_numbers": "Luôn được phép",
-            "member_numbers_description": "Những số thành viên này luôn kết nối được."
+            "member_numbers_description": "Những số thành viên này luôn kết nối được.",
+            "owner_turn_on": "Bật /rdress",
+            "owner_lock": "Khóa /rdress",
+            "owner_unlock": "Mở khóa /rdress",
+            "owner_description": "Chỉ chủ nhân mới có thể bật hoặc khóa."
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -374,6 +378,9 @@
         "strict_off": "$name tắt chế độ nghiêm ngặt cho $wearer",
         "strict_lock": "$name khóa chế độ nghiêm ngặt cho $wearer",
         "strict_unlock": "$name mở khóa chế độ nghiêm ngặt cho $wearer",
+        "rdress_on": "$name bật /rdress cho $wearer",
+        "rdress_lock": "$name khóa /rdress của $wearer",
+        "rdress_unlock": "$name mở khóa /rdress của $wearer",
         "sole_key_given": "$name trao chìa khóa duy nhất cho $holder",
         "wrong_combination": "$name nhập sai mã: +$minutes phút",
         "escape": "$name cố trốn thoát: +$minutes phút",

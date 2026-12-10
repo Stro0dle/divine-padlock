@@ -82,7 +82,11 @@
             "enabled_description": "Разрешить удалённые изменения.",
             "notify_others_description": "Сообщать в комнате, когда меняют твой образ.",
             "member_numbers": "Всегда разрешено",
-            "member_numbers_description": "Эти номера участников всегда могут подключаться."
+            "member_numbers_description": "Эти номера участников всегда могут подключаться.",
+            "owner_turn_on": "Включить /rdress",
+            "owner_lock": "Заблокировать /rdress",
+            "owner_unlock": "Разблокировать /rdress",
+            "owner_description": "Только владелец может включить или заблокировать."
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -374,6 +378,9 @@
         "strict_off": "$name выключает строгий режим для $wearer",
         "strict_lock": "$name блокирует строгий режим для $wearer",
         "strict_unlock": "$name разблокирует строгий режим для $wearer",
+        "rdress_on": "$name включает /rdress для $wearer",
+        "rdress_lock": "$name блокирует /rdress для $wearer",
+        "rdress_unlock": "$name разблокирует /rdress для $wearer",
         "sole_key_given": "$name отдаёт $holder единственный ключ",
         "wrong_combination": "$name вводит неверную комбинацию: +$minutes мин",
         "escape": "$name пытается сбежать: +$minutes мин",

@@ -82,7 +82,11 @@
             "enabled_description": "リモートでの変更を許可。",
             "notify_others_description": "見た目が変えられたらチャットルームで知らせる。",
             "member_numbers": "常に許可",
-            "member_numbers_description": "このメンバー番号は常に接続できる。"
+            "member_numbers_description": "このメンバー番号は常に接続できる。",
+            "owner_turn_on": "/rdress をオン",
+            "owner_lock": "/rdress をロック",
+            "owner_unlock": "/rdress のロックを解除",
+            "owner_description": "オーナーだけがオンやロックにできる。"
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -374,6 +378,9 @@
         "strict_off": "$name が $wearer のストリクトモードをオフ",
         "strict_lock": "$name が $wearer のストリクトモードをロック",
         "strict_unlock": "$name が $wearer のストリクトモードのロックを解除",
+        "rdress_on": "$name が $wearer の /rdress をオン",
+        "rdress_lock": "$name が $wearer の /rdress をロック",
+        "rdress_unlock": "$name が $wearer の /rdress のロックを解除",
         "sole_key_given": "$name が $holder に唯一の鍵を渡す",
         "wrong_combination": "$name が間違った番号を入力：+$minutes 分",
         "escape": "$name が逃げようとする：+$minutes 分",

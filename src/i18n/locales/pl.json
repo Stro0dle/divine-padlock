@@ -82,7 +82,11 @@
             "enabled_description": "Pozwól na zdalne zmiany.",
             "notify_others_description": "Ogłoś na czacie pokoju, gdy ktoś zmieni twój wygląd.",
             "member_numbers": "Zawsze dozwoleni",
-            "member_numbers_description": "Te numery członkowskie zawsze mogą się połączyć."
+            "member_numbers_description": "Te numery członkowskie zawsze mogą się połączyć.",
+            "owner_turn_on": "Włącz /rdress",
+            "owner_lock": "Zablokuj /rdress",
+            "owner_unlock": "Odblokuj /rdress",
+            "owner_description": "Tylko właściciel może to włączyć lub zablokować."
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -374,6 +378,9 @@
         "strict_off": "$name wyłącza tryb ścisły dla $wearer",
         "strict_lock": "$name blokuje tryb ścisły dla $wearer",
         "strict_unlock": "$name odblokowuje tryb ścisły dla $wearer",
+        "rdress_on": "$name włącza /rdress dla $wearer",
+        "rdress_lock": "$name blokuje /rdress dla $wearer",
+        "rdress_unlock": "$name odblokowuje /rdress dla $wearer",
         "sole_key_given": "$name daje $holder jedyny klucz",
         "wrong_combination": "$name wpisuje złą kombinację: +$minutes min",
         "escape": "$name próbuje uciec: +$minutes min",

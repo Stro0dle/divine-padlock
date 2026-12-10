@@ -82,7 +82,11 @@
             "enabled_description": "Permitir cambios remotos.",
             "notify_others_description": "Anunciar en la sala cuando cambien tu aspecto.",
             "member_numbers": "Siempre permitidos",
-            "member_numbers_description": "Estos números de miembro siempre pueden conectarse."
+            "member_numbers_description": "Estos números de miembro siempre pueden conectarse.",
+            "owner_turn_on": "Activar /rdress",
+            "owner_lock": "Bloquear /rdress",
+            "owner_unlock": "Desbloquear /rdress",
+            "owner_description": "Solo el dueño puede activarlo o bloquearlo."
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -374,6 +378,9 @@
         "strict_off": "$name desactiva el modo estricto de $wearer",
         "strict_lock": "$name bloquea el modo estricto de $wearer",
         "strict_unlock": "$name desbloquea el modo estricto de $wearer",
+        "rdress_on": "$name activa /rdress para $wearer",
+        "rdress_lock": "$name bloquea /rdress para $wearer",
+        "rdress_unlock": "$name desbloquea /rdress para $wearer",
         "sole_key_given": "$name le da a $holder la única llave",
         "wrong_combination": "$name introduce una combinación incorrecta: +$minutes min",
         "escape": "$name intenta escapar: +$minutes min",

@@ -11,6 +11,7 @@ import { playerOutfitLockedFor } from "@/features/padlock/registry";
 import { modStorage } from "@/storage";
 import { hook, HookPriority } from "@/utils/hooks";
 import { remoteControlState } from "./state";
+import { registerRemoteLock } from "./ownerLock";
 import { logger } from "@/sdk/log";
 import { showModal } from "@/sdk/ui/modal";
 import { toasts } from "@/sdk/ui/toasts";
@@ -336,6 +337,7 @@ async function connect(targetNumber: number): Promise<void> {
 export function loadRemoteControl(): void {
     registerRequestHandlers();
     registerDialogHooks();
+    registerRemoteLock();
     CommandCombine({
         Tag: "rdress",
         get Description() {

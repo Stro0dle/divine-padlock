@@ -82,7 +82,11 @@
             "enabled_description": "Consenti modifiche da remoto.",
             "notify_others_description": "Annuncia nella chatroom quando qualcuno cambia il tuo aspetto.",
             "member_numbers": "Sempre consentiti",
-            "member_numbers_description": "Questi numeri membro possono sempre connettersi."
+            "member_numbers_description": "Questi numeri membro possono sempre connettersi.",
+            "owner_turn_on": "Attiva /rdress",
+            "owner_lock": "Blocca /rdress",
+            "owner_unlock": "Sblocca /rdress",
+            "owner_description": "Solo il proprietario può attivarlo o bloccarlo."
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -374,6 +378,9 @@
         "strict_off": "$name disattiva la modalità rigida per $wearer",
         "strict_lock": "$name blocca la modalità rigida per $wearer",
         "strict_unlock": "$name sblocca la modalità rigida per $wearer",
+        "rdress_on": "$name attiva /rdress per $wearer",
+        "rdress_lock": "$name blocca /rdress per $wearer",
+        "rdress_unlock": "$name sblocca /rdress per $wearer",
         "sole_key_given": "$name dà a $holder l'unica chiave",
         "wrong_combination": "$name inserisce una combinazione sbagliata: +$minutes min",
         "escape": "$name prova a scappare: +$minutes min",

@@ -5,6 +5,7 @@ import { sanitizeEventLog } from "@/core/eventLog";
 import { pruneLedger, sanitizeLedger } from "@/core/ledger";
 import { buildPublicSnapshot, sanitizeRemoteStorage } from "@/core/snapshot";
 import { assignStrictState, sanitizeStrictState } from "@/core/strict";
+import { sanitizeRemoteLock } from "@/core/remoteLock";
 import { createDefaultStorage, type ModStorage } from "@/core/types";
 import { debounce, hook, HookPriority } from "@/utils/hooks";
 import { logger } from "@/sdk/log";
@@ -54,6 +55,10 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     if (typeof padlock.lastSeen !== "number" || !Number.isFinite(padlock.lastSeen)) delete padlock.lastSeen;
     storage.ledger = sanitizeLedger(storage.ledger);
     assignStrictState(padlock, sanitizeStrictState(padlock as Record<string, unknown>));
+    const remoteLock = sanitizeRemoteLock(storage.remoteControl as Record<string, unknown>);
+    delete storage.remoteControl.lockedBy;
+    delete storage.remoteControl.lockedByName;
+    Object.assign(storage.remoteControl, remoteLock);
     // Even an edited save cannot switch protection off while padlocked or in strict mode.
     if (Object.keys(padlock.locks ?? {}).length > 0) padlock.enabled = true;
     if (padlock.strict === true) padlock.enabled = true;

@@ -9,6 +9,7 @@ import { isBaseLock, isKeyHolderRole, isPutRole, isRemoteRole } from "./roles";
 import { sanitizeMemberNumbers, sanitizeNote } from "./updates";
 import { publicConfig } from "./syncGroups";
 import { sanitizeStrictState } from "./strict";
+import { sanitizeRemoteLock } from "./remoteLock";
 import type { ModStorage, PadlockConfig, PadlockEntry, SyncedConfig } from "./types";
 
 type Group = AssetGroupItemName;
@@ -41,7 +42,12 @@ export function buildPublicSnapshot(storage: ModStorage, version: string): ModSt
     }
     return {
         version,
-        remoteControl: { enabled: storage.remoteControl.enabled, notifyOthers: storage.remoteControl.notifyOthers, connectMinimumRole: storage.remoteControl.connectMinimumRole },
+        remoteControl: {
+            enabled: storage.remoteControl.enabled,
+            notifyOthers: storage.remoteControl.notifyOthers,
+            connectMinimumRole: storage.remoteControl.connectMinimumRole,
+            ...sanitizeRemoteLock(storage.remoteControl as Record<string, unknown>)
+        },
         misc: {},
         padlock: {
             enabled: storage.padlock.enabled,
@@ -113,7 +119,8 @@ export function sanitizeRemoteStorage(raw: unknown): ModStorage | null {
         misc: {},
         remoteControl: {
             enabled: remoteControl.enabled === true,
-            connectMinimumRole: isRemoteRole(remoteControl.connectMinimumRole) ? remoteControl.connectMinimumRole : undefined
+            connectMinimumRole: isRemoteRole(remoteControl.connectMinimumRole) ? remoteControl.connectMinimumRole : undefined,
+            ...sanitizeRemoteLock(remoteControl)
         },
         padlock: {
             enabled: padlock.enabled === true,

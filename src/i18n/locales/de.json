@@ -82,7 +82,11 @@
             "enabled_description": "Änderungen aus der Ferne erlauben.",
             "notify_others_description": "Im Chatraum ankündigen, wenn dein Aussehen geändert wird.",
             "member_numbers": "Immer erlaubt",
-            "member_numbers_description": "Diese Mitgliedsnummern dürfen sich immer verbinden."
+            "member_numbers_description": "Diese Mitgliedsnummern dürfen sich immer verbinden.",
+            "owner_turn_on": "/rdress einschalten",
+            "owner_lock": "/rdress sperren",
+            "owner_unlock": "/rdress entsperren",
+            "owner_description": "Nur der Besitzer kann es einschalten oder sperren."
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -374,6 +378,9 @@
         "strict_off": "$name schaltet den Strengen Modus für $wearer aus",
         "strict_lock": "$name sperrt den Strengen Modus für $wearer",
         "strict_unlock": "$name entsperrt den Strengen Modus für $wearer",
+        "rdress_on": "$name schaltet /rdress für $wearer ein",
+        "rdress_lock": "$name sperrt /rdress für $wearer",
+        "rdress_unlock": "$name entsperrt /rdress für $wearer",
         "sole_key_given": "$name gibt $holder den einzigen Schlüssel",
         "wrong_combination": "$name gibt eine falsche Kombination ein: +$minutes Min.",
         "escape": "$name versucht zu entkommen: +$minutes Min.",

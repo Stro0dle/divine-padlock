@@ -1,8 +1,10 @@
-import { faShieldHalved } from "@fortawesome/free-solid-svg-icons";
+import { faShieldHalved, faTowerBroadcast } from "@fortawesome/free-solid-svg-icons";
 import { MOD_NAME } from "@/config";
 import { strictMinimumEndsAt, type StrictState } from "@/core/strict";
 import { PADLOCK_IMAGE } from "@/features/padlock/asset";
 import { sendStrictRequest, strictOptions, type StrictAction, type StrictOptionLabel } from "@/features/padlock/strict";
+import { sendRemoteLockRequest } from "@/features/remoteControl/ownerLock";
+import type { RemoteLockAction } from "@/core/remoteLock";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { icon } from "@/sdk/ui/icons";
@@ -11,6 +13,8 @@ import { storageOf } from "@/storage";
 import { formatDateTime } from "../labels";
 
 const tx = (key: string, params?: Record<string, string | number>) => t(`settings.padlock_editor.${key}`, params);
+const tr = (key: string) => t(`settings.remote_control.${key}`);
+const onOff = (on: boolean) => t(on ? "common.on" : "common.off");
 
 /** Away members: the name kept by the wearer's mod, else their owner's or a friend's name. */
 function memberLabel(member: number, target: Character, kept?: string): string {
@@ -25,7 +29,7 @@ function strictValue(state: StrictState): string {
     return state.strictPermanent ? t("settings.padlock.strict_permanent_short") : t("common.on");
 }
 
-/** Another player's strict mode; rebuilt when their snapshot changes. */
+/** Another player's strict mode and /rdress; rebuilt when their snapshot changes. */
 export class StrictRemoteScreen extends Screen {
     public constructor(private readonly member: number, private readonly back: () => void) {
         super();
@@ -50,20 +54,32 @@ export class StrictRemoteScreen extends Screen {
 
     private signature(): string {
         const target = this.target;
-        const state = target ? storageOf(target)?.padlock : undefined;
-        if (!target || !state) return "";
-        const { strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff } = state;
-        return JSON.stringify([strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, target.IsOwnedByCharacter(Player)]);
+        const storage = target ? storageOf(target) : undefined;
+        if (!target || !storage) return "";
+        const { strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff } = storage.padlock;
+        const { enabled, lockedBy } = storage.remoteControl;
+        return JSON.stringify([strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff,
+            enabled, lockedBy, target.IsOwnedByCharacter(Player)]);
     }
 
     protected override onLoad(): void {
         this.nav({
-            items: [{ label: t("settings.padlock.strict_title"), icon: icon(faShieldHalved), tint: TINT.red, load: (page) => this.loadPage(page) }]
+            initial: this.page,
+            onSelect: (index) => {
+                this.page = index;
+            },
+            items: [
+                { label: t("settings.padlock.strict_title"), icon: icon(faShieldHalved), tint: TINT.red, load: (page) => this.loadStrictPage(page) },
+                { label: tr("name"), icon: icon(faTowerBroadcast), tint: TINT.blue, load: (page) => this.loadRemotePage(page) }
+            ]
         });
     }
 
-    private loadPage(page: HTMLElement): void {
-        // Gone, or out of the room: back to the profile.
+    /** Kept when rebuilt. */
+    private page = 0;
+
+    /** Rebuilt when their snapshot changes; gone, or out of the room: back to the profile. */
+    private watch(): { target: Character; storage: NonNullable<ReturnType<typeof storageOf>> } | null {
         const shown = this.signature();
         this.onRefresh(() => {
             const now = this.signature();
@@ -74,12 +90,40 @@ export class StrictRemoteScreen extends Screen {
             }
         });
         const target = this.target;
-        const state = target ? storageOf(target)?.padlock : undefined;
-        if (!target || !state) return;
+        const storage = target ? storageOf(target) : undefined;
+        return target && storage ? { target, storage } : null;
+    }
+
+    private values(page: HTMLElement): (label: string, text: string) => void {
+        const status = this.section({ parent: page });
+        return (label, text) => this.row({ parent: status, label }).append(el("span", "up-form-row__value", text));
+    }
+
+    /** Every action is shown; those not allowed stay disabled. One request at a time. */
+    private actions(page: HTMLElement, description: string, buttons: [string, (() => Promise<boolean>) | null][]): void {
+        const section = this.section({ parent: page, description });
+        let sent = false;
+        for (const [text, send] of buttons) {
+            this.button({
+                parent: section, text, className: "up-link-row",
+                disabled: () => sent || send === null,
+                onClick: async () => {
+                    if (send === null) return;
+                    sent = true;
+                    if (!(await send())) sent = false;
+                }
+            });
+        }
+    }
+
+    private loadStrictPage(page: HTMLElement): void {
+        const watched = this.watch();
+        if (!watched) return;
+        const { target } = watched;
+        const state = watched.storage.padlock;
 
         this.pageHead(page, t("settings.padlock.strict_title"));
-        const status = this.section({ parent: page });
-        const value = (label: string, text: string) => this.row({ parent: status, label }).append(el("span", "up-form-row__value", text));
+        const value = this.values(page);
         value(t("settings.padlock.strict_title"), strictValue(state));
         if (state.strict) {
             if (state.strictBy !== undefined) value(tx("strict_by"), memberLabel(state.strictBy, target, state.strictByName));
@@ -88,32 +132,39 @@ export class StrictRemoteScreen extends Screen {
             if (minimum !== null && !state.strictPermanent) value(tx("strict_minimum"), formatDateTime(minimum));
             if (!state.strictPermanent) value(tx("strict_locker"), state.strictLockedBy !== undefined ? memberLabel(state.strictLockedBy, target, state.strictLockedByName) : "—");
         }
-        value(t("settings.padlock.strict_allow_lock"), state.allowStrictLock ? t("common.on") : t("common.off"));
-        value(t("settings.padlock.strict_remote_undo"), state.remoteUndoOff ? t("common.off") : t("common.on"));
+        value(t("settings.padlock.strict_allow_lock"), onOff(!!state.allowStrictLock));
+        value(t("settings.padlock.strict_remote_undo"), onOff(!state.remoteUndoOff));
 
-        // Every action is shown; those not allowed stay disabled.
         const allowed = strictOptions(target, Object.keys(state.locks ?? {}) as AssetGroupItemName[]);
-        const pick = (actions: StrictAction[], fallback: StrictOptionLabel): [StrictOptionLabel, StrictAction | null] => {
+        const pick = (actions: StrictAction[], fallback: StrictOptionLabel): [string, (() => Promise<boolean>) | null] => {
             const found = allowed.find(([, action]) => actions.includes(action));
-            return found ?? [fallback, null];
+            return found ? [tx(found[0]), () => sendStrictRequest(this.member, found[1])] : [tx(fallback), null];
         };
-        const buttons = [
+        const locked = state.strictLockedBy !== undefined;
+        this.actions(page, tx("strict_control_description"), [
             pick(state.strict ? ["off"] : ["on"], state.strict ? "strict_turn_off" : "strict_turn_on"),
-            pick(state.strictLockedBy !== undefined ? ["unlock"] : ["lock"], state.strictLockedBy !== undefined ? "strict_unlock" : "strict_lock")
-        ];
-        const section = this.section({ parent: page, description: tx("strict_control_description") });
-        let sent = false;
-        for (const [label, action] of buttons) {
-            this.button({
-                parent: section, text: tx(label), className: "up-link-row",
-                disabled: () => sent || action === null,
-                onClick: async () => {
-                    if (action === null) return;
-                    sent = true;
-                    if (!(await sendStrictRequest(this.member, action))) sent = false;
-                }
-            });
-        }
+            pick(locked ? ["unlock"] : ["lock"], locked ? "strict_unlock" : "strict_lock")
+        ]);
+    }
+
+    private loadRemotePage(page: HTMLElement): void {
+        const watched = this.watch();
+        if (!watched) return;
+        const { target } = watched;
+        const state = watched.storage.remoteControl;
+
+        this.pageHead(page, tr("name"));
+        const value = this.values(page);
+        value(t("settings.enabled"), onOff(!!state.enabled));
+        value(tx("strict_locker"), state.lockedBy !== undefined ? memberLabel(state.lockedBy, target, state.lockedByName) : "—");
+
+        const isOwner = target.IsOwnedByCharacter(Player);
+        const ask = (action: RemoteLockAction) => () => sendRemoteLockRequest(this.member, action);
+        const locked = state.lockedBy !== undefined;
+        this.actions(page, tr("owner_description"), [
+            [tr("owner_turn_on"), isOwner && !state.enabled ? ask("on") : null],
+            [tr(locked ? "owner_unlock" : "owner_lock"), isOwner ? ask(locked ? "unlock" : "lock") : null]
+        ]);
     }
 
     protected override onExit(): void {

@@ -80,6 +80,9 @@ export interface ModStorage {
         notifyOthers?: boolean
         connectMinimumRole?: RemoteRole
         memberNumbers?: number[]
+        /** The owner's lock on `enabled`. */
+        lockedBy?: number
+        lockedByName?: string
     }
     misc: {
         showRoomIndicator?: boolean
