@@ -228,7 +228,8 @@
             "log_next": "Más antiguos ›",
             "log_page": "Página $current de $total",
             "online_timer_label": "Solo con conexión",
-            "online_timer_description": "El tiempo sin conexión no cuenta."
+            "online_timer_description": "El tiempo sin conexión no cuenta.",
+            "remove_on_timer_label": "Quitar el objeto al terminar"
         },
         "main": {
             "show_room_indicator": "Mostrar el icono de Divine Padlock sobre los jugadores",
@@ -264,6 +265,12 @@
         "relock_slot_taken": "Ya hay otro objeto ahí. Quítalo primero.",
         "relock_settings": "Ajustes restaurados. Vuelve a poner la combinación si hace falta.",
         "strict_mod_missing": "$name está en modo estricto permanente con tus candados, pero su addon está desactivado."
+    },
+    "dlock": {
+        "usage": "/dlock (número o nombre)",
+        "not_found": "No está en la sala.",
+        "not_allowed": "No permitido.",
+        "nothing": "Nada que cerrar."
     },
     "strict_control": {
         "no_answer": "Sin respuesta.",
@@ -328,6 +335,9 @@
         "look_changes": "El atuendo de $name cambia",
         "unlocked_one": "$items de $name está desbloqueado",
         "unlocked_many": "$items de $name están desbloqueados",
+        "dlock": "$name pone Divine Padlocks a $target ($count)",
+        "fell_off_one": "$items de $name se cae",
+        "fell_off_many": "Varios objetos de $name se caen",
         "relocked_one": "$items de $name vuelve a estar bloqueado",
         "relocked_many": "$items de $name vuelven a estar bloqueados",
         "paused": "Candados en pausa durante $minutes min",

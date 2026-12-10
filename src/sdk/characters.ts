@@ -9,6 +9,16 @@ export function findCharacter(memberNumber: number | undefined | null): Characte
     return ChatRoomCharacter?.find((character) => character.MemberNumber === memberNumber);
 }
 
+/** By member number, name or nickname; the player wins a tie. */
+export function findRoomCharacter(query: string): Character | undefined {
+    const lower = query.trim().toLowerCase();
+    if (!lower) return undefined;
+    const matches = (c: Character) =>
+        String(c.MemberNumber) === lower || c.Name?.toLowerCase() === lower || nickname(c).toLowerCase() === lower;
+    if (matches(Player)) return Player;
+    return (ChatRoomCharacter ?? []).find((c) => !c.IsPlayer() && matches(c));
+}
+
 /** Crafted name first. */
 export function itemDisplayName(item: Item | null | undefined): string {
     return item?.Craft?.Name || item?.Asset?.Description || "item";

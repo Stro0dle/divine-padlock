@@ -168,6 +168,10 @@ export async function applyPlayerUpdate(group: Group, update: SanitizedUpdate, b
         if (update.onlineTimer) entry.onlineTimer = true;
         else delete entry.onlineTimer;
     }
+    if (update.removeOnTimer !== undefined) {
+        if (update.removeOnTimer) entry.removeOnTimer = true;
+        else delete entry.removeOnTimer;
+    }
     if (update.soleKey !== undefined) {
         if (update.soleKey) entry.soleKey = true;
         else delete entry.soleKey;
@@ -218,6 +222,7 @@ export async function toSyncedConfig(update: SanitizedUpdate): Promise<PadlockCo
     if (update.hideTimer) config.hideTimer = true;
     if (update.lockOutfit) config.lockOutfit = true;
     if (update.onlineTimer) config.onlineTimer = true;
+    if (update.removeOnTimer) config.removeOnTimer = true;
     if (update.penaltyMinutes) config.penaltyMinutes = update.penaltyMinutes;
     if (update.combinationToLock && !isCombinationReset(update.combinationToLock.value)) {
         config.combination = await createStoredCombination(update.combinationToLock.type, update.combinationToLock.value);

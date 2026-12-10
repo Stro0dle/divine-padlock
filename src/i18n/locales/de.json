@@ -228,7 +228,8 @@
             "log_next": "Älter ›",
             "log_page": "Seite $current von $total",
             "online_timer_label": "Nur während online",
-            "online_timer_description": "Offline-Zeit zählt nicht."
+            "online_timer_description": "Offline-Zeit zählt nicht.",
+            "remove_on_timer_label": "Gegenstand am Ende abnehmen"
         },
         "main": {
             "show_room_indicator": "Divine-Padlock-Symbol über Spielern anzeigen",
@@ -264,6 +265,12 @@
         "relock_slot_taken": "Da ist schon ein anderes Item. Nimm es zuerst ab.",
         "relock_settings": "Einstellungen wiederhergestellt. Setz die Kombination bei Bedarf neu.",
         "strict_mod_missing": "$name ist mit deinen Schlössern im dauerhaften strengen Modus, aber das Addon ist aus."
+    },
+    "dlock": {
+        "usage": "/dlock (Mitgliedsnummer oder Name)",
+        "not_found": "Nicht im Raum.",
+        "not_allowed": "Nicht erlaubt.",
+        "nothing": "Nichts zu verschließen."
     },
     "strict_control": {
         "no_answer": "Keine Antwort.",
@@ -328,6 +335,9 @@
         "look_changes": "Das Outfit von $name ändert sich",
         "unlocked_one": "$items von $name ist entsperrt",
         "unlocked_many": "$items von $name sind entsperrt",
+        "dlock": "$name legt Divine Padlocks an $target an ($count)",
+        "fell_off_one": "$items von $name fällt ab",
+        "fell_off_many": "Mehrere Gegenstände von $name fallen ab",
         "relocked_one": "$items von $name ist wieder gesperrt",
         "relocked_many": "$items von $name sind wieder gesperrt",
         "paused": "Schlösser für $minutes Min. pausiert",

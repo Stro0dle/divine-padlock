@@ -136,6 +136,7 @@ function settingsUpdate(padlock: LedgerPadlock): PadlockUpdateDto | null {
         hideTimer: !!config.hideTimer,
         lockOutfit: !!config.lockOutfit,
         onlineTimer: !!config.onlineTimer,
+        removeOnTimer: !!config.removeOnTimer,
         penaltyMinutes: config.penaltyMinutes ?? 0
     };
     if (config.baseLock) update.baseLock = config.baseLock;

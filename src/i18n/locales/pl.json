@@ -228,7 +228,8 @@
             "log_next": "Starsze ›",
             "log_page": "Strona $current z $total",
             "online_timer_label": "Tylko online",
-            "online_timer_description": "Czas offline się nie liczy."
+            "online_timer_description": "Czas offline się nie liczy.",
+            "remove_on_timer_label": "Zdejmij przedmiot na końcu"
         },
         "main": {
             "show_room_indicator": "Pokazuj ikonę Divine Padlock nad graczami",
@@ -264,6 +265,12 @@
         "relock_slot_taken": "Jest tam inny przedmiot. Najpierw go zdejmij.",
         "relock_settings": "Ustawienia przywrócone. W razie potrzeby ustaw kombinację ponownie.",
         "strict_mod_missing": "$name jest w stałym trybie surowym z twoimi kłódkami, ale dodatek jest wyłączony."
+    },
+    "dlock": {
+        "usage": "/dlock (numer lub imię)",
+        "not_found": "Nie ma w pokoju.",
+        "not_allowed": "Niedozwolone.",
+        "nothing": "Nie ma czego zamknąć."
     },
     "strict_control": {
         "no_answer": "Brak odpowiedzi.",
@@ -328,6 +335,9 @@
         "look_changes": "Strój $name się zmienia",
         "unlocked_one": "$items ($name) jest odblokowany",
         "unlocked_many": "$items ($name) są odblokowane",
+        "dlock": "$name zakłada Divine Padlocki na $target ($count)",
+        "fell_off_one": "$items ($name) spada",
+        "fell_off_many": "Kilka przedmiotów ($name) spada",
         "relocked_one": "$items ($name) znów jest zablokowany",
         "relocked_many": "$items ($name) znów są zablokowane",
         "paused": "Kłódki wstrzymane na $minutes min",

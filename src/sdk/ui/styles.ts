@@ -414,11 +414,24 @@ select.up-popup:hover:not(:disabled) { border-color: var(--up-accent-fill); }
 .up-modal__mark { width: 44px; height: 44px; object-fit: contain; flex-shrink: 0; }
 .up-modal__body {
     position: relative; display: flex; flex-direction: column; gap: 12px; max-height: 65vh; overflow-y: auto;
-    padding: 10px 36px 22px; font-size: 16px; line-height: 1.55; color: #0f0b06;
+    margin-right: 18px; padding: 10px 8px 22px 36px; font-size: 16px; line-height: 1.55; color: #0f0b06;
 }
 .up-modal__body p { margin: 0; }
 .up-modal__body h3 { font-family: var(--up-display-font); font-size: 18px; font-weight: 600; color: var(--up-accent); }
-.up-modal__body::-webkit-scrollbar-thumb { background: rgba(180, 138, 44, 0.35); }
+.up-modal__body::-webkit-scrollbar { width: 10px; }
+.up-modal__body::-webkit-scrollbar-button { display: none; height: 0; }
+.up-modal__body::-webkit-scrollbar-track {
+    margin: 6px 0; border-radius: 10px; border: 4px solid transparent; background-clip: padding-box;
+    background-color: rgba(180, 138, 44, 0.14);
+}
+.up-modal__body::-webkit-scrollbar-thumb {
+    border-radius: 10px; border: 3px solid transparent; background-clip: padding-box;
+    background-color: var(--up-modal-gold); min-height: 40px;
+}
+.up-modal__body::-webkit-scrollbar-thumb:hover { background-color: var(--up-accent-hover); border-width: 2px; }
+@supports not selector(::-webkit-scrollbar) {
+    .up-modal__body { scrollbar-width: thin; scrollbar-color: var(--up-modal-gold) transparent; }
+}
 .up-modal__warning { font-weight: 600; color: #a8321f; background: rgba(168, 50, 31, 0.08); border-radius: 10px; padding: 12px 14px; }
 .up-modal__foot { position: relative; display: flex; justify-content: flex-end; gap: 12px; padding: 4px 36px 30px; }
 .up-modal .up-button {

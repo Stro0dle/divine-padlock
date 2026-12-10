@@ -173,6 +173,7 @@ export class PadlockEditorScreen extends Screen {
         this.settings.hideTimer ??= false;
         this.settings.lockOutfit ??= false;
         this.settings.onlineTimer ??= false;
+        this.settings.removeOnTimer ??= false;
         this.settings.penaltyMinutes ??= 0;
         this.settings.baseLock ??= BaseLock.EXCLUSIVE;
         this.settings.note ??= "";
@@ -286,6 +287,7 @@ export class PadlockEditorScreen extends Screen {
             hideTimer: s.hideTimer,
             lockOutfit: s.lockOutfit,
             onlineTimer: s.onlineTimer,
+            removeOnTimer: s.removeOnTimer,
             penaltyMinutes: s.penaltyMinutes ?? 0,
             unlockTime: s.unlockTime ?? "",
             combinationToUnlock: this.unlock.value || undefined,
@@ -415,6 +417,8 @@ export class PadlockEditorScreen extends Screen {
         this.pageHead(page, tx("tabs.general"));
         const { status } = this.statusSection(page);
         this.text({ parent: status, text: tx("opaque_option"), tone: "muted" });
+        const note = this.settings.note?.trim();
+        if (note) this.text({ parent: this.section({ parent: page, title: tx("tabs.note") }), text: note });
         if (this.acceptsCombination) this.unlockSection(page);
     }
 
@@ -641,6 +645,15 @@ export class PadlockEditorScreen extends Screen {
             disabled,
             onChange: (checked) => {
                 this.settings.onlineTimer = checked;
+            }
+        });
+        this.toggle({
+            parent: timerSection,
+            label: tx("remove_on_timer_label"),
+            checked: () => !!this.settings.removeOnTimer,
+            disabled,
+            onChange: (checked) => {
+                this.settings.removeOnTimer = checked;
             }
         });
     }
@@ -956,6 +969,7 @@ export class PadlockEditorScreen extends Screen {
             hideTimer: !!config.hideTimer,
             lockOutfit: !!config.lockOutfit,
             onlineTimer: !!config.onlineTimer,
+            removeOnTimer: !!config.removeOnTimer,
             penaltyMinutes: config.penaltyMinutes ?? 0,
             unlockTime: config.unlockTime,
             combinationToUnlock: this.unlock.value || undefined

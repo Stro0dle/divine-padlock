@@ -228,7 +228,8 @@
             "log_next": "Cũ hơn ›",
             "log_page": "Trang $current / $total",
             "online_timer_label": "Chỉ khi online",
-            "online_timer_description": "Thời gian offline không tính."
+            "online_timer_description": "Thời gian offline không tính.",
+            "remove_on_timer_label": "Tháo vật phẩm khi kết thúc"
         },
         "main": {
             "show_room_indicator": "Hiện biểu tượng Divine Padlock trên đầu người chơi",
@@ -264,6 +265,12 @@
         "relock_slot_taken": "Chỗ đó đã có món khác. Tháo nó ra trước.",
         "relock_settings": "Đã khôi phục cài đặt. Đặt lại mã khóa nếu cần.",
         "strict_mod_missing": "$name đang ở chế độ nghiêm ngặt vĩnh viễn với ổ khóa của bạn, nhưng addon của họ đang tắt."
+    },
+    "dlock": {
+        "usage": "/dlock (số thành viên hoặc tên)",
+        "not_found": "Không có trong phòng.",
+        "not_allowed": "Không được phép.",
+        "nothing": "Không có gì để khóa."
     },
     "strict_control": {
         "no_answer": "Không phản hồi.",
@@ -328,6 +335,9 @@
         "look_changes": "Trang phục của $name thay đổi",
         "unlocked_one": "$items của $name đã được mở khóa",
         "unlocked_many": "$items của $name đã được mở khóa",
+        "dlock": "$name khóa $target bằng Divine Padlock ($count)",
+        "fell_off_one": "$items của $name đã rơi ra",
+        "fell_off_many": "Vài vật phẩm của $name đã rơi ra",
         "relocked_one": "$items của $name bị khóa lại",
         "relocked_many": "$items của $name bị khóa lại",
         "paused": "Ổ khóa tạm dừng $minutes phút",

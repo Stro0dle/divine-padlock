@@ -228,7 +228,8 @@
             "log_next": "较旧 ›",
             "log_page": "第 $current 页，共 $total 页",
             "online_timer_label": "仅在线时计时",
-            "online_timer_description": "离线时间不计入。"
+            "online_timer_description": "离线时间不计入。",
+            "remove_on_timer_label": "结束时移除物品"
         },
         "main": {
             "show_room_indicator": "在玩家头顶显示 Divine Padlock 图标",
@@ -264,6 +265,12 @@
         "relock_slot_taken": "那里有别的物品，请先取下。",
         "relock_settings": "设置已恢复。需要的话请重新设置密码。",
         "strict_mod_missing": "$name 戴着你的锁处于永久严格模式，但对方的插件关掉了。"
+    },
+    "dlock": {
+        "usage": "/dlock (会员号或名字)",
+        "not_found": "不在房间里。",
+        "not_allowed": "不允许。",
+        "nothing": "没有可以上锁的。"
     },
     "strict_control": {
         "no_answer": "没有回应。",
@@ -328,6 +335,9 @@
         "look_changes": "$name 的服装改变了",
         "unlocked_one": "$name 的 $items 已解锁",
         "unlocked_many": "$name 的 $items 已解锁",
+        "dlock": "$name 给 $target 上了 Divine Padlock（$count）",
+        "fell_off_one": "$name 的 $items 掉落了",
+        "fell_off_many": "$name 的几件物品掉落了",
         "relocked_one": "$name 的 $items 重新上锁",
         "relocked_many": "$name 的 $items 重新上锁",
         "paused": "锁暂停 $minutes 分钟",

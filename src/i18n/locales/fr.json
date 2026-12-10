@@ -228,7 +228,8 @@
             "log_next": "Plus anciens ›",
             "log_page": "Page $current sur $total",
             "online_timer_label": "Seulement en ligne",
-            "online_timer_description": "Le temps hors ligne ne compte pas."
+            "online_timer_description": "Le temps hors ligne ne compte pas.",
+            "remove_on_timer_label": "Retirer l'objet à la fin"
         },
         "main": {
             "show_room_indicator": "Afficher l'icône Divine Padlock au-dessus des joueurs",
@@ -264,6 +265,12 @@
         "relock_slot_taken": "Un autre objet est déjà là. Retire-le d'abord.",
         "relock_settings": "Réglages restaurés. Remets la combinaison si besoin.",
         "strict_mod_missing": "$name est en mode strict permanent avec tes cadenas, mais son addon est désactivé."
+    },
+    "dlock": {
+        "usage": "/dlock (numéro ou nom)",
+        "not_found": "Pas dans la salle.",
+        "not_allowed": "Pas autorisé.",
+        "nothing": "Rien à verrouiller."
     },
     "strict_control": {
         "no_answer": "Pas de réponse.",
@@ -328,6 +335,9 @@
         "look_changes": "La tenue de $name change",
         "unlocked_one": "$items de $name est déverrouillé",
         "unlocked_many": "$items de $name sont déverrouillés",
+        "dlock": "$name met des Divine Padlocks sur $target ($count)",
+        "fell_off_one": "$items de $name tombe",
+        "fell_off_many": "Plusieurs objets de $name sont tombés",
         "relocked_one": "$items de $name est de nouveau verrouillé",
         "relocked_many": "$items de $name sont de nouveau verrouillés",
         "paused": "Cadenas en pause pendant $minutes min",

@@ -277,17 +277,21 @@ const tamperedSince = new Map<Group, number>();
 
 const UNLOCK_ANNOUNCE_DELAY_MS = 2_000;
 let unlockedNames: string[] = [];
+let removedNames: string[] = [];
 let announceTimer: ReturnType<typeof setTimeout> | undefined;
 
-function announceUnlocked(name: string): void {
-    unlockedNames.push(name);
+function announceUnlocked(name: string, removed: boolean): void {
+    (removed ? removedNames : unlockedNames).push(name);
     if (announceTimer !== undefined) return;
     announceTimer = setTimeout(() => {
         announceTimer = undefined;
-        const names = unlockedNames;
-        unlockedNames = [];
         const who = nickname(Player);
-        sendAction(t(names.length === 1 ? "room.unlocked_one" : "room.unlocked_many", { name: who, items: names.join(", ") }));
+        for (const [names, key] of [[unlockedNames, "unlocked"], [removedNames, "fell_off"]] as const) {
+            if (names.length === 0) continue;
+            sendAction(t(names.length === 1 ? `room.${key}_one` : `room.${key}_many`, { name: who, items: names.join(", ") }));
+        }
+        unlockedNames = [];
+        removedNames = [];
     }, UNLOCK_ANNOUNCE_DELAY_MS);
 }
 
@@ -302,11 +306,12 @@ function expireTimers(): void {
         const item = InventoryGet(Player, group);
         if (!item || !unlockTime || new Date(unlockTime).getTime() > now) continue;
         if (settings.onlineTimer && !ServerIsConnected) continue;
-        announceUnlocked(itemDisplayName(item));
+        const remove = !!settings.removeOnTimer;
+        announceUnlocked(itemDisplayName(item), remove);
         removePadlockEntry(group, { kind: "unlocked_timer" });
         tamperedSince.delete(group);
         forgetPendingPadlock(group);
-        runInternal(() => InventoryUnlock(Player, group));
+        runInternal(() => remove ? InventoryRemove(Player, group, false) : InventoryUnlock(Player, group));
         unlocked = true;
     }
     if (unlocked) {

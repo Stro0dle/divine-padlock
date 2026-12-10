@@ -18,7 +18,7 @@ import {
 import { getPadlockSettings, hasKeyToPadlock, playerLockGroups } from "./registry";
 import { blockedCommand } from "@/core/commands";
 import { t } from "@/i18n";
-import { findCharacter, nickname } from "@/sdk/characters";
+import { findCharacter, findRoomCharacter, nickname } from "@/sdk/characters";
 
 type Group = AssetGroupItemName;
 type BundleEntry = { Group?: string; Name?: string; Property?: ItemPropertiesMinimized };
@@ -206,6 +206,12 @@ function playerCanLeave(): boolean {
     return CurrentScreen !== "Cell" && Player.CanWalk();
 }
 
+/** A tie with the player counts as self. */
+function targetsOther(target: string): boolean {
+    const character = findRoomCharacter(target);
+    return !!character && !character.IsPlayer();
+}
+
 function registerCommandGuard(): void {
     hook("CommandExecute", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         const command = blockedCommand(args[0], BLOCKED_CHEAT_COMMANDS, {
@@ -214,7 +220,8 @@ function registerCommandGuard(): void {
             strict: modStorage.padlock.strict === true,
             // Nothing is blocked while no padlock is worn, even in strict mode.
             wearsPadlock: playerLockGroups().length > 0,
-            canLeave: playerCanLeave
+            canLeave: playerCanLeave,
+            targetsOther
         });
         if (!command) return next(args);
         announce(`cheat:${command}`, (times) => t("room.cheat", { name: nickname(Player), command }) + repeated(times));

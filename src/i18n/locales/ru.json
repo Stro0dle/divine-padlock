@@ -228,7 +228,8 @@
             "log_next": "Старше ›",
             "log_page": "Страница $current из $total",
             "online_timer_label": "Только в сети",
-            "online_timer_description": "Время вне сети не считается."
+            "online_timer_description": "Время вне сети не считается.",
+            "remove_on_timer_label": "Снять предмет по окончании"
         },
         "main": {
             "show_room_indicator": "Показывать значок Divine Padlock над игроками",
@@ -264,6 +265,12 @@
         "relock_slot_taken": "Там уже другой предмет. Сначала сними его.",
         "relock_settings": "Настройки восстановлены. Если нужно, задай комбинацию заново.",
         "strict_mod_missing": "$name в постоянном строгом режиме с твоими замками, но аддон выключен."
+    },
+    "dlock": {
+        "usage": "/dlock (номер или имя)",
+        "not_found": "Нет в комнате.",
+        "not_allowed": "Не разрешено.",
+        "nothing": "Нечего запирать."
     },
     "strict_control": {
         "no_answer": "Нет ответа.",
@@ -328,6 +335,9 @@
         "look_changes": "Наряд $name меняется",
         "unlocked_one": "$items ($name) разблокирован",
         "unlocked_many": "$items ($name) разблокированы",
+        "dlock": "$name вешает Divine Padlock на $target ($count)",
+        "fell_off_one": "$items ($name) спадает",
+        "fell_off_many": "Несколько предметов ($name) спадают",
         "relocked_one": "$items ($name) снова заблокирован",
         "relocked_many": "$items ($name) снова заблокированы",
         "paused": "Замки на паузе на $minutes мин",

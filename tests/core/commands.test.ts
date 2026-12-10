@@ -47,6 +47,15 @@ describe("blockedCommand", () => {
         expect(blockedCommand("/wcegotoroom", PADLOCK, { padlockProtects: false, strict: true, wearsPadlock: true, canLeave: held })).toBe("/wcegotoroom");
     });
 
+    it("allows cheat commands aimed at someone else", () => {
+        const ctx = { padlockProtects: true, strict: true, wearsPadlock: true, canLeave: held, targetsOther: (t: string) => t === "1234" };
+        expect(blockedCommand("/untie 1234", PADLOCK, ctx)).toBeNull();
+        expect(blockedCommand("/totalrelease 1234", PADLOCK, ctx)).toBeNull();
+        expect(blockedCommand("/untie", PADLOCK, ctx)).toBe("/untie");
+        expect(blockedCommand("/untie 99", PADLOCK, ctx)).toBe("/untie");
+        expect(blockedCommand("/maxstatistics 1234", PADLOCK, ctx)).toBe("/maxstatistics");
+    });
+
     it("never blocks ordinary or safeword commands", () => {
         const ctx = { padlockProtects: true, strict: true, wearsPadlock: true, canLeave: held };
         for (const command of ["/me smiles", "/whisper 1 hi", "/strict 1 on", "/connect 1", "/safewordspecific", "/beep 1 hi"]) {

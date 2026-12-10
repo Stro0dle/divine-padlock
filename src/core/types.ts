@@ -27,6 +27,8 @@ export interface PadlockConfig {
     hideTimer?: boolean
     lockOutfit?: boolean
     onlineTimer?: boolean
+    /** Item removed when the timer ends. */
+    removeOnTimer?: boolean
     /** Only the applier has a key; the combination no longer opens it. */
     soleKey?: boolean
     /** Added to the timer per cheat attempt; absent means off. */

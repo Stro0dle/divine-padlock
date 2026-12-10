@@ -11,6 +11,7 @@ import { applyEffectiveBaseLock, buildRestoredItem, scheduleAppearancePush } fro
 import { registerPadlockPackets } from "./network";
 import { registerEscapePenalty } from "./penalty";
 import { registerStrictControl } from "./strict";
+import { registerLockAllCommand } from "./dlock";
 import { registerStrictSafeword } from "./safeword";
 import { getPadlockSettings, getSavedItemData, playerLockGroups, pruneOrphanedSync, removePadlockEntry } from "./registry";
 import { wearerLockState } from "./relations";
@@ -61,6 +62,7 @@ export async function loadPadlockFeature(): Promise<void> {
     registerInspectScreen();
     registerPadlockPackets();
     registerStrictControl();
+    registerLockAllCommand();
     registerIntegrationHooks();
     registerAntiCheat();
     registerEscapePenalty();

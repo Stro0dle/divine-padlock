@@ -228,7 +228,8 @@
             "log_next": "Older ›",
             "log_page": "Page $current of $total",
             "online_timer_label": "Only while online",
-            "online_timer_description": "Time offline doesn't count."
+            "online_timer_description": "Time offline doesn't count.",
+            "remove_on_timer_label": "Remove the item when it ends"
         },
         "main": {
             "show_room_indicator": "Show the Divine Padlock icon above players",
@@ -264,6 +265,12 @@
         "relock_slot_taken": "Another item is there. Remove it first.",
         "relock_settings": "Settings restored. Set the combination again if needed.",
         "strict_mod_missing": "$name is in permanent strict mode with your padlocks, but their addon is off."
+    },
+    "dlock": {
+        "usage": "/dlock (member number or name)",
+        "not_found": "Not in the room.",
+        "not_allowed": "Not allowed.",
+        "nothing": "Nothing to lock."
     },
     "strict_control": {
         "no_answer": "No answer.",
@@ -328,6 +335,9 @@
         "look_changes": "$name's look changes",
         "unlocked_one": "$name's $items is unlocked",
         "unlocked_many": "$name's $items are unlocked",
+        "dlock": "$name puts Divine Padlocks on $target ($count)",
+        "fell_off_one": "$name's $items falls off",
+        "fell_off_many": "Several of $name's items fall off",
         "relocked_one": "$name's $items is locked again",
         "relocked_many": "$name's $items are locked again",
         "paused": "Padlocks paused for $minutes min",

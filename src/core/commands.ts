@@ -17,6 +17,13 @@ export const ROOM_EXIT_COMMANDS: readonly string[] = [
     "/asylum", "/prison", "/npcprison", "/store", "/search", "/mission", "/college"
 ];
 
+/** Cheat commands whose first argument is a target. */
+export const TARGETED_COMMANDS: readonly string[] = [
+    "/release", "/totalrelease", "/untie", "/unlock", "/free", "/unrestrain", "/unbind",
+    "/strip", "/removelocks", "/unlockall", "/releaseall", "/removecollar",
+    "/naked", "/underwear", "/clothes", "/randomize", "/wardrobe", "/wrobe"
+];
+
 export interface CommandContext {
     /** A worn padlock has "prevent cheat commands" on. */
     padlockProtects: boolean;
@@ -25,6 +32,8 @@ export interface CommandContext {
     wearsPadlock: boolean;
     /** BC's own rules: leash, tether, cannot walk, locked room... */
     canLeave: () => boolean;
+    /** The argument names someone else. */
+    targetsOther?: (target: string) => boolean;
 }
 
 /** Lowercase with its slash, or null when not a command. */
@@ -37,6 +46,9 @@ export function commandName(input: unknown): string | null {
 export function blockedCommand(input: unknown, padlockCommands: readonly string[], ctx: CommandContext): string | null {
     const command = commandName(input);
     if (!command || !ctx.wearsPadlock) return null;
+    // Cheats on someone else are allowed.
+    const target = String(input ?? "").trim().split(/\s+/)[1];
+    if (target && TARGETED_COMMANDS.includes(command) && ctx.targetsOther?.(target)) return null;
     if (ctx.padlockProtects && padlockCommands.includes(command)) return command;
     if (!ctx.strict) return null;
     if (STRICT_BLOCKED_COMMANDS.includes(command)) return command;

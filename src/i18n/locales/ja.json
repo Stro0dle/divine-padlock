@@ -228,7 +228,8 @@
             "log_next": "古い ›",
             "log_page": "$current / $total ページ",
             "online_timer_label": "オンライン中のみ",
-            "online_timer_description": "オフラインの時間はカウントしない。"
+            "online_timer_description": "オフラインの時間はカウントしない。",
+            "remove_on_timer_label": "終了時にアイテムを外す"
         },
         "main": {
             "show_room_indicator": "プレイヤーの頭上に Divine Padlock のアイコンを表示",
@@ -264,6 +265,12 @@
         "relock_slot_taken": "別のアイテムがある。先に外してね。",
         "relock_settings": "設定を復元。必要ならパスコードをもう一度設定してね。",
         "strict_mod_missing": "$name はあなたの南京錠で永久厳格モード中なのに、アドオンがオフになってる。"
+    },
+    "dlock": {
+        "usage": "/dlock (会員番号か名前)",
+        "not_found": "部屋にいない。",
+        "not_allowed": "許可されていない。",
+        "nothing": "ロックできるものがない。"
     },
     "strict_control": {
         "no_answer": "応答なし。",
@@ -328,6 +335,9 @@
         "look_changes": "$name の服装が変わる",
         "unlocked_one": "$name の $items のロックが外れた",
         "unlocked_many": "$name の $items のロックが外れた",
+        "dlock": "$name が $target に Divine Padlock をかけた（$count）",
+        "fell_off_one": "$name の $items が外れた",
+        "fell_off_many": "$name のアイテムがいくつか外れた",
         "relocked_one": "$name の $items が再びロックされた",
         "relocked_many": "$name の $items が再びロックされた",
         "paused": "錠を $minutes 分間一時停止",

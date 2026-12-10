@@ -228,7 +228,8 @@
             "log_next": "이전 ›",
             "log_page": "$current / $total 페이지",
             "online_timer_label": "온라인일 때만",
-            "online_timer_description": "오프라인 시간은 세지 않아."
+            "online_timer_description": "오프라인 시간은 세지 않아.",
+            "remove_on_timer_label": "끝나면 아이템 제거"
         },
         "main": {
             "show_room_indicator": "플레이어 위에 Divine Padlock 아이콘 표시",
@@ -264,6 +265,12 @@
         "relock_slot_taken": "다른 아이템이 있어. 먼저 빼.",
         "relock_settings": "설정 복구됨. 필요하면 암호를 다시 설정해.",
         "strict_mod_missing": "$name 님이 네 자물쇠를 찬 채로 영구 엄격 모드인데, 애드온이 꺼져 있어."
+    },
+    "dlock": {
+        "usage": "/dlock (회원 번호 또는 이름)",
+        "not_found": "방에 없음.",
+        "not_allowed": "허용되지 않음.",
+        "nothing": "잠글 게 없음."
     },
     "strict_control": {
         "no_answer": "응답 없음.",
@@ -328,6 +335,9 @@
         "look_changes": "$name 님의 의상이 바뀜",
         "unlocked_one": "$name 님의 $items 잠금 해제",
         "unlocked_many": "$name 님의 $items 잠금 해제",
+        "dlock": "$name 님이 $target 님에게 Divine Padlock을 채움 ($count)",
+        "fell_off_one": "$name 님의 $items 떨어짐",
+        "fell_off_many": "$name 님의 아이템 여러 개가 떨어짐",
         "relocked_one": "$name 님의 $items 다시 잠김",
         "relocked_many": "$name 님의 $items 다시 잠김",
         "paused": "자물쇠 $minutes분 일시 정지",

@@ -228,7 +228,8 @@
             "log_next": "Meno recenti ›",
             "log_page": "Pagina $current di $total",
             "online_timer_label": "Solo mentre sei online",
-            "online_timer_description": "Il tempo offline non conta."
+            "online_timer_description": "Il tempo offline non conta.",
+            "remove_on_timer_label": "Togli l'oggetto alla fine"
         },
         "main": {
             "show_room_indicator": "Mostra l'icona del Divine Padlock sopra i giocatori",
@@ -264,6 +265,12 @@
         "relock_slot_taken": "C'è già un altro oggetto. Toglilo prima.",
         "relock_settings": "Impostazioni ripristinate. Reimposta la combinazione se serve.",
         "strict_mod_missing": "$name è in modalità rigida permanente con i tuoi lucchetti, ma il suo addon è spento."
+    },
+    "dlock": {
+        "usage": "/dlock (numero o nome)",
+        "not_found": "Non è nella stanza.",
+        "not_allowed": "Non permesso.",
+        "nothing": "Niente da chiudere."
     },
     "strict_control": {
         "no_answer": "Nessuna risposta.",
@@ -328,6 +335,9 @@
         "look_changes": "L'outfit di $name cambia",
         "unlocked_one": "$items di $name è sbloccato",
         "unlocked_many": "$items di $name sono sbloccati",
+        "dlock": "$name mette dei Divine Padlock a $target ($count)",
+        "fell_off_one": "$items di $name cade",
+        "fell_off_many": "Diversi oggetti di $name cadono",
         "relocked_one": "$items di $name è di nuovo bloccato",
         "relocked_many": "$items di $name sono di nuovo bloccati",
         "paused": "Lucchetti in pausa per $minutes min",

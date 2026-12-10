@@ -8,7 +8,7 @@ const flag = (value: unknown) => value === true;
 const members = (value: number[] | undefined) => [...(value ?? [])].sort((a, b) => a - b);
 
 const READERS: Record<ConfigField, (config: PadlockConfig) => unknown> = {
-    timer: (c) => [c.unlockTime ?? "", flag(c.hideTimer), flag(c.onlineTimer)],
+    timer: (c) => [c.unlockTime ?? "", flag(c.hideTimer), flag(c.onlineTimer), flag(c.removeOnTimer)],
     combination: (c) => c.combination ?? null,
     keyholders: (c) => [c.minimumRole ?? null, members(c.memberNumbers)],
     base_lock: (c) => c.baseLock ?? null,
