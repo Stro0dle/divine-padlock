@@ -36,21 +36,24 @@ export function afterRemoteChange(before: Item[]): RemoteChange | null {
     return pending;
 }
 
-/** Changed slots go back, unless changed again since, locked, or out of reach. */
-function undoneAppearance(undo: RemoteChange): { appearance: Item[]; reverted: number } {
-    const free = Player.CanInteract();
+/**
+ * Changed slots go back, restraints and locks the controller added included,
+ * unless changed again since or locked before the change.
+ */
+function undoneAppearance(undo: RemoteChange): { appearance: Item[]; reverted: number; kept: string[] } {
     const appearance = Player.Appearance.filter((item) => !undo.changed.has(groupOf(item)));
     let reverted = 0;
+    const kept: string[] = [];
     for (const [group, leftThere] of undo.changed) {
         const was = slotIn(undo.before, group);
         const now = slotIn(Player.Appearance, group);
-        const keep = (now?.Asset.Name ?? "") !== leftThere || isLocked(was) || isLocked(now) ||
-            (!free && (was ?? now)!.Asset.Group.IsItem());
+        const keep = (now?.Asset.Name ?? "") !== leftThere || isLocked(was);
         const item = keep ? now : was;
-        if (!keep) reverted++;
+        if (keep) kept.push(group);
+        else reverted++;
         if (item) appearance.push(item);
     }
-    return { appearance, reverted };
+    return { appearance, reverted, kept };
 }
 
 /** Whether undoing now would put at least one slot back. Only the latest change can be undone. */
@@ -67,6 +70,7 @@ export function undoRemoteChange(change: RemoteChange): void {
         sendLocal(t("remote.undo_expired"));
         return;
     }
+    if (result.kept.length > 0) logger.log("Remote undo kept:", result.kept);
     Player.Appearance = result.appearance;
     CharacterRefresh(Player, false);
     checkPadlocks(Player, false);
