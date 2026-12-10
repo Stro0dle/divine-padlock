@@ -195,20 +195,20 @@ function registerDialogHooks(): void {
         if (!remoteControlState.sendingUpdate) void submitRemoteChanges(target);
     });
 
-    hook("DialogDraw", HookPriority.OBSERVE, (args, next) => {
-        const result = next(args);
-        const C = CurrentCharacter;
-        if (remoteControlState.interacting && C?.Canvas && C.CanvasBlink) {
-            const ctx = C.Canvas.getContext("2d");
-            const blinkCtx = C.CanvasBlink.getContext("2d");
-            if (ctx && blinkCtx) {
-                ctx.globalAlpha = 1;
-                blinkCtx.globalAlpha = 1;
-                CharacterAppearanceBuildCanvas(C);
-            }
-        }
-        return result;
+    // The canvases' opacity only matters while building: reset it then, not every frame.
+    hook("CharacterAppearanceBuildCanvas", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const [C] = args;
+        if (remoteControlState.interacting && C && C === CurrentCharacter) makeOpaque(C);
+        return next(args);
     });
+}
+
+/** A remote character can be left translucent. */
+function makeOpaque(C: Character): void {
+    for (const canvas of [C.Canvas, C.CanvasBlink]) {
+        const ctx = canvas?.getContext("2d");
+        if (ctx) ctx.globalAlpha = 1;
+    }
 }
 
 async function connect(targetNumber: number): Promise<void> {
@@ -249,6 +249,8 @@ async function connect(targetNumber: number): Promise<void> {
         character.AllowItem = true;
         DialogChangeMode("items");
         DialogChangeFocusToGroup(character, "ItemArms");
+        // Built while loading, before the opacity reset applied.
+        CharacterAppearanceBuildCanvas(character);
     } catch (error) {
         remoteControlState.interacting = false;
         logger.error("Failed to open the remote character dialog:", error);
