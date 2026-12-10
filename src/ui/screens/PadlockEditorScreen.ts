@@ -299,33 +299,33 @@ export class PadlockEditorScreen extends Screen {
             toasts.error({ message: tx("strict_password_hint", { min: LIMITS.strictPasswordMinLength }), duration: 5000 });
             return;
         }
-        if (this.isInspect) {
-            const update = this.buildUpdate();
-            if (this.target.IsPlayer()) {
-                const result = await validatePlayerUpdate(Player, update, this.group!);
-                if (result.valid) {
-                    const changed = await applyPlayerUpdate(this.group!, result.data, Player.MemberNumber);
-                    if (changed.length > 0) announceConfigChange(Player);
-                }
-            } else {
-                sendPadlockUpdate(this.target, this.group!, update);
-            }
-        } else {
-            this.memberNumbersEditor?.commitPending();
-            const { owner: _owner, combination: _combination, ...config } = this.settings;
-            const profile: PadlockProfile = {
-                ...config,
-                name: this.profileName!,
-                combination: this.lock.value ? { type: this.lock.type, value: this.lock.value } : undefined
-            };
-            const profiles = (modStorage.padlock.profiles ??= []);
-            const index = profiles.findIndex((p) => p.name === this.profileName);
-            if (index === -1) profiles.push(profile);
-            else profiles[index] = profile;
-            saveStorage();
-            toasts.success({ message: t("toasts.profile_saved"), duration: 3000 });
-        }
+        if (!this.isInspect) this.saveProfile();
+        else if (this.target.IsPlayer()) await this.applyOwnUpdate();
+        else sendPadlockUpdate(this.target, this.group!, this.buildUpdate());
         this.exit();
+    }
+
+    private async applyOwnUpdate(): Promise<void> {
+        const result = await validatePlayerUpdate(Player, this.buildUpdate(), this.group!);
+        if (!result.valid) return;
+        const changed = await applyPlayerUpdate(this.group!, result.data, Player.MemberNumber);
+        if (changed.length > 0) announceConfigChange(Player);
+    }
+
+    private saveProfile(): void {
+        this.memberNumbersEditor?.commitPending();
+        const { owner: _owner, combination: _combination, ...config } = this.settings;
+        const profile: PadlockProfile = {
+            ...config,
+            name: this.profileName!,
+            combination: this.lock.value ? { type: this.lock.type, value: this.lock.value } : undefined
+        };
+        const profiles = (modStorage.padlock.profiles ??= []);
+        const index = profiles.findIndex((p) => p.name === this.profileName);
+        if (index === -1) profiles.push(profile);
+        else profiles[index] = profile;
+        saveStorage();
+        toasts.success({ message: t("toasts.profile_saved"), duration: 3000 });
     }
 
     private async exportProfile(): Promise<void> {
@@ -428,6 +428,16 @@ export class PadlockEditorScreen extends Screen {
         return t("common.on");
     }
 
+    /** One digit per box; the last one entered tries the PIN. */
+    private onPinInput(input: HTMLInputElement): void {
+        if (input.value === "") return;
+        if (!/^\d$/.test(input.value[0])) return void (input.value = "");
+        if (input.value.length > 1) input.value = input.value[0];
+        const empty = this.pinInputs.find((pin) => pin.value === "");
+        if (empty) empty.focus();
+        else void this.verifyCombination(this.pinInputs.map((pin) => pin.value).join(""), this.pinInputs);
+    }
+
     private unlockSection(parent: HTMLElement): void {
         const section = this.section({
             parent,
@@ -454,14 +464,7 @@ export class PadlockEditorScreen extends Screen {
                     value: this.unlock.value[i] ?? "",
                     maxLength: 1,
                     inputMode: "numeric",
-                    onInput: () => {
-                        if (input.value === "") return;
-                        if (!/^\d$/.test(input.value[0])) return void (input.value = "");
-                        if (input.value.length > 1) input.value = input.value[0];
-                        const empty = this.pinInputs.find((pin) => pin.value === "");
-                        if (empty) empty.focus();
-                        else void this.verifyCombination(this.pinInputs.map((pin) => pin.value).join(""), this.pinInputs);
-                    }
+                    onInput: () => this.onPinInput(input)
                 }) as HTMLInputElement;
                 this.pinInputs.push(input);
             }

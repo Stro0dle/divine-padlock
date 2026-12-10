@@ -179,38 +179,9 @@ export class MainScreen extends Screen {
         const padlock = modStorage.padlock;
         const section = this.section({ parent: page, title: tp("strict_title"), description: tp("strict_description") });
         const slot = this.row({ parent: section, label: tp("strict_title"), description: padlock.strict ? strictStatus() : undefined });
-        if (!padlock.strict) {
-            this.button({
-                parent: slot,
-                text: tp("strict_enable"),
-                onClick: async () => {
-                    if (!(await confirmDialog(t("dialogs.confirm_strict_mode")))) return;
-                    if (!enablePlayerStrict()) toasts.error({ message: tp("strict_no_server_time"), duration: 6000 });
-                    this.reloadPage();
-                }
-            });
-        } else if (!padlock.strictPermanent) {
-            this.button({
-                parent: slot,
-                text: tp("strict_disable"),
-                disabled: () => playerStrictBlock() !== null,
-                onClick: () => {
-                    if (disablePlayerStrict()) this.reloadPage();
-                }
-            });
-            const permanent = this.row({ parent: section, label: tp("strict_permanent_title"), description: tp("strict_permanent_description") });
-            this.button({
-                parent: permanent,
-                text: tp("strict_permanent_button"),
-                variant: "danger",
-                disabled: () => !playerCanMakeStrictPermanent(),
-                onClick: async () => {
-                    if (!(await confirmDialog(t("dialogs.confirm_strict_permanent"), { ok: tp("strict_permanent_button") }))) return;
-                    if (makePlayerStrictPermanent()) this.reloadPage();
-                }
-            });
-        }
         if (padlock.strictPermanent) return;
+        if (padlock.strict) this.strictOnControls(section, slot);
+        else this.strictEnableButton(slot);
         this.toggle({
             parent: section,
             label: tp("strict_allow_lock"),
@@ -222,6 +193,41 @@ export class MainScreen extends Screen {
                 if (checked) modStorage.padlock.allowStrictLock = true;
                 else delete modStorage.padlock.allowStrictLock;
                 saveStorage();
+            }
+        });
+    }
+
+    private strictEnableButton(slot: HTMLElement): void {
+        this.button({
+            parent: slot,
+            text: tp("strict_enable"),
+            onClick: async () => {
+                if (!(await confirmDialog(t("dialogs.confirm_strict_mode")))) return;
+                if (!enablePlayerStrict()) toasts.error({ message: tp("strict_no_server_time"), duration: 6000 });
+                this.reloadPage();
+            }
+        });
+    }
+
+    /** Turn off, or make permanent. */
+    private strictOnControls(section: HTMLElement, slot: HTMLElement): void {
+        this.button({
+            parent: slot,
+            text: tp("strict_disable"),
+            disabled: () => playerStrictBlock() !== null,
+            onClick: () => {
+                if (disablePlayerStrict()) this.reloadPage();
+            }
+        });
+        const permanent = this.row({ parent: section, label: tp("strict_permanent_title"), description: tp("strict_permanent_description") });
+        this.button({
+            parent: permanent,
+            text: tp("strict_permanent_button"),
+            variant: "danger",
+            disabled: () => !playerCanMakeStrictPermanent(),
+            onClick: async () => {
+                if (!(await confirmDialog(t("dialogs.confirm_strict_permanent"), { ok: tp("strict_permanent_button") }))) return;
+                if (makePlayerStrictPermanent()) this.reloadPage();
             }
         });
     }

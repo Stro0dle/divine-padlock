@@ -45,9 +45,19 @@ function appliedByMemberNumber(appliedBy: unknown): number {
 
 const supportsUltimatePadlock = (C: Character | null | undefined) => !!C && (C.IsPlayer() || !!C.UltimatePadlock);
 
-const outfitLocked = (C: Character | null | undefined) => !!C && !C.IsPlayer() && outfitLockedFor(Player, C);
+/** Asked for every item a dialog shows: computed once per frame and character. */
+let outfitMemo: { time: number; C: Character; locked: boolean } | null = null;
+
+function outfitLocked(C: Character | null | undefined): boolean {
+    if (!C || C.IsPlayer()) return false;
+    if (outfitMemo?.time === CurrentTime && outfitMemo.C === C) return outfitMemo.locked;
+    const locked = outfitLockedFor(Player, C);
+    outfitMemo = { time: CurrentTime, C, locked };
+    return locked;
+}
+
 const outfitBlocks = (C: Character | null | undefined, group: string) =>
-    outfitLocked(C) && !getPadlockSettings(C, group as AssetGroupItemName);
+    !getPadlockSettings(C, group as AssetGroupItemName) && outfitLocked(C);
 
 function registerLockHooks(): void {
     // Applying our asset really applies an exclusive base lock, marked as Divine Padlock.
