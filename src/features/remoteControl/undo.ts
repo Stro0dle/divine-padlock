@@ -14,8 +14,9 @@ interface PendingUndo {
 
 let pending: PendingUndo | null = null;
 
-const appearanceKey = () => JSON.stringify(ServerAppearanceBundle(Player.Appearance));
 const groupOf = (item: Item) => item.Asset.Group.Name;
+/** Which item is in which slot: BC fills in item properties after loading, which is no change. */
+const appearanceKey = () => Player.Appearance.map((item) => `${groupOf(item)}/${item.Asset.Name}`).sort().join(",");
 const isLocked = (item: Item | undefined) => !!item?.Property?.LockedBy;
 
 export function beforeRemoteChange(): Item[] {
