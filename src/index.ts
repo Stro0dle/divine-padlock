@@ -12,6 +12,7 @@ import { setModalTheme } from "@/sdk/ui/modal";
 import { setUiTexts } from "@/sdk/ui/texts";
 import { PADLOCK_IMAGE } from "@/features/padlock/asset";
 import { faFeatherPointed } from "@fortawesome/free-solid-svg-icons";
+import { startTelemetry } from "@/features/telemetry";
 
 function initialize(): void {
     loadStorage();
@@ -29,6 +30,7 @@ function initialize(): void {
     logger.log(`Ready! ${MOD_VERSION}`);
     toasts.success({ title: t("toasts.mod_loaded", { name: MOD_NAME }), message: MOD_VERSION, duration: 4000 });
     announceUpdateIfNeeded();
+    startTelemetry();
 }
 
 bootstrap({

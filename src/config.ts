@@ -13,6 +13,9 @@ export const MOD_VERSION: string = typeof __MOD_VERSION__ === "string" ? __MOD_V
 /** `null` hides the issues/source buttons. */
 export const MOD_REPOSITORY_URL: string | null = "https://github.com/Stro0dle/divine-padlock";
 
+/** GoatCounter endpoint counting players and logins (version only, nothing personal). `null` turns it off. Its "Sessions" setting must be off so that every ping counts. */
+export const TELEMETRY_URL: string | null = "https://divine-padlock.goatcounter.com/count";
+
 /** Custom lock asset in the `ItemMisc` group. */
 export const PADLOCK_ASSET_NAME = "UltimatePadlock";
 
