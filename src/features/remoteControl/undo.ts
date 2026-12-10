@@ -25,14 +25,17 @@ export function beforeRemoteChange(): Item[] {
     return wornState().appearance;
 }
 
-/** Only the slots the controller changed can be undone. */
-export function afterRemoteChange(before: Item[]): void {
+/** Only the slots the controller changed can be undone. Returns whether any changed. */
+export function afterRemoteChange(before: Item[]): boolean {
     const changed = new Map<string, string>();
     for (const group of new Set([...before, ...Player.Appearance].map(groupOf))) {
         const now = slotIn(Player.Appearance, group);
         if (slotKey(slotIn(before, group)) !== slotKey(now)) changed.set(group, now?.Asset.Name ?? "");
     }
-    pending = changed.size > 0 ? { before, changed, expiresAt: Date.now() + UNDO_WINDOW_MS } : null;
+    // Nothing changed: the previous change stays undoable.
+    if (changed.size === 0) return false;
+    pending = { before, changed, expiresAt: Date.now() + UNDO_WINDOW_MS };
+    return true;
 }
 
 /** Changed slots go back, unless changed again since, locked, or out of reach. */
@@ -50,6 +53,11 @@ function undoneAppearance(undo: PendingUndo): { appearance: Item[]; reverted: nu
         if (item) appearance.push(item);
     }
     return { appearance, reverted };
+}
+
+/** Whether undoing now would put at least one slot back. */
+export function canUndoRemoteChange(): boolean {
+    return !!pending && Date.now() <= pending.expiresAt && undoneAppearance(pending).reverted > 0;
 }
 
 export function undoRemoteChange(): void {

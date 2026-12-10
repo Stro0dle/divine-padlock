@@ -4,6 +4,8 @@ export const remoteControlState = {
     interacting: false,
     /** The remote character being edited. */
     target: null as Character | null,
+    /** Its appearance when opened, to send nothing when unchanged. */
+    opened: "",
     /** Request in flight; prevents double submits. */
     sendingUpdate: false
 };

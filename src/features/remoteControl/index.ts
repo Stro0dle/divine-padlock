@@ -5,7 +5,7 @@ import { relationshipWithPlayer } from "@/features/padlock/relations";
 import { logPadlockEvent } from "@/features/padlock/eventLog";
 import { announce, repeated } from "@/features/padlock/announce";
 import { sanitizeMemberNumbers } from "@/core/updates";
-import { afterRemoteChange, beforeRemoteChange, undoRemoteChange } from "./undo";
+import { afterRemoteChange, beforeRemoteChange, canUndoRemoteChange, undoRemoteChange } from "./undo";
 import { playerOutfitLockedFor } from "@/features/padlock/registry";
 import { modStorage } from "@/storage";
 import { hook, HookPriority } from "@/utils/hooks";
@@ -138,11 +138,11 @@ function registerRequestHandlers(): void {
         activeControllers.delete(controller);
         const before = beforeRemoteChange();
         ServerAppearanceLoadFromBundle(Player, Player.AssetFamily, data.bundle, controller);
+        if (!afterRemoteChange(before)) return { wasChanged: false, unchanged: true };
         ChatRoomCharacterUpdate(Player);
-        afterRemoteChange(before);
         logPadlockEvent({ kind: "remote_changed", by: controller });
         const note = noteFrom(sender, t("remote.changed_your_look"));
-        note.append(" ", undoButton());
+        if (canUndoRemoteChange()) note.append(" ", undoButton());
         sendLocal(note);
         if (modStorage.remoteControl.notifyOthers ?? true) {
             const by = findCharacter(controller);
@@ -191,19 +191,29 @@ function openWardrobe(character: Character): void {
 function stopInteracting(): void {
     remoteControlState.interacting = false;
     remoteControlState.target = null;
+    remoteControlState.opened = "";
 }
 
+const appearanceOf = (C: Character) => JSON.stringify(ServerAppearanceBundle(C.Appearance));
+
 async function submitRemoteChanges(target: Character): Promise<void> {
+    if (appearanceOf(target) === remoteControlState.opened) {
+        stopInteracting();
+        if (CurrentCharacter) DialogLeave();
+        return;
+    }
     remoteControlState.sendingUpdate = true;
     const toastId = toasts.spinner({ title: t("remote.updating"), message: t("remote.member_number", { number: target.MemberNumber! }) });
     let applied = false;
+    let unchanged = false;
     try {
-        const response = await request<{ wasChanged?: boolean }>(REQUEST.update, {
+        const response = await request<{ wasChanged?: boolean; unchanged?: boolean }>(REQUEST.update, {
             transport: "beep",
             data: { bundle: ServerAppearanceBundle(target.Appearance) },
             target: target.MemberNumber!
         });
         applied = response.ok && response.data?.wasChanged === true;
+        unchanged = response.ok && response.data?.unchanged === true;
     } catch (error) {
         logger.error("Failed to send remote control update:", error);
     } finally {
@@ -212,6 +222,7 @@ async function submitRemoteChanges(target: Character): Promise<void> {
         remoteControlState.sendingUpdate = false;
         if (CurrentCharacter) DialogLeave();
     }
+    if (unchanged) return;
     if (applied) toasts.success({ message: t("remote.applied"), duration: 5000 });
     else toasts.error({ message: t("remote.not_applied"), duration: 5000 });
 }
@@ -302,6 +313,7 @@ async function connect(targetNumber: number): Promise<void> {
         } as ServerAccountDataSynced, targetNumber);
         remoteControlState.interacting = true;
         remoteControlState.target = character;
+        remoteControlState.opened = appearanceOf(character);
         character.AllowItem = true;
         if (mode === "items") openItems(character);
         else openWardrobe(character);
