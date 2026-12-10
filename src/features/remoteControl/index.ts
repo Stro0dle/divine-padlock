@@ -11,6 +11,7 @@ import { modStorage } from "@/storage";
 import { hook, HookPriority } from "@/utils/hooks";
 import { remoteControlState } from "./state";
 import { logger } from "@/sdk/log";
+import { showModal } from "@/sdk/ui/modal";
 import { toasts } from "@/sdk/ui/toasts";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
@@ -152,6 +153,46 @@ function registerRequestHandlers(): void {
     });
 }
 
+type RemoteMode = "items" | "wardrobe";
+
+function chooseMode(name: string): Promise<RemoteMode | null> {
+    return new Promise((resolve) => {
+        showModal({
+            title: name,
+            body: [],
+            buttons: [
+                { text: t("remote.restraints"), variant: "secondary", onClick: () => resolve("items") },
+                { text: t("remote.wardrobe"), onClick: () => resolve("wardrobe") }
+            ],
+            onDismiss: () => resolve(null)
+        });
+    });
+}
+
+function openItems(character: OnlineCharacter): void {
+    ChatRoomFocusCharacter(character);
+    DialogChangeMode("items");
+    DialogChangeFocusToGroup(character, "ItemArms");
+    // Built while loading, before the opacity reset applied.
+    CharacterAppearanceBuildCanvas(character);
+}
+
+/** Accepting sends the outfit; cancelling sends nothing. */
+function openWardrobe(character: Character): void {
+    CharacterAppearanceLoadCharacter(character, (accepted) => {
+        void (async () => {
+            await CommonSetScreen("Online", "ChatRoom");
+            if (accepted) await submitRemoteChanges(character);
+            else stopInteracting();
+        })();
+    });
+}
+
+function stopInteracting(): void {
+    remoteControlState.interacting = false;
+    remoteControlState.target = null;
+}
+
 async function submitRemoteChanges(target: Character): Promise<void> {
     remoteControlState.sendingUpdate = true;
     const toastId = toasts.spinner({ title: t("remote.updating"), message: t("remote.member_number", { number: target.MemberNumber! }) });
@@ -167,9 +208,9 @@ async function submitRemoteChanges(target: Character): Promise<void> {
         logger.error("Failed to send remote control update:", error);
     } finally {
         toasts.dismiss(toastId);
-        remoteControlState.interacting = false;
+        stopInteracting();
         remoteControlState.sendingUpdate = false;
-        DialogLeave();
+        if (CurrentCharacter) DialogLeave();
     }
     if (applied) toasts.success({ message: t("remote.applied"), duration: 5000 });
     else toasts.error({ message: t("remote.not_applied"), duration: 5000 });
@@ -195,17 +236,23 @@ function registerDialogHooks(): void {
         if (!remoteControlState.sendingUpdate) void submitRemoteChanges(target);
     });
 
-    // BC's item messages would go to the controller's room, about someone who may not be in it.
+    // In the same room BC would apply each change itself: everything goes through the wearer's mod instead.
     hook("ServerSend", HookPriority.ADD_BEHAVIOR, (args, next) => {
-        const [command, data] = args as [string, { Type?: unknown } | undefined];
-        if (remoteControlState.interacting && command === "ChatRoomChat" && data?.Type === "Action") return;
+        if (!remoteControlState.interacting) return next(args);
+        const [command, data] = args as [string, Record<string, unknown> | undefined];
+        if (command === "ChatRoomChat" && data?.Type === "Action") return;
+        const target = remoteControlState.target;
+        if (target && !target.IsPlayer()) {
+            if (command === "ChatRoomCharacterItemUpdate" && data?.Target === target.MemberNumber) return;
+            if (command === "ChatRoomCharacterUpdate" && data?.ID === target.CharacterID) return;
+        }
         return next(args);
     });
 
     // The canvases' opacity only matters while building: reset it then, not every frame.
     hook("CharacterAppearanceBuildCanvas", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [C] = args;
-        if (remoteControlState.interacting && C && C === CurrentCharacter) makeOpaque(C);
+        if (remoteControlState.interacting && C && C === remoteControlState.target) makeOpaque(C);
         return next(args);
     });
 }
@@ -241,6 +288,8 @@ async function connect(targetNumber: number): Promise<void> {
     }
     const bundle = response.data.bundle;
     if (!bundle || !ServerPlayerIsInChatRoom()) return;
+    const mode = await chooseMode(bundle.Nickname || bundle.Name || `#${targetNumber}`);
+    if (!mode || !ServerPlayerIsInChatRoom()) return;
     if (CurrentScreen !== "ChatRoom") await CommonSetScreen("Online", "ChatRoom");
 
     try {
@@ -252,14 +301,13 @@ async function connect(targetNumber: number): Promise<void> {
             Appearance: Array.isArray(bundle.Appearance) ? bundle.Appearance : []
         } as ServerAccountDataSynced, targetNumber);
         remoteControlState.interacting = true;
-        ChatRoomFocusCharacter(character);
+        remoteControlState.target = character;
         character.AllowItem = true;
-        DialogChangeMode("items");
-        DialogChangeFocusToGroup(character, "ItemArms");
-        // Built while loading, before the opacity reset applied.
-        CharacterAppearanceBuildCanvas(character);
+        if (mode === "items") openItems(character);
+        else openWardrobe(character);
     } catch (error) {
         remoteControlState.interacting = false;
+        remoteControlState.target = null;
         logger.error("Failed to open the remote character dialog:", error);
         toasts.error({
             title: t("remote.failed"),

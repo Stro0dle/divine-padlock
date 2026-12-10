@@ -334,6 +334,8 @@
         "connected_to_you": "se conectó a ti.",
         "changed_your_look": "cambió tu aspecto.",
         "undo": "Deshacer",
+        "restraints": "Ataduras",
+        "wardrobe": "Vestuario",
         "undone": "Cambio remoto deshecho.",
         "undo_expired": "Demasiado tarde para deshacer.",
         "usage": "Uso: /rdress [número de miembro]",

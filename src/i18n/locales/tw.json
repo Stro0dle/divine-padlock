@@ -334,6 +334,8 @@
         "connected_to_you": "連線到你了。",
         "changed_your_look": "更改了你的外觀。",
         "undo": "復原",
+        "restraints": "束縛",
+        "wardrobe": "衣櫃",
         "undone": "遠端更改已復原。",
         "undo_expired": "太晚了，無法復原。",
         "usage": "用法：/rdress [會員編號]",

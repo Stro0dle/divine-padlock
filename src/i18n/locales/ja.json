@@ -334,6 +334,8 @@
         "connected_to_you": "があなたに接続した。",
         "changed_your_look": "があなたの見た目を変えた。",
         "undo": "元に戻す",
+        "restraints": "拘束具",
+        "wardrobe": "ワードローブ",
         "undone": "リモートの変更を元に戻した。",
         "undo_expired": "もう元に戻せない。",
         "usage": "使い方：/rdress [メンバー番号]",

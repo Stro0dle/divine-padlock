@@ -334,6 +334,8 @@
         "connected_to_you": "connected to you. They can now change your look.",
         "changed_your_look": "changed your look from another room.",
         "undo": "Undo",
+        "restraints": "Restraints",
+        "wardrobe": "Wardrobe",
         "undone": "Remote change undone.",
         "undo_expired": "Waiting time is expired. You can't undo the changes.",
         "usage": "Usage: /rdress [member number]",

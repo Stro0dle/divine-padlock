@@ -334,6 +334,8 @@
         "connected_to_you": "s'est connecté à toi.",
         "changed_your_look": "a changé ta tenue.",
         "undo": "Annuler",
+        "restraints": "Attaches",
+        "wardrobe": "Garde-robe",
         "undone": "Changement à distance annulé.",
         "undo_expired": "Trop tard pour annuler.",
         "usage": "Utilisation : /rdress [numéro de membre]",

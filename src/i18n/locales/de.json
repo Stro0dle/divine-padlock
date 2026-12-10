@@ -334,6 +334,8 @@
         "connected_to_you": "hat sich mit dir verbunden.",
         "changed_your_look": "hat dein Aussehen geändert.",
         "undo": "Rückgängig",
+        "restraints": "Fesseln",
+        "wardrobe": "Garderobe",
         "undone": "Fernänderung rückgängig gemacht.",
         "undo_expired": "Zu spät zum Rückgängigmachen.",
         "usage": "Verwendung: /rdress [Mitgliedsnummer]",

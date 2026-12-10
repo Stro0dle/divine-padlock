@@ -334,6 +334,8 @@
         "connected_to_you": "已连接到你。",
         "changed_your_look": "更改了你的外观。",
         "undo": "撤销",
+        "restraints": "束缚",
+        "wardrobe": "衣柜",
         "undone": "远程更改已撤销。",
         "undo_expired": "太晚了，无法撤销。",
         "usage": "用法：/rdress [会员编号]",
