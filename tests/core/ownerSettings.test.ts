@@ -36,6 +36,8 @@ describe("settings lock", () => {
         expect(isOwnerSettingValue("putMinimumRole", PutRole.OWNER)).toBe(true);
         expect(isOwnerSettingValue("putMinimumRole", "nobody")).toBe(false);
         expect(isOwnerSettingValue("remoteUndo", "yes")).toBe(false);
+        expect(isOwnerSettingValue("antiDeafRole", PutRole.LOVER)).toBe(true);
+        expect(isOwnerSettingValue("antiDeafRole", true)).toBe(false);
         expect(sanitizeSettingsLock({ settingsLockedBy: OWNER, settingsLockedByName: "Mistress" })).toEqual({ settingsLockedBy: OWNER, settingsLockedByName: "Mistress" });
         expect(sanitizeSettingsLock({ settingsLockedBy: "200" })).toEqual({});
     });

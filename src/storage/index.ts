@@ -10,6 +10,7 @@ import { sanitizeCollarLock } from "@/core/collarLock";
 import { sanitizeSettingsLock } from "@/core/ownerSettings";
 import { sanitizeMemberNumbers } from "@/core/updates";
 import { createDefaultStorage, type ModStorage } from "@/core/types";
+import { isPutRole } from "@/core/roles";
 import { debounce, hook, HookPriority } from "@/utils/hooks";
 import { logger } from "@/sdk/log";
 import { onPacket, sendPacket } from "@/sdk/messaging";
@@ -69,6 +70,8 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     delete padlock.settingsLockedByName;
     Object.assign(padlock, settingsLock);
     if (padlock.antiGarbleOff !== true) delete padlock.antiGarbleOff;
+    if (padlock.antiDeafOff !== true) delete padlock.antiDeafOff;
+    if (!isPutRole(padlock.antiDeafRole)) delete padlock.antiDeafRole;
     const subs = sanitizeMemberNumbers(padlock.collarLockedSubs);
     if (subs.length > 0) padlock.collarLockedSubs = subs;
     else delete padlock.collarLockedSubs;

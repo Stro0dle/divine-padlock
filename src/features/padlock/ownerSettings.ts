@@ -7,6 +7,7 @@ import {
     type OwnerSetting
 } from "@/core/ownerSettings";
 import { PutRole } from "@/core/roles";
+import { DEFAULT_ANTI_DEAF_ROLE } from "@/core/antiDeaf";
 import type { ModStorage } from "@/core/types";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
@@ -34,6 +35,7 @@ export function readOwnerSetting(storage: ModStorage, key: OwnerSetting): OwnerS
         case "allowStrictLock": return !!padlock.allowStrictLock;
         case "remoteUndo": return !padlock.remoteUndoOff;
         case "antiGarble": return !padlock.antiGarbleOff;
+        case "antiDeafRole": return padlock.antiDeafRole ?? DEFAULT_ANTI_DEAF_ROLE;
         case "notifyOthers": return remoteControl.notifyOthers ?? true;
     }
 }
@@ -58,6 +60,9 @@ function writeOwnerSetting(key: OwnerSetting, value: OwnerSettingValue): void {
         case "antiGarble":
             if (value === true) delete padlock.antiGarbleOff;
             else padlock.antiGarbleOff = true;
+            break;
+        case "antiDeafRole":
+            padlock.antiDeafRole = value as PutRole;
             break;
         case "notifyOthers":
             remoteControl.notifyOthers = value === true;

@@ -437,5 +437,16 @@
         "wrong_combination": "$name hậu đậu nhập sai mã: phạt +$minutes phút",
         "escape": "$name ngây thơ tưởng thoát được ổ khóa: phạt +$minutes phút",
         "combination_unlock": "$name mở khóa $items của $wearer, tự do thấy sao nào?"
+    },
+    "anti_deaf": {
+        "title": "Chống điếc",
+        "allow": "Cho phép chống điếc",
+        "role": "Ai có thể đổi",
+        "consent_hint": "Người đó phải đồng ý.",
+        "request_off": "$name muốn chặn chống điếc của bạn.",
+        "request_on": "$name muốn cho phép lại chống điếc của bạn.",
+        "changed_off": "$name đã chặn chống điếc của bạn.",
+        "changed_on": "$name đã cho phép chống điếc của bạn.",
+        "done": "Xong."
     }
 }

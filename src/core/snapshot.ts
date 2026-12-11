@@ -58,6 +58,8 @@ export function buildPublicSnapshot(storage: ModStorage, version: string): ModSt
             ...sanitizeSettingsLock(storage.padlock as Record<string, unknown>),
             putMinimumRole: storage.padlock.putMinimumRole,
             antiGarbleOff: storage.padlock.antiGarbleOff === true || undefined,
+            antiDeafOff: storage.padlock.antiDeafOff === true || undefined,
+            antiDeafRole: storage.padlock.antiDeafRole,
             synced: (storage.padlock.synced ?? []).map((s) => ({ ...publicConfig(compactConfig(s)), groupNames: [...s.groupNames] })),
             locks
         }
@@ -135,6 +137,8 @@ export function sanitizeRemoteStorage(raw: unknown): ModStorage | null {
             ...sanitizeSettingsLock(padlock),
             putMinimumRole: isPutRole(padlock.putMinimumRole) ? padlock.putMinimumRole : undefined,
             antiGarbleOff: padlock.antiGarbleOff === true || undefined,
+            antiDeafOff: padlock.antiDeafOff === true || undefined,
+            antiDeafRole: isPutRole(padlock.antiDeafRole) ? padlock.antiDeafRole : undefined,
             synced,
             locks
         }

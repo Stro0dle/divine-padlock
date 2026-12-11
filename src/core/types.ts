@@ -68,6 +68,10 @@ export interface ModStorage {
         putMinimumRole?: PutRole
         /** Anti garble refused while gagged under a d-lock. */
         antiGarbleOff?: boolean
+        /** Anti deafen refused while deafened under a d-lock. */
+        antiDeafOff?: boolean
+        /** Who may change `antiDeafOff`; below owner, with the wearer's consent. */
+        antiDeafRole?: PutRole
         profiles?: PadlockProfile[]
         synced?: SyncedConfig[]
         locks?: Partial<Record<AssetGroupItemName, PadlockEntry>>

@@ -437,5 +437,16 @@
         "wrong_combination": "덜렁대는 $name 님이 잘못된 조합을 입력: +$minutes분",
         "escape": "바보 같은 $name 님이 탈출할 수 있다고 착각: +$minutes분",
         "combination_unlock": "$name 님이 $wearer 님의 $items 잠금을 해제. 자유의 맛은 어때?"
+    },
+    "anti_deaf": {
+        "title": "안티 청각 차단",
+        "allow": "안티 청각 차단 허용",
+        "role": "변경할 수 있는 사람",
+        "consent_hint": "상대의 동의가 필요해요.",
+        "request_off": "$name 님이 당신의 안티 청각 차단을 막으려 해요.",
+        "request_on": "$name 님이 당신의 안티 청각 차단을 다시 허용하려 해요.",
+        "changed_off": "$name 님이 당신의 안티 청각 차단을 막았어요.",
+        "changed_on": "$name 님이 당신의 안티 청각 차단을 허용했어요.",
+        "done": "완료."
     }
 }

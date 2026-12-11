@@ -19,6 +19,7 @@ import { registerRoomBadge } from "./roomBadge";
 import { registerStrictSafeword } from "./safeword";
 import { registerCollarLock } from "./collarLock";
 import { registerOwnerSettings } from "./ownerSettings";
+import { registerAntiDeaf } from "./antiDeaf";
 import { getPadlockSettings, getSavedItemData, playerLockGroups, pruneOrphanedSync, removePadlockEntry } from "./registry";
 import { wearerLockState } from "./relations";
 
@@ -82,6 +83,7 @@ export async function loadPadlockFeature(): Promise<boolean> {
         registerStrictSafeword,
         registerCollarLock,
         registerOwnerSettings,
+        registerAntiDeaf,
         startKeyholderProtection
     ]) ok = runStep(step) && ok;
 

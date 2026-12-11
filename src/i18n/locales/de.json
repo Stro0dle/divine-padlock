@@ -437,5 +437,16 @@
         "wrong_combination": "Tollpatschig gibt $name eine falsche Kombination ein: +$minutes Min. obendrauf",
         "escape": "Dummerchen $name glaubt, dem Schloss entkommen zu können: +$minutes Min. obendrauf",
         "combination_unlock": "$name entsperrt $items von $wearer, wie fühlt sich die Freiheit an?"
+    },
+    "anti_deaf": {
+        "title": "Anti-Taubheit",
+        "allow": "Anti-Taubheit erlauben",
+        "role": "Wer es ändern darf",
+        "consent_hint": "Die Person muss zustimmen.",
+        "request_off": "$name will deine Anti-Taubheit sperren.",
+        "request_on": "$name will deine Anti-Taubheit wieder erlauben.",
+        "changed_off": "$name hat deine Anti-Taubheit gesperrt.",
+        "changed_on": "$name hat deine Anti-Taubheit erlaubt.",
+        "done": "Erledigt."
     }
 }

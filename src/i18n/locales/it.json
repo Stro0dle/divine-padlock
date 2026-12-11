@@ -437,5 +437,16 @@
         "wrong_combination": "Che sbadataggine: $name inserisce una combinazione sbagliata, +$minutes min in regalo",
         "escape": "Che ingenuità: $name pensa di poter sfuggire al lucchetto, +$minutes min in regalo",
         "combination_unlock": "$name sblocca $items di $wearer, che effetto fa la libertà?"
+    },
+    "anti_deaf": {
+        "title": "Anti sordità",
+        "allow": "Consenti anti sordità",
+        "role": "Chi può cambiarlo",
+        "consent_hint": "Deve accettare.",
+        "request_off": "$name vuole bloccare la tua anti sordità.",
+        "request_on": "$name vuole consentire di nuovo la tua anti sordità.",
+        "changed_off": "$name ha bloccato la tua anti sordità.",
+        "changed_on": "$name ha consentito la tua anti sordità.",
+        "done": "Fatto."
     }
 }

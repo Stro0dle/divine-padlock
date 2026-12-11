@@ -26,7 +26,8 @@ import { PadlockEditorScreen } from "./PadlockEditorScreen";
 import { playerRemoteLocked } from "@/features/remoteControl/ownerLock";
 import { playerCollarLocked, proposeCollarLock } from "@/features/padlock/collarLock";
 import { playerSettingsLocked } from "@/features/padlock/ownerSettings";
-import { gaggedUnderPadlock } from "@/features/padlock/antiCheat";
+import { deafenedUnderPadlock, gaggedUnderPadlock } from "@/features/padlock/antiCheat";
+import { DEFAULT_ANTI_DEAF_ROLE } from "@/core/antiDeaf";
 
 /** Settings that weaken the padlocks are frozen while at least one padlock is worn. */
 const wearsPadlocks = () => Object.keys(modStorage.padlock.locks ?? {}).length > 0;
@@ -200,6 +201,34 @@ export class MainScreen extends Screen {
                 if (playerSettingsLocked() || (modStorage.padlock.antiGarbleOff && gaggedUnderPadlock())) return;
                 if (checked) delete modStorage.padlock.antiGarbleOff;
                 else modStorage.padlock.antiGarbleOff = true;
+                saveStorage();
+            }
+        });
+
+        const deafLocked = () => playerSettingsLocked() || (!!modStorage.padlock.antiDeafOff && deafenedUnderPadlock());
+        this.toggle({
+            parent: access,
+            label: t("anti_deaf.allow"),
+            description: playerSettingsLocked() ? settingsLockedBy() : undefined,
+            checked: () => !modStorage.padlock.antiDeafOff,
+            disabled: deafLocked,
+            onChange: (checked) => {
+                if (deafLocked()) return;
+                if (checked) delete modStorage.padlock.antiDeafOff;
+                else modStorage.padlock.antiDeafOff = true;
+                saveStorage();
+            }
+        });
+        this.segmented({
+            parent: this.row({ parent: access, label: t("anti_deaf.role") }),
+            menu: true,
+            label: t("anti_deaf.role"),
+            items: PUT_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
+            value: () => modStorage.padlock.antiDeafRole ?? DEFAULT_ANTI_DEAF_ROLE,
+            isDisabled: deafLocked,
+            onChange: (value) => {
+                if (deafLocked()) return;
+                modStorage.padlock.antiDeafRole = value;
                 saveStorage();
             }
         });

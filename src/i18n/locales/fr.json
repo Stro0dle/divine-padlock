@@ -437,5 +437,16 @@
         "wrong_combination": "$name se trompe de combinaison, quelle tête en l'air : +$minutes min en plus",
         "escape": "$name croit pouvoir échapper au cadenas, c'est mignon : +$minutes min en plus",
         "combination_unlock": "$name déverrouille $items de $wearer, alors, ça fait quoi la liberté ?"
+    },
+    "anti_deaf": {
+        "title": "Anti deafen",
+        "allow": "Autoriser l'anti deafen",
+        "role": "Qui peut le changer",
+        "consent_hint": "Cette personne doit accepter.",
+        "request_off": "$name veut bloquer ton anti deafen.",
+        "request_on": "$name veut réautoriser ton anti deafen.",
+        "changed_off": "$name a bloqué ton anti deafen.",
+        "changed_on": "$name a autorisé ton anti deafen.",
+        "done": "C'est fait."
     }
 }

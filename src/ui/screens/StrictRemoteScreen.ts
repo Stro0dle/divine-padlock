@@ -7,6 +7,9 @@ import { proposeCollarLock } from "@/features/padlock/collarLock";
 import { readOwnerSetting, sendOwnerSetting } from "@/features/padlock/ownerSettings";
 import type { OwnerSetting } from "@/core/ownerSettings";
 import { sendRemoteLockRequest } from "@/features/remoteControl/ownerLock";
+import { sendAntiDeaf } from "@/features/padlock/antiDeaf";
+import { relationshipBetween } from "@/features/padlock/relations";
+import { antiDeafPermission } from "@/core/antiDeaf";
 import type { RemoteLockAction } from "@/core/remoteLock";
 import { PUT_ROLES, PutRole, REMOTE_ROLES, RemoteRole } from "@/core/roles";
 import { t } from "@/i18n";
@@ -61,10 +64,10 @@ export class StrictRemoteScreen extends Screen {
         const storage = target ? storageOf(target) : undefined;
         if (!target || !storage) return "";
         const { strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, collarLockedTo } = storage.padlock;
-        const { enabled: padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff } = storage.padlock;
+        const { enabled: padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiDeafOff, antiDeafRole } = storage.padlock;
         const { enabled, lockedBy, connectMinimumRole, notifyOthers } = storage.remoteControl;
         return JSON.stringify([strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, collarLockedTo,
-            padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, enabled, lockedBy, connectMinimumRole, notifyOthers,
+            padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiDeafOff, antiDeafRole, enabled, lockedBy, connectMinimumRole, notifyOthers,
             target.IsOwnedByCharacter(Player), target.IsFullyOwned()]);
     }
 
@@ -248,6 +251,32 @@ export class StrictRemoteScreen extends Screen {
 
         const remote = this.section({ parent: page, title: tr("name") });
         toggle(remote, "notifyOthers", t("settings.remote_control.notify_others"), isOwner);
+
+        const permission = antiDeafPermission(storage.padlock.antiDeafRole, relationshipBetween(Player, target));
+        const deaf = this.section({ parent: page, title: t("anti_deaf.title"), description: permission === "consent" ? t("anti_deaf.consent_hint") : undefined });
+        this.toggle({
+            parent: deaf,
+            label: t("anti_deaf.allow"),
+            checked: !storage.padlock.antiDeafOff,
+            disabled: () => permission === "denied",
+            onChange: (checked) => {
+                void sendAntiDeaf(this.member, !checked).then((ok) => {
+                    if (!ok) {
+                        this.unload();
+                        this.load();
+                    }
+                });
+            }
+        });
+        this.segmented({
+            parent: this.row({ parent: deaf, label: t("anti_deaf.role") }),
+            menu: true,
+            label: t("anti_deaf.role"),
+            items: PUT_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
+            value: readOwnerSetting(storage, "antiDeafRole") as PutRole,
+            isDisabled: () => !isOwner,
+            onChange: (role) => send("antiDeafRole", role)
+        });
 
         this.actions(page, t("owner_settings.lock_description"), [
             [t(lockedBy !== undefined ? "owner_settings.unlock" : "owner_settings.lock"),

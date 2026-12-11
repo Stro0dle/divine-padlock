@@ -437,5 +437,16 @@
         "wrong_combination": "ドジな $name が間違った番号を入力：+$minutes 分",
         "escape": "おバカな $name は逃げられると思ったみたい：+$minutes 分",
         "combination_unlock": "$name が $wearer の $items のロックを外す。自由の味はどう？"
+    },
+    "anti_deaf": {
+        "title": "アンチ難聴",
+        "allow": "アンチ難聴を許可",
+        "role": "変更できる人",
+        "consent_hint": "相手の同意が必要です。",
+        "request_off": "$name があなたのアンチ難聴をブロックしようとしています。",
+        "request_on": "$name があなたのアンチ難聴を再び許可しようとしています。",
+        "changed_off": "$name があなたのアンチ難聴をブロックしました。",
+        "changed_on": "$name があなたのアンチ難聴を許可しました。",
+        "done": "完了。"
     }
 }

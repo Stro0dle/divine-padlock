@@ -437,5 +437,16 @@
         "wrong_combination": "Foolish $name enters a wrong combination: +$minutes min for them",
         "escape": "Silly $name thinks they can escape from the lock: +$minutes min for them",
         "combination_unlock": "$name unlocks $wearer's $items, how's the freedom feels?"
+    },
+    "anti_deaf": {
+        "title": "Anti deafen",
+        "allow": "Allow anti deafen",
+        "role": "Who can change it",
+        "consent_hint": "They have to accept.",
+        "request_off": "$name wants to block your anti deafen.",
+        "request_on": "$name wants to allow your anti deafen again.",
+        "changed_off": "$name blocked your anti deafen.",
+        "changed_on": "$name allowed your anti deafen.",
+        "done": "Done."
     }
 }

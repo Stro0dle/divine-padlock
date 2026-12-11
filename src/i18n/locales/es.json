@@ -437,5 +437,16 @@
         "wrong_combination": "¡Qué torpeza! $name introduce una combinación incorrecta: +$minutes min de regalo",
         "escape": "Pobre $name, cree que puede escapar del candado: +$minutes min de regalo",
         "combination_unlock": "$name desbloquea $items de $wearer, ¿qué tal sienta la libertad?"
+    },
+    "anti_deaf": {
+        "title": "Anti sordera",
+        "allow": "Permitir anti sordera",
+        "role": "Quién puede cambiarlo",
+        "consent_hint": "Tiene que aceptar.",
+        "request_off": "$name quiere bloquear tu anti sordera.",
+        "request_on": "$name quiere volver a permitir tu anti sordera.",
+        "changed_off": "$name bloqueó tu anti sordera.",
+        "changed_on": "$name permitió tu anti sordera.",
+        "done": "Hecho."
     }
 }

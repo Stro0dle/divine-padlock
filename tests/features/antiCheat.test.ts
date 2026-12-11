@@ -13,7 +13,7 @@ vi.mock("@/utils/hooks", () => ({
 }));
 vi.mock("@/features/remoteControl/state", () => ({ remoteControlState: { interacting: false } }));
 vi.mock("@/storage", () => ({
-    modStorage: { padlock: { enabled: true, strict: true, antiGarbleOff: true } },
+    modStorage: { padlock: { enabled: true, strict: true, antiGarbleOff: true, antiDeafOff: true } },
     storageOf: () => ({ padlock: { enabled: true, locks: { ItemArms: {}, ItemMouth: {}, ItemEars: {} } } })
 }));
 vi.mock("@/features/padlock/enforcement", () => ({ scheduleRestore: vi.fn() }));
@@ -146,6 +146,14 @@ describe("anti deafen guard", () => {
         senses.deafFrom = "ItemHood";
         expect(shown("Chat")).toBe("hello");
         senses.deafFrom = "ItemEars";
+    });
+
+    it("keeps it when anti deafen is allowed", () => {
+        senses.deaf = 2;
+        senses.deafFrom = "ItemEars";
+        delete modStorage.padlock.antiDeafOff;
+        expect(shown("Chat")).toBe("hello");
+        modStorage.padlock.antiDeafOff = true;
     });
 
     it("keeps it when hearing", () => {

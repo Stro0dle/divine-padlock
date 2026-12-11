@@ -240,14 +240,15 @@ function registerCommandGuard(): void {
 const GAG_GROUPS: readonly Group[] = ["ItemMouth", "ItemMouth2", "ItemMouth3", "ItemHead", "ItemHood", "ItemNeck", "ItemDevices"];
 const DEAF_EFFECTS: readonly EffectName[] = ["DeafLight", "DeafNormal", "DeafHeavy", "DeafTotal"];
 
-function lockedPlayerGroups(): Group[] {
-    return protectedGroups(Player).filter((group) => isGroupProtected(group, Player));
+/** Our padlocks on the player that she holds no key to. */
+function keylessPlayerGroups(): Group[] {
+    return protectedGroups(Player).filter((group) => !hasKeyToPadlock(group, Player, Player));
 }
 
 /** Gagged by an item under one of our padlocks, with no key. */
 export function gaggedUnderPadlock(): boolean {
     if (SpeechTransformGagGarbleIntensity(Player) <= 0) return false;
-    const groups = protectedGroups(Player).filter((group) => GAG_GROUPS.includes(group) && !hasKeyToPadlock(group, Player, Player));
+    const groups = keylessPlayerGroups().filter((group) => GAG_GROUPS.includes(group));
     return groups.length > 0 && SpeechGetGagLevel(Player, groups) > 0;
 }
 
@@ -256,13 +257,18 @@ export function gagIsLocked(): boolean {
     return modStorage.padlock.antiGarbleOff === true && gaggedUnderPadlock();
 }
 
-/** Strict mode, deafened by an item under one of our padlocks. */
-export function deafIsLocked(): boolean {
-    if (modStorage.padlock.strict !== true || Player.GetDeafLevel() <= 0) return false;
-    return lockedPlayerGroups().some((group) => {
+/** Deafened by an item under one of our padlocks, with no key. */
+export function deafenedUnderPadlock(): boolean {
+    if (Player.GetDeafLevel() <= 0) return false;
+    return keylessPlayerGroups().some((group) => {
         const item = InventoryGet(Player, group);
         return !!item && (!!item.Craft?.Effects?.Deaf || DEAF_EFFECTS.some((effect) => InventoryItemHasEffect(item, effect)));
     });
+}
+
+/** Anti deafen refused. */
+export function deafIsLocked(): boolean {
+    return modStorage.padlock.antiDeafOff === true && deafenedUnderPadlock();
 }
 
 interface ImmersionCheckbox { label: string; check: () => boolean; disabled?: (disableButtons: boolean) => boolean }

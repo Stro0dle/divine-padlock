@@ -437,5 +437,16 @@
         "wrong_combination": "$name vacila e digita uma combinação errada: +$minutes min de castigo",
         "escape": "Que bobeira, $name acha que pode escapar do cadeado: +$minutes min de castigo",
         "combination_unlock": "$name destranca $items de $wearer, que tal a liberdade?"
+    },
+    "anti_deaf": {
+        "title": "Anti surdez",
+        "allow": "Permitir anti surdez",
+        "role": "Quem pode mudar",
+        "consent_hint": "A pessoa precisa aceitar.",
+        "request_off": "$name quer bloquear sua anti surdez.",
+        "request_on": "$name quer permitir de novo sua anti surdez.",
+        "changed_off": "$name bloqueou sua anti surdez.",
+        "changed_on": "$name permitiu sua anti surdez.",
+        "done": "Feito."
     }
 }

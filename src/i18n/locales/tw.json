@@ -437,5 +437,16 @@
         "wrong_combination": "笨笨的 $name 輸入了錯誤的密碼：+$minutes 分鐘",
         "escape": "傻傻的 $name 以為逃得出這把鎖：+$minutes 分鐘",
         "combination_unlock": "$name 解鎖了 $wearer 的 $items，自由的感覺如何？"
+    },
+    "anti_deaf": {
+        "title": "反耳聾",
+        "allow": "允許反耳聾",
+        "role": "誰可以更改",
+        "consent_hint": "需要對方同意。",
+        "request_off": "$name 想要禁止你的反耳聾。",
+        "request_on": "$name 想要重新允許你的反耳聾。",
+        "changed_off": "$name 禁止了你的反耳聾。",
+        "changed_on": "$name 允許了你的反耳聾。",
+        "done": "完成。"
     }
 }

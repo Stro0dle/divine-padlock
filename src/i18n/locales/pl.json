@@ -437,5 +437,16 @@
         "wrong_combination": "Gapa $name wpisuje złą kombinację: +$minutes min kary",
         "escape": "Głuptas $name myśli, że wymknie się kłódce: +$minutes min kary",
         "combination_unlock": "$name odblokowuje $items ($wearer), jak smakuje wolność?"
+    },
+    "anti_deaf": {
+        "title": "Anty głuchota",
+        "allow": "Zezwalaj na anty głuchotę",
+        "role": "Kto może to zmienić",
+        "consent_hint": "Ta osoba musi się zgodzić.",
+        "request_off": "$name chce zablokować twoją anty głuchotę.",
+        "request_on": "$name chce znów zezwolić na twoją anty głuchotę.",
+        "changed_off": "$name zablokował(a) twoją anty głuchotę.",
+        "changed_on": "$name zezwolił(a) na twoją anty głuchotę.",
+        "done": "Gotowe."
     }
 }
