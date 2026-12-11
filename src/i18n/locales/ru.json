@@ -64,6 +64,7 @@
             "strict_allow_lock": "Держатели ключа могут его заблокировать",
             "strict_allow_lock_description": "Разблокировать могут только держатели ключа и твой владелец.",
             "strict_remote_undo": "Отмена изменений /rdress",
+            "allow_anti_garble": "Разрешить анти-гарбл",
             "locked_strict": "Строгий режим включён. Удачи."
         },
         "profiles": {

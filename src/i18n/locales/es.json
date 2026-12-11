@@ -64,6 +64,7 @@
             "strict_allow_lock": "Los portadores de llave pueden bloquearlo",
             "strict_allow_lock_description": "Solo los portadores de llave y tu dueño pueden desbloquearlo.",
             "strict_remote_undo": "Deshacer cambios de /rdress",
+            "allow_anti_garble": "Permitir anti garble",
             "locked_strict": "El modo estricto está activo. Suerte."
         },
         "profiles": {

@@ -66,6 +66,8 @@ export interface ModStorage {
         /** Forced on while padlocks are worn. */
         enabled?: boolean
         putMinimumRole?: PutRole
+        /** Anti garble refused while gagged under a d-lock. */
+        antiGarbleOff?: boolean
         profiles?: PadlockProfile[]
         synced?: SyncedConfig[]
         locks?: Partial<Record<AssetGroupItemName, PadlockEntry>>

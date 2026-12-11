@@ -64,6 +64,7 @@
             "strict_allow_lock": "I keyholder possono bloccarla",
             "strict_allow_lock_description": "Solo i keyholder e il tuo proprietario possono sbloccarla.",
             "strict_remote_undo": "Annulla modifiche /rdress",
+            "allow_anti_garble": "Consenti anti garble",
             "locked_strict": "La modalità rigida è attiva. Buona fortuna."
         },
         "profiles": {

@@ -244,11 +244,16 @@ function lockedPlayerGroups(): Group[] {
     return protectedGroups(Player).filter((group) => isGroupProtected(group, Player));
 }
 
-/** Strict mode, gagged by an item under one of our padlocks. */
-export function gagIsLocked(): boolean {
-    if (modStorage.padlock.strict !== true || SpeechTransformGagGarbleIntensity(Player) <= 0) return false;
-    const groups = lockedPlayerGroups().filter((group) => GAG_GROUPS.includes(group));
+/** Gagged by an item under one of our padlocks, with no key. */
+export function gaggedUnderPadlock(): boolean {
+    if (SpeechTransformGagGarbleIntensity(Player) <= 0) return false;
+    const groups = protectedGroups(Player).filter((group) => GAG_GROUPS.includes(group) && !hasKeyToPadlock(group, Player, Player));
     return groups.length > 0 && SpeechGetGagLevel(Player, groups) > 0;
+}
+
+/** Anti garble refused in the wearer's settings. */
+export function gagIsLocked(): boolean {
+    return modStorage.padlock.antiGarbleOff === true && gaggedUnderPadlock();
 }
 
 /** Strict mode, deafened by an item under one of our padlocks. */
@@ -268,9 +273,20 @@ function lockUngarbledSetting(): void {
     if (typeof PreferenceSubscreenImmersionCheckboxes === "undefined") return;
     const entry = PreferenceSubscreenImmersionCheckboxes?.find((box) => box.label === "ShowUngarbledMessages");
     if (!entry) return;
-    const { check, disabled } = entry;
-    entry.check = () => !deafIsLocked() && check();
-    entry.disabled = (disableButtons) => deafIsLocked() || (disabled ? disabled(disableButtons) : disableButtons);
+    let { check, disabled } = entry;
+    // WCE sets its own `disabled` later: kept behind ours.
+    Object.defineProperties(entry, {
+        check: {
+            configurable: true,
+            get: () => () => !deafIsLocked() && check(),
+            set: (fn: ImmersionCheckbox["check"]) => { check = fn; }
+        },
+        disabled: {
+            configurable: true,
+            get: () => (disableButtons: boolean) => deafIsLocked() || (disabled ? disabled(disableButtons) : disableButtons),
+            set: (fn: ImmersionCheckbox["disabled"]) => { disabled = fn; }
+        }
+    });
 }
 
 /** Anti garble / anti deafen: drops the original text. */

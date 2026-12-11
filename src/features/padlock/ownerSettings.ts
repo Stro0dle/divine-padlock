@@ -33,6 +33,7 @@ export function readOwnerSetting(storage: ModStorage, key: OwnerSetting): OwnerS
         case "putMinimumRole": return padlock.putMinimumRole ?? PutRole.PUBLIC;
         case "allowStrictLock": return !!padlock.allowStrictLock;
         case "remoteUndo": return !padlock.remoteUndoOff;
+        case "antiGarble": return !padlock.antiGarbleOff;
         case "notifyOthers": return remoteControl.notifyOthers ?? true;
     }
 }
@@ -53,6 +54,10 @@ function writeOwnerSetting(key: OwnerSetting, value: OwnerSettingValue): void {
         case "remoteUndo":
             if (value === true) delete padlock.remoteUndoOff;
             else padlock.remoteUndoOff = true;
+            break;
+        case "antiGarble":
+            if (value === true) delete padlock.antiGarbleOff;
+            else padlock.antiGarbleOff = true;
             break;
         case "notifyOthers":
             remoteControl.notifyOthers = value === true;

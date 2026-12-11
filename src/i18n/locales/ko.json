@@ -64,6 +64,7 @@
             "strict_allow_lock": "열쇠 보유자가 잠글 수 있음",
             "strict_allow_lock_description": "열쇠 보유자와 주인만 풀 수 있어.",
             "strict_remote_undo": "/rdress 변경 되돌리기",
+            "allow_anti_garble": "안티 가블 허용",
             "locked_strict": "엄격 모드가 켜져 있어. 행운을 빌어."
         },
         "profiles": {

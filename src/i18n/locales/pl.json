@@ -64,6 +64,7 @@
             "strict_allow_lock": "Posiadacze klucza mogą go zablokować",
             "strict_allow_lock_description": "Tylko posiadacze klucza i twój właściciel mogą go odblokować.",
             "strict_remote_undo": "Cofanie zmian /rdress",
+            "allow_anti_garble": "Zezwalaj na anti garble",
             "locked_strict": "Tryb surowy jest włączony. Powodzenia."
         },
         "profiles": {

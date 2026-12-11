@@ -68,6 +68,7 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     delete padlock.settingsLockedBy;
     delete padlock.settingsLockedByName;
     Object.assign(padlock, settingsLock);
+    if (padlock.antiGarbleOff !== true) delete padlock.antiGarbleOff;
     const subs = sanitizeMemberNumbers(padlock.collarLockedSubs);
     if (subs.length > 0) padlock.collarLockedSubs = subs;
     else delete padlock.collarLockedSubs;

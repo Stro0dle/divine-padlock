@@ -64,6 +64,7 @@
             "strict_allow_lock": "钥匙持有者可以锁定",
             "strict_allow_lock_description": "只有钥匙持有者和你的主人能解除。",
             "strict_remote_undo": "撤销 /rdress 更改",
+            "allow_anti_garble": "允许反口塞",
             "locked_strict": "严格模式已开启。祝你好运。"
         },
         "profiles": {

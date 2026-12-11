@@ -64,6 +64,7 @@
             "strict_allow_lock": "Schlüsselhalter können ihn sperren",
             "strict_allow_lock_description": "Nur Schlüsselhalter und dein Besitzer können ihn entsperren.",
             "strict_remote_undo": "/rdress-Änderungen rückgängig machen",
+            "allow_anti_garble": "Anti-Garble erlauben",
             "locked_strict": "Strenger Modus ist an. Viel Glück."
         },
         "profiles": {

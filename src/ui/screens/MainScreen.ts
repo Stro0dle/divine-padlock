@@ -26,6 +26,7 @@ import { PadlockEditorScreen } from "./PadlockEditorScreen";
 import { playerRemoteLocked } from "@/features/remoteControl/ownerLock";
 import { playerCollarLocked, proposeCollarLock } from "@/features/padlock/collarLock";
 import { playerSettingsLocked } from "@/features/padlock/ownerSettings";
+import { gaggedUnderPadlock } from "@/features/padlock/antiCheat";
 
 /** Settings that weaken the padlocks are frozen while at least one padlock is worn. */
 const wearsPadlocks = () => Object.keys(modStorage.padlock.locks ?? {}).length > 0;
@@ -186,6 +187,20 @@ export class MainScreen extends Screen {
             onChange: (value) => {
                 if (playerSettingsLocked()) return;
                 modStorage.padlock.putMinimumRole = value;
+            }
+        });
+
+        this.toggle({
+            parent: access,
+            label: t("settings.padlock.allow_anti_garble"),
+            description: playerSettingsLocked() ? settingsLockedBy() : undefined,
+            checked: () => !modStorage.padlock.antiGarbleOff,
+            disabled: () => playerSettingsLocked() || (!!modStorage.padlock.antiGarbleOff && gaggedUnderPadlock()),
+            onChange: (checked) => {
+                if (playerSettingsLocked() || (modStorage.padlock.antiGarbleOff && gaggedUnderPadlock())) return;
+                if (checked) delete modStorage.padlock.antiGarbleOff;
+                else modStorage.padlock.antiGarbleOff = true;
+                saveStorage();
             }
         });
 

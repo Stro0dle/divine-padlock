@@ -64,6 +64,7 @@
             "strict_allow_lock": "Người giữ chìa được khóa nó",
             "strict_allow_lock_description": "Chỉ người giữ chìa và chủ nhân của bạn mới mở được.",
             "strict_remote_undo": "Hoàn tác thay đổi /rdress",
+            "allow_anti_garble": "Cho phép anti garble",
             "locked_strict": "Chế độ nghiêm ngặt đang bật. Chúc may mắn."
         },
         "profiles": {

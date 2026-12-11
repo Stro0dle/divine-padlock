@@ -64,6 +64,7 @@
             "strict_allow_lock": "Portadores da chave podem travar",
             "strict_allow_lock_description": "Só os portadores da chave e seu dono podem destravar.",
             "strict_remote_undo": "Desfazer mudanças do /rdress",
+            "allow_anti_garble": "Permitir anti garble",
             "locked_strict": "O modo estrito está ativo. Boa sorte."
         },
         "profiles": {

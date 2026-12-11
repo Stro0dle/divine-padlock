@@ -64,6 +64,7 @@
             "strict_allow_lock": "Les détenteurs de clé peuvent le verrouiller",
             "strict_allow_lock_description": "Seuls les détenteurs de clé et ton propriétaire peuvent le déverrouiller.",
             "strict_remote_undo": "Annuler les changements /rdress",
+            "allow_anti_garble": "Autoriser l'anti garble",
             "locked_strict": "Le mode strict est actif. Bonne chance."
         },
         "profiles": {

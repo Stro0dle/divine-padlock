@@ -13,7 +13,7 @@ vi.mock("@/utils/hooks", () => ({
 }));
 vi.mock("@/features/remoteControl/state", () => ({ remoteControlState: { interacting: false } }));
 vi.mock("@/storage", () => ({
-    modStorage: { padlock: { enabled: true, strict: true } },
+    modStorage: { padlock: { enabled: true, strict: true, antiGarbleOff: true } },
     storageOf: () => ({ padlock: { enabled: true, locks: { ItemArms: {}, ItemMouth: {}, ItemEars: {} } } })
 }));
 vi.mock("@/features/padlock/enforcement", () => ({ scheduleRestore: vi.fn() }));
@@ -104,11 +104,19 @@ describe("anti garble guard", () => {
         expect(send()[0].Original).toBe("help");
     });
 
-    it("leaves it outside strict mode", () => {
+    it("leaves it when anti garble is allowed", () => {
+        senses.gag = 3;
+        senses.gagFrom = "ItemMouth";
+        delete modStorage.padlock.antiGarbleOff;
+        expect(send()[0].Original).toBe("help");
+        modStorage.padlock.antiGarbleOff = true;
+    });
+
+    it("works outside strict mode", () => {
         senses.gag = 3;
         senses.gagFrom = "ItemMouth";
         modStorage.padlock.strict = false;
-        expect(send()[0].Original).toBe("help");
+        expect(send()[0].Original).toBeUndefined();
         modStorage.padlock.strict = true;
     });
 
@@ -157,6 +165,15 @@ describe("anti deafen guard", () => {
         expect(ungarbledBox.disabled(false)).toBe(true);
         senses.deaf = 0;
         expect(ungarbledBox.check()).toBe(true);
+        expect(ungarbledBox.disabled(false)).toBe(false);
+    });
+
+    it("keeps the box greyed after WCE replaces its rule", () => {
+        ungarbledBox.disabled = () => false;
+        senses.deaf = 2;
+        senses.deafFrom = "ItemEars";
+        expect(ungarbledBox.disabled(false)).toBe(true);
+        senses.deaf = 0;
         expect(ungarbledBox.disabled(false)).toBe(false);
     });
 });

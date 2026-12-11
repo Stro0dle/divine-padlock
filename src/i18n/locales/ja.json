@@ -64,6 +64,7 @@
             "strict_allow_lock": "鍵の持ち主がロックできる",
             "strict_allow_lock_description": "解除できるのは鍵の持ち主とオーナーだけ。",
             "strict_remote_undo": "/rdress の変更を元に戻す",
+            "allow_anti_garble": "アンチガーブルを許可",
             "locked_strict": "厳格モードがオン。せいぜい頑張ってね。"
         },
         "profiles": {
