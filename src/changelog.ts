@@ -14,9 +14,11 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     {
         version: "1.24.2",
         changes: [
-            "Lock the outfit fixes.",
-            "Cheat commands updated.",
-            "Bug fixes."
+            "Lock the outfit: only the clothes are locked. Anyone can still add or remove items.",
+            "Lock the outfit: also holds the wearer. Her Dress button turns red; she can still tie herself.",
+            "More cheat commands blocked on yourself (ULTRAbc). Outfit commands only when the outfit is locked.",
+            "/infolock is blocked only when the padlock hides its settings or timer.",
+            "Inspect the lock works on your own items from someone else's menu."
         ]
     },
     {
