@@ -34,6 +34,7 @@ import { announceConfigChange } from "@/features/padlock/announce";
 import { isConfigField, type ConfigField } from "@/core/configChanges";
 import { playerEventLog } from "@/features/padlock/eventLog";
 import { returnFromInspectScreen } from "@/features/padlock/inspect";
+import { isPadlockDraft, savePadlockDraft } from "@/features/remoteControl/drafts";
 import { fetchEventLog } from "@/features/padlock/keyholders";
 import { requestCombinationCheck, sendPadlockSync, sendPadlockUpdate, sendRemovePadlock } from "@/features/padlock/network";
 import {
@@ -233,8 +234,13 @@ export class PadlockEditorScreen extends Screen {
         return this.isInspect && !!this.settings.combination?.type && !this.selfLocked && !this.soleKey;
     }
 
+    /** Put on during /rdress, not sent yet: the settings go with the changes. */
+    private get draft(): boolean {
+        return this.isInspect && isPadlockDraft(this.target, this.group!);
+    }
+
     private canEdit(): boolean {
-        if (!this.isInspect) return true;
+        if (!this.isInspect || this.draft) return true;
         // Changes travel through the room (e.g. /rdress from another room): read only.
         if (!this.target.IsPlayer() && !ChatRoomCharacter?.some((c) => c.MemberNumber === this.target.MemberNumber)) return false;
         return this.unlock.correct || hasKeyToPadlock(this.group!, Player, this.target);
@@ -302,6 +308,7 @@ export class PadlockEditorScreen extends Screen {
             return;
         }
         if (!this.isInspect) this.saveProfile();
+        else if (this.draft) savePadlockDraft(this.target, this.group!, this.buildUpdate());
         else if (this.target.IsPlayer()) await this.applyOwnUpdate();
         else sendPadlockUpdate(this.target, this.group!, this.buildUpdate());
         this.exit();
@@ -1145,7 +1152,8 @@ export class PadlockEditorScreen extends Screen {
             { label: tx("tabs.note"), icon: icon(faNoteSticky), tint: TINT.yellow, footer: true, load: (page) => this.loadNotePage(page) },
             { label: tx("tabs.advanced"), icon: icon(faShieldHalved), tint: TINT.red, footer: true, load: (page) => this.loadProtectionPage(page) }
         );
-        if (this.isInspect) {
+        // A draft has no history yet, and syncing needs padlocks the wearer already has.
+        if (this.isInspect && !this.draft) {
             items.push(
                 { label: tx("tabs.log"), icon: icon(faClockRotateLeft), tint: TINT.gray, footer: false, load: (page) => this.loadLogPage(page) },
                 {

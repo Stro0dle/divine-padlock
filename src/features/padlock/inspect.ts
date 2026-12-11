@@ -11,6 +11,7 @@ import { sendLocal } from "@/sdk/messaging";
 import { waitFor } from "@/sdk/async";
 import { closeScreens, currentScreen, openScreen } from "@/sdk/ui/screen";
 import { openRemoteItems, remoteControlState } from "@/features/remoteControl/state";
+import { openPadlockDraft } from "@/features/remoteControl/drafts";
 
 type Group = AssetGroupItemName;
 
@@ -44,9 +45,14 @@ export async function inspectPadlock(): Promise<void> {
     try {
         let found = !!getPadlockSettings(target, group);
         // Placed during this /rdress: the wearer knows it only once the changes are sent.
+        // In the same room its settings follow them; from another room nothing would carry them.
         if (!found && remote) {
-            sendLocal(t("remote.inspect_after_send"));
-            return;
+            const inRoom = ChatRoomCharacter?.some((c) => c.MemberNumber === target.MemberNumber) ?? false;
+            if (!inRoom || !openPadlockDraft(target, group)) {
+                sendLocal(t("remote.inspect_after_send"));
+                return;
+            }
+            found = true;
         }
         if (!found && !target.IsPlayer() && target.UltimatePadlock) {
             // We just locked it ourselves: remind the wearer in case the first packet was lost.

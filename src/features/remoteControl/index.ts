@@ -14,6 +14,7 @@ import { playerOutfitLockedFor } from "@/features/padlock/registry";
 import { modStorage } from "@/storage";
 import { hook, HookPriority } from "@/utils/hooks";
 import { openRemoteItems, remoteControlState } from "./state";
+import { closePadlockDrafts } from "./drafts";
 import { registerRemoteLock } from "./ownerLock";
 import { logger } from "@/sdk/log";
 import { showModal } from "@/sdk/ui/modal";
@@ -193,6 +194,7 @@ function openWardrobe(character: Character): void {
 }
 
 function stopInteracting(): void {
+    closePadlockDrafts(remoteControlState.target, false);
     remoteControlState.interacting = false;
     remoteControlState.target = null;
     remoteControlState.opened = [];
@@ -221,6 +223,8 @@ async function submitRemoteChanges(target: Character): Promise<void> {
         logger.error("Failed to send remote control update:", error);
     } finally {
         toasts.dismiss(toastId);
+        // The wearer registered the new padlocks while applying: their settings can follow.
+        closePadlockDrafts(target, applied);
         stopInteracting();
         remoteControlState.sendingUpdate = false;
         if (CurrentCharacter) DialogLeave();
