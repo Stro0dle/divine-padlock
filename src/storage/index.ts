@@ -7,6 +7,7 @@ import { buildPublicSnapshot, sanitizeRemoteStorage } from "@/core/snapshot";
 import { assignStrictState, sanitizeStrictState } from "@/core/strict";
 import { sanitizeRemoteLock } from "@/core/remoteLock";
 import { sanitizeCollarLock } from "@/core/collarLock";
+import { sanitizeSettingsLock } from "@/core/ownerSettings";
 import { sanitizeMemberNumbers } from "@/core/updates";
 import { createDefaultStorage, type ModStorage } from "@/core/types";
 import { debounce, hook, HookPriority } from "@/utils/hooks";
@@ -63,6 +64,10 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     delete padlock.collarLockedTo;
     delete padlock.collarLockedToName;
     Object.assign(padlock, collarLock);
+    const settingsLock = sanitizeSettingsLock(padlock as Record<string, unknown>);
+    delete padlock.settingsLockedBy;
+    delete padlock.settingsLockedByName;
+    Object.assign(padlock, settingsLock);
     const subs = sanitizeMemberNumbers(padlock.collarLockedSubs);
     if (subs.length > 0) padlock.collarLockedSubs = subs;
     else delete padlock.collarLockedSubs;

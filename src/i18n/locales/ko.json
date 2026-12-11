@@ -338,8 +338,20 @@
         "blocked_break": "주인과 합의했어: 주인을 바꿀 수 없어.",
         "blocked_release": "둘이 합의했어: 풀어줄 수 없어."
     },
+    "owner_settings": {
+        "title": "설정",
+        "description": "주인이 바꿀 수 있어.",
+        "lock_description": "잠기면 본인이 더 이상 바꿀 수 없어.",
+        "lock": "설정 잠그기",
+        "unlock": "설정 잠금 해제",
+        "changed": "$name 님이 네 설정을 바꿨어.",
+        "locked": "$name 님이 네 설정을 잠갔어.",
+        "unlocked": "$name 님이 네 설정 잠금을 풀었어.",
+        "wearer_locked": "주인 $name 님이 잠금."
+    },
     "anti_cheat": {
-        "command_blocked": "시도는 좋았는데, $command 명령은 Divine Padlock이 막았어 :3"
+        "command_blocked": "시도는 좋았는데, $command 명령은 Divine Padlock이 막았어 :3",
+        "beep_blocked": "좋은 시도지만, BCX 규칙이 비프를 막고 있어 :3"
     },
     "strict": {
         "safeword_undone": "세이프워드로 탈출하려 했지? Divine Padlock이 막았어, 그렇게 쉽진 않지 :3"

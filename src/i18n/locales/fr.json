@@ -338,8 +338,20 @@
         "blocked_break": "Tu l'as accepté avec ton propriétaire : impossible de changer de propriétaire.",
         "blocked_release": "Vous l'avez accepté ensemble : impossible de libérer cette personne."
     },
+    "owner_settings": {
+        "title": "Réglages",
+        "description": "Le propriétaire peut les changer.",
+        "lock_description": "Verrouillés, la personne ne peut plus les changer elle-même.",
+        "lock": "Verrouiller ses réglages",
+        "unlock": "Déverrouiller ses réglages",
+        "changed": "$name a changé tes réglages.",
+        "locked": "$name a verrouillé tes réglages.",
+        "unlocked": "$name a déverrouillé tes réglages.",
+        "wearer_locked": "Verrouillé par ton propriétaire $name."
+    },
     "anti_cheat": {
-        "command_blocked": "Bien essayé, mais $command est bloqué par Divine Padlock :3"
+        "command_blocked": "Bien essayé, mais $command est bloqué par Divine Padlock :3",
+        "beep_blocked": "Bien essayé, mais tes règles BCX bloquent les beeps :3"
     },
     "strict": {
         "safeword_undone": "Ta tentative de t'échapper avec le safeword est bloquée par Divine Padlock, pas si vite :3"

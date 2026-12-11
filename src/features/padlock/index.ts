@@ -2,6 +2,7 @@ import { BaseLock } from "@/core/roles";
 import { runStep } from "@/sdk/log";
 import { modStorage, scheduleSave } from "@/storage";
 import { registerAntiCheat } from "./antiCheat";
+import { registerWceGuards } from "./wce";
 import { registerPadlockAsset } from "./asset";
 import { startTrustedClock } from "./clock";
 import { checkPadlocks, restoreLockedOutfit, startWatchdog } from "./enforcement";
@@ -17,6 +18,7 @@ import { registerLockAllCommand } from "./dlock";
 import { registerRoomBadge } from "./roomBadge";
 import { registerStrictSafeword } from "./safeword";
 import { registerCollarLock } from "./collarLock";
+import { registerOwnerSettings } from "./ownerSettings";
 import { getPadlockSettings, getSavedItemData, playerLockGroups, pruneOrphanedSync, removePadlockEntry } from "./registry";
 import { wearerLockState } from "./relations";
 
@@ -75,9 +77,11 @@ export async function loadPadlockFeature(): Promise<boolean> {
         registerIntegrationHooks,
         registerRoomBadge,
         registerAntiCheat,
+        registerWceGuards,
         registerEscapePenalty,
         registerStrictSafeword,
         registerCollarLock,
+        registerOwnerSettings,
         startKeyholderProtection
     ]) ok = runStep(step) && ok;
 

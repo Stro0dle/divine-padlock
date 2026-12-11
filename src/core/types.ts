@@ -5,6 +5,7 @@ import type { PadlockEvent } from "./eventLog";
 import type { LedgerState } from "./ledger";
 import type { StrictState } from "./strict";
 import type { CollarLockState } from "./collarLock";
+import type { SettingsLockState } from "./ownerSettings";
 
 /** Restored when the protected item is tampered with. */
 export interface SavedItem {
@@ -61,7 +62,7 @@ export interface PadlockProfile extends Omit<PadlockConfig, "combination"> {
 
 export interface ModStorage {
     version: string
-    padlock: StrictState & CollarLockState & {
+    padlock: StrictState & CollarLockState & SettingsLockState & {
         /** Forced on while padlocks are worn. */
         enabled?: boolean
         putMinimumRole?: PutRole

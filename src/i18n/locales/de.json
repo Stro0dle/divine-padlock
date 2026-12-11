@@ -338,8 +338,20 @@
         "blocked_break": "Du hast es mit deinem Besitzer vereinbart: Du kannst den Besitzer nicht wechseln.",
         "blocked_release": "Ihr habt es vereinbart: Freigeben geht nicht."
     },
+    "owner_settings": {
+        "title": "Einstellungen",
+        "description": "Der Besitzer kann sie ändern.",
+        "lock_description": "Gesperrt, kann die Person sie nicht mehr selbst ändern.",
+        "lock": "Einstellungen sperren",
+        "unlock": "Einstellungen entsperren",
+        "changed": "$name hat deine Einstellungen geändert.",
+        "locked": "$name hat deine Einstellungen gesperrt.",
+        "unlocked": "$name hat deine Einstellungen entsperrt.",
+        "wearer_locked": "Gesperrt von deinem Besitzer $name."
+    },
     "anti_cheat": {
-        "command_blocked": "Netter Versuch, aber $command wird von Divine Padlock blockiert :3"
+        "command_blocked": "Netter Versuch, aber $command wird von Divine Padlock blockiert :3",
+        "beep_blocked": "Netter Versuch, aber deine BCX-Regeln blockieren Beeps :3"
     },
     "strict": {
         "safeword_undone": "Dein Fluchtversuch per Safeword wurde von Divine Padlock blockiert, nicht so schnell :3"

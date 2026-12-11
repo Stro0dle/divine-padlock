@@ -1,0 +1,130 @@
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+type Hook = (args: any[], next: (args: any[]) => any) => any;
+const hooks = new Map<string, Hook>();
+
+vi.mock("@/utils/hooks", () => ({
+    HookPriority: { OBSERVE: 0, OVERRIDE_BEHAVIOR: 10, TOP: 100 },
+    hook: (name: string, _priority: number, callback: Hook) => hooks.set(name, callback),
+    hookOptional: (name: string, _priority: number, callback: Hook) => {
+        hooks.set(name, callback);
+        return true;
+    }
+}));
+vi.mock("@/config", () => ({ MOD_NAME: "Divine Padlock" }));
+vi.mock("@/i18n", () => ({ t: (key: string) => key }));
+vi.mock("@/sdk/mod", () => ({ callOriginal: vi.fn(() => "original") }));
+vi.mock("@/sdk/ui/toasts", () => ({ toasts: { error: vi.fn() } }));
+const state = { locked: true };
+vi.mock("@/features/padlock/antiCheat", () => ({ hasProtectedPadlock: () => state.locked }));
+
+const { registerWceGuards } = await import("@/features/padlock/wce");
+const { callOriginal } = await import("@/sdk/mod");
+
+const rules: Record<string, boolean> = {};
+const im = { classList: { add: vi.fn() } };
+let keydown: (event: any) => void = () => undefined;
+const layering = { Readonly: true };
+
+beforeAll(() => {
+    Object.assign(globalThis, {
+        Player: { GetBlindLevel: () => 0 },
+        Layering: layering,
+        bcx: { getModApi: () => ({ getRuleState: (rule: string) => ({ isEnforced: !!rules[rule] }) }) },
+        document: {
+            addEventListener: (_type: string, fn: (event: any) => void) => {
+                keydown = fn;
+            },
+            getElementById: (id: string) => (id === "bce-instant-messenger" ? im : null)
+        }
+    });
+    registerWceGuards();
+});
+
+beforeEach(() => {
+    state.locked = true;
+    for (const key of Object.keys(rules)) delete rules[key];
+    vi.mocked(callOriginal).mockClear();
+    im.classList.add.mockClear();
+    delete (globalThis as { event?: unknown }).event;
+});
+
+describe("cheats while d-locked", () => {
+    it("hides the lockpick order", () => {
+        const next = vi.fn();
+        expect(hooks.get("StruggleLockPickDraw")!([{}], next)).toBe("original");
+        expect(next).not.toHaveBeenCalled();
+    });
+
+    it("leaves lockpicking alone without a d-lock", () => {
+        state.locked = false;
+        const next = vi.fn();
+        hooks.get("StruggleLockPickDraw")!([{}], next);
+        expect(next).toHaveBeenCalledOnce();
+        expect(callOriginal).not.toHaveBeenCalled();
+    });
+
+    it("stops auto struggle but keeps real key presses", () => {
+        const next = vi.fn();
+        hooks.get("StruggleStrengthProcess")!([false], next);
+        expect(next).not.toHaveBeenCalled();
+        (globalThis as { event?: unknown }).event = { isTrusted: true };
+        hooks.get("StruggleStrengthProcess")!([false], next);
+        expect(next).toHaveBeenCalledOnce();
+        expect(hooks.get("StruggleFlexibilityCheck")!([], vi.fn())).toBe("original");
+    });
+
+    it("keeps layering read-only while bound", () => {
+        layering.Readonly = true;
+        hooks.get("Layering.Load")!([], () => {
+            layering.Readonly = false;
+        });
+        expect(layering.Readonly).toBe(true);
+    });
+});
+
+describe("IMs and BCX beep rules", () => {
+    const beep = (message: string) => {
+        const next = vi.fn();
+        hooks.get("ServerSend")!(["AccountBeep", { BeepType: "", MemberNumber: 2, Message: message }], next);
+        return next;
+    };
+    const enter = () => {
+        const event = { key: "Enter", shiftKey: false, target: { id: "bce-message-input" }, preventDefault: vi.fn(), stopImmediatePropagation: vi.fn() };
+        keydown(event);
+        return event;
+    };
+
+    it("blocks IM beeps while BCX forbids sending", () => {
+        rules.speech_restrict_beep_send = true;
+        expect(beep("hi\n\n{}")).not.toHaveBeenCalled();
+        expect(enter().preventDefault).toHaveBeenCalled();
+    });
+
+    it("lets them through once the rule is gone", () => {
+        expect(beep("hi\n\n{}")).toHaveBeenCalledOnce();
+        expect(enter().preventDefault).not.toHaveBeenCalled();
+    });
+
+    it("lets them through without a d-lock", () => {
+        rules.speech_restrict_beep_send = true;
+        state.locked = false;
+        expect(beep("hi\n\n{}")).toHaveBeenCalledOnce();
+    });
+
+    it("keeps normal beeps", () => {
+        rules.speech_restrict_beep_send = true;
+        expect(beep("hi")).toHaveBeenCalledOnce();
+    });
+
+    it("hides the messenger while BCX forbids receiving", () => {
+        rules.speech_restrict_beep_receive = true;
+        hooks.get("DrawProcess")!([], vi.fn());
+        expect(im.classList.add).toHaveBeenCalledWith("bce-hidden");
+    });
+
+    it("leaves the messenger without the rule", () => {
+        hooks.get("DrawProcess")!([], vi.fn());
+        expect(im.classList.add).not.toHaveBeenCalled();
+    });
+});

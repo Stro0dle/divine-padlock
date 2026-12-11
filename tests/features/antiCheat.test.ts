@@ -14,7 +14,7 @@ vi.mock("@/utils/hooks", () => ({
 vi.mock("@/features/remoteControl/state", () => ({ remoteControlState: { interacting: false } }));
 vi.mock("@/storage", () => ({
     modStorage: { padlock: { enabled: true } },
-    storageOf: () => ({ padlock: { enabled: true, locks: { ItemArms: {} } } })
+    storageOf: () => ({ padlock: { enabled: true, locks: { ItemArms: {}, ItemMouth: {}, ItemEars: {} } } })
 }));
 vi.mock("@/features/padlock/enforcement", () => ({ scheduleRestore: vi.fn() }));
 vi.mock("@/features/padlock/eventLog", () => ({ logPadlockEvent: vi.fn() }));
@@ -37,8 +37,8 @@ vi.mock("@/sdk/messaging", () => ({ sendAction: vi.fn() }));
 const { registerAntiCheat } = await import("@/features/padlock/antiCheat");
 const { notifyBypassAttempt } = await import("@/features/padlock/guards");
 
-/** A restrained player (cannot interact) wearing a protected padlock on ItemArms, in a chat room. */
-const senses = { gag: 0, deaf: 0 };
+/** A restrained player (cannot interact) with protected padlocks on ItemArms, ItemMouth and ItemEars, in a chat room. */
+const senses = { gag: 0, gagFrom: "ItemMouth", deaf: 0, deafFrom: "ItemEars" };
 const player = { IsPlayer: () => true, CanInteract: () => false, MemberNumber: 1, GetDeafLevel: () => senses.deaf };
 type MessageCallback = (data: any, sender: any, msg: string, metadata: any) => unknown;
 const messageHandlers: { Priority: number; Callback: MessageCallback }[] = [];
@@ -47,8 +47,10 @@ beforeAll(() => {
     Object.assign(globalThis, {
         Player: player,
         ServerPlayerIsInChatRoom: () => true,
-        InventoryGet: () => ({ Asset: { Name: "Previous" } }),
+        InventoryGet: (_c: unknown, group: string) => ({ Asset: { Name: "Previous" }, group }),
+        InventoryItemHasEffect: (item: { group: string }, effect: string) => item.group === senses.deafFrom && effect === "DeafHeavy",
         SpeechTransformGagGarbleIntensity: () => senses.gag,
+        SpeechGetGagLevel: (_c: unknown, groups: string[]) => (groups.includes(senses.gagFrom) ? senses.gag : 0),
         ChatRoomRegisterMessageHandler: (handler: { Priority: number; Callback: MessageCallback }) => messageHandlers.push(handler)
     });
     registerAntiCheat();
@@ -88,13 +90,20 @@ describe("anti garble guard", () => {
         return sent.Dictionary;
     };
 
-    it("drops the ungarbled text while gagged", () => {
+    it("drops the ungarbled text while the gag is d-locked", () => {
         senses.gag = 3;
+        senses.gagFrom = "ItemMouth";
         expect(send()).toEqual([{ Effects: ["gagHeavy"] }, { Tag: "ReplyId", ReplyId: "1" }]);
     });
 
     it("leaves it when not gagged", () => {
         senses.gag = 0;
+        expect(send()[0].Original).toBe("help");
+    });
+
+    it("leaves it when the gag is not d-locked", () => {
+        senses.gag = 3;
+        senses.gagFrom = "ItemMouth2";
         expect(send()[0].Original).toBe("help");
     });
 });
@@ -107,9 +116,17 @@ describe("anti deafen guard", () => {
         return metadata.OriginalMsg;
     };
 
-    it("hides the original text while deafened", () => {
+    it("hides the original text while d-locked headphones deafen", () => {
         senses.deaf = 2;
+        senses.deafFrom = "ItemEars";
         expect(shown("Chat")).toBeUndefined();
+    });
+
+    it("keeps it when the deafening item is not d-locked", () => {
+        senses.deaf = 2;
+        senses.deafFrom = "ItemHood";
+        expect(shown("Chat")).toBe("hello");
+        senses.deafFrom = "ItemEars";
     });
 
     it("keeps it when hearing", () => {

@@ -5,21 +5,18 @@ import { findRoomCharacter, nickname } from "@/sdk/characters";
 import { sendAction, sendLocal } from "@/sdk/messaging";
 import { canPutPadlockOn } from "./registry";
 
-/** Lockable by hand through the item menu. */
+/** Every lockable item without a lock, even under other layers. */
 function freeLockableItems(target: Character): Item[] {
     return target.Appearance.filter((item) =>
-        item.Asset.Group.Category === "Item" &&
-        !item.Property?.LockedBy &&
-        !InventoryItemHasEffect(item, "Lock", true) &&
-        InventoryDoesItemAllowLock(item) &&
-        !InventoryGroupIsBlocked(target, item.Asset.Group.Name as AssetGroupItemName));
+        item.Asset.Group.Category === "Item" && item.Asset.AllowLock && !item.Property?.LockedBy);
 }
 
 function lockAll(query: string): void {
     const target = findRoomCharacter(query);
     if (!target) return sendLocal(t("dlock.not_found"));
-    const reachable = target.IsPlayer() || target.AllowItem;
-    if (!reachable || !Player.CanInteract() || !canPutPadlockOn(Player, target)) return sendLocal(t("dlock.not_allowed"));
+    // Locking yourself while bound only makes it stricter.
+    const allowed = target.IsPlayer() || (target.AllowItem && Player.CanInteract());
+    if (!allowed || !canPutPadlockOn(Player, target)) return sendLocal(t("dlock.not_allowed"));
 
     const items = freeLockableItems(target);
     if (items.length === 0) return sendLocal(t("dlock.nothing"));

@@ -338,8 +338,20 @@
         "blocked_break": "你已和主人約定：不能更換主人。",
         "blocked_release": "你們已約定：不能釋放對方。"
     },
+    "owner_settings": {
+        "title": "設定",
+        "description": "主人可以更改這些設定。",
+        "lock_description": "鎖定後，對方無法再自行更改。",
+        "lock": "鎖定設定",
+        "unlock": "解鎖設定",
+        "changed": "$name 更改了你的設定。",
+        "locked": "$name 鎖定了你的設定。",
+        "unlocked": "$name 解鎖了你的設定。",
+        "wearer_locked": "已被你的主人 $name 鎖定。"
+    },
     "anti_cheat": {
-        "command_blocked": "想得美，$command 已被 Divine Padlock 封鎖 :3"
+        "command_blocked": "想得美，$command 已被 Divine Padlock 封鎖 :3",
+        "beep_blocked": "想得美，你的 BCX 規則禁止發送私訊 :3"
     },
     "strict": {
         "safeword_undone": "想用安全詞逃走？被 Divine Padlock 擋下了，沒那麼快 :3"

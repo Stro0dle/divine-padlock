@@ -237,6 +237,29 @@ function registerCommandGuard(): void {
     });
 }
 
+const GAG_GROUPS: readonly Group[] = ["ItemMouth", "ItemMouth2", "ItemMouth3", "ItemHead", "ItemHood", "ItemNeck", "ItemDevices"];
+const DEAF_EFFECTS: readonly EffectName[] = ["DeafLight", "DeafNormal", "DeafHeavy", "DeafTotal"];
+
+function lockedPlayerGroups(): Group[] {
+    return protectedGroups(Player).filter((group) => isGroupProtected(group, Player));
+}
+
+/** Gagged by an item under one of our padlocks. */
+export function gagIsLocked(): boolean {
+    if (SpeechTransformGagGarbleIntensity(Player) <= 0) return false;
+    const groups = lockedPlayerGroups().filter((group) => GAG_GROUPS.includes(group));
+    return groups.length > 0 && SpeechGetGagLevel(Player, groups) > 0;
+}
+
+/** Deafened by an item under one of our padlocks. */
+export function deafIsLocked(): boolean {
+    if (Player.GetDeafLevel() <= 0) return false;
+    return lockedPlayerGroups().some((group) => {
+        const item = InventoryGet(Player, group);
+        return !!item && (!!item.Craft?.Effects?.Deaf || DEAF_EFFECTS.some((effect) => InventoryItemHasEffect(item, effect)));
+    });
+}
+
 /** Anti garble / anti deafen: drops the original text. */
 function registerSenseGuards(): void {
     // Gagged: no `Original` sent.
@@ -245,7 +268,7 @@ function registerSenseGuards(): void {
         if (command !== "ChatRoomChat" || (data?.Type !== "Chat" && data?.Type !== "Whisper") || !Array.isArray(data.Dictionary)) {
             return next(args);
         }
-        if (SpeechTransformGagGarbleIntensity(Player) <= 0 || !hasProtectedPadlock(Player)) return next(args);
+        if (!gagIsLocked()) return next(args);
         const dictionary = data.Dictionary.map((entry) => {
             if (typeof entry !== "object" || entry === null || !("Original" in entry)) return entry;
             const { Original: _original, ...rest } = entry as Record<string, unknown>;
@@ -261,7 +284,7 @@ function registerSenseGuards(): void {
         Priority: 450,
         Callback: (data, _sender, _msg, metadata) => {
             if (metadata?.OriginalMsg && (data.Type === "Chat" || data.Type === "Whisper") &&
-                Player.GetDeafLevel() > 0 && hasProtectedPadlock(Player)) {
+                deafIsLocked()) {
                 delete metadata.OriginalMsg;
             }
             return false;

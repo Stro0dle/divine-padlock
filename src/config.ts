@@ -75,7 +75,7 @@ export const BLOCKED_CHEAT_COMMANDS: readonly string[] = [
     "/resetdifficulty", "/safeworditem", "/solidity", "/unlock", "/untie",
     "/free", "/unrestrain", "/unbind", "/strip", "/bcc", "/cheat", "/escape",
     "/removelocks", "/unlockall", "/releaseall", "/leaveroom", "/forceleave",
-    "/dlock", "/hint", "/lock", "/rdress", "/setdevious", "/sfchaste", "/shock", "/sleep",
+    "/hint", "/lock", "/rdress", "/setdevious", "/sfchaste", "/shock", "/sleep",
     "/spin", "/strict", "/trsee", "/vibe", "/vrsee", "/weaken", "/wheel", "/restrain", "/pet"
 ];
 

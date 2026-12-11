@@ -338,8 +338,20 @@
         "blocked_break": "Bạn đã đồng ý với chủ nhân: không thể đổi chủ nhân.",
         "blocked_release": "Hai người đã đồng ý: bạn không thể thả họ."
     },
+    "owner_settings": {
+        "title": "Cài đặt",
+        "description": "Chủ nhân có thể đổi các cài đặt này.",
+        "lock_description": "Khi bị khóa, người đó không tự đổi được nữa.",
+        "lock": "Khóa cài đặt",
+        "unlock": "Mở khóa cài đặt",
+        "changed": "$name đã đổi cài đặt của bạn.",
+        "locked": "$name đã khóa cài đặt của bạn.",
+        "unlocked": "$name đã mở khóa cài đặt của bạn.",
+        "wearer_locked": "Bị chủ nhân $name khóa."
+    },
     "anti_cheat": {
-        "command_blocked": "Thử hay đấy, nhưng $command đã bị Divine Padlock chặn rồi :3"
+        "command_blocked": "Thử hay đấy, nhưng $command đã bị Divine Padlock chặn rồi :3",
+        "beep_blocked": "Cố gắng hay đấy, nhưng luật BCX của bạn chặn beep :3"
     },
     "strict": {
         "safeword_undone": "Định dùng safeword để trốn à? Divine Padlock chặn rồi, đâu dễ thế :3"

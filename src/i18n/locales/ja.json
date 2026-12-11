@@ -338,8 +338,20 @@
         "blocked_break": "オーナーと合意済み：オーナーは変えられないよ。",
         "blocked_release": "二人で合意済み：解放できないよ。"
     },
+    "owner_settings": {
+        "title": "設定",
+        "description": "オーナーが変更できる。",
+        "lock_description": "ロック中は本人が変更できない。",
+        "lock": "設定をロック",
+        "unlock": "設定のロックを解除",
+        "changed": "$name があなたの設定を変更したよ。",
+        "locked": "$name があなたの設定をロックしたよ。",
+        "unlocked": "$name があなたの設定のロックを解除したよ。",
+        "wearer_locked": "オーナーの $name がロック中。"
+    },
     "anti_cheat": {
-        "command_blocked": "残念でした、$command は Divine Padlock がブロック中だよ :3"
+        "command_blocked": "残念でした、$command は Divine Padlock がブロック中だよ :3",
+        "beep_blocked": "残念、BCX のルールでビープは送れないよ :3"
     },
     "strict": {
         "safeword_undone": "セーフワードで逃げようとした？Divine Padlock がブロックしたよ、そう簡単にはいかないからね :3"

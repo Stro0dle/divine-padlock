@@ -338,8 +338,20 @@
         "blocked_break": "Lo acordaste con tu dueño: no puedes cambiar de dueño.",
         "blocked_release": "Lo acordasteis: no puedes liberar a esa persona."
     },
+    "owner_settings": {
+        "title": "Ajustes",
+        "description": "El dueño puede cambiarlos.",
+        "lock_description": "Bloqueados, esa persona ya no puede cambiarlos.",
+        "lock": "Bloquear sus ajustes",
+        "unlock": "Desbloquear sus ajustes",
+        "changed": "$name cambió tus ajustes.",
+        "locked": "$name bloqueó tus ajustes.",
+        "unlocked": "$name desbloqueó tus ajustes.",
+        "wearer_locked": "Bloqueado por tu dueño $name."
+    },
     "anti_cheat": {
-        "command_blocked": "Buen intento, pero Divine Padlock bloquea $command :3"
+        "command_blocked": "Buen intento, pero Divine Padlock bloquea $command :3",
+        "beep_blocked": "Buen intento, pero tus reglas de BCX bloquean los beeps :3"
     },
     "strict": {
         "safeword_undone": "Divine Padlock bloquea tu intento de escapar con la safeword, no tan rápido :3"

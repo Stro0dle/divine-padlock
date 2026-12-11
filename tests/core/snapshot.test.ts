@@ -126,6 +126,15 @@ describe("strict mode and opaque padlocks", () => {
         expect(sanitizeRemoteStorage({ padlock: { collarLockedTo: "7" } })?.padlock.collarLockedTo).toBeUndefined();
     });
 
+    it("shares the owner's settings lock and the notify option", () => {
+        const source = storage();
+        Object.assign(source.padlock, { settingsLockedBy: 7, settingsLockedByName: "Mistress" });
+        source.remoteControl.notifyOthers = false;
+        const received = sanitizeRemoteStorage(JSON.parse(JSON.stringify(buildPublicSnapshot(source, "1.25.0"))))!;
+        expect(received.padlock).toMatchObject({ settingsLockedBy: 7, settingsLockedByName: "Mistress" });
+        expect(received.remoteControl.notifyOthers).toBe(false);
+    });
+
     it("shares the single key option and reads it back", () => {
         const source = storage();
         source.padlock.locks!.ItemArms!.soleKey = true;

@@ -11,6 +11,7 @@ import { publicConfig } from "./syncGroups";
 import { sanitizeStrictState } from "./strict";
 import { sanitizeRemoteLock } from "./remoteLock";
 import { sanitizeCollarLock } from "./collarLock";
+import { sanitizeSettingsLock } from "./ownerSettings";
 import type { ModStorage, PadlockConfig, PadlockEntry, SyncedConfig } from "./types";
 
 type Group = AssetGroupItemName;
@@ -54,6 +55,7 @@ export function buildPublicSnapshot(storage: ModStorage, version: string): ModSt
             enabled: storage.padlock.enabled,
             ...sanitizeStrictState(storage.padlock as Record<string, unknown>),
             ...sanitizeCollarLock(storage.padlock as Record<string, unknown>),
+            ...sanitizeSettingsLock(storage.padlock as Record<string, unknown>),
             putMinimumRole: storage.padlock.putMinimumRole,
             synced: (storage.padlock.synced ?? []).map((s) => ({ ...publicConfig(compactConfig(s)), groupNames: [...s.groupNames] })),
             locks
@@ -121,6 +123,7 @@ export function sanitizeRemoteStorage(raw: unknown): ModStorage | null {
         misc: {},
         remoteControl: {
             enabled: remoteControl.enabled === true,
+            notifyOthers: typeof remoteControl.notifyOthers === "boolean" ? remoteControl.notifyOthers : undefined,
             connectMinimumRole: isRemoteRole(remoteControl.connectMinimumRole) ? remoteControl.connectMinimumRole : undefined,
             ...sanitizeRemoteLock(remoteControl)
         },
@@ -128,6 +131,7 @@ export function sanitizeRemoteStorage(raw: unknown): ModStorage | null {
             enabled: padlock.enabled === true,
             ...sanitizeStrictState(padlock),
             ...sanitizeCollarLock(padlock),
+            ...sanitizeSettingsLock(padlock),
             putMinimumRole: isPutRole(padlock.putMinimumRole) ? padlock.putMinimumRole : undefined,
             synced,
             locks

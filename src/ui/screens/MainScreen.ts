@@ -25,6 +25,7 @@ import { renderMemberNumbersEditor, type MemberNumbersEditor } from "../componen
 import { PadlockEditorScreen } from "./PadlockEditorScreen";
 import { playerRemoteLocked } from "@/features/remoteControl/ownerLock";
 import { playerCollarLocked, proposeCollarLock } from "@/features/padlock/collarLock";
+import { playerSettingsLocked } from "@/features/padlock/ownerSettings";
 
 /** Settings that weaken the padlocks are frozen while at least one padlock is worn. */
 const wearsPadlocks = () => Object.keys(modStorage.padlock.locks ?? {}).length > 0;
@@ -52,6 +53,12 @@ function strictStatus(): string {
         case "worn": return tp("strict_tooltip");
         default: return tp("strict_status_free");
     }
+}
+
+function settingsLockedBy(): string {
+    const { settingsLockedBy: member, settingsLockedByName: name } = modStorage.padlock;
+    const label = findCharacter(member) || !name ? memberLabel(member) : `${name} (${member})`;
+    return t("owner_settings.wearer_locked", { name: label });
 }
 
 function remoteLockedBy(): string {
@@ -160,12 +167,12 @@ export class MainScreen extends Screen {
         this.toggle({
             parent: access,
             label: t("settings.enabled"),
-            description: modStorage.padlock.strict ? t("settings.padlock.locked_strict")
+            description: playerSettingsLocked() ? settingsLockedBy() : modStorage.padlock.strict ? t("settings.padlock.locked_strict")
                 : wearsPadlocks() ? t("settings.padlock.locked_while_worn") : t("settings.padlock.enabled_description"),
             checked: () => !!modStorage.padlock.enabled,
-            disabled: () => wearsPadlocks() || !!modStorage.padlock.strict,
+            disabled: () => wearsPadlocks() || !!modStorage.padlock.strict || playerSettingsLocked(),
             onChange: (checked) => {
-                if (wearsPadlocks() || modStorage.padlock.strict) return;
+                if (wearsPadlocks() || modStorage.padlock.strict || playerSettingsLocked()) return;
                 modStorage.padlock.enabled = checked;
             }
         });
@@ -174,8 +181,10 @@ export class MainScreen extends Screen {
             menu: true,
             label: t("settings.padlock.minimum_role_to_put_padlock"),
             items: PUT_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
-            value: modStorage.padlock.putMinimumRole ?? PutRole.PUBLIC,
+            value: () => modStorage.padlock.putMinimumRole ?? PutRole.PUBLIC,
+            isDisabled: playerSettingsLocked,
             onChange: (value) => {
+                if (playerSettingsLocked()) return;
                 modStorage.padlock.putMinimumRole = value;
             }
         });
@@ -231,9 +240,9 @@ export class MainScreen extends Screen {
             label,
             description,
             checked: () => !!modStorage.padlock[key] !== inverted,
-            disabled: () => !canChangeStrictLockOption(modStorage.padlock),
+            disabled: () => !canChangeStrictLockOption(modStorage.padlock) || playerSettingsLocked(),
             onChange: (checked) => {
-                if (!canChangeStrictLockOption(modStorage.padlock)) return;
+                if (!canChangeStrictLockOption(modStorage.padlock) || playerSettingsLocked()) return;
                 if (checked !== inverted) modStorage.padlock[key] = true;
                 else delete modStorage.padlock[key];
                 saveStorage();
@@ -341,10 +350,11 @@ export class MainScreen extends Screen {
         this.toggle({
             parent: access,
             label: t("settings.remote_control.notify_others"),
-            description: t("settings.remote_control.notify_others_description"),
-            checked: modStorage.remoteControl.notifyOthers ?? true,
-            disabled: off,
+            description: playerSettingsLocked() ? settingsLockedBy() : t("settings.remote_control.notify_others_description"),
+            checked: () => modStorage.remoteControl.notifyOthers ?? true,
+            disabled: () => off() || playerSettingsLocked(),
             onChange: (checked) => {
+                if (playerSettingsLocked()) return;
                 modStorage.remoteControl.notifyOthers = checked;
             }
         });

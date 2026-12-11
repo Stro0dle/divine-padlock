@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { BLOCKED_CHEAT_COMMANDS } from "@/config";
 import { blockedCommand, commandName } from "@/core/commands";
 
 const PADLOCK = ["/untie", "/quit"];
@@ -54,6 +55,21 @@ describe("blockedCommand", () => {
         expect(blockedCommand("/untie", PADLOCK, ctx)).toBe("/untie");
         expect(blockedCommand("/untie 99", PADLOCK, ctx)).toBe("/untie");
         expect(blockedCommand("/maxstatistics 1234", PADLOCK, ctx)).toBe("/maxstatistics");
+    });
+
+    it("reads ULTRAbc targets past the first argument", () => {
+        const ctx = { padlockProtects: false, outfitLocked: true, strict: true, wearsPadlock: true, canLeave: held, targetsOther: (t: string) => t === "1234" };
+        expect(blockedCommand("/pose2 Kneel", PADLOCK, ctx)).toBe("/pose2");
+        expect(blockedCommand("/pose2 Kneel 1234", PADLOCK, ctx)).toBeNull();
+        expect(blockedCommand("/allcolor #ff0000 1", PADLOCK, ctx)).toBe("/allcolor");
+        expect(blockedCommand("/allcolor #ff0000 1 1234", PADLOCK, ctx)).toBeNull();
+        expect(blockedCommand("/mapx 3", PADLOCK, ctx)).toBe("/mapx");
+        expect(blockedCommand("/timercell 5", PADLOCK, ctx)).toBe("/timercell");
+    });
+
+    it("lets the wearer /dlock themselves", () => {
+        const ctx = { padlockProtects: true, outfitLocked: true, strict: true, wearsPadlock: true, canLeave: held, targetsOther: () => false };
+        expect(blockedCommand("/dlock me", BLOCKED_CHEAT_COMMANDS, ctx)).toBeNull();
     });
 
     it("never blocks ordinary or safeword commands", () => {

@@ -338,8 +338,20 @@
         "blocked_break": "You agreed with your owner: you can't change owner.",
         "blocked_release": "You agreed with them: you can't release them."
     },
+    "owner_settings": {
+        "title": "Settings",
+        "description": "The owner can change these.",
+        "lock_description": "Locked, they can't change them themselves anymore.",
+        "lock": "Lock their settings",
+        "unlock": "Unlock their settings",
+        "changed": "$name changed your settings.",
+        "locked": "$name locked your settings.",
+        "unlocked": "$name unlocked your settings.",
+        "wearer_locked": "Locked by your owner $name."
+    },
     "anti_cheat": {
-        "command_blocked": "Nice try, but $command is blocked by Divine Padlock :3"
+        "command_blocked": "Nice try, but $command is blocked by Divine Padlock :3",
+        "beep_blocked": "Nice try, but your BCX rules block beeps :3"
     },
     "strict": {
         "safeword_undone": "Your attempt to use safeword to escape is blocked by Divine Padlock, not so fast :3"

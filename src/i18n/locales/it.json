@@ -338,8 +338,20 @@
         "blocked_break": "L'hai concordato con il tuo proprietario: non puoi cambiare proprietario.",
         "blocked_release": "L'avete concordato: non puoi liberare questa persona."
     },
+    "owner_settings": {
+        "title": "Impostazioni",
+        "description": "Il proprietario può cambiarle.",
+        "lock_description": "Bloccate, quella persona non può più cambiarle.",
+        "lock": "Blocca le sue impostazioni",
+        "unlock": "Sblocca le sue impostazioni",
+        "changed": "$name ha cambiato le tue impostazioni.",
+        "locked": "$name ha bloccato le tue impostazioni.",
+        "unlocked": "$name ha sbloccato le tue impostazioni.",
+        "wearer_locked": "Bloccato dal tuo proprietario $name."
+    },
     "anti_cheat": {
-        "command_blocked": "Bel tentativo, ma $command è bloccato da Divine Padlock :3"
+        "command_blocked": "Bel tentativo, ma $command è bloccato da Divine Padlock :3",
+        "beep_blocked": "Bel tentativo, ma le tue regole BCX bloccano i beep :3"
     },
     "strict": {
         "safeword_undone": "Il tuo tentativo di scappare con la safeword è bloccato da Divine Padlock, non così in fretta :3"

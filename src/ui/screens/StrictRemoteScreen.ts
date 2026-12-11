@@ -1,12 +1,14 @@
-import { faShieldHalved, faTowerBroadcast } from "@fortawesome/free-solid-svg-icons";
+import { faShieldHalved, faSliders, faTowerBroadcast } from "@fortawesome/free-solid-svg-icons";
 import { MOD_NAME } from "@/config";
 import { strictMinimumEndsAt, type StrictState } from "@/core/strict";
 import { PADLOCK_IMAGE } from "@/features/padlock/asset";
 import { sendStrictRequest, strictOptions, type StrictAction, type StrictOptionLabel } from "@/features/padlock/strict";
 import { proposeCollarLock } from "@/features/padlock/collarLock";
+import { readOwnerSetting, sendOwnerSetting } from "@/features/padlock/ownerSettings";
+import type { OwnerSetting } from "@/core/ownerSettings";
 import { sendRemoteLockRequest } from "@/features/remoteControl/ownerLock";
 import type { RemoteLockAction } from "@/core/remoteLock";
-import { REMOTE_ROLES, RemoteRole } from "@/core/roles";
+import { PUT_ROLES, PutRole, REMOTE_ROLES, RemoteRole } from "@/core/roles";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { icon } from "@/sdk/ui/icons";
@@ -59,9 +61,11 @@ export class StrictRemoteScreen extends Screen {
         const storage = target ? storageOf(target) : undefined;
         if (!target || !storage) return "";
         const { strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, collarLockedTo } = storage.padlock;
-        const { enabled, lockedBy, connectMinimumRole } = storage.remoteControl;
+        const { enabled: padlocksEnabled, putMinimumRole, settingsLockedBy } = storage.padlock;
+        const { enabled, lockedBy, connectMinimumRole, notifyOthers } = storage.remoteControl;
         return JSON.stringify([strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, collarLockedTo,
-            enabled, lockedBy, connectMinimumRole, target.IsOwnedByCharacter(Player), target.IsFullyOwned()]);
+            padlocksEnabled, putMinimumRole, settingsLockedBy, enabled, lockedBy, connectMinimumRole, notifyOthers,
+            target.IsOwnedByCharacter(Player), target.IsFullyOwned()]);
     }
 
     protected override onLoad(): void {
@@ -72,7 +76,8 @@ export class StrictRemoteScreen extends Screen {
             },
             items: [
                 { label: t("settings.padlock.strict_title"), icon: icon(faShieldHalved), tint: TINT.red, load: (page) => this.loadStrictPage(page) },
-                { label: tr("name"), icon: icon(faTowerBroadcast), tint: TINT.blue, load: (page) => this.loadRemotePage(page) }
+                { label: tr("name"), icon: icon(faTowerBroadcast), tint: TINT.blue, load: (page) => this.loadRemotePage(page) },
+                { label: t("owner_settings.title"), icon: icon(faSliders), tint: TINT.gray, load: (page) => this.loadSettingsPage(page) }
             ]
         });
     }
@@ -194,6 +199,58 @@ export class StrictRemoteScreen extends Screen {
         this.actions(page, tr("owner_description"), [
             [tr("owner_turn_on"), isOwner && !state.enabled ? ask("on") : null],
             [tr(locked ? "owner_unlock" : "owner_lock"), isOwner ? ask(locked ? "unlock" : "lock") : null]
+        ]);
+    }
+
+    /** The owner changes them all; whoever locked strict mode, only the /rdress undo. */
+    private loadSettingsPage(page: HTMLElement): void {
+        const watched = this.watch();
+        if (!watched) return;
+        const { target, storage } = watched;
+        const isOwner = target.IsOwnedByCharacter(Player);
+        const isLocker = storage.padlock.strictLockedBy === Player.MemberNumber;
+        const lockedBy = storage.padlock.settingsLockedBy;
+
+        this.pageHead(page, t("owner_settings.title"), t("owner_settings.description"));
+        this.values(page)(tx("strict_locker"), lockedBy !== undefined ? memberLabel(lockedBy, target, storage.padlock.settingsLockedByName) : "—");
+
+        // Refused or unanswered: back to what the wearer has.
+        const send = (key: OwnerSetting, value: boolean | PutRole) => {
+            void sendOwnerSetting(this.member, { key, value }).then((ok) => {
+                if (!ok) {
+                    this.unload();
+                    this.load();
+                }
+            });
+        };
+        const toggle = (parent: HTMLElement, key: OwnerSetting, label: string, allowed: boolean) => this.toggle({
+            parent, label,
+            checked: readOwnerSetting(storage, key) === true,
+            disabled: () => !allowed,
+            onChange: (checked) => send(key, checked)
+        });
+
+        const padlocks = this.section({ parent: page, title: t("settings.padlock.name") });
+        toggle(padlocks, "padlocksEnabled", t("settings.enabled"), isOwner);
+        const putLabel = t("settings.padlock.minimum_role_to_put_padlock");
+        this.segmented({
+            parent: this.row({ parent: padlocks, label: putLabel }),
+            menu: true,
+            label: putLabel,
+            items: PUT_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
+            value: readOwnerSetting(storage, "putMinimumRole") as PutRole,
+            isDisabled: () => !isOwner,
+            onChange: (role) => send("putMinimumRole", role)
+        });
+        toggle(padlocks, "allowStrictLock", t("settings.padlock.strict_allow_lock"), isOwner);
+        toggle(padlocks, "remoteUndo", t("settings.padlock.strict_remote_undo"), isOwner || isLocker);
+
+        const remote = this.section({ parent: page, title: tr("name") });
+        toggle(remote, "notifyOthers", t("settings.remote_control.notify_others"), isOwner);
+
+        this.actions(page, t("owner_settings.lock_description"), [
+            [t(lockedBy !== undefined ? "owner_settings.unlock" : "owner_settings.lock"),
+                isOwner ? () => sendOwnerSetting(this.member, { lock: lockedBy === undefined }) : null]
         ]);
     }
 
