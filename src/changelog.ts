@@ -12,6 +12,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.24.2",
+        changes: [
+            "Lock the outfit fixes.",
+            "Cheat commands updated.",
+            "Bug fixes."
+        ]
+    },
+    {
         version: "1.24.1",
         changes: [
             "Remote wardrobe: a Divine Padlock can be put on. It belongs to whoever put it.",
