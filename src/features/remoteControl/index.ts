@@ -248,9 +248,12 @@ function registerDialogHooks(): void {
 
     hook("DialogLeave", HookPriority.ADD_BEHAVIOR, (args, next) => {
         if (!remoteControlState.interacting) return next(args);
-        // BC leaves the dialog after adding a lock in a room: back to the item list instead.
-        if (DialogMenuMode === "locking") return DialogChangeMode("items");
-        return DialogLeaveFocusItem();
+        if (!remoteControlState.restraints) return DialogLeaveFocusItem();
+        // In a room BC leaves the dialog after each action (lock, unlock, swap, extended item, struggle):
+        // back to the refreshed item list instead, the session stays open.
+        for (let i = 0; i < 3 && (DialogFocusItem || DialogTightenLoosenItem); i++) DialogLeaveFocusItem(false);
+        if (StruggleMinigameIsRunning()) StruggleMinigameStop();
+        DialogChangeMode("items");
     });
 
     hook("DialogMenuBack", HookPriority.ADD_BEHAVIOR, (args, next) => {
