@@ -343,8 +343,6 @@
         "restraints": "Costrizioni",
         "wardrobe": "Guardaroba",
         "choose": "Cosa vuoi cambiare a $name?",
-        "restraints_hint": "Costrizioni: legami e lucchetti.",
-        "wardrobe_hint": "Guardaroba: vestiti e aspetto.",
         "undone": "Modifica remota annullata.",
         "restraints_undone": "Modifica delle costrizioni annullata.",
         "undo_expired": "Troppo tardi per annullare.",

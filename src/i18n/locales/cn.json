@@ -343,8 +343,6 @@
         "restraints": "束缚",
         "wardrobe": "衣柜",
         "choose": "你想改变 $name 的什么？",
-        "restraints_hint": "束缚：拘束和锁。",
-        "wardrobe_hint": "衣柜：服装和外观。",
         "undone": "远程更改已撤销。",
         "restraints_undone": "束缚更改已撤销。",
         "undo_expired": "太晚了，无法撤销。",

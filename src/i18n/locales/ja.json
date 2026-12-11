@@ -343,8 +343,6 @@
         "restraints": "拘束具",
         "wardrobe": "ワードローブ",
         "choose": "$name の何を変える？",
-        "restraints_hint": "拘束：拘束具と錠前。",
-        "wardrobe_hint": "ワードローブ：服装と見た目。",
         "undone": "リモートの変更を元に戻した。",
         "restraints_undone": "拘束の変更を元に戻した。",
         "undo_expired": "もう元に戻せない。",

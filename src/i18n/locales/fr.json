@@ -343,8 +343,6 @@
         "restraints": "Attaches",
         "wardrobe": "Garde-robe",
         "choose": "Que veux-tu changer sur $name ?",
-        "restraints_hint": "Attaches : liens et cadenas.",
-        "wardrobe_hint": "Garde-robe : vêtements et apparence.",
         "undone": "Changement à distance annulé.",
         "restraints_undone": "Changement des attaches annulé.",
         "undo_expired": "Trop tard pour annuler.",

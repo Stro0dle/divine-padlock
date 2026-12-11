@@ -164,7 +164,8 @@ function chooseMode(name: string): Promise<RemoteMode | null> {
     return new Promise((resolve) => {
         showModal({
             title: name,
-            body: [t("remote.choose", { name }), t("remote.restraints_hint"), t("remote.wardrobe_hint")],
+            body: [t("remote.choose", { name })],
+            wideButtons: true,
             buttons: [
                 { text: t("remote.restraints"), variant: "secondary", onClick: () => resolve("items") },
                 { text: t("remote.wardrobe"), onClick: () => resolve("wardrobe") }

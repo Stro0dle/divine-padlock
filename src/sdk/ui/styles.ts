@@ -434,6 +434,7 @@ select.up-popup:hover:not(:disabled) { border-color: var(--up-accent-fill); }
 }
 .up-modal__warning { font-weight: 600; color: #a8321f; background: rgba(168, 50, 31, 0.08); border-radius: 10px; padding: 12px 14px; }
 .up-modal__foot { position: relative; display: flex; justify-content: flex-end; gap: 12px; padding: 4px 36px 30px; }
+.up-modal__foot--wide > .up-button { flex: 1; justify-content: center; }
 .up-modal .up-button {
     font-size: 16px; font-weight: 600; padding: 9px 22px; border-radius: 8px; gap: 0.5em;
     background: transparent; color: var(--up-accent-2); border: 1.5px solid var(--up-modal-gold); box-shadow: none;

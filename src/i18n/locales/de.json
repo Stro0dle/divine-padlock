@@ -343,8 +343,6 @@
         "restraints": "Fesseln",
         "wardrobe": "Garderobe",
         "choose": "Was willst du an $name ändern?",
-        "restraints_hint": "Fesseln: Fesselungen und Schlösser.",
-        "wardrobe_hint": "Garderobe: Kleidung und Aussehen.",
         "undone": "Fernänderung rückgängig gemacht.",
         "restraints_undone": "Fesselungsänderung rückgängig gemacht.",
         "undo_expired": "Zu spät zum Rückgängigmachen.",

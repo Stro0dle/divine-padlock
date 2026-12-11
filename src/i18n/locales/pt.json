@@ -343,8 +343,6 @@
         "restraints": "Amarras",
         "wardrobe": "Guarda-roupa",
         "choose": "O que você quer mudar em $name?",
-        "restraints_hint": "Amarras: amarrações e cadeados.",
-        "wardrobe_hint": "Guarda-roupa: roupas e visual.",
         "undone": "Mudança remota desfeita.",
         "restraints_undone": "Mudança nas amarras desfeita.",
         "undo_expired": "Tarde demais pra desfazer.",

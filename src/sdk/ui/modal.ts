@@ -16,6 +16,8 @@ export interface ModalOptions {
     /** Highlights the first paragraph. */
     warning?: boolean
     buttons: ModalButton[]
+    /** Buttons share the full width. */
+    wideButtons?: boolean
     /** Backdrop click / Escape closes it. Default true. */
     dismissible?: boolean
     /** Closed without a button (backdrop, Escape, replaced by another modal). */
@@ -103,7 +105,7 @@ export function showModal(options: ModalOptions): void {
     });
     modal.append(body);
 
-    const footer = element("div", "up-modal__foot");
+    const footer = element("div", options.wideButtons ? "up-modal__foot up-modal__foot--wide" : "up-modal__foot");
     for (const button of options.buttons) {
         const primary = button.variant !== "secondary";
         const node = element("button", primary ? "up-button up-button--primary" : "up-button", button.text);

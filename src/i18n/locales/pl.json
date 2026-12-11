@@ -343,8 +343,6 @@
         "restraints": "Więzy",
         "wardrobe": "Garderoba",
         "choose": "Co chcesz zmienić u $name?",
-        "restraints_hint": "Więzy: wiązania i kłódki.",
-        "wardrobe_hint": "Garderoba: ubrania i wygląd.",
         "undone": "Zdalna zmiana cofnięta.",
         "restraints_undone": "Zmiana więzów cofnięta.",
         "undo_expired": "Za późno, żeby cofnąć.",
