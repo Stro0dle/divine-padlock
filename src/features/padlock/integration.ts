@@ -57,8 +57,9 @@ function outfitLocked(C: Character | null | undefined): boolean {
     return locked;
 }
 
+/** Item zones: the wearer keeps hers (self-tie), only her wardrobe is refused. */
 const outfitBlocks = (C: Character | null | undefined, group: string) =>
-    !getPadlockSettings(C, group as AssetGroupItemName) && outfitLocked(C);
+    !!C && !C.IsPlayer() && !getPadlockSettings(C, group as AssetGroupItemName) && outfitLocked(C);
 
 function registerLockHooks(): void {
     // Applying our asset really applies an exclusive base lock, marked as Divine Padlock.
