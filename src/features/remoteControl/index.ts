@@ -263,8 +263,19 @@ function registerDialogHooks(): void {
         if (!remoteControlState.sendingUpdate) void submitRemoteChanges(target);
     });
 
+    // The wearer's mod announces the change: BC's own action lines never go out, before any other mod sees them.
+    hook("ChatRoomPublishAction", HookPriority.TOP, (args, next) => {
+        if (remoteControlState.interacting) return false;
+        return next(args);
+    });
+
+    hook("ChatRoomPublishCustomAction", HookPriority.TOP, (args, next) => {
+        if (!remoteControlState.interacting) return next(args);
+        if (args[1]) DialogLeave();
+    });
+
     // In the same room BC would apply each change itself: everything goes through the wearer's mod instead.
-    hook("ServerSend", HookPriority.ADD_BEHAVIOR, (args, next) => {
+    hook("ServerSend", HookPriority.TOP, (args, next) => {
         if (!remoteControlState.interacting) return next(args);
         const [command, data] = args as [string, Record<string, unknown> | undefined];
         if (command === "ChatRoomChat" && data?.Type === "Action") return;
