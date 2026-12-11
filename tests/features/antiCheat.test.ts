@@ -43,9 +43,11 @@ const senses = { gag: 0, gagFrom: "ItemMouth", deaf: 0, deafFrom: "ItemEars" };
 const player = { IsPlayer: () => true, CanInteract: () => false, MemberNumber: 1, GetDeafLevel: () => senses.deaf };
 type MessageCallback = (data: any, sender: any, msg: string, metadata: any) => unknown;
 const messageHandlers: { Priority: number; Callback: MessageCallback }[] = [];
+const ungarbledBox = { label: "ShowUngarbledMessages", check: () => true, disabled: (disable: boolean) => disable };
 
 beforeAll(() => {
     Object.assign(globalThis, {
+        PreferenceSubscreenImmersionCheckboxes: [ungarbledBox],
         Player: player,
         ServerPlayerIsInChatRoom: () => true,
         InventoryGet: (_c: unknown, group: string) => ({ Asset: { Name: "Previous" }, group }),
@@ -146,5 +148,15 @@ describe("anti deafen guard", () => {
     it("keeps it on emotes", () => {
         senses.deaf = 2;
         expect(shown("Emote")).toBe("hello");
+    });
+
+    it("greys out BC's ungarbled messages box while d-locked headphones deafen", () => {
+        senses.deaf = 2;
+        senses.deafFrom = "ItemEars";
+        expect(ungarbledBox.check()).toBe(false);
+        expect(ungarbledBox.disabled(false)).toBe(true);
+        senses.deaf = 0;
+        expect(ungarbledBox.check()).toBe(true);
+        expect(ungarbledBox.disabled(false)).toBe(false);
     });
 });

@@ -260,8 +260,22 @@ export function deafIsLocked(): boolean {
     });
 }
 
+interface ImmersionCheckbox { label: string; check: () => boolean; disabled?: (disableButtons: boolean) => boolean }
+declare const PreferenceSubscreenImmersionCheckboxes: ImmersionCheckbox[] | undefined;
+
+/** BC's "Show ungarbled contents" box: off and greyed while deafened under a d-lock. */
+function lockUngarbledSetting(): void {
+    if (typeof PreferenceSubscreenImmersionCheckboxes === "undefined") return;
+    const entry = PreferenceSubscreenImmersionCheckboxes?.find((box) => box.label === "ShowUngarbledMessages");
+    if (!entry) return;
+    const { check, disabled } = entry;
+    entry.check = () => !deafIsLocked() && check();
+    entry.disabled = (disableButtons) => deafIsLocked() || (disabled ? disabled(disableButtons) : disableButtons);
+}
+
 /** Anti garble / anti deafen: drops the original text. */
 function registerSenseGuards(): void {
+    lockUngarbledSetting();
     // Gagged: no `Original` sent.
     hook("ServerSend", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         const [command, data] = args as [string, { Type?: string; Dictionary?: unknown[] } | undefined];
