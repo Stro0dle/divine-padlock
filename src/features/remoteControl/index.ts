@@ -247,8 +247,10 @@ function registerDialogHooks(): void {
     });
 
     hook("DialogLeave", HookPriority.ADD_BEHAVIOR, (args, next) => {
-        if (remoteControlState.interacting) return DialogLeaveFocusItem();
-        return next(args);
+        if (!remoteControlState.interacting) return next(args);
+        // BC leaves the dialog after adding a lock in a room: back to the item list instead.
+        if (DialogMenuMode === "locking") return DialogChangeMode("items");
+        return DialogLeaveFocusItem();
     });
 
     hook("DialogMenuBack", HookPriority.ADD_BEHAVIOR, (args, next) => {
