@@ -25,7 +25,6 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
             "Remote wardrobe: nothing is sent or announced when nothing changed.",
             "Remote wardrobe: the owner can turn it on and lock it.",
             "Strict mode: option to turn off the remote wardrobe Undo.",
-            "Anonymous player count: only the mod's version is sent.",
             "Remaining texts translated."
         ]
     },
