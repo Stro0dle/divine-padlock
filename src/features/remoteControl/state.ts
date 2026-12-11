@@ -10,6 +10,8 @@ export const remoteControlState = {
     restraints: false,
     /** Request in flight; prevents double submits. */
     sendingUpdate: false,
+    /** The wearer's mod takes padlock changes with the outfit (older versions ignore them). */
+    padlockChanges: false,
     /** Group whose padlock settings are open, to come back to it. */
     inspecting: null as AssetGroupItemName | null
 };

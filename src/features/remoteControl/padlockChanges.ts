@@ -50,7 +50,7 @@ const VERIFY_REQUEST = "remoteControlVerify";
 const isOwnGroup = (record: object, key: string): key is Group => Object.prototype.hasOwnProperty.call(record, key);
 
 export function isRemoteTarget(target: Character): boolean {
-    return remoteControlState.interacting && target === remoteControlState.target;
+    return remoteControlState.interacting && remoteControlState.padlockChanges && target === remoteControlState.target;
 }
 
 export function isPadlockDraft(target: Character, group: Group): boolean {
@@ -65,7 +65,7 @@ export function pendingPadlockSettings(target: Character, group: Group): Padlock
 export function openPadlockDraft(target: Character, group: Group): boolean {
     const storage = target.UltimatePadlock;
     const item = InventoryGet(target, group);
-    if (!storage || !item || Number(item.Property?.LockMemberNumber) !== Player.MemberNumber) return false;
+    if (!isRemoteTarget(target) || !storage || !item || Number(item.Property?.LockMemberNumber) !== Player.MemberNumber) return false;
     const current = pending.get(group);
     let entry = current?.draft ? current.settings : undefined;
     if (!entry || entry.item.name !== item.Asset.Name) {

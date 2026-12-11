@@ -78,6 +78,8 @@ interface ConnectResponse {
     bundle?: ServerAccountDataSynced
     /** The wearer's public mod data: the controller needs it to offer the Divine Padlock. */
     storage?: unknown
+    /** Takes padlock changes with the outfit. */
+    padlocks?: boolean
 }
 
 function rejectMessage(reason: string): string {
@@ -135,7 +137,7 @@ function registerRequestHandlers(): void {
         if (!ServerPlayerIsInChatRoom()) return { rejectReason: "room" };
         activeControllers.add(controller);
         sendLocal(noteFrom(sender, t("remote.connected_to_you")));
-        return { bundle: buildPlayerBundle(controller), storage: buildPublicSnapshot(modStorage, MOD_VERSION) };
+        return { bundle: buildPlayerBundle(controller), storage: buildPublicSnapshot(modStorage, MOD_VERSION), padlocks: true };
     });
 
     onRequest<{ bundle?: AppearanceBundle; mode?: unknown; padlocks?: unknown }>(REQUEST.update, null, async (data, sender) => {
@@ -203,6 +205,7 @@ function stopInteracting(): void {
     remoteControlState.target = null;
     remoteControlState.opened = [];
     remoteControlState.restraints = false;
+    remoteControlState.padlockChanges = false;
 }
 
 async function submitRemoteChanges(target: Character): Promise<void> {
@@ -353,6 +356,7 @@ async function connect(targetNumber: number): Promise<void> {
         const storage = sanitizeRemoteStorage(response.data.storage);
         if (storage) character.UltimatePadlock = storage;
         remoteControlState.interacting = true;
+        remoteControlState.padlockChanges = response.data.padlocks === true;
         remoteControlState.target = character;
         remoteControlState.opened = ServerAppearanceBundle(character.Appearance);
         remoteControlState.restraints = mode === "items";
