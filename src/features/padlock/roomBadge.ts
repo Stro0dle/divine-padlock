@@ -48,26 +48,89 @@ function getBadge(): HTMLCanvasElement | HTMLImageElement | null {
     return null;
 }
 
-function drawTooltip(label: string, iconX: number, iconY: number, iconSize: number, zoom: number): void {
-    const fontSize = Math.max(13, Math.round(18 * zoom));
-    MainCanvas.save();
-    MainCanvas.font = `${fontSize}px ${CommonGetFontName()}`;
-    const width = MainCanvas.measureText(label).width + 20;
-    const height = fontSize + 10;
-    const x = Math.max(8, Math.min(2000 - width - 8, iconX + iconSize / 2 - width / 2));
-    const y = Math.max(8, iconY - height - 6);
-    MainCanvas.fillStyle = "rgba(28, 22, 14, 0.9)";
-    MainCanvas.strokeStyle = "rgba(212, 166, 74, 0.9)";
-    MainCanvas.lineWidth = 1.5;
-    MainCanvas.beginPath();
-    MainCanvas.roundRect(x, y, width, height, 6);
-    MainCanvas.fill();
-    MainCanvas.stroke();
-    MainCanvas.fillStyle = "#f3dca6";
-    MainCanvas.textAlign = "center";
-    MainCanvas.textBaseline = "middle";
-    MainCanvas.fillText(label, x + width / 2, y + height / 2 + 1);
-    MainCanvas.restore();
+/** The mod's parchment and gold. */
+const TOOLTIP = {
+    fill: "#e8ddc5",
+    border: "#bfa267",
+    gold: "rgba(179, 138, 53, 0.75)",
+    title: "#5e420b",
+    version: "rgba(15, 11, 6, 0.62)",
+    displayFont: `"Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif`
+};
+
+/** A rounded box with a small arrow on its bottom edge (`down`) or top edge, at `tipX`. */
+function bubblePath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, tipX: number, arrow: number, down: boolean): void {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    if (!down) {
+        ctx.lineTo(tipX - arrow, y);
+        ctx.lineTo(tipX, y - arrow);
+        ctx.lineTo(tipX + arrow, y);
+    }
+    ctx.arcTo(x + w, y, x + w, y + r, r);
+    ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+    if (down) {
+        ctx.lineTo(tipX + arrow, y + h);
+        ctx.lineTo(tipX, y + h + arrow);
+        ctx.lineTo(tipX - arrow, y + h);
+    }
+    ctx.arcTo(x, y + h, x, y + h - r, r);
+    ctx.arcTo(x, y, x + r, y, r);
+    ctx.closePath();
+}
+
+/** Above the badge, or below it when there is no room. */
+function drawTooltip(name: string, version: string, iconX: number, iconY: number, iconSize: number, zoom: number): void {
+    const ctx = MainCanvas;
+    const k = Math.max(0.8, zoom);
+    const titleFont = `600 ${Math.round(19 * k)}px ${TOOLTIP.displayFont}`;
+    const versionFont = `${Math.round(14 * k)}px ${CommonGetFontName()}`;
+    const padX = 14 * k;
+    const gap = 10 * k;
+    const height = 34 * k;
+    const arrow = 7 * k;
+    const radius = 8 * k;
+
+    ctx.save();
+    ctx.font = titleFont;
+    const titleWidth = ctx.measureText(name).width;
+    ctx.font = versionFont;
+    const versionWidth = ctx.measureText(version).width;
+    const width = padX * 2 + titleWidth + gap * 2 + versionWidth;
+
+    const centerX = iconX + iconSize / 2;
+    const x = Math.max(8, Math.min(2000 - width - 8, centerX - width / 2));
+    const down = iconY - height - arrow - 4 >= 8;
+    const y = down ? iconY - height - arrow - 4 : iconY + iconSize + arrow + 4;
+    const tipX = Math.max(x + radius + arrow, Math.min(x + width - radius - arrow, centerX));
+
+    bubblePath(ctx, x, y, width, height, radius, tipX, arrow, down);
+    ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+    ctx.shadowBlur = 14 * k;
+    ctx.shadowOffsetY = 4 * k;
+    ctx.fillStyle = TOOLTIP.fill;
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = TOOLTIP.border;
+    ctx.stroke();
+
+    const separatorX = x + padX + titleWidth + gap;
+    ctx.strokeStyle = TOOLTIP.gold;
+    ctx.beginPath();
+    ctx.moveTo(separatorX, y + height * 0.28);
+    ctx.lineTo(separatorX, y + height * 0.72);
+    ctx.stroke();
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = titleFont;
+    ctx.fillStyle = TOOLTIP.title;
+    ctx.fillText(name, x + padX, y + height / 2 + k);
+    ctx.font = versionFont;
+    ctx.fillStyle = TOOLTIP.version;
+    ctx.fillText(version, separatorX + gap, y + height / 2 + k);
+    ctx.restore();
 }
 
 function drawPendingTooltip(): void {
@@ -92,8 +155,8 @@ function drawBadge(C: Character, charX: number, charY: number, zoom: number): vo
     MainCanvas.drawImage(image, x, y, size, size);
     MainCanvas.restore();
     if (hovered) {
-        const label = `${MOD_NAME} • ${C.IsPlayer() ? MOD_VERSION : data.version || "?"}`;
-        pendingTooltip = () => drawTooltip(label, x, y, size, zoom);
+        const version = C.IsPlayer() ? MOD_VERSION : data.version || "?";
+        pendingTooltip = () => drawTooltip(MOD_NAME, version, x, y, size, zoom);
         if (!tooltipDeferred) drawPendingTooltip();
     }
 }
