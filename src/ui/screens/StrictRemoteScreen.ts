@@ -154,7 +154,7 @@ export class StrictRemoteScreen extends Screen {
         const canPropose = fullCollar && (!collarLocked || state.collarLockedTo === Player.MemberNumber);
         value(t("collar_lock.title"), onOff(collarLocked));
         this.actions(page, t("collar_lock.description"), [
-            [t(collarLocked ? "collar_lock.propose_off" : "collar_lock.propose_on"), canPropose ? () => proposeCollarLock(this.member, !collarLocked) : null]
+            [t(collarLocked ? "collar_lock.lock_off" : "collar_lock.lock_on"), canPropose ? () => proposeCollarLock(this.member, !collarLocked) : null]
         ]);
     }
 

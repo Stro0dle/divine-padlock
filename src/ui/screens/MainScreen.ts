@@ -199,7 +199,7 @@ export class MainScreen extends Screen {
         let sent = false;
         this.button({
             parent: row,
-            text: t(locked ? "collar_lock.propose_off" : "collar_lock.propose_on"),
+            text: t(locked ? "collar_lock.ask_off" : "collar_lock.ask_on"),
             disabled: () => sent || !ownerHere(),
             onClick: async () => {
                 if (sent || owner === undefined || !ownerHere()) return;
