@@ -86,7 +86,7 @@
             "owner_turn_on": "Włącz /rdress",
             "owner_lock": "Zablokuj /rdress",
             "owner_unlock": "Odblokuj /rdress",
-            "owner_description": "Tylko właściciel może to włączyć lub zablokować."
+            "owner_description": "Tylko właściciel może to włączyć, wybrać, kto może się połączyć, lub to zablokować."
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -361,7 +361,7 @@
         "cheat": "Głuptas $name próbuje oszukać przez $command, ale sromotnie przegrywa",
         "outfit_locked": "Strój $name jest zablokowany na dobre, nikt go już nie zmieni",
         "look_changes": "$name zmienia strój $target, zobaczcie :3",
-        "restraint_changes": "$name zmienia więzy $target",
+        "restraint_changes": "$name zmienia więzy $target, zobaczcie :3",
         "unlocked_one": "Timer kłódki $name się skończył, więc $items ($name) jest odblokowany",
         "unlocked_many": "Timer kłódki $name się skończył, więc $items ($name) są odblokowane",
         "dlock": "$name zakłada Divine Padlocki na $target ($count)",
@@ -376,9 +376,10 @@
         "strict_off": "$name wyłącza tryb surowy dla $wearer, tym razem się upiekło",
         "strict_lock": "$name blokuje tryb surowy dla $wearer, teraz nie ma ucieczki",
         "strict_unlock": "$name odblokowuje tryb surowy dla $wearer, chyba szczęście dziś sprzyja",
-        "rdress_on": "$name włącza /rdress dla $wearer",
-        "rdress_lock": "$name blokuje /rdress dla $wearer",
+        "rdress_on": "$name włącza /rdress dla $wearer, czas na przebieranki :3",
+        "rdress_lock": "$name blokuje /rdress dla $wearer, teraz nie ma już ucieczki",
         "rdress_unlock": "$name odblokowuje /rdress dla $wearer",
+        "rdress_role": "$name wybiera, kto może używać /rdress na $wearer: $role",
         "sole_key_given": "$name daje $holder jedyny klucz, teraz $name jest całkowicie na łasce $holder :3",
         "wrong_combination": "Gapa $name wpisuje złą kombinację: +$minutes min kary",
         "escape": "Głuptas $name myśli, że wymknie się kłódce: +$minutes min kary",

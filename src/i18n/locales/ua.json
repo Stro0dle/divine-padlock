@@ -86,7 +86,7 @@
             "owner_turn_on": "Увімкнути /rdress",
             "owner_lock": "Заблокувати /rdress",
             "owner_unlock": "Розблокувати /rdress",
-            "owner_description": "Лише власник може увімкнути або заблокувати."
+            "owner_description": "Лише власник може ввімкнути, обрати, хто може підключатися, або заблокувати."
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -361,7 +361,7 @@
         "cheat": "Дурнятко $name пробує схитрувати через $command, але з тріском провалюється",
         "outfit_locked": "Вбрання $name заблоковано намертво, тепер його ніхто не змінить",
         "look_changes": "$name змінює вбрання $target, зацініть :3",
-        "restraint_changes": "$name змінює пута $target",
+        "restraint_changes": "$name змінює пута $target, погляньте :3",
         "unlocked_one": "Таймер на замку $name сплив, $items ($name) розблоковано",
         "unlocked_many": "Таймер на замку $name сплив, $items ($name) розблоковано",
         "dlock": "$name вішає Divine Padlock на $target ($count)",
@@ -376,9 +376,10 @@
         "strict_off": "$name вимикає суворий режим для $wearer, цього разу пощастило",
         "strict_lock": "$name блокує суворий режим для $wearer, тепер не втекти",
         "strict_unlock": "$name розблоковує суворий режим для $wearer, схоже, удача всміхнулася",
-        "rdress_on": "$name вмикає /rdress для $wearer",
-        "rdress_lock": "$name блокує /rdress для $wearer",
+        "rdress_on": "$name вмикає /rdress для $wearer, час перевдягатися :3",
+        "rdress_lock": "$name блокує /rdress для $wearer, тепер шляху назад немає",
         "rdress_unlock": "$name розблоковує /rdress для $wearer",
+        "rdress_role": "$name обирає, хто може використовувати /rdress на $wearer: $role",
         "sole_key_given": "$name віддає $holder єдиний ключ, тепер $name повністю у владі $holder :3",
         "wrong_combination": "Роззява $name вводить неправильну комбінацію: +$minutes хв зверху",
         "escape": "Дурнятко $name думає, що зможе втекти: +$minutes хв зверху",

@@ -86,7 +86,7 @@
             "owner_turn_on": "/rdress 켜기",
             "owner_lock": "/rdress 잠그기",
             "owner_unlock": "/rdress 잠금 해제",
-            "owner_description": "주인만 켜거나 잠글 수 있어."
+            "owner_description": "주인만 켜거나, 연결할 수 있는 사람을 정하거나, 잠글 수 있어요."
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -361,7 +361,7 @@
         "cheat": "바보 같은 $name 님이 $command 명령어로 빠져나가려다 처참하게 실패",
         "outfit_locked": "$name 님의 의상이 완전히 잠겼어. 이제 아무도 못 바꿔",
         "look_changes": "$name 님이 $target 님의 옷을 바꿨어, 구경해 봐 :3",
-        "restraint_changes": "$name 님이 $target 님의 구속구를 바꿈",
+        "restraint_changes": "$name 님이 $target 님의 구속구를 바꿨어요, 구경해 보세요 :3",
         "unlocked_one": "$name 님의 자물쇠 타이머가 끝나서 $name 님의 $items 잠금 해제",
         "unlocked_many": "$name 님의 자물쇠 타이머가 끝나서 $name 님의 $items 잠금 해제",
         "dlock": "$name 님이 $target 님에게 Divine Padlock을 채움 ($count)",
@@ -376,9 +376,10 @@
         "strict_off": "$name 님이 $wearer 님의 엄격 모드를 끔. 이번엔 운이 좋았네",
         "strict_lock": "$name 님이 $wearer 님의 엄격 모드를 잠금. 이제 도망칠 수 없어",
         "strict_unlock": "$name 님이 $wearer 님의 엄격 모드 잠금을 해제. 운이 따라 주나 봐",
-        "rdress_on": "$name 님이 $wearer 님의 /rdress를 켬",
-        "rdress_lock": "$name 님이 $wearer 님의 /rdress를 잠금",
+        "rdress_on": "$name 님이 $wearer 님의 /rdress를 켬, 옷 갈아입을 시간 :3",
+        "rdress_lock": "$name 님이 $wearer 님의 /rdress를 잠금, 이제 빠져나갈 수 없어요",
         "rdress_unlock": "$name 님이 $wearer 님의 /rdress 잠금을 해제",
+        "rdress_role": "$name 님이 $wearer 님에게 /rdress를 쓸 수 있는 사람을 정함: $role",
         "sole_key_given": "$name 님이 $holder 님에게 하나뿐인 열쇠를 줌. 이제 $name 님은 완전히 $holder 님 손에 달렸어 :3",
         "wrong_combination": "덜렁대는 $name 님이 잘못된 조합을 입력: +$minutes분",
         "escape": "바보 같은 $name 님이 탈출할 수 있다고 착각: +$minutes분",

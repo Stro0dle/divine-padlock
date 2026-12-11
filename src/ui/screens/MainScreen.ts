@@ -325,8 +325,10 @@ export class MainScreen extends Screen {
             label: t("settings.remote_control.minimum_role_to_connect_remotely"),
             items: REMOTE_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
             value: modStorage.remoteControl.connectMinimumRole ?? RemoteRole.FRIEND,
-            isDisabled: off,
+            // The owner's lock also freezes who can connect.
+            isDisabled: () => off() || playerRemoteLocked(),
             onChange: (value) => {
+                if (playerRemoteLocked()) return;
                 modStorage.remoteControl.connectMinimumRole = value;
             }
         });
@@ -340,8 +342,8 @@ export class MainScreen extends Screen {
             setNumbers: (numbers) => {
                 modStorage.remoteControl.memberNumbers = numbers;
             },
-            disabled: false,
-            disabledReason: ""
+            disabled: playerRemoteLocked(),
+            disabledReason: playerRemoteLocked() ? remoteLockedBy() : ""
         });
     }
 

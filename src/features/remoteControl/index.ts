@@ -1,5 +1,7 @@
 /** `/rdress`: allowed players edit the wearer's appearance from any room, over BC beeps. */
-import { MOD_KEY, MOD_NAME } from "@/config";
+import { MOD_KEY, MOD_NAME, MOD_VERSION } from "@/config";
+import { buildPublicSnapshot, sanitizeRemoteStorage } from "@/core/snapshot";
+import { acceptRemotePadlocks } from "@/features/padlock/enforcement";
 import { canRemoteConnect } from "@/core/roles";
 import { relationshipWithPlayer } from "@/features/padlock/relations";
 import { logPadlockEvent } from "@/features/padlock/eventLog";
@@ -72,6 +74,8 @@ type RejectReason = (typeof REJECT_REASONS)[number];
 interface ConnectResponse {
     rejectReason?: RejectReason | string
     bundle?: ServerAccountDataSynced
+    /** The wearer's public mod data: the controller needs it to offer the Divine Padlock. */
+    storage?: unknown
 }
 
 function rejectMessage(reason: string): string {
@@ -129,7 +133,7 @@ function registerRequestHandlers(): void {
         if (!ServerPlayerIsInChatRoom()) return { rejectReason: "room" };
         activeControllers.add(controller);
         sendLocal(noteFrom(sender, t("remote.connected_to_you")));
-        return { bundle: buildPlayerBundle(controller) };
+        return { bundle: buildPlayerBundle(controller), storage: buildPublicSnapshot(modStorage, MOD_VERSION) };
     });
 
     onRequest<{ bundle?: AppearanceBundle; mode?: unknown }>(REQUEST.update, null, (data, sender) => {
@@ -140,6 +144,7 @@ function registerRequestHandlers(): void {
         activeControllers.delete(controller);
         const before = beforeRemoteChange();
         ServerAppearanceLoadFromBundle(Player, Player.AssetFamily, data.bundle, controller);
+        acceptRemotePadlocks(controller);
         const restraints = data.mode === "items";
         const change = afterRemoteChange(before, restraints);
         if (!change) return { wasChanged: false, unchanged: true };
@@ -317,6 +322,8 @@ async function connect(targetNumber: number): Promise<void> {
             AssetFamily: bundle.AssetFamily ?? "Female3DCG",
             Appearance: Array.isArray(bundle.Appearance) ? bundle.Appearance : []
         } as ServerAccountDataSynced, targetNumber);
+        const storage = sanitizeRemoteStorage(response.data.storage);
+        if (storage) character.UltimatePadlock = storage;
         remoteControlState.interacting = true;
         remoteControlState.target = character;
         remoteControlState.opened = ServerAppearanceBundle(character.Appearance);

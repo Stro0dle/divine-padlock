@@ -86,7 +86,7 @@
             "owner_turn_on": "Включить /rdress",
             "owner_lock": "Заблокировать /rdress",
             "owner_unlock": "Разблокировать /rdress",
-            "owner_description": "Только владелец может включить или заблокировать."
+            "owner_description": "Только владелец может включить, выбрать, кто может подключаться, или заблокировать."
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -361,7 +361,7 @@
         "cheat": "Глупышка $name пробует сжульничать через $command, но с треском проваливается",
         "outfit_locked": "Наряд $name заблокирован намертво, теперь его никто не изменит",
         "look_changes": "$name меняет наряд $target, зацените :3",
-        "restraint_changes": "$name меняет путы $target",
+        "restraint_changes": "$name меняет путы $target, гляньте :3",
         "unlocked_one": "Таймер на замке $name истёк, $items ($name) разблокирован",
         "unlocked_many": "Таймер на замке $name истёк, $items ($name) разблокированы",
         "dlock": "$name вешает Divine Padlock на $target ($count)",
@@ -376,9 +376,10 @@
         "strict_off": "$name выключает строгий режим для $wearer, в этот раз повезло",
         "strict_lock": "$name блокирует строгий режим для $wearer, теперь не сбежать",
         "strict_unlock": "$name разблокирует строгий режим для $wearer, похоже, удача улыбнулась",
-        "rdress_on": "$name включает /rdress для $wearer",
-        "rdress_lock": "$name блокирует /rdress для $wearer",
+        "rdress_on": "$name включает /rdress для $wearer, время переодеваться :3",
+        "rdress_lock": "$name блокирует /rdress для $wearer, теперь пути назад нет",
         "rdress_unlock": "$name разблокирует /rdress для $wearer",
+        "rdress_role": "$name выбирает, кто может использовать /rdress на $wearer: $role",
         "sole_key_given": "$name отдаёт $holder единственный ключ, теперь $name полностью во власти $holder :3",
         "wrong_combination": "Растяпа $name вводит неверную комбинацию: +$minutes мин сверху",
         "escape": "Глупышка $name думает, что сможет сбежать: +$minutes мин сверху",

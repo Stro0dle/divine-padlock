@@ -86,7 +86,7 @@
             "owner_turn_on": "/rdress をオン",
             "owner_lock": "/rdress をロック",
             "owner_unlock": "/rdress のロックを解除",
-            "owner_description": "オーナーだけがオンやロックにできる。"
+            "owner_description": "オンにする、接続できる人を選ぶ、ロックするのはオーナーだけ。"
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -361,7 +361,7 @@
         "cheat": "おバカな $name が $command でズルしようとして、見事に失敗",
         "outfit_locked": "$name の服装は完全にロックされた。もう誰にも変えられない",
         "look_changes": "$name が $target を着替えさせたよ、見てみて :3",
-        "restraint_changes": "$name が $target の拘束を変える",
+        "restraint_changes": "$name が $target の拘束を変えたよ、見てみて :3",
         "unlocked_one": "$name の錠のタイマーが切れて、$name の $items のロックが外れた",
         "unlocked_many": "$name の錠のタイマーが切れて、$name の $items のロックが外れた",
         "dlock": "$name が $target に Divine Padlock をかけた（$count）",
@@ -376,9 +376,10 @@
         "strict_off": "$name が $wearer の厳格モードをオフ。今回はラッキーだったね",
         "strict_lock": "$name が $wearer の厳格モードをロック。もう逃げられない",
         "strict_unlock": "$name が $wearer の厳格モードのロックを解除。運が味方したみたい",
-        "rdress_on": "$name が $wearer の /rdress をオン",
-        "rdress_lock": "$name が $wearer の /rdress をロック",
+        "rdress_on": "$name が $wearer の /rdress をオン、お着替えタイム :3",
+        "rdress_lock": "$name が $wearer の /rdress をロック、もう逃げられない",
         "rdress_unlock": "$name が $wearer の /rdress のロックを解除",
+        "rdress_role": "$name が $wearer に /rdress を使える人を設定：$role",
         "sole_key_given": "$name が $holder に唯一の鍵を渡す。これで $name は $holder の思うがまま :3",
         "wrong_combination": "ドジな $name が間違った番号を入力：+$minutes 分",
         "escape": "おバカな $name は逃げられると思ったみたい：+$minutes 分",

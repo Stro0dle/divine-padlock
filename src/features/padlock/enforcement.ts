@@ -2,7 +2,7 @@
 import { cloneDeep } from "lodash-es";
 import { TIMING } from "@/config";
 import { colorsEqual, comparablePropertiesEqual, craftsEqual } from "@/core/items";
-import { resolveSafeBaseLock, type BaseLock } from "@/core/roles";
+import { canPutPadlock, resolveSafeBaseLock, type BaseLock } from "@/core/roles";
 import type { PadlockSettings } from "@/core/types";
 import { modStorage, saveStorage, scheduleSave } from "@/storage";
 import { isExternalContext, isSelfSyncSuppressed, restoreCooldown, runInternal } from "./guards";
@@ -29,7 +29,7 @@ import {
     playerOutfitLockedFor,
     unsyncGroups
 } from "./registry";
-import { wearerLockState } from "./relations";
+import { relationshipWithPlayer, wearerLockState } from "./relations";
 import { putWornBack, wornState, type WornState } from "./worn";
 import { trackOnlineTime } from "./onlineTimer";
 import { logger } from "@/sdk/log";
@@ -69,6 +69,28 @@ function tryRegisterPendingPadlock(group: Group): boolean {
 
 export function forgetPendingPadlock(group: Group): void {
     pendingRemotePadlocks.delete(group);
+}
+
+/** Padlocks added through /rdress belong to the controller if their role can put one; others come off. */
+export function acceptRemotePadlocks(controller: number): void {
+    if (!modStorage.padlock.enabled) return;
+    const allowed = !restoreCooldown.active && canPutPadlock(modStorage.padlock.putMinimumRole, relationshipWithPlayer(controller));
+    const locks = playerLocks();
+    let changed = false;
+    for (const item of Player.Appearance) {
+        if (!isMarked(item) || !hasBaseLock(item)) continue;
+        const group = groupOf(item);
+        if (locks[group]) continue;
+        const lockMember = Number(item.Property?.LockMemberNumber);
+        if (allowed && (!Number.isInteger(lockMember) || lockMember === controller)) {
+            registerPadlock(group, controller);
+        } else {
+            unmark(item);
+            runInternal(() => InventoryUnlock(Player, group));
+        }
+        changed = true;
+    }
+    if (changed) saveStorage();
 }
 
 let checking = false;

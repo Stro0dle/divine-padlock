@@ -1,6 +1,7 @@
 import { t } from "@/i18n";
 import { changedGroups } from "@/core/items";
 import { checkPadlocks } from "@/features/padlock/enforcement";
+import { playerLocks } from "@/features/padlock/registry";
 import { logPadlockEvent } from "@/features/padlock/eventLog";
 import { wornState } from "@/features/padlock/worn";
 import { logger } from "@/sdk/log";
@@ -41,7 +42,7 @@ export function afterRemoteChange(before: Item[], restraints: boolean): RemoteCh
 
 /**
  * Changed slots go back, restraints and locks the controller added included,
- * unless changed again since or locked before the change.
+ * unless changed again since, locked before the change, or now under a Divine Padlock.
  */
 function undoneAppearance(undo: RemoteChange): { appearance: Item[]; reverted: number; kept: string[] } {
     const appearance = Player.Appearance.filter((item) => !undo.changed.has(groupOf(item)));
@@ -50,7 +51,7 @@ function undoneAppearance(undo: RemoteChange): { appearance: Item[]; reverted: n
     for (const [group, leftThere] of undo.changed) {
         const was = slotIn(undo.before, group);
         const now = slotIn(Player.Appearance, group);
-        const keep = (now?.Asset.Name ?? "") !== leftThere || isLocked(was);
+        const keep = (now?.Asset.Name ?? "") !== leftThere || isLocked(was) || !!playerLocks()[group as AssetGroupItemName];
         const item = keep ? now : was;
         if (keep) kept.push(group);
         else reverted++;

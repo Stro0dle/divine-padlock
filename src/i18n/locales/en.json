@@ -86,7 +86,7 @@
             "owner_turn_on": "Turn on /rdress",
             "owner_lock": "Lock /rdress",
             "owner_unlock": "Unlock /rdress",
-            "owner_description": "Only the owner can turn it on or lock it."
+            "owner_description": "Only the owner can turn it on, choose who can connect or lock it."
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -379,6 +379,7 @@
         "rdress_on": "$name turns on /rdress for $wearer, dress-up time :3",
         "rdress_lock": "$name locks /rdress for $wearer, no way out of it now",
         "rdress_unlock": "$name unlocks /rdress for $wearer",
+        "rdress_role": "$name sets who can use /rdress on $wearer: $role",
         "sole_key_given": "$name gives $holder the only key, $name is totally at mercy of $holder now :3",
         "wrong_combination": "Foolish $name enters a wrong combination: +$minutes min for them",
         "escape": "Silly $name thinks they can escape from the lock: +$minutes min for them",

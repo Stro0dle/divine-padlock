@@ -86,7 +86,7 @@
             "owner_turn_on": "Bật /rdress",
             "owner_lock": "Khóa /rdress",
             "owner_unlock": "Mở khóa /rdress",
-            "owner_description": "Chỉ chủ nhân mới có thể bật hoặc khóa."
+            "owner_description": "Chỉ chủ nhân mới có thể bật, chọn ai được kết nối hoặc khóa nó."
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -361,7 +361,7 @@
         "cheat": "$name ngốc nghếch thử $command để gian lận, nhưng thất bại thảm hại",
         "outfit_locked": "Trang phục của $name bị khóa luôn rồi, giờ không ai thay được nữa",
         "look_changes": "$name thay đồ cho $target, vào xem đi :3",
-        "restraint_changes": "$name thay đồ trói của $target",
+        "restraint_changes": "$name thay đồ trói của $target, xem thử đi :3",
         "unlocked_one": "Hẹn giờ trên ổ khóa của $name đã hết, nên $items của $name đã được mở khóa",
         "unlocked_many": "Hẹn giờ trên ổ khóa của $name đã hết, nên $items của $name đã được mở khóa",
         "dlock": "$name khóa $target bằng Divine Padlock ($count)",
@@ -376,9 +376,10 @@
         "strict_off": "$name tắt chế độ nghiêm ngặt cho $wearer, lần này họ may đấy",
         "strict_lock": "$name khóa chế độ nghiêm ngặt cho $wearer, giờ hết đường thoát rồi",
         "strict_unlock": "$name mở khóa chế độ nghiêm ngặt cho $wearer, xem ra vận may đứng về phía họ",
-        "rdress_on": "$name bật /rdress cho $wearer",
-        "rdress_lock": "$name khóa /rdress của $wearer",
+        "rdress_on": "$name bật /rdress cho $wearer, đến giờ thay đồ rồi :3",
+        "rdress_lock": "$name khóa /rdress của $wearer, giờ hết đường thoát rồi",
         "rdress_unlock": "$name mở khóa /rdress của $wearer",
+        "rdress_role": "$name chọn ai được dùng /rdress lên $wearer: $role",
         "sole_key_given": "$name trao chìa khóa duy nhất cho $holder, giờ $name hoàn toàn nằm trong tay $holder :3",
         "wrong_combination": "$name hậu đậu nhập sai mã: phạt +$minutes phút",
         "escape": "$name ngây thơ tưởng thoát được ổ khóa: phạt +$minutes phút",

@@ -5,12 +5,13 @@ import { PADLOCK_IMAGE } from "@/features/padlock/asset";
 import { sendStrictRequest, strictOptions, type StrictAction, type StrictOptionLabel } from "@/features/padlock/strict";
 import { sendRemoteLockRequest } from "@/features/remoteControl/ownerLock";
 import type { RemoteLockAction } from "@/core/remoteLock";
+import { REMOTE_ROLES, RemoteRole } from "@/core/roles";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { icon } from "@/sdk/ui/icons";
 import { el, Screen, TINT } from "@/sdk/ui/screen";
 import { storageOf } from "@/storage";
-import { formatDateTime } from "../labels";
+import { formatDateTime, roleLabel } from "../labels";
 
 const tx = (key: string, params?: Record<string, string | number>) => t(`settings.padlock_editor.${key}`, params);
 const tr = (key: string) => t(`settings.remote_control.${key}`);
@@ -57,9 +58,9 @@ export class StrictRemoteScreen extends Screen {
         const storage = target ? storageOf(target) : undefined;
         if (!target || !storage) return "";
         const { strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff } = storage.padlock;
-        const { enabled, lockedBy } = storage.remoteControl;
+        const { enabled, lockedBy, connectMinimumRole } = storage.remoteControl;
         return JSON.stringify([strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff,
-            enabled, lockedBy, target.IsOwnedByCharacter(Player)]);
+            enabled, lockedBy, connectMinimumRole, target.IsOwnedByCharacter(Player)]);
     }
 
     protected override onLoad(): void {
@@ -159,6 +160,25 @@ export class StrictRemoteScreen extends Screen {
         value(tx("strict_locker"), state.lockedBy !== undefined ? memberLabel(state.lockedBy, target, state.lockedByName) : "—");
 
         const isOwner = target.IsOwnedByCharacter(Player);
+        const access = this.section({ parent: page });
+        this.segmented({
+            parent: this.row({ parent: access, label: tr("minimum_role_to_connect_remotely") }),
+            menu: true,
+            label: tr("minimum_role_to_connect_remotely"),
+            items: REMOTE_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
+            value: state.connectMinimumRole ?? RemoteRole.FRIEND,
+            isDisabled: () => !isOwner,
+            onChange: (role) => {
+                // Refused or unanswered: back to what the wearer has.
+                void sendRemoteLockRequest(this.member, "role", role).then((ok) => {
+                    if (!ok) {
+                        this.unload();
+                        this.load();
+                    }
+                });
+            }
+        });
+
         const ask = (action: RemoteLockAction) => () => sendRemoteLockRequest(this.member, action);
         const locked = state.lockedBy !== undefined;
         this.actions(page, tr("owner_description"), [

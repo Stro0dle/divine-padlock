@@ -23,6 +23,12 @@ describe("remote lock", () => {
         expect(canApplyRemoteLock("unlock", { lockedBy: OWNER }, OTHER, isOwner)).toBe(false);
     });
 
+    it("lets only the owner choose who can connect, locked or not", () => {
+        expect(canApplyRemoteLock("role", {}, OWNER, isOwner)).toBe(true);
+        expect(canApplyRemoteLock("role", { lockedBy: OWNER }, OWNER, isOwner)).toBe(true);
+        expect(canApplyRemoteLock("role", {}, OTHER, isOwner)).toBe(false);
+    });
+
     it("keeps a name only with its member number", () => {
         expect(sanitizeRemoteLock({ lockedBy: OWNER, lockedByName: "Aki" })).toEqual({ lockedBy: OWNER, lockedByName: "Aki" });
         expect(sanitizeRemoteLock({ lockedByName: "Aki" })).toEqual({});

@@ -1,4 +1,4 @@
-/** The owner can turn /rdress on for the wearer and lock it on. Checked on the wearer's side. */
+/** The owner can turn /rdress on for the wearer, choose who can connect and lock it. Checked on the wearer's side. */
 
 export interface RemoteLockState {
     enabled?: boolean
@@ -7,8 +7,8 @@ export interface RemoteLockState {
     lockedByName?: string
 }
 
-export type RemoteLockAction = "on" | "lock" | "unlock";
-export const REMOTE_LOCK_ACTIONS: readonly RemoteLockAction[] = ["on", "lock", "unlock"];
+export type RemoteLockAction = "on" | "lock" | "unlock" | "role";
+export const REMOTE_LOCK_ACTIONS: readonly RemoteLockAction[] = ["on", "lock", "unlock", "role"];
 
 /** Only the current owner's lock binds: a former owner's lapses. */
 export function remoteLockBinds(state: RemoteLockState, isOwner: (member: number) => boolean): boolean {
@@ -25,6 +25,8 @@ export function canApplyRemoteLock(action: RemoteLockAction, state: RemoteLockSt
             return !remoteLockBinds(state, isOwner);
         case "unlock":
             return state.lockedBy !== undefined;
+        case "role":
+            return true;
     }
 }
 

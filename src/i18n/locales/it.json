@@ -86,7 +86,7 @@
             "owner_turn_on": "Attiva /rdress",
             "owner_lock": "Blocca /rdress",
             "owner_unlock": "Sblocca /rdress",
-            "owner_description": "Solo il proprietario può attivarlo o bloccarlo."
+            "owner_description": "Solo il proprietario può attivarlo, scegliere chi può connettersi o bloccarlo."
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -361,7 +361,7 @@
         "cheat": "Che ingenuità: $name prova $command per svignarsela, ma fallisce miseramente",
         "outfit_locked": "L'outfit di $name è bloccato per sempre, ora nessuno può cambiarlo",
         "look_changes": "$name cambia i vestiti di $target, date un'occhiata :3",
-        "restraint_changes": "$name cambia le costrizioni di $target",
+        "restraint_changes": "$name cambia le costrizioni di $target, date un'occhiata :3",
         "unlocked_one": "Il timer del lucchetto di $name è scaduto, quindi $items di $name è sbloccato",
         "unlocked_many": "Il timer del lucchetto di $name è scaduto, quindi $items di $name sono sbloccati",
         "dlock": "$name mette dei Divine Padlock a $target ($count)",
@@ -376,9 +376,10 @@
         "strict_off": "$name disattiva la modalità rigida per $wearer, stavolta è andata bene",
         "strict_lock": "$name blocca la modalità rigida per $wearer, ora non c'è più scampo",
         "strict_unlock": "$name sblocca la modalità rigida per $wearer, sembra che la fortuna sia dalla sua parte",
-        "rdress_on": "$name attiva /rdress per $wearer",
-        "rdress_lock": "$name blocca /rdress per $wearer",
+        "rdress_on": "$name attiva /rdress per $wearer, è ora di cambiarsi :3",
+        "rdress_lock": "$name blocca /rdress per $wearer, ormai non c'è via di scampo",
         "rdress_unlock": "$name sblocca /rdress per $wearer",
+        "rdress_role": "$name sceglie chi può usare /rdress su $wearer: $role",
         "sole_key_given": "$name dà a $holder l'unica chiave, ora $name è completamente alla mercé di $holder :3",
         "wrong_combination": "Che sbadataggine: $name inserisce una combinazione sbagliata, +$minutes min in regalo",
         "escape": "Che ingenuità: $name pensa di poter sfuggire al lucchetto, +$minutes min in regalo",

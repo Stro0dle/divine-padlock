@@ -86,7 +86,7 @@
             "owner_turn_on": "/rdress einschalten",
             "owner_lock": "/rdress sperren",
             "owner_unlock": "/rdress entsperren",
-            "owner_description": "Nur der Besitzer kann es einschalten oder sperren."
+            "owner_description": "Nur der Besitzer kann es einschalten, festlegen, wer sich verbinden darf, oder es sperren."
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -361,7 +361,7 @@
         "cheat": "Dummerchen $name versucht, sich mit $command rauszuschummeln, und scheitert kläglich",
         "outfit_locked": "Das Outfit von $name ist endgültig gesperrt, niemand kann es jetzt noch ändern",
         "look_changes": "$name ändert das Outfit von $target, schaut's euch an :3",
-        "restraint_changes": "$name ändert die Fesseln von $target",
+        "restraint_changes": "$name ändert die Fesseln von $target, schaut mal :3",
         "unlocked_one": "Der Timer am Schloss von $name ist abgelaufen, also ist $items von $name entsperrt",
         "unlocked_many": "Der Timer am Schloss von $name ist abgelaufen, also sind $items von $name entsperrt",
         "dlock": "$name legt Divine Padlocks an $target an ($count)",
@@ -376,9 +376,10 @@
         "strict_off": "$name schaltet den strengen Modus für $wearer aus, diesmal Glück gehabt",
         "strict_lock": "$name sperrt den strengen Modus für $wearer, jetzt gibt es kein Entkommen mehr",
         "strict_unlock": "$name entsperrt den strengen Modus für $wearer, sieht so aus, als hätte $wearer Glück",
-        "rdress_on": "$name schaltet /rdress für $wearer ein",
-        "rdress_lock": "$name sperrt /rdress für $wearer",
+        "rdress_on": "$name schaltet /rdress für $wearer ein, Zeit zum Umziehen :3",
+        "rdress_lock": "$name sperrt /rdress für $wearer, jetzt gibt es kein Entkommen mehr",
         "rdress_unlock": "$name entsperrt /rdress für $wearer",
+        "rdress_role": "$name legt fest, wer /rdress bei $wearer nutzen darf: $role",
         "sole_key_given": "$name gibt $holder den einzigen Schlüssel, jetzt ist $name $holder völlig ausgeliefert :3",
         "wrong_combination": "Tollpatschig gibt $name eine falsche Kombination ein: +$minutes Min. obendrauf",
         "escape": "Dummerchen $name glaubt, dem Schloss entkommen zu können: +$minutes Min. obendrauf",

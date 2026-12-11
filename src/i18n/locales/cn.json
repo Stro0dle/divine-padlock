@@ -86,7 +86,7 @@
             "owner_turn_on": "开启 /rdress",
             "owner_lock": "锁定 /rdress",
             "owner_unlock": "解锁 /rdress",
-            "owner_description": "只有主人可以开启或锁定。"
+            "owner_description": "只有主人可以开启、选择谁能连接或锁定它。"
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -361,7 +361,7 @@
         "cheat": "傻乎乎的 $name 想用 $command 作弊脱身，结果惨败",
         "outfit_locked": "$name 的服装被彻底锁定了，现在谁也改不了",
         "look_changes": "$name 给 $target 换了衣服，快来看看 :3",
-        "restraint_changes": "$name 更改了 $target 的束缚",
+        "restraint_changes": "$name 更换了 $target 的束缚，快来看看 :3",
         "unlocked_one": "$name 的锁计时结束，$name 的 $items 已解锁",
         "unlocked_many": "$name 的锁计时结束，$name 的 $items 已解锁",
         "dlock": "$name 给 $target 上了 Divine Padlock（$count）",
@@ -376,9 +376,10 @@
         "strict_off": "$name 为 $wearer 关闭了严格模式，这次算走运",
         "strict_lock": "$name 为 $wearer 锁定了严格模式，这下逃不掉了",
         "strict_unlock": "$name 为 $wearer 解锁了严格模式，看来幸运女神站在这边",
-        "rdress_on": "$name 为 $wearer 开启了 /rdress",
-        "rdress_lock": "$name 为 $wearer 锁定了 /rdress",
+        "rdress_on": "$name 为 $wearer 开启了 /rdress，换装时间到 :3",
+        "rdress_lock": "$name 为 $wearer 锁定了 /rdress，这下逃不掉了",
         "rdress_unlock": "$name 为 $wearer 解锁了 /rdress",
+        "rdress_role": "$name 设置了谁可以对 $wearer 使用 /rdress：$role",
         "sole_key_given": "$name 把唯一的钥匙交给了 $holder，现在 $name 完全任由 $holder 摆布了 :3",
         "wrong_combination": "笨笨的 $name 输入了错误的密码：+$minutes 分钟",
         "escape": "傻乎乎的 $name 以为能逃出锁：+$minutes 分钟",

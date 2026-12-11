@@ -86,7 +86,7 @@
             "owner_turn_on": "Activar /rdress",
             "owner_lock": "Bloquear /rdress",
             "owner_unlock": "Desbloquear /rdress",
-            "owner_description": "Solo el dueño puede activarlo o bloquearlo."
+            "owner_description": "Solo el dueño puede activarlo, elegir quién puede conectarse o bloquearlo."
         },
         "padlock_editor": {
             "base_padlocks": {
@@ -361,7 +361,7 @@
         "cheat": "Pobre $name, intenta librarse con $command y fracasa estrepitosamente",
         "outfit_locked": "El atuendo de $name queda bloqueado para siempre, ya nadie puede cambiarlo",
         "look_changes": "$name cambia la ropa de $target, échale un ojo :3",
-        "restraint_changes": "$name cambia las ataduras de $target",
+        "restraint_changes": "$name cambia las ataduras de $target, échale un vistazo :3",
         "unlocked_one": "El temporizador del candado de $name se acabó, así que $items de $name está desbloqueado",
         "unlocked_many": "El temporizador del candado de $name se acabó, así que $items de $name están desbloqueados",
         "dlock": "$name pone Divine Padlocks a $target ($count)",
@@ -376,9 +376,10 @@
         "strict_off": "$name desactiva el modo estricto de $wearer, esta vez hubo suerte",
         "strict_lock": "$name bloquea el modo estricto de $wearer, ya no hay escapatoria",
         "strict_unlock": "$name desbloquea el modo estricto de $wearer, parece que la suerte está de su lado",
-        "rdress_on": "$name activa /rdress para $wearer",
-        "rdress_lock": "$name bloquea /rdress para $wearer",
+        "rdress_on": "$name activa /rdress para $wearer, hora de vestirse :3",
+        "rdress_lock": "$name bloquea /rdress para $wearer, ya no hay escapatoria",
         "rdress_unlock": "$name desbloquea /rdress para $wearer",
+        "rdress_role": "$name elige quién puede usar /rdress con $wearer: $role",
         "sole_key_given": "$name le da a $holder la única llave, ahora $name está totalmente a merced de $holder :3",
         "wrong_combination": "¡Qué torpeza! $name introduce una combinación incorrecta: +$minutes min de regalo",
         "escape": "Pobre $name, cree que puede escapar del candado: +$minutes min de regalo",
