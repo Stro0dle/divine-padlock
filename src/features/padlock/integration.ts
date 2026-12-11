@@ -235,12 +235,23 @@ function registerMenuHooks(): void {
         return next(args);
     });
 
+    // BC greys out (red) the room's Dress button and refuses its own wardrobe through this check.
+    const canChangeOwnClothes = Player.CanChangeOwnClothes;
+    Player.CanChangeOwnClothes = function (this: Character) {
+        return !outfitLocked(Player) && canChangeOwnClothes.call(this);
+    };
+
+    const refuseOwnWardrobe = () => toasts.error({ message: t("bc_status.outfit_locked"), duration: 4000 });
+
+    // The blocked Dress button opens nothing: say why.
+    hookOptional("ChatRoomOpenWardrobeScreen", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        if (outfitLocked(Player)) return refuseOwnWardrobe();
+        return next(args);
+    });
+
     // Every own-wardrobe button (room, main hall, private room, dialog) opens this screen.
     hook("CharacterAppearanceLoadCharacter", HookPriority.ADD_BEHAVIOR, (args, next) => {
-        if (args[0]?.IsPlayer() && outfitLocked(Player)) {
-            toasts.error({ message: t("bc_status.outfit_locked"), duration: 4000 });
-            return;
-        }
+        if (args[0]?.IsPlayer() && outfitLocked(Player)) return refuseOwnWardrobe();
         return next(args);
     });
 
