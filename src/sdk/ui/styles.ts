@@ -412,6 +412,7 @@ select.up-popup:hover:not(:disabled) { border-color: var(--up-accent-fill); }
 .up-modal__head { position: relative; display: flex; align-items: center; gap: 12px; padding: 28px 36px 6px; }
 .up-modal__title { font-family: var(--up-display-font); font-size: 26px; font-weight: 600; letter-spacing: 0.01em; color: var(--up-accent); line-height: 1.15; }
 .up-modal__mark { width: 44px; height: 44px; object-fit: contain; flex-shrink: 0; }
+.up-modal__close { margin-left: auto; flex-shrink: 0; align-self: flex-start; }
 .up-modal__body {
     position: relative; display: flex; flex-direction: column; gap: 12px; max-height: 65vh; overflow-y: auto;
     margin-right: 18px; padding: 10px 8px 22px 36px; font-size: 16px; line-height: 1.55; color: #0f0b06;

@@ -1,7 +1,8 @@
 /** Clicks and keystrokes never leak to the BC canvas underneath. */
-import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
+import { faXmark, type IconDefinition } from "@fortawesome/free-solid-svg-icons";
 import { icon } from "./icons";
 import { ensureStyles } from "./styles";
+import { uiTexts } from "./texts";
 
 export interface ModalButton {
     text: string
@@ -16,6 +17,8 @@ export interface ModalOptions {
     /** Highlights the first paragraph. */
     warning?: boolean
     buttons: ModalButton[]
+    /** Cross in the corner; counts as a dismissal. */
+    closeButton?: boolean
     /** Buttons share the full width. */
     wideButtons?: boolean
     /** Backdrop click / Escape closes it. Default true. */
@@ -91,6 +94,18 @@ export function showModal(options: ModalOptions): void {
         mark.src = theme.mark;
         mark.alt = "";
         head.append(mark);
+    }
+    if (options.closeButton) {
+        const cross = element("button", "up-iconbtn up-modal__close");
+        cross.type = "button";
+        cross.setAttribute("aria-label", uiTexts.cancel());
+        cross.append(icon(faXmark));
+        cross.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            close(true);
+        });
+        head.append(cross);
     }
     modal.append(head);
 
