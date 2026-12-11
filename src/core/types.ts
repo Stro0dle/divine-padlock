@@ -4,6 +4,7 @@ import type { AttemptState, CombinationType, PublicCombination, StoredCombinatio
 import type { PadlockEvent } from "./eventLog";
 import type { LedgerState } from "./ledger";
 import type { StrictState } from "./strict";
+import type { CollarLockState } from "./collarLock";
 
 /** Restored when the protected item is tampered with. */
 export interface SavedItem {
@@ -60,7 +61,7 @@ export interface PadlockProfile extends Omit<PadlockConfig, "combination"> {
 
 export interface ModStorage {
     version: string
-    padlock: StrictState & {
+    padlock: StrictState & CollarLockState & {
         /** Forced on while padlocks are worn. */
         enabled?: boolean
         putMinimumRole?: PutRole
@@ -72,6 +73,10 @@ export interface ModStorage {
         /** Sent to keyholders on request, never in the room snapshot. */
         log?: PadlockEvent[]
         lastSeen?: number
+        /** Locked outfit, put back at login. Not shared. */
+        outfit?: ItemBundle[]
+        /** As the owner: subs whose collar lock is with the player. Not shared. */
+        collarLockedSubs?: number[]
     }
     /** Keys the player holds on others (local only). */
     ledger?: LedgerState

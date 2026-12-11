@@ -2,6 +2,7 @@
  * Strict mode rules, enforced by the wearer's client on every request (hidden buttons enforce nothing).
  * Only turning off is restricted: 7-day minimum, not while padlocked, never once permanent.
  * An owner can toggle or lock it; an allowed keyholder can lock it. Only the locker or owner unlocks.
+ * Only a full-collar owner can make it permanent or lift that.
  */
 
 export const STRICT_MIN_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
@@ -29,6 +30,8 @@ export interface StrictContext {
     now: number | null
     wearsPadlocks: boolean
     isOwner(member: number): boolean
+    /** Owner past the trial. */
+    isFullOwner(member: number): boolean
 }
 
 /** Why the wearer cannot turn strict mode off, most binding first. */
@@ -64,6 +67,12 @@ export function wearerStrictBlock(state: StrictState, ctx: StrictContext): Stric
 /** Allowed even while tied up and padlocked. */
 export function canMakeStrictPermanent(state: StrictState): boolean {
     return !!state.strict && !state.strictPermanent;
+}
+
+/** `permanent`: the state asked for. */
+export function ownerCanSetPermanent(state: StrictState, permanent: boolean, member: number, ctx: StrictContext): boolean {
+    if (!ctx.isFullOwner(member) || !state.strict) return false;
+    return permanent ? !state.strictPermanent : !!state.strictPermanent;
 }
 
 export function ownerCanSetStrict(state: StrictState): boolean {

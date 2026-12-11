@@ -1,6 +1,7 @@
 {
     "toasts": {
         "mod_loaded": "$name está pronto, aproveite o addon :3",
+        "mod_failed": "$name não carregou por completo. Recarregue a página.",
         "correct_combination": "Combinação aceita, não conta pra ninguém",
         "profile_saved": "Salvo nos seus perfis",
         "combination_reset": "Combinação removida",
@@ -13,7 +14,7 @@
         "confirm_profile_overwriting": "Já existe um perfil com esse nome. Quer substituir?",
         "confirm_padlock_removing": "Tem certeza de que quer destrancar este item?",
         "confirm_strict_mode": "Tem certeza de que quer ativar o modo estrito? Proteções contra trapaça sempre ativas, só senhas de 8 caracteres ou mais, e a safeword não faz nada. Dura pelo menos 7 dias e enquanto você estiver com cadeado. Seu dono pode ligar ou desligar.",
-        "confirm_strict_permanent": "Tem certeza de que quer tornar o modo estrito permanente? Ninguém nunca vai poder desligar e a safeword nunca vai te libertar. Deixe o mod sempre carregado: se jogar sem ele, quem te trancou é avisado."
+        "confirm_strict_permanent": "Tem certeza de que quer tornar o modo estrito permanente? Só um dono com coleira definitiva vai poder tirar, e a safeword nunca vai te libertar. Deixe o mod sempre carregado: se jogar sem ele, quem te trancou é avisado."
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -58,7 +59,7 @@
             "strict_status_free": "Você já pode desativar.",
             "strict_no_server_time": "Hora do servidor desconhecida. Tente de novo daqui a pouco.",
             "strict_permanent_title": "Tornar permanente",
-            "strict_permanent_description": "Ninguém pode desfazer. Nem seu dono, pense bem antes de ativar.",
+            "strict_permanent_description": "Só um dono com coleira definitiva pode desfazer. Pense bem antes de ativar.",
             "strict_permanent_button": "Tornar permanente",
             "strict_allow_lock": "Portadores da chave podem travar",
             "strict_allow_lock_description": "Só os portadores da chave e seu dono podem destravar.",
@@ -158,6 +159,9 @@
                 "strict_enabled": "Modo estrito ativado",
                 "strict_disabled": "Modo estrito desativado",
                 "strict_permanent": "Modo estrito tornado permanente",
+                "strict_unpermanent": "Modo estrito não mais permanente",
+                "collar_lock_on": "Troca de dono bloqueada",
+                "collar_lock_off": "Troca de dono desbloqueada",
                 "strict_locked": "Modo estrito travado",
                 "strict_unlocked": "Modo estrito destravado",
                 "safeword_undone": "Safeword desfeita (modo estrito)",
@@ -218,7 +222,9 @@
             "strict_lock": "Travar modo estrito",
             "strict_owner_lock": "Impedir que quem usa desligue o modo estrito",
             "strict_unlock": "Destravar modo estrito",
-            "strict_control_description": "O dono pode ligar, desligar ou travar. Portadores da chave podem travar se permitido.",
+            "strict_make_permanent": "Tornar o modo estrito permanente",
+            "strict_lift_permanent": "Tirar o modo estrito permanente",
+            "strict_control_description": "O dono pode ligar, desligar ou travar. Portadores da chave podem travar se permitido. Um dono com coleira definitiva pode torná-lo permanente ou tirar isso.",
             "timer_hidden": "Escondido",
             "timer_minus_day": "−1 dia",
             "timer_minus_hour": "−1 h",
@@ -279,7 +285,11 @@
         "relock_sent": "Pedido de tranca enviado. Espere uns segundinhos.",
         "relock_slot_taken": "Tem outro item no caminho, tire ele primeiro",
         "relock_settings": "Configurações restauradas. Coloque a combinação de novo se precisar.",
-        "strict_mod_missing": "$name está no modo estrito permanente com seus cadeados, mas o addon está desligado. Hora do castigo :D"
+        "strict_mod_missing": "$name está no modo estrito permanente com seus cadeados, mas o addon está desligado. Hora do castigo :D",
+        "relock_all": "Trancar tudo de novo ($count)",
+        "relock_items": "Itens",
+        "relock_all_sent": "$count pedidos de tranca enviados. Espera uns segundos.",
+        "relock_nothing": "Nada para trancar de novo."
     },
     "bc_status": {
         "locked_self": "Trancado por um Divine Padlock, olha só, agora você não pode fazer nada :3",
@@ -294,14 +304,37 @@
         "nothing": "Não tem nenhum item pra trancar. Que tal amarrar primeiro?"
     },
     "strict_control": {
-        "usage": "/strict (número) on | off | lock | unlock",
-        "command_description": "(número) on | off | lock | unlock: modo estrito",
+        "usage": "/strict (número) on | off | lock | unlock | permanent | unpermanent",
+        "command_description": "(número) on | off | lock | unlock | permanent | unpermanent: modo estrito",
         "no_answer": "Sem resposta do alvo.",
         "refused": "Você não pode fazer isso com essa pessoa.",
         "done_on": "Modo estrito ligado~ agora não tem mais trapaça :3",
         "done_off": "Modo estrito desligado, teve sorte dessa vez, mas não por muito tempo :3",
         "done_lock": "Modo estrito travado, agora não dá mais pra desligar :3",
-        "done_unlock": "Modo estrito destravado, da próxima vez fique à vontade pra levar outra tranca :3"
+        "done_unlock": "Modo estrito destravado, da próxima vez fique à vontade pra levar outra tranca :3",
+        "done_permanent": "O modo estrito agora é permanente :3",
+        "done_unpermanent": "O modo estrito não é mais permanente."
+    },
+    "collar_lock": {
+        "title": "Não dá para trocar de dono",
+        "description": "Só com coleira definitiva. Os dois precisam aceitar para ligar e para desligar.",
+        "needs_owner": "Seu dono com coleira definitiva precisa estar aqui com o addon.",
+        "status_on": "Combinado com $name.",
+        "propose_on": "Propor",
+        "propose_off": "Propor tirar",
+        "request_on_wearer": "$name propõe: nenhuma troca de dono, nem do seu lado nem do lado dele(a).",
+        "request_on_owner": "$name propõe: nenhuma troca de dono, nem do lado dele(a) nem do seu.",
+        "request_off_wearer": "$name propõe tirar: você poderia trocar de dono de novo.",
+        "request_off_owner": "$name propõe tirar: poderia trocar de dono de novo.",
+        "accept": "Aceitar",
+        "refuse": "Recusar",
+        "pending": "Esperando a resposta de $name.",
+        "no_answer": "Sem resposta de $name.",
+        "refused": "$name recusou.",
+        "done_on": "Combinado: sem troca de dono.",
+        "done_off": "Tirado.",
+        "blocked_break": "Você combinou com seu dono: não pode trocar de dono.",
+        "blocked_release": "Vocês combinaram: não dá para liberar essa pessoa."
     },
     "anti_cheat": {
         "command_blocked": "Boa tentativa, mas $command está bloqueado pelo Divine Padlock :3"
@@ -377,6 +410,10 @@
         "strict_off": "$name desativa o modo estrito de $wearer, teve sorte dessa vez",
         "strict_lock": "$name tranca o modo estrito de $wearer, agora não tem escapatória",
         "strict_unlock": "$name destranca o modo estrito de $wearer, parece que a sorte sorriu dessa vez",
+        "strict_permanent": "$name torna o modo estrito permanente para $wearer, sem saída agora :3",
+        "strict_unpermanent": "$name tira o modo estrito permanente de $wearer.",
+        "collar_lock_on": "$wearer e $owner concordaram: $wearer não pode mais trocar de dono.",
+        "collar_lock_off": "$wearer e $owner concordaram em tirar: $wearer pode trocar de dono de novo.",
         "rdress_on": "$name ativa o /rdress para $wearer, hora de trocar de roupa :3",
         "rdress_lock": "$name tranca o /rdress para $wearer, agora não tem mais saída",
         "rdress_unlock": "$name destranca o /rdress para $wearer",

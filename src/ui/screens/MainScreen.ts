@@ -24,6 +24,7 @@ import { baseLockLabel, formatDateTime, roleLabel } from "../labels";
 import { renderMemberNumbersEditor, type MemberNumbersEditor } from "../components/memberNumbersEditor";
 import { PadlockEditorScreen } from "./PadlockEditorScreen";
 import { playerRemoteLocked } from "@/features/remoteControl/ownerLock";
+import { playerCollarLocked, proposeCollarLock } from "@/features/padlock/collarLock";
 
 /** Settings that weaken the padlocks are frozen while at least one padlock is worn. */
 const wearsPadlocks = () => Object.keys(modStorage.padlock.locks ?? {}).length > 0;
@@ -180,6 +181,34 @@ export class MainScreen extends Screen {
         });
 
         this.strictSection(page);
+        this.collarLockSection(page);
+    }
+
+    /** Proposed to the full-collar owner, who must accept; lifting it too. */
+    private collarLockSection(page: HTMLElement): void {
+        const padlock = modStorage.padlock;
+        const owner = Player.IsOwned() === "online" && Player.IsFullyOwned() ? Player.Ownership?.MemberNumber : undefined;
+        const ownerHere = () => owner !== undefined && !!findCharacter(owner)?.UltimatePadlock;
+        const locked = playerCollarLocked();
+        const lockedTo = padlock.collarLockedTo;
+        const name = findCharacter(lockedTo) || !padlock.collarLockedToName ? memberLabel(lockedTo) : `${padlock.collarLockedToName} (${lockedTo})`;
+        const notes = [locked ? t("collar_lock.status_on", { name }) : "", ownerHere() ? "" : t("collar_lock.needs_owner")].filter(Boolean);
+
+        const section = this.section({ parent: page, title: t("collar_lock.title"), description: t("collar_lock.description") });
+        const row = this.row({ parent: section, label: t("collar_lock.title"), description: notes.join(" ") || undefined });
+        let sent = false;
+        this.button({
+            parent: row,
+            text: t(locked ? "collar_lock.propose_off" : "collar_lock.propose_on"),
+            disabled: () => sent || !ownerHere(),
+            onClick: async () => {
+                if (sent || owner === undefined || !ownerHere()) return;
+                sent = true;
+                const done = await proposeCollarLock(owner, !locked);
+                sent = false;
+                if (done) this.reloadPage();
+            }
+        });
     }
 
     private strictSection(page: HTMLElement): void {

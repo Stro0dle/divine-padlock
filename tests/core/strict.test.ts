@@ -5,6 +5,7 @@ import {
     canUnlockStrict,
     keyholderCanLockStrict,
     ownerCanLockStrict,
+    ownerCanSetPermanent,
     ownerCanSetStrict,
     sanitizeStrictState,
     STRICT_MIN_DURATION_MS,
@@ -24,6 +25,7 @@ const ctx = (overrides: Partial<StrictContext> = {}): StrictContext => ({
     now: AFTER,
     wearsPadlocks: false,
     isOwner: (member) => member === OWNER,
+    isFullOwner: (member) => member === OWNER,
     ...overrides
 });
 
@@ -114,6 +116,24 @@ describe("owner and keyholders", () => {
         expect(canChangeStrictLockOption(own({ allowStrictLock: true }))).toBe(true);
         expect(canChangeStrictLockOption(own({ allowStrictLock: true, strictLockedBy: KEYHOLDER }))).toBe(false);
         expect(canChangeStrictLockOption(own({ strictPermanent: true }))).toBe(false);
+    });
+});
+
+describe("ownerCanSetPermanent", () => {
+    const trial = ctx({ isFullOwner: () => false });
+
+    it("lets a full-collar owner make it permanent and lift it, even when the wearer made it permanent", () => {
+        expect(ownerCanSetPermanent(own(), true, OWNER, ctx())).toBe(true);
+        expect(ownerCanSetPermanent(own({ strictPermanent: true }), false, OWNER, ctx())).toBe(true);
+    });
+
+    it("refuses trial owners, others, no-ops and strict mode off", () => {
+        expect(ownerCanSetPermanent(own(), true, OWNER, trial)).toBe(false);
+        expect(ownerCanSetPermanent(own({ strictPermanent: true }), false, OWNER, trial)).toBe(false);
+        expect(ownerCanSetPermanent(own(), true, KEYHOLDER, ctx())).toBe(false);
+        expect(ownerCanSetPermanent(own({ strictPermanent: true }), true, OWNER, ctx())).toBe(false);
+        expect(ownerCanSetPermanent(own(), false, OWNER, ctx())).toBe(false);
+        expect(ownerCanSetPermanent({}, true, OWNER, ctx())).toBe(false);
     });
 });
 

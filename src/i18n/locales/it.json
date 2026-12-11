@@ -1,6 +1,7 @@
 {
     "toasts": {
         "mod_loaded": "$name è pronto, goditi l'addon :3",
+        "mod_failed": "$name non si è caricato del tutto. Ricarica la pagina.",
         "correct_combination": "Combinazione accettata, non dirglielo",
         "profile_saved": "Salvato nei tuoi profili",
         "combination_reset": "Combinazione rimossa",
@@ -13,7 +14,7 @@
         "confirm_profile_overwriting": "Esiste già un profilo con questo nome. Vuoi sostituirlo?",
         "confirm_padlock_removing": "Vuoi davvero sbloccare questo oggetto?",
         "confirm_strict_mode": "Vuoi davvero attivare la modalità rigida? Protezioni anti-cheat sempre attive, solo password da 8+ caratteri e la safeword non fa nulla. Dura almeno 7 giorni e finché hai un lucchetto. Il tuo proprietario può attivarla o disattivarla.",
-        "confirm_strict_permanent": "Vuoi davvero rendere permanente la modalità rigida? Nessuno potrà mai disattivarla e la safeword non ti libererà mai. Tieni la mod sempre caricata: se giochi senza, chi ti ha messo il lucchetto viene avvisato."
+        "confirm_strict_permanent": "Vuoi davvero rendere permanente la modalità rigida? Solo un proprietario con collare definitivo potrà toglierla, e la safeword non ti libererà mai. Tieni la mod sempre caricata: se giochi senza, chi ti ha messo il lucchetto viene avvisato."
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -58,7 +59,7 @@
             "strict_status_free": "Ora puoi disattivarla.",
             "strict_no_server_time": "Ora del server sconosciuta. Riprova tra poco.",
             "strict_permanent_title": "Rendi permanente",
-            "strict_permanent_description": "Nessuno può annullarlo. Nemmeno il tuo proprietario, pensaci bene prima di attivarlo.",
+            "strict_permanent_description": "Solo un proprietario con collare definitivo può annullarlo. Pensaci bene prima di attivarlo.",
             "strict_permanent_button": "Rendi permanente",
             "strict_allow_lock": "I keyholder possono bloccarla",
             "strict_allow_lock_description": "Solo i keyholder e il tuo proprietario possono sbloccarla.",
@@ -158,6 +159,9 @@
                 "strict_enabled": "Modalità rigida attivata",
                 "strict_disabled": "Modalità rigida disattivata",
                 "strict_permanent": "Modalità rigida resa permanente",
+                "strict_unpermanent": "Modalità rigida non più permanente",
+                "collar_lock_on": "Cambio di proprietario bloccato",
+                "collar_lock_off": "Cambio di proprietario sbloccato",
                 "strict_locked": "Modalità rigida bloccata",
                 "strict_unlocked": "Modalità rigida sbloccata",
                 "safeword_undone": "Safeword annullata (modalità rigida)",
@@ -218,7 +222,9 @@
             "strict_lock": "Blocca la modalità rigida",
             "strict_owner_lock": "Impedisci a chi lo indossa di disattivare la modalità rigida",
             "strict_unlock": "Sblocca la modalità rigida",
-            "strict_control_description": "Il proprietario può attivarla, disattivarla o bloccarla. I keyholder possono bloccarla se consentito.",
+            "strict_make_permanent": "Rendi permanente la modalità rigida",
+            "strict_lift_permanent": "Togli la modalità rigida permanente",
+            "strict_control_description": "Il proprietario può attivarla, disattivarla o bloccarla. I keyholder possono bloccarla se consentito. Un proprietario con collare definitivo può renderla permanente o toglierlo.",
             "timer_hidden": "Nascosto",
             "timer_minus_day": "−1 giorno",
             "timer_minus_hour": "−1 h",
@@ -279,7 +285,11 @@
         "relock_sent": "Richiesta di blocco inviata. Aspetta qualche secondo.",
         "relock_slot_taken": "C'è un altro oggetto di mezzo, toglilo prima",
         "relock_settings": "Impostazioni ripristinate. Reimposta la combinazione se serve.",
-        "strict_mod_missing": "$name è in modalità rigida permanente con i tuoi lucchetti, ma il suo addon è spento. È ora di una punizione :D"
+        "strict_mod_missing": "$name è in modalità rigida permanente con i tuoi lucchetti, ma il suo addon è spento. È ora di una punizione :D",
+        "relock_all": "Riblocca tutto ($count)",
+        "relock_items": "Oggetti",
+        "relock_all_sent": "$count richieste di blocco inviate. Aspetta qualche secondo.",
+        "relock_nothing": "Niente da ribloccare."
     },
     "bc_status": {
         "locked_self": "Chiuso da un Divine Padlock, guarda quanto sei inerme ora :3",
@@ -294,14 +304,37 @@
         "nothing": "Non c'è nessun oggetto da chiudere. Magari prima un po' di corde?"
     },
     "strict_control": {
-        "usage": "/strict (numero) on | off | lock | unlock",
-        "command_description": "(numero) on | off | lock | unlock: modalità rigida",
+        "usage": "/strict (numero) on | off | lock | unlock | permanent | unpermanent",
+        "command_description": "(numero) on | off | lock | unlock | permanent | unpermanent: modalità rigida",
         "no_answer": "Nessuna risposta dal bersaglio.",
         "refused": "Non puoi farlo a questa persona.",
         "done_on": "Modalità rigida attivata~ ora niente più cheat :3",
         "done_off": "Modalità rigida disattivata, stavolta è andata bene, ma non per molto :3",
         "done_lock": "Modalità rigida bloccata, ora non si spegne più :3",
-        "done_unlock": "Modalità rigida sbloccata, libertà fino al prossimo lucchetto :3"
+        "done_unlock": "Modalità rigida sbloccata, libertà fino al prossimo lucchetto :3",
+        "done_permanent": "La modalità rigida ora è permanente :3",
+        "done_unpermanent": "La modalità rigida non è più permanente."
+    },
+    "collar_lock": {
+        "title": "Impossibile cambiare proprietario",
+        "description": "Solo con collare definitivo. Servono entrambi per attivarlo e per toglierlo.",
+        "needs_owner": "Il tuo proprietario con collare definitivo deve essere qui con l'addon.",
+        "status_on": "Concordato con $name.",
+        "propose_on": "Proponilo",
+        "propose_off": "Proponi di toglierlo",
+        "request_on_wearer": "$name propone: nessun cambio di proprietario, né da parte tua né da parte sua.",
+        "request_on_owner": "$name propone: nessun cambio di proprietario, né da parte sua né da parte tua.",
+        "request_off_wearer": "$name propone di toglierlo: potresti di nuovo cambiare proprietario.",
+        "request_off_owner": "$name propone di toglierlo: potrebbe di nuovo cambiare proprietario.",
+        "accept": "Accetta",
+        "refuse": "Rifiuta",
+        "pending": "In attesa della risposta di $name.",
+        "no_answer": "Nessuna risposta da $name.",
+        "refused": "$name ha rifiutato.",
+        "done_on": "Concordato: nessun cambio di proprietario.",
+        "done_off": "Tolto.",
+        "blocked_break": "L'hai concordato con il tuo proprietario: non puoi cambiare proprietario.",
+        "blocked_release": "L'avete concordato: non puoi liberare questa persona."
     },
     "anti_cheat": {
         "command_blocked": "Bel tentativo, ma $command è bloccato da Divine Padlock :3"
@@ -377,6 +410,10 @@
         "strict_off": "$name disattiva la modalità rigida per $wearer, stavolta è andata bene",
         "strict_lock": "$name blocca la modalità rigida per $wearer, ora non c'è più scampo",
         "strict_unlock": "$name sblocca la modalità rigida per $wearer, sembra che la fortuna sia dalla sua parte",
+        "strict_permanent": "$name rende permanente la modalità rigida di $wearer, nessuna via d'uscita ora :3",
+        "strict_unpermanent": "$name toglie la modalità rigida permanente a $wearer.",
+        "collar_lock_on": "$wearer e $owner sono d'accordo: $wearer non può più cambiare proprietario.",
+        "collar_lock_off": "$wearer e $owner sono d'accordo a toglierlo: $wearer può di nuovo cambiare proprietario.",
         "rdress_on": "$name attiva /rdress per $wearer, è ora di cambiarsi :3",
         "rdress_lock": "$name blocca /rdress per $wearer, ormai non c'è via di scampo",
         "rdress_unlock": "$name sblocca /rdress per $wearer",

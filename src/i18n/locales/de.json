@@ -1,6 +1,7 @@
 {
     "toasts": {
         "mod_loaded": "$name ist bereit, viel Spaß mit dem Addon :3",
+        "mod_failed": "$name wurde nicht vollständig geladen. Lade die Seite neu.",
         "correct_combination": "Kombination akzeptiert, nicht verraten",
         "profile_saved": "In deinen Profilen gespeichert",
         "combination_reset": "Kombination entfernt",
@@ -13,7 +14,7 @@
         "confirm_profile_overwriting": "Ein Profil mit diesem Namen gibt es schon. Willst du es ersetzen?",
         "confirm_padlock_removing": "Willst du dieses Item wirklich aufschließen?",
         "confirm_strict_mode": "Willst du den strengen Modus wirklich aktivieren? Schummelschutz immer an, nur Passwörter ab 8 Zeichen, und das Safeword bewirkt nichts. Gilt mindestens 7 Tage und solange du ein Schloss trägst. Dein Besitzer kann ihn an- oder ausschalten.",
-        "confirm_strict_permanent": "Willst du den strengen Modus wirklich dauerhaft machen? Niemand kann ihn je ausschalten und das Safeword befreit dich nie. Lass die Mod immer geladen: Spielst du ohne sie, wird gewarnt, wer dich eingeschlossen hat."
+        "confirm_strict_permanent": "Willst du den strengen Modus wirklich dauerhaft machen? Nur ein Besitzer mit festem Halsband kann ihn aufheben, und das Safeword befreit dich nie. Lass die Mod immer geladen: Spielst du ohne sie, wird gewarnt, wer dich eingeschlossen hat."
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -58,7 +59,7 @@
             "strict_status_free": "Du kannst ihn jetzt ausschalten.",
             "strict_no_server_time": "Serverzeit unbekannt. Versuch es gleich nochmal.",
             "strict_permanent_title": "Dauerhaft machen",
-            "strict_permanent_description": "Niemand kann es rückgängig machen. Nicht mal dein Besitzer, überleg es dir gut.",
+            "strict_permanent_description": "Nur ein Besitzer mit festem Halsband kann es rückgängig machen. Überleg es dir gut.",
             "strict_permanent_button": "Dauerhaft machen",
             "strict_allow_lock": "Schlüsselhalter können ihn sperren",
             "strict_allow_lock_description": "Nur Schlüsselhalter und dein Besitzer können ihn entsperren.",
@@ -158,6 +159,9 @@
                 "strict_enabled": "Strenger Modus aktiviert",
                 "strict_disabled": "Strenger Modus deaktiviert",
                 "strict_permanent": "Strenger Modus dauerhaft gemacht",
+                "strict_unpermanent": "Strenger Modus nicht mehr dauerhaft",
+                "collar_lock_on": "Besitzerwechsel gesperrt",
+                "collar_lock_off": "Besitzerwechsel entsperrt",
                 "strict_locked": "Strenger Modus gesperrt",
                 "strict_unlocked": "Strenger Modus entsperrt",
                 "safeword_undone": "Safeword rückgängig gemacht (strenger Modus)",
@@ -218,7 +222,9 @@
             "strict_lock": "Strengen Modus sperren",
             "strict_owner_lock": "Der Träger darf den strengen Modus nicht ausschalten",
             "strict_unlock": "Strengen Modus entsperren",
-            "strict_control_description": "Der Besitzer kann ihn an- und ausschalten oder sperren. Schlüsselhalter können ihn sperren, wenn erlaubt.",
+            "strict_make_permanent": "Strengen Modus dauerhaft machen",
+            "strict_lift_permanent": "Dauerhaften strengen Modus aufheben",
+            "strict_control_description": "Der Besitzer kann ihn an- und ausschalten oder sperren. Schlüsselhalter können ihn sperren, wenn erlaubt. Ein Besitzer mit festem Halsband kann ihn dauerhaft machen oder das aufheben.",
             "timer_hidden": "Verborgen",
             "timer_minus_day": "−1 Tag",
             "timer_minus_hour": "−1 Std.",
@@ -279,7 +285,11 @@
         "relock_sent": "Anfrage zum Abschließen gesendet. Warte ein paar Sekunden.",
         "relock_slot_taken": "Ein anderes Item ist im Weg, nimm es zuerst ab",
         "relock_settings": "Einstellungen wiederhergestellt. Setz die Kombination bei Bedarf neu.",
-        "strict_mod_missing": "$name ist mit deinen Schlössern im dauerhaften strengen Modus, aber das Addon ist aus. Zeit für eine Strafe :D"
+        "strict_mod_missing": "$name ist mit deinen Schlössern im dauerhaften strengen Modus, aber das Addon ist aus. Zeit für eine Strafe :D",
+        "relock_all": "Alle neu sperren ($count)",
+        "relock_items": "Gegenstände",
+        "relock_all_sent": "$count Sperranfragen gesendet. Warte ein paar Sekunden.",
+        "relock_nothing": "Nichts neu zu sperren."
     },
     "bc_status": {
         "locked_self": "Mit einem Divine Padlock verschlossen, schau nur, wie hilflos du jetzt bist :3",
@@ -294,14 +304,37 @@
         "nothing": "Kein Item zum Abschließen. Vielleicht erst mal fesseln?"
     },
     "strict_control": {
-        "usage": "/strict (Mitgliedsnummer) on | off | lock | unlock",
-        "command_description": "(Mitgliedsnummer) on | off | lock | unlock: Strenger Modus",
+        "usage": "/strict (Mitgliedsnummer) on | off | lock | unlock | permanent | unpermanent",
+        "command_description": "(Mitgliedsnummer) on | off | lock | unlock | permanent | unpermanent: Strenger Modus",
         "no_answer": "Keine Antwort vom Ziel.",
         "refused": "Das kannst du bei dieser Person nicht machen.",
         "done_on": "Strenger Modus an~ jetzt ist Schluss mit Schummeln :3",
         "done_off": "Strenger Modus aus, diesmal Glück gehabt, aber nicht mehr lange :3",
         "done_lock": "Strenger Modus gesperrt, ausschalten ist jetzt nicht mehr drin :3",
-        "done_unlock": "Strenger Modus entsperrt, frei bis zum nächsten Abschließen :3"
+        "done_unlock": "Strenger Modus entsperrt, frei bis zum nächsten Abschließen :3",
+        "done_permanent": "Der strenge Modus ist jetzt dauerhaft :3",
+        "done_unpermanent": "Der strenge Modus ist nicht mehr dauerhaft."
+    },
+    "collar_lock": {
+        "title": "Besitzer kann nicht gewechselt werden",
+        "description": "Nur mit festem Halsband. Beide müssen zustimmen, zum Einschalten und zum Ausschalten.",
+        "needs_owner": "Dein Besitzer mit festem Halsband muss mit dem Addon hier sein.",
+        "status_on": "Mit $name vereinbart.",
+        "propose_on": "Vorschlagen",
+        "propose_off": "Aufheben vorschlagen",
+        "request_on_wearer": "$name schlägt vor: kein Besitzerwechsel mehr, weder von deiner noch von seiner Seite.",
+        "request_on_owner": "$name schlägt vor: kein Besitzerwechsel mehr, weder von seiner noch von deiner Seite.",
+        "request_off_wearer": "$name schlägt vor, es aufzuheben: Du könntest den Besitzer wieder wechseln.",
+        "request_off_owner": "$name schlägt vor, es aufzuheben: Der Besitzer könnte wieder gewechselt werden.",
+        "accept": "Annehmen",
+        "refuse": "Ablehnen",
+        "pending": "Warte auf die Antwort von $name.",
+        "no_answer": "Keine Antwort von $name.",
+        "refused": "$name hat abgelehnt.",
+        "done_on": "Vereinbart: kein Besitzerwechsel.",
+        "done_off": "Aufgehoben.",
+        "blocked_break": "Du hast es mit deinem Besitzer vereinbart: Du kannst den Besitzer nicht wechseln.",
+        "blocked_release": "Ihr habt es vereinbart: Freigeben geht nicht."
     },
     "anti_cheat": {
         "command_blocked": "Netter Versuch, aber $command wird von Divine Padlock blockiert :3"
@@ -377,6 +410,10 @@
         "strict_off": "$name schaltet den strengen Modus für $wearer aus, diesmal Glück gehabt",
         "strict_lock": "$name sperrt den strengen Modus für $wearer, jetzt gibt es kein Entkommen mehr",
         "strict_unlock": "$name entsperrt den strengen Modus für $wearer, sieht so aus, als hätte $wearer Glück",
+        "strict_permanent": "$name macht den strengen Modus für $wearer dauerhaft, kein Ausweg mehr :3",
+        "strict_unpermanent": "$name hebt den dauerhaften strengen Modus für $wearer auf.",
+        "collar_lock_on": "$wearer und $owner sind sich einig: $wearer kann den Besitzer nicht mehr wechseln.",
+        "collar_lock_off": "$wearer und $owner heben es gemeinsam auf: $wearer kann den Besitzer wieder wechseln.",
         "rdress_on": "$name schaltet /rdress für $wearer ein, Zeit zum Umziehen :3",
         "rdress_lock": "$name sperrt /rdress für $wearer, jetzt gibt es kein Entkommen mehr",
         "rdress_unlock": "$name entsperrt /rdress für $wearer",

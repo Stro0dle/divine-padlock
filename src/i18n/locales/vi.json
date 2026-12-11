@@ -1,6 +1,7 @@
 {
     "toasts": {
         "mod_loaded": "$name đã sẵn sàng, chơi addon vui nha :3",
+        "mod_failed": "$name chưa tải xong. Tải lại trang nha.",
         "correct_combination": "Mã khóa đúng, đừng nói cho ai biết nha",
         "profile_saved": "Đã lưu vào hồ sơ",
         "combination_reset": "Đã xóa mã khóa",
@@ -13,7 +14,7 @@
         "confirm_profile_overwriting": "Đã có hồ sơ trùng tên. Bạn muốn thay nó không?",
         "confirm_padlock_removing": "Bạn chắc muốn mở khóa món đồ này chứ?",
         "confirm_strict_mode": "Bạn chắc muốn bật chế độ nghiêm ngặt chứ? Chống gian lận luôn bật, mật khẩu phải từ 8 ký tự trở lên, và safeword vô dụng. Kéo dài ít nhất 7 ngày và suốt lúc bị khóa. Chủ nhân của bạn có thể bật hoặc tắt nó.",
-        "confirm_strict_permanent": "Bạn chắc muốn bật chế độ nghiêm ngặt vĩnh viễn chứ? Không ai tắt được nữa và safeword sẽ không bao giờ giải thoát bạn. Luôn bật mod nhé: nếu bạn chơi mà không có nó, người đã khóa bạn sẽ được báo."
+        "confirm_strict_permanent": "Bạn chắc muốn bật chế độ nghiêm ngặt vĩnh viễn chứ? Chỉ chủ nhân đã đeo vòng cổ chính thức mới gỡ được, và safeword sẽ không bao giờ giải thoát bạn. Luôn bật mod nhé: nếu bạn chơi mà không có nó, người đã khóa bạn sẽ được báo."
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -58,7 +59,7 @@
             "strict_status_free": "Giờ bạn tắt được rồi.",
             "strict_no_server_time": "Chưa rõ giờ máy chủ. Thử lại sau chút nhé.",
             "strict_permanent_title": "Bật vĩnh viễn",
-            "strict_permanent_description": "Không ai hoàn tác được. Kể cả chủ nhân của bạn, nghĩ kỹ trước khi bật nhé.",
+            "strict_permanent_description": "Chỉ chủ nhân đã đeo vòng cổ chính thức mới hoàn tác được. Nghĩ kỹ trước khi bật nhé.",
             "strict_permanent_button": "Bật vĩnh viễn",
             "strict_allow_lock": "Người giữ chìa được khóa nó",
             "strict_allow_lock_description": "Chỉ người giữ chìa và chủ nhân của bạn mới mở được.",
@@ -158,6 +159,9 @@
                 "strict_enabled": "Đã bật chế độ nghiêm ngặt",
                 "strict_disabled": "Đã tắt chế độ nghiêm ngặt",
                 "strict_permanent": "Chế độ nghiêm ngặt thành vĩnh viễn",
+                "strict_unpermanent": "Chế độ nghiêm ngặt không còn vĩnh viễn",
+                "collar_lock_on": "Đã khóa đổi chủ nhân",
+                "collar_lock_off": "Đã mở khóa đổi chủ nhân",
                 "strict_locked": "Đã khóa chế độ nghiêm ngặt",
                 "strict_unlocked": "Đã mở khóa chế độ nghiêm ngặt",
                 "safeword_undone": "Đã hoàn tác safeword (chế độ nghiêm ngặt)",
@@ -218,7 +222,9 @@
             "strict_lock": "Khóa chế độ nghiêm ngặt",
             "strict_owner_lock": "Không cho người đeo tắt chế độ nghiêm ngặt",
             "strict_unlock": "Mở khóa chế độ nghiêm ngặt",
-            "strict_control_description": "Chủ nhân có thể bật, tắt hoặc khóa nó. Người giữ chìa có thể khóa nếu được phép.",
+            "strict_make_permanent": "Đặt chế độ nghiêm ngặt vĩnh viễn",
+            "strict_lift_permanent": "Gỡ chế độ nghiêm ngặt vĩnh viễn",
+            "strict_control_description": "Chủ nhân có thể bật, tắt hoặc khóa nó. Người giữ chìa có thể khóa nếu được phép. Chủ nhân đã đeo vòng cổ chính thức có thể đặt vĩnh viễn hoặc gỡ bỏ.",
             "timer_hidden": "Ẩn",
             "timer_minus_day": "−1 ngày",
             "timer_minus_hour": "−1 giờ",
@@ -279,7 +285,11 @@
         "relock_sent": "Đã gửi yêu cầu khóa. Đợi vài giây nhé.",
         "relock_slot_taken": "Có món khác đang chắn chỗ, tháo nó ra trước",
         "relock_settings": "Đã khôi phục cài đặt. Đặt lại mã khóa nếu cần.",
-        "strict_mod_missing": "$name đang ở chế độ nghiêm ngặt vĩnh viễn với ổ khóa của bạn, nhưng addon của họ đang tắt. Tới giờ phạt rồi :D"
+        "strict_mod_missing": "$name đang ở chế độ nghiêm ngặt vĩnh viễn với ổ khóa của bạn, nhưng addon của họ đang tắt. Tới giờ phạt rồi :D",
+        "relock_all": "Khóa lại tất cả ($count)",
+        "relock_items": "Vật phẩm",
+        "relock_all_sent": "Đã gửi $count yêu cầu khóa. Chờ vài giây.",
+        "relock_nothing": "Không có gì để khóa lại."
     },
     "bc_status": {
         "locked_self": "Bị khóa bằng Divine Padlock, nhìn xem giờ bạn bất lực chưa kìa :3",
@@ -294,14 +304,37 @@
         "nothing": "Không có vật phẩm nào để khóa. Hay trói họ lại trước đi?"
     },
     "strict_control": {
-        "usage": "/strict (số thành viên) on | off | lock | unlock",
-        "command_description": "(số thành viên) on | off | lock | unlock: chế độ nghiêm ngặt",
+        "usage": "/strict (số thành viên) on | off | lock | unlock | permanent | unpermanent",
+        "command_description": "(số thành viên) on | off | lock | unlock | permanent | unpermanent: chế độ nghiêm ngặt",
         "no_answer": "Mục tiêu không phản hồi.",
         "refused": "Bạn không được làm vậy với họ.",
         "done_on": "Đã bật chế độ nghiêm ngặt~ giờ họ được bảo vệ khỏi gian lận rồi :3",
         "done_off": "Đã tắt chế độ nghiêm ngặt, lần này họ may đấy, nhưng không lâu đâu :3",
         "done_lock": "Đã khóa chế độ nghiêm ngặt, giờ hết tắt được rồi :3",
-        "done_unlock": "Đã mở khóa chế độ nghiêm ngặt, lần sau cứ thoải mái bị khóa tiếp nha :3"
+        "done_unlock": "Đã mở khóa chế độ nghiêm ngặt, lần sau cứ thoải mái bị khóa tiếp nha :3",
+        "done_permanent": "Chế độ nghiêm ngặt giờ là vĩnh viễn :3",
+        "done_unpermanent": "Chế độ nghiêm ngặt không còn vĩnh viễn."
+    },
+    "collar_lock": {
+        "title": "Không thể đổi chủ nhân",
+        "description": "Chỉ khi đã đeo vòng cổ chính thức. Cả hai phải đồng ý để bật, và để tắt.",
+        "needs_owner": "Chủ nhân đeo vòng cổ chính thức của bạn phải ở đây và có addon.",
+        "status_on": "Đã đồng ý với $name.",
+        "propose_on": "Đề nghị",
+        "propose_off": "Đề nghị gỡ",
+        "request_on_wearer": "$name đề nghị: bạn không thể đổi chủ nhân nữa, và họ không thể thả bạn.",
+        "request_on_owner": "$name đề nghị: họ không thể đổi chủ nhân nữa, và bạn không thể thả họ.",
+        "request_off_wearer": "$name đề nghị gỡ: bạn sẽ lại có thể đổi chủ nhân.",
+        "request_off_owner": "$name đề nghị gỡ: họ sẽ lại có thể đổi chủ nhân.",
+        "accept": "Chấp nhận",
+        "refuse": "Từ chối",
+        "pending": "Đang chờ $name trả lời.",
+        "no_answer": "$name không trả lời.",
+        "refused": "$name đã từ chối.",
+        "done_on": "Đã đồng ý: không đổi chủ nhân.",
+        "done_off": "Đã gỡ.",
+        "blocked_break": "Bạn đã đồng ý với chủ nhân: không thể đổi chủ nhân.",
+        "blocked_release": "Hai người đã đồng ý: bạn không thể thả họ."
     },
     "anti_cheat": {
         "command_blocked": "Thử hay đấy, nhưng $command đã bị Divine Padlock chặn rồi :3"
@@ -377,6 +410,10 @@
         "strict_off": "$name tắt chế độ nghiêm ngặt cho $wearer, lần này họ may đấy",
         "strict_lock": "$name khóa chế độ nghiêm ngặt cho $wearer, giờ hết đường thoát rồi",
         "strict_unlock": "$name mở khóa chế độ nghiêm ngặt cho $wearer, xem ra vận may đứng về phía họ",
+        "strict_permanent": "$name đặt chế độ nghiêm ngặt vĩnh viễn cho $wearer, hết đường thoát rồi :3",
+        "strict_unpermanent": "$name gỡ chế độ nghiêm ngặt vĩnh viễn của $wearer.",
+        "collar_lock_on": "$wearer và $owner đã đồng ý: $wearer không thể đổi chủ nhân nữa.",
+        "collar_lock_off": "$wearer và $owner đồng ý gỡ: $wearer lại có thể đổi chủ nhân.",
         "rdress_on": "$name bật /rdress cho $wearer, đến giờ thay đồ rồi :3",
         "rdress_lock": "$name khóa /rdress của $wearer, giờ hết đường thoát rồi",
         "rdress_unlock": "$name mở khóa /rdress của $wearer",

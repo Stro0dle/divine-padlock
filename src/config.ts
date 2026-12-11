@@ -87,9 +87,8 @@ export const WARDROBE_GUARD_IGNORED_GROUPS: readonly string[] = [
 /** Properties that must match the saved item for a padlocked slot to count as intact. */
 export const COMPARED_ITEM_PROPERTIES: readonly string[] = [
     "TypeRecord", "LockMemberName", "OverridePriority", "PunishOrgasm", "PunishStandup", "PunishStruggle",
-    "PunishStruggleOther", "ShockLevel", "ShowText", "TriggerValues", "InflateLevel", "Intensity"
+    "PunishStruggleOther", "ShockLevel", "ShowText", "TriggerValues"
 ];
-
 /** Crafting fields compared to detect a swapped item. */
 export const COMPARED_CRAFT_KEYS: readonly string[] = [
     "Name", "MemberName", "MemberNumber", "Description", "Effects", "Private"

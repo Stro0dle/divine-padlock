@@ -4,7 +4,7 @@ import { TIMING } from "@/config";
 import { colorsEqual, comparablePropertiesEqual, craftsEqual } from "@/core/items";
 import { canPutPadlock, resolveSafeBaseLock, type BaseLock } from "@/core/roles";
 import type { PadlockSettings } from "@/core/types";
-import { modStorage, saveStorage, scheduleSave } from "@/storage";
+import { modStorage, saveStorage, schedulePersist, scheduleSave } from "@/storage";
 import { isExternalContext, isSelfSyncSuppressed, restoreCooldown, runInternal } from "./guards";
 import {
     applyEffectiveBaseLock,
@@ -32,7 +32,7 @@ import {
     unsyncGroups
 } from "./registry";
 import { relationshipWithPlayer, wearerLockState } from "./relations";
-import { clothesChangedSince, putClothesBack, wornState, type WornState } from "./worn";
+import { clothesChangedSince, clothingBundle, putClothesBack, putMissingClothesBack, wornState, type WornState } from "./worn";
 import { trackOnlineTime } from "./onlineTimer";
 import { logger } from "@/sdk/log";
 import { itemDisplayName, nickname } from "@/sdk/characters";
@@ -142,6 +142,15 @@ function isSlotIntact(current: Item | null, settings: PadlockSettings, baseLock:
     return { intact, lockIntact, nameSame };
 }
 
+/** Changed without a key during the cooldown: never accepted as a self change. */
+const changedByOthers = new Set<Group>();
+
+/** Self changes (LSCG, vibrator modes): same item, craft and colours, not from her own item menu. */
+function selfChangedSettings(group: Group, current: Item, settings: PadlockSettings): boolean {
+    if (changedByOthers.has(group) || CurrentCharacter?.IsPlayer()) return false;
+    return craftsEqual(current.Craft, settings.item.craft) && colorsEqual(current.Color, settings.item.color);
+}
+
 function restoreSlot(group: Group, settings: PadlockSettings, current: Item | null, nameSame: boolean, baseLock: BaseLock): Item | null {
     const saved = settings.item;
     const asset = AssetGet(Player.AssetFamily, group, saved.name);
@@ -234,8 +243,11 @@ function handleUnregisteredLocks(source: Character | null): { appearanceChanged:
     return { appearanceChanged, storageChanged };
 }
 
-/** `forceRestore`: boot / room sync, never accept changes nor register unknown locks. */
-export function checkPadlocks(source: Character | null, forceRestore = false): void {
+/**
+ * `forceRestore`: boot / room sync, never accept changes nor register unknown locks.
+ * `selfChange`: sent by the wearer's own game.
+ */
+export function checkPadlocks(source: Character | null, forceRestore = false, selfChange = false): void {
     if (!modStorage.padlock.enabled || checking) return;
     checking = true;
     try {
@@ -259,7 +271,10 @@ export function checkPadlocks(source: Character | null, forceRestore = false): v
             }
 
             const { intact, lockIntact, nameSame } = isSlotIntact(current, settings, baseLock);
-            if (intact) continue;
+            if (intact) {
+                changedByOthers.delete(group);
+                continue;
+            }
 
             // Keyholders without the mod get the item put back, even with the right role.
             const keyholderChange = source !== null && runsUltimatePadlock(source) &&
@@ -267,13 +282,23 @@ export function checkPadlocks(source: Character | null, forceRestore = false): v
             if (keyholderChange) {
                 if (lockIntact) locks[group]!.item = getSavedItemData(current!);
                 else removePadlockEntry(group, { kind: "unlocked_key", by: source!.MemberNumber });
+                changedByOthers.delete(group);
                 storageChanged = true;
                 continue;
             }
-            if (restoreCooldown.active) continue;
+            if (selfChange && lockIntact && selfChangedSettings(group, current!, settings)) {
+                locks[group]!.item = getSavedItemData(current!);
+                storageChanged = true;
+                continue;
+            }
+            if (restoreCooldown.active) {
+                if (!selfChange) changedByOthers.add(group);
+                continue;
+            }
 
             const restored = restoreSlot(group, settings, current, nameSame, baseLock);
             if (!restored) continue;
+            changedByOthers.delete(group);
             restoredGroups.push(group);
             if (!lockIntact) reappeared.push(restored.Craft?.Name || restored.Asset.Description);
             appearanceChanged = true;
@@ -315,7 +340,7 @@ function runsUltimatePadlock(character: Character): boolean {
 
 export function onPlayerAppearanceChange(source: Character | null): void {
     if (source?.IsPlayer() && isSelfSyncSuppressed()) return;
-    checkPadlocks(source, false);
+    checkPadlocks(source, false, !!source?.IsPlayer());
 }
 
 export function outfitBeforeChange(sourceNumber: unknown, group?: string): WornState | null {
@@ -336,6 +361,34 @@ export function restoreOutfit(state: WornState): boolean {
     announce("outfit", (times) => t("room.outfit_locked", { name: nickname(Player) }) + repeated(times));
     recordRestoreTrigger();
     return true;
+}
+
+function outfitLockActive(): boolean {
+    return !!modStorage.padlock.enabled && playerLockGroups().some((group) => !!getPadlockSettings(Player, group)?.lockOutfit);
+}
+
+/** Dropped once no lock holds the outfit. */
+function rememberLockedOutfit(): void {
+    const padlock = modStorage.padlock;
+    if (!outfitLockActive()) {
+        if (!padlock.outfit) return;
+        delete padlock.outfit;
+        schedulePersist();
+        return;
+    }
+    const clothes = clothingBundle();
+    if (JSON.stringify(clothes) === JSON.stringify(padlock.outfit)) return;
+    padlock.outfit = clothes;
+    schedulePersist();
+}
+
+/** Puts back the clothes BC drops at login (not bought). */
+export function restoreLockedOutfit(): void {
+    const saved = modStorage.padlock.outfit;
+    if (!Array.isArray(saved) || !outfitLockActive()) return;
+    if (!runInternal(() => putMissingClothesBack(saved))) return;
+    CharacterRefresh(Player, false);
+    scheduleAppearancePush(900);
 }
 
 /** For hooks that must return first. */
@@ -421,6 +474,7 @@ export function startWatchdog(): void {
     if (watchdogTimer !== null) return;
     watchdogTimer = setInterval(() => {
         trackOnlineTime();
+        rememberLockedOutfit();
         if (restoreCooldown.active || playerLockGroups().length === 0) return;
         // Timers expire even when the feature is disabled, otherwise a timed padlock would never open.
         expireTimers();

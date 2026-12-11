@@ -1,6 +1,7 @@
 {
     "toasts": {
         "mod_loaded": "$name está listo, disfruta del addon :3",
+        "mod_failed": "$name no cargó del todo. Recarga la página.",
         "correct_combination": "Combinación aceptada, no se lo digas",
         "profile_saved": "Guardado en tus perfiles",
         "combination_reset": "Combinación eliminada",
@@ -13,7 +14,7 @@
         "confirm_profile_overwriting": "Ya hay un perfil con este nombre. ¿Quieres reemplazarlo?",
         "confirm_padlock_removing": "¿Seguro que quieres desbloquear este objeto?",
         "confirm_strict_mode": "¿Seguro que quieres activar el modo estricto? Protecciones anti-trampas siempre activas, solo contraseñas de 8 caracteres o más, y la safeword no sirve de nada. Dura al menos 7 días y mientras lleves un candado. Tu dueño puede activarlo o desactivarlo.",
-        "confirm_strict_permanent": "¿Seguro que quieres hacer permanente el modo estricto? Nadie podrá desactivarlo nunca y la safeword nunca te liberará. Ten el mod siempre cargado: si juegas sin él, se avisa a quien te puso el candado."
+        "confirm_strict_permanent": "¿Seguro que quieres hacer permanente el modo estricto? Solo un dueño con collar definitivo podrá quitarlo, y la safeword nunca te liberará. Ten el mod siempre cargado: si juegas sin él, se avisa a quien te puso el candado."
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -58,7 +59,7 @@
             "strict_status_free": "Ya puedes desactivarlo.",
             "strict_no_server_time": "Hora del servidor desconocida. Inténtalo de nuevo en un momento.",
             "strict_permanent_title": "Hacer permanente",
-            "strict_permanent_description": "Nadie puede deshacerlo. Ni siquiera tu dueño, piénsalo bien antes de activarlo.",
+            "strict_permanent_description": "Solo un dueño con collar definitivo puede deshacerlo. Piénsalo bien antes de activarlo.",
             "strict_permanent_button": "Hacer permanente",
             "strict_allow_lock": "Los portadores de llave pueden bloquearlo",
             "strict_allow_lock_description": "Solo los portadores de llave y tu dueño pueden desbloquearlo.",
@@ -158,6 +159,9 @@
                 "strict_enabled": "Modo estricto activado",
                 "strict_disabled": "Modo estricto desactivado",
                 "strict_permanent": "Modo estricto hecho permanente",
+                "strict_unpermanent": "Modo estricto ya no permanente",
+                "collar_lock_on": "Cambio de dueño bloqueado",
+                "collar_lock_off": "Cambio de dueño desbloqueado",
                 "strict_locked": "Modo estricto bloqueado",
                 "strict_unlocked": "Modo estricto desbloqueado",
                 "safeword_undone": "Safeword anulada (modo estricto)",
@@ -218,7 +222,9 @@
             "strict_lock": "Bloquear modo estricto",
             "strict_owner_lock": "Impedir que quien lo lleva desactive el modo estricto",
             "strict_unlock": "Desbloquear modo estricto",
-            "strict_control_description": "El dueño puede activarlo, desactivarlo o bloquearlo. Los portadores de llave pueden bloquearlo si se permite.",
+            "strict_make_permanent": "Hacer permanente el modo estricto",
+            "strict_lift_permanent": "Quitar el modo estricto permanente",
+            "strict_control_description": "El dueño puede activarlo, desactivarlo o bloquearlo. Los portadores de llave pueden bloquearlo si se permite. Un dueño con collar definitivo puede hacerlo permanente o quitarlo.",
             "timer_hidden": "Oculto",
             "timer_minus_day": "−1 día",
             "timer_minus_hour": "−1 h",
@@ -279,7 +285,11 @@
         "relock_sent": "Petición de bloqueo enviada. Espera unos segundos.",
         "relock_slot_taken": "Hay otro objeto en medio, quítalo primero",
         "relock_settings": "Ajustes restaurados. Vuelve a poner la combinación si hace falta.",
-        "strict_mod_missing": "$name está en modo estricto permanente con tus candados, pero su addon está desactivado. Hora del castigo :D"
+        "strict_mod_missing": "$name está en modo estricto permanente con tus candados, pero su addon está desactivado. Hora del castigo :D",
+        "relock_all": "Volver a bloquear todo ($count)",
+        "relock_items": "Objetos",
+        "relock_all_sent": "$count solicitudes de bloqueo enviadas. Espera unos segundos.",
+        "relock_nothing": "Nada que volver a bloquear."
     },
     "bc_status": {
         "locked_self": "Cerrado con un Divine Padlock, mírate, ya no puedes hacer nada :3",
@@ -294,14 +304,37 @@
         "nothing": "No hay ningún objeto que cerrar. ¿Primero unas cuerdas, quizás?"
     },
     "strict_control": {
-        "usage": "/strict (número) on | off | lock | unlock",
-        "command_description": "(número) on | off | lock | unlock: modo estricto",
+        "usage": "/strict (número) on | off | lock | unlock | permanent | unpermanent",
+        "command_description": "(número) on | off | lock | unlock | permanent | unpermanent: modo estricto",
         "no_answer": "El objetivo no responde.",
         "refused": "No puedes hacerle eso.",
         "done_on": "Modo estricto activado~ se le acabaron las trampas :3",
         "done_off": "Modo estricto desactivado, esta vez tuvo suerte, pero no por mucho :3",
         "done_lock": "Modo estricto bloqueado, ya no hay forma de desactivarlo :3",
-        "done_unlock": "Modo estricto desbloqueado, libertad hasta el próximo candado :3"
+        "done_unlock": "Modo estricto desbloqueado, libertad hasta el próximo candado :3",
+        "done_permanent": "El modo estricto ahora es permanente :3",
+        "done_unpermanent": "El modo estricto ya no es permanente."
+    },
+    "collar_lock": {
+        "title": "No se puede cambiar de dueño",
+        "description": "Solo con collar definitivo. Ambos deben aceptar para activarlo y para quitarlo.",
+        "needs_owner": "Tu dueño con collar definitivo debe estar aquí con el addon.",
+        "status_on": "Acordado con $name.",
+        "propose_on": "Proponerlo",
+        "propose_off": "Proponer quitarlo",
+        "request_on_wearer": "$name propone: ningún cambio de dueño más, ni por tu parte ni por la suya.",
+        "request_on_owner": "$name propone: ningún cambio de dueño más, ni por su parte ni por la tuya.",
+        "request_off_wearer": "$name propone quitarlo: podrías volver a cambiar de dueño.",
+        "request_off_owner": "$name propone quitarlo: podría volver a cambiar de dueño.",
+        "accept": "Aceptar",
+        "refuse": "Rechazar",
+        "pending": "Esperando la respuesta de $name.",
+        "no_answer": "Sin respuesta de $name.",
+        "refused": "$name rechazó.",
+        "done_on": "Acordado: sin cambio de dueño.",
+        "done_off": "Quitado.",
+        "blocked_break": "Lo acordaste con tu dueño: no puedes cambiar de dueño.",
+        "blocked_release": "Lo acordasteis: no puedes liberar a esa persona."
     },
     "anti_cheat": {
         "command_blocked": "Buen intento, pero Divine Padlock bloquea $command :3"
@@ -377,6 +410,10 @@
         "strict_off": "$name desactiva el modo estricto de $wearer, esta vez hubo suerte",
         "strict_lock": "$name bloquea el modo estricto de $wearer, ya no hay escapatoria",
         "strict_unlock": "$name desbloquea el modo estricto de $wearer, parece que la suerte está de su lado",
+        "strict_permanent": "$name hace permanente el modo estricto de $wearer, ya no hay salida :3",
+        "strict_unpermanent": "$name quita el modo estricto permanente de $wearer.",
+        "collar_lock_on": "$wearer y $owner están de acuerdo: $wearer ya no puede cambiar de dueño.",
+        "collar_lock_off": "$wearer y $owner acuerdan quitarlo: $wearer puede volver a cambiar de dueño.",
         "rdress_on": "$name activa /rdress para $wearer, hora de vestirse :3",
         "rdress_lock": "$name bloquea /rdress para $wearer, ya no hay escapatoria",
         "rdress_unlock": "$name desbloquea /rdress para $wearer",

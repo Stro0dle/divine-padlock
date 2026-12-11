@@ -3,6 +3,7 @@ import { MOD_NAME } from "@/config";
 import { strictMinimumEndsAt, type StrictState } from "@/core/strict";
 import { PADLOCK_IMAGE } from "@/features/padlock/asset";
 import { sendStrictRequest, strictOptions, type StrictAction, type StrictOptionLabel } from "@/features/padlock/strict";
+import { proposeCollarLock } from "@/features/padlock/collarLock";
 import { sendRemoteLockRequest } from "@/features/remoteControl/ownerLock";
 import type { RemoteLockAction } from "@/core/remoteLock";
 import { REMOTE_ROLES, RemoteRole } from "@/core/roles";
@@ -57,10 +58,10 @@ export class StrictRemoteScreen extends Screen {
         const target = this.target;
         const storage = target ? storageOf(target) : undefined;
         if (!target || !storage) return "";
-        const { strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff } = storage.padlock;
+        const { strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, collarLockedTo } = storage.padlock;
         const { enabled, lockedBy, connectMinimumRole } = storage.remoteControl;
-        return JSON.stringify([strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff,
-            enabled, lockedBy, connectMinimumRole, target.IsOwnedByCharacter(Player)]);
+        return JSON.stringify([strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, collarLockedTo,
+            enabled, lockedBy, connectMinimumRole, target.IsOwnedByCharacter(Player), target.IsFullyOwned()]);
     }
 
     protected override onLoad(): void {
@@ -144,7 +145,16 @@ export class StrictRemoteScreen extends Screen {
         const locked = state.strictLockedBy !== undefined;
         this.actions(page, tx("strict_control_description"), [
             pick(state.strict ? ["off"] : ["on"], state.strict ? "strict_turn_off" : "strict_turn_on"),
-            pick(locked ? ["unlock"] : ["lock"], locked ? "strict_unlock" : "strict_lock")
+            pick(locked ? ["unlock"] : ["lock"], locked ? "strict_unlock" : "strict_lock"),
+            pick(state.strictPermanent ? ["unpermanent"] : ["permanent"], state.strictPermanent ? "strict_lift_permanent" : "strict_make_permanent")
+        ]);
+
+        const fullCollar = target.IsOwnedByCharacter(Player) && target.IsFullyOwned();
+        const collarLocked = state.collarLockedTo !== undefined;
+        const canPropose = fullCollar && (!collarLocked || state.collarLockedTo === Player.MemberNumber);
+        value(t("collar_lock.title"), onOff(collarLocked));
+        this.actions(page, t("collar_lock.description"), [
+            [t(collarLocked ? "collar_lock.propose_off" : "collar_lock.propose_on"), canPropose ? () => proposeCollarLock(this.member, !collarLocked) : null]
         ]);
     }
 

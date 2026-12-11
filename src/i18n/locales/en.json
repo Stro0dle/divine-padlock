@@ -1,6 +1,7 @@
 {
     "toasts": {
         "mod_loaded": "$name is ready, enjoy the addon :3",
+        "mod_failed": "$name didn't fully load. Reload the page.",
         "correct_combination": "Combination accepted, don't tell them",
         "profile_saved": "Saved to your profiles",
         "combination_reset": "Combination removed",
@@ -13,7 +14,7 @@
         "confirm_profile_overwriting": "A profile already has this name. Do you want to replace it?",
         "confirm_padlock_removing": "Are you sure you want to unlock this item?",
         "confirm_strict_mode": "Are you sure you want to enable strict mode? Cheat protections always on, passwords of 8+ characters only, and the safeword does nothing. Lasts at least 7 days and while padlocked. Your owner can turn it on or off.",
-        "confirm_strict_permanent": "Are you sure you want to make strict mode permanent? Nobody can ever turn it off and the safeword will never free you. Keep the mod always loaded: if you play without it, whoever padlocked you is warned."
+        "confirm_strict_permanent": "Are you sure you want to make strict mode permanent? Only a full-collar owner can lift it, and the safeword will never free you. Keep the mod always loaded: if you play without it, whoever padlocked you is warned."
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -58,7 +59,7 @@
             "strict_status_free": "You can turn it off now.",
             "strict_no_server_time": "Server time unknown. Try again shortly.",
             "strict_permanent_title": "Make permanent",
-            "strict_permanent_description": "Nobody can undo it. Not even your owner, think carefully before enabling this.",
+            "strict_permanent_description": "Only a full-collar owner can undo it. Think carefully before enabling this.",
             "strict_permanent_button": "Make permanent",
             "strict_allow_lock": "Keyholders can lock it",
             "strict_allow_lock_description": "Only keyholders and your owner can unlock it.",
@@ -158,6 +159,9 @@
                 "strict_enabled": "Strict mode enabled",
                 "strict_disabled": "Strict mode disabled",
                 "strict_permanent": "Strict mode made permanent",
+                "strict_unpermanent": "Strict mode no longer permanent",
+                "collar_lock_on": "Owner change locked",
+                "collar_lock_off": "Owner change unlocked",
                 "strict_locked": "Strict mode locked",
                 "strict_unlocked": "Strict mode unlocked",
                 "safeword_undone": "Safeword undone (strict mode)",
@@ -218,7 +222,9 @@
             "strict_lock": "Lock strict mode",
             "strict_owner_lock": "Keep the wearer from turning strict mode off",
             "strict_unlock": "Unlock strict mode",
-            "strict_control_description": "The owner can turn it on, off or lock it. Keyholders can lock it if allowed.",
+            "strict_make_permanent": "Make strict mode permanent",
+            "strict_lift_permanent": "Lift permanent strict mode",
+            "strict_control_description": "The owner can turn it on, off or lock it. Keyholders can lock it if allowed. A full-collar owner can make it permanent or lift that.",
             "timer_hidden": "Hidden",
             "timer_minus_day": "−1 day",
             "timer_minus_hour": "−1 h",
@@ -279,7 +285,11 @@
         "relock_sent": "Lock request sent. Wait a few secs.",
         "relock_slot_taken": "Another item is in the way, remove it first",
         "relock_settings": "Settings restored. Set the combination again if needed.",
-        "strict_mod_missing": "$name is in permanent strict mode with your padlocks, but their addon is off. Punishment time :D"
+        "strict_mod_missing": "$name is in permanent strict mode with your padlocks, but their addon is off. Punishment time :D",
+        "relock_all": "Re-lock all ($count)",
+        "relock_items": "Items",
+        "relock_all_sent": "$count lock requests sent. Wait a few secs.",
+        "relock_nothing": "Nothing to re-lock."
     },
     "bc_status": {
         "locked_self": "It's locked by a Divine Padlock, look how helpless you're now :3",
@@ -294,14 +304,37 @@
         "nothing": "There is no item to lock. Maybe tie them up first?"
     },
     "strict_control": {
-        "usage": "/strict (member number) on | off | lock | unlock",
-        "command_description": "(member number) on | off | lock | unlock: strict mode",
+        "usage": "/strict (member number) on | off | lock | unlock | permanent | unpermanent",
+        "command_description": "(member number) on | off | lock | unlock | permanent | unpermanent: strict mode",
         "no_answer": "No answer from target.",
         "refused": "You can't do that to them.",
         "done_on": "Strict mode turned on~ they are now protected from cheating :3",
         "done_off": "Strict mode turned off, they got lucky this time, but not for long :3",
         "done_lock": "Strict mode locked, no turning it off now :3",
-        "done_unlock": "Strict mode unlocked, you're free to get locked next time :3"
+        "done_unlock": "Strict mode unlocked, you're free to get locked next time :3",
+        "done_permanent": "Strict mode is now permanent :3",
+        "done_unpermanent": "Strict mode is no longer permanent."
+    },
+    "collar_lock": {
+        "title": "Owner can't be changed",
+        "description": "Full collar only. Both must agree to turn it on, and to turn it off.",
+        "needs_owner": "Your full-collar owner must be here with the addon.",
+        "status_on": "Agreed with $name.",
+        "propose_on": "Propose it",
+        "propose_off": "Propose to lift it",
+        "request_on_wearer": "$name proposes: you can no longer change owner, and they can't release you.",
+        "request_on_owner": "$name proposes: they can no longer change owner, and you can't release them.",
+        "request_off_wearer": "$name proposes to lift it: you could change owner again.",
+        "request_off_owner": "$name proposes to lift it: they could change owner again.",
+        "accept": "Accept",
+        "refuse": "Refuse",
+        "pending": "Waiting for $name to respond.",
+        "no_answer": "No answer from $name.",
+        "refused": "$name refused.",
+        "done_on": "Agreed: no owner change.",
+        "done_off": "Lifted.",
+        "blocked_break": "You agreed with your owner: you can't change owner.",
+        "blocked_release": "You agreed with them: you can't release them."
     },
     "anti_cheat": {
         "command_blocked": "Nice try, but $command is blocked by Divine Padlock :3"
@@ -377,6 +410,10 @@
         "strict_off": "$name turns off strict mode for $wearer, they're lucky this time",
         "strict_lock": "$name locks strict mode for $wearer, no escape for them now",
         "strict_unlock": "$name unlocks strict mode for $wearer, look like luck is on their side",
+        "strict_permanent": "$name makes strict mode permanent for $wearer, no way out now :3",
+        "strict_unpermanent": "$name lifts permanent strict mode for $wearer.",
+        "collar_lock_on": "$wearer and $owner agreed: $wearer can no longer change owner.",
+        "collar_lock_off": "$wearer and $owner agreed to lift it: $wearer can change owner again.",
         "rdress_on": "$name turns on /rdress for $wearer, dress-up time :3",
         "rdress_lock": "$name locks /rdress for $wearer, no way out of it now",
         "rdress_unlock": "$name unlocks /rdress for $wearer",

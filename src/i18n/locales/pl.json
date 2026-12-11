@@ -1,6 +1,7 @@
 {
     "toasts": {
         "mod_loaded": "$name jest gotowy, baw się dobrze z dodatkiem :3",
+        "mod_failed": "$name nie załadował się w pełni. Odśwież stronę.",
         "correct_combination": "Kombinacja przyjęta, tylko nikomu nie mów",
         "profile_saved": "Zapisano w twoich profilach",
         "combination_reset": "Kombinacja usunięta",
@@ -13,7 +14,7 @@
         "confirm_profile_overwriting": "Profil o tej nazwie już istnieje. Chcesz go zastąpić?",
         "confirm_padlock_removing": "Na pewno chcesz odblokować ten przedmiot?",
         "confirm_strict_mode": "Na pewno chcesz włączyć tryb surowy? Ochrona przed cheatami zawsze włączona, tylko hasła od 8 znaków, a safeword nic nie robi. Trwa co najmniej 7 dni i dopóki nosisz kłódkę. Twój właściciel może go włączać i wyłączać.",
-        "confirm_strict_permanent": "Na pewno chcesz, żeby tryb surowy był na stałe? Nikt nigdy go nie wyłączy, a safeword nigdy cię nie uwolni. Miej moda zawsze włączonego: jeśli zagrasz bez niego, osoba, która założyła ci kłódkę, dostanie ostrzeżenie."
+        "confirm_strict_permanent": "Na pewno chcesz, żeby tryb surowy był na stałe? Tylko właściciel z pełną obrożą może to zdjąć, a safeword nigdy cię nie uwolni. Miej moda zawsze włączonego: jeśli zagrasz bez niego, osoba, która założyła ci kłódkę, dostanie ostrzeżenie."
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -58,7 +59,7 @@
             "strict_status_free": "Możesz go teraz wyłączyć.",
             "strict_no_server_time": "Nieznany czas serwera. Spróbuj za chwilę.",
             "strict_permanent_title": "Ustaw na stałe",
-            "strict_permanent_description": "Nikt tego nie cofnie. Nawet twój właściciel, zastanów się dobrze, zanim to włączysz.",
+            "strict_permanent_description": "Cofnąć to może tylko właściciel z pełną obrożą. Zastanów się dobrze, zanim to włączysz.",
             "strict_permanent_button": "Ustaw na stałe",
             "strict_allow_lock": "Posiadacze klucza mogą go zablokować",
             "strict_allow_lock_description": "Tylko posiadacze klucza i twój właściciel mogą go odblokować.",
@@ -158,6 +159,9 @@
                 "strict_enabled": "Tryb surowy włączony",
                 "strict_disabled": "Tryb surowy wyłączony",
                 "strict_permanent": "Tryb surowy ustawiony na stałe",
+                "strict_unpermanent": "Tryb surowy już nie na stałe",
+                "collar_lock_on": "Zmiana właściciela zablokowana",
+                "collar_lock_off": "Zmiana właściciela odblokowana",
                 "strict_locked": "Tryb surowy zablokowany",
                 "strict_unlocked": "Tryb surowy odblokowany",
                 "safeword_undone": "Safeword cofnięty (tryb surowy)",
@@ -218,7 +222,9 @@
             "strict_lock": "Zablokuj tryb surowy",
             "strict_owner_lock": "Nie pozwól osobie noszącej wyłączyć trybu surowego",
             "strict_unlock": "Odblokuj tryb surowy",
-            "strict_control_description": "Właściciel może go włączyć, wyłączyć albo zablokować. Posiadacze klucza mogą go zablokować, jeśli wolno.",
+            "strict_make_permanent": "Ustaw tryb surowy na stałe",
+            "strict_lift_permanent": "Zdejmij stały tryb surowy",
+            "strict_control_description": "Właściciel może go włączyć, wyłączyć albo zablokować. Posiadacze klucza mogą go zablokować, jeśli wolno. Właściciel z pełną obrożą może ustawić go na stałe albo to zdjąć.",
             "timer_hidden": "Ukryty",
             "timer_minus_day": "−1 dzień",
             "timer_minus_hour": "−1 godz.",
@@ -279,7 +285,11 @@
         "relock_sent": "Wysłano prośbę o zamknięcie. Poczekaj kilka sekund.",
         "relock_slot_taken": "Inny przedmiot przeszkadza, najpierw go zdejmij",
         "relock_settings": "Ustawienia przywrócone. W razie potrzeby ustaw kombinację ponownie.",
-        "strict_mod_missing": "$name jest w stałym trybie surowym z twoimi kłódkami, ale dodatek jest wyłączony. Czas na karę :D"
+        "strict_mod_missing": "$name jest w stałym trybie surowym z twoimi kłódkami, ale dodatek jest wyłączony. Czas na karę :D",
+        "relock_all": "Zablokuj wszystko ponownie ($count)",
+        "relock_items": "Przedmioty",
+        "relock_all_sent": "Wysłano $count próśb o blokadę. Poczekaj kilka sekund.",
+        "relock_nothing": "Nie ma czego blokować."
     },
     "bc_status": {
         "locked_self": "Zamknięte na Divine Padlock, zobacz, teraz nic nie możesz zrobić :3",
@@ -294,14 +304,37 @@
         "nothing": "Nie ma żadnego przedmiotu do zamknięcia. Może najpierw jakieś więzy?"
     },
     "strict_control": {
-        "usage": "/strict (numer) on | off | lock | unlock",
-        "command_description": "(numer) on | off | lock | unlock: tryb surowy",
+        "usage": "/strict (numer) on | off | lock | unlock | permanent | unpermanent",
+        "command_description": "(numer) on | off | lock | unlock | permanent | unpermanent: tryb surowy",
         "no_answer": "Brak odpowiedzi od celu.",
         "refused": "Nie możesz tego zrobić tej osobie.",
         "done_on": "Tryb surowy włączony~ teraz koniec z oszukiwaniem :3",
         "done_off": "Tryb surowy wyłączony, tym razem się upiekło, ale nie na długo :3",
         "done_lock": "Tryb surowy zablokowany, teraz nie da się go wyłączyć :3",
-        "done_unlock": "Tryb surowy odblokowany, następnym razem znów możesz dać się zamknąć :3"
+        "done_unlock": "Tryb surowy odblokowany, następnym razem znów możesz dać się zamknąć :3",
+        "done_permanent": "Tryb surowy jest teraz na stałe :3",
+        "done_unpermanent": "Tryb surowy nie jest już na stałe."
+    },
+    "collar_lock": {
+        "title": "Nie można zmienić właściciela",
+        "description": "Tylko przy pełnej obroży. Obie strony muszą się zgodzić, żeby to włączyć i żeby to zdjąć.",
+        "needs_owner": "Twój właściciel z pełną obrożą musi tu być z addonem.",
+        "status_on": "Uzgodnione z $name.",
+        "propose_on": "Zaproponuj",
+        "propose_off": "Zaproponuj zdjęcie",
+        "request_on_wearer": "$name proponuje: żadnej zmiany właściciela, ani z twojej, ani z jego/jej strony.",
+        "request_on_owner": "$name proponuje: żadnej zmiany właściciela, ani z jego/jej, ani z twojej strony.",
+        "request_off_wearer": "$name proponuje to zdjąć: znów mógłbyś/mogłabyś zmienić właściciela.",
+        "request_off_owner": "$name proponuje to zdjąć: ta osoba znów mogłaby zmienić właściciela.",
+        "accept": "Akceptuj",
+        "refuse": "Odmów",
+        "pending": "Czekam na odpowiedź $name.",
+        "no_answer": "Brak odpowiedzi od $name.",
+        "refused": "$name odmówił/a.",
+        "done_on": "Uzgodnione: bez zmiany właściciela.",
+        "done_off": "Zdjęte.",
+        "blocked_break": "Uzgodniłeś/aś to z właścicielem: nie możesz zmienić właściciela.",
+        "blocked_release": "Uzgodniliście to: nie możesz tej osoby uwolnić."
     },
     "anti_cheat": {
         "command_blocked": "Niezła próba, ale $command jest zablokowana przez Divine Padlock :3"
@@ -377,6 +410,10 @@
         "strict_off": "$name wyłącza tryb surowy dla $wearer, tym razem się upiekło",
         "strict_lock": "$name blokuje tryb surowy dla $wearer, teraz nie ma ucieczki",
         "strict_unlock": "$name odblokowuje tryb surowy dla $wearer, chyba szczęście dziś sprzyja",
+        "strict_permanent": "$name ustawia tryb surowy na stałe dla $wearer, nie ma już wyjścia :3",
+        "strict_unpermanent": "$name zdejmuje stały tryb surowy z $wearer.",
+        "collar_lock_on": "$wearer i $owner się zgodzili: $wearer nie może już zmienić właściciela.",
+        "collar_lock_off": "$wearer i $owner zgodzili się to zdjąć: $wearer znów może zmienić właściciela.",
         "rdress_on": "$name włącza /rdress dla $wearer, czas na przebieranki :3",
         "rdress_lock": "$name blokuje /rdress dla $wearer, teraz nie ma już ucieczki",
         "rdress_unlock": "$name odblokowuje /rdress dla $wearer",

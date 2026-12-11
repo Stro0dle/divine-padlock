@@ -1,9 +1,10 @@
 import { BaseLock } from "@/core/roles";
+import { runStep } from "@/sdk/log";
 import { modStorage, scheduleSave } from "@/storage";
 import { registerAntiCheat } from "./antiCheat";
 import { registerPadlockAsset } from "./asset";
 import { startTrustedClock } from "./clock";
-import { checkPadlocks, startWatchdog } from "./enforcement";
+import { checkPadlocks, restoreLockedOutfit, startWatchdog } from "./enforcement";
 import { registerInspectScreen } from "./inspect";
 import { registerIntegrationHooks } from "./integration";
 import { startKeyholderProtection } from "./keyholders";
@@ -15,6 +16,7 @@ import { registerStrictRemote } from "./strictRemote";
 import { registerLockAllCommand } from "./dlock";
 import { registerRoomBadge } from "./roomBadge";
 import { registerStrictSafeword } from "./safeword";
+import { registerCollarLock } from "./collarLock";
 import { getPadlockSettings, getSavedItemData, playerLockGroups, pruneOrphanedSync, removePadlockEntry } from "./registry";
 import { wearerLockState } from "./relations";
 
@@ -51,30 +53,38 @@ function reconcileSavedPadlocks(): { storageChanged: boolean; appearanceChanged:
     return { storageChanged, appearanceChanged };
 }
 
-export async function loadPadlockFeature(): Promise<void> {
-    if (loaded) return;
-    if (!(await registerPadlockAsset())) return;
+/** False if a step failed. */
+export async function loadPadlockFeature(): Promise<boolean> {
+    if (loaded) return true;
+    if (!(await registerPadlockAsset())) return false;
     loaded = true;
-    startTrustedClock();
+    let ok = runStep(startTrustedClock);
 
-    const { storageChanged, appearanceChanged } = reconcileSavedPadlocks();
-    if (appearanceChanged) scheduleAppearancePush(900);
-    if (storageChanged) scheduleSave(900);
+    ok = runStep(function reconcile() {
+        const { storageChanged, appearanceChanged } = reconcileSavedPadlocks();
+        if (appearanceChanged) scheduleAppearancePush(900);
+        if (storageChanged) scheduleSave(900);
+    }) && ok;
 
-    registerInspectScreen();
-    registerPadlockPackets();
-    registerStrictControl();
-    registerStrictRemote();
-    registerLockAllCommand();
-    registerIntegrationHooks();
-    registerRoomBadge();
-    registerAntiCheat();
-    registerEscapePenalty();
-    registerStrictSafeword();
-    startKeyholderProtection();
+    for (const step of [
+        registerInspectScreen,
+        registerPadlockPackets,
+        registerStrictControl,
+        registerStrictRemote,
+        registerLockAllCommand,
+        registerIntegrationHooks,
+        registerRoomBadge,
+        registerAntiCheat,
+        registerEscapePenalty,
+        registerStrictSafeword,
+        registerCollarLock,
+        startKeyholderProtection
+    ]) ok = runStep(step) && ok;
 
-    checkPadlocks(Player, true);
-    startWatchdog();
+    ok = runStep(function firstCheck() { checkPadlocks(Player, true); }) && ok;
+    // Before the watchdog overwrites the saved outfit.
+    ok = runStep(restoreLockedOutfit) && ok;
+    return runStep(startWatchdog) && ok;
 }
 
 export { getPadlockSettings, hasKeyToPadlock, isUltimatePadlock } from "./registry";

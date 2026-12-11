@@ -1,6 +1,7 @@
 {
     "toasts": {
         "mod_loaded": "$name 已就绪，好好享受这个插件吧 :3",
+        "mod_failed": "$name 没有完全加载，请刷新页面",
         "correct_combination": "密码正确，可别告诉他们哦",
         "profile_saved": "已保存到你的配置",
         "combination_reset": "密码已移除",
@@ -13,7 +14,7 @@
         "confirm_profile_overwriting": "已有同名配置，要替换吗？",
         "confirm_padlock_removing": "确定要解锁这件物品吗？",
         "confirm_strict_mode": "确定要开启严格模式吗？防作弊保护始终开启，只能用 8 个字符以上的密码，安全词无效。至少持续 7 天，上锁期间也一直有效。你的主人可以开启或关闭它。",
-        "confirm_strict_permanent": "确定要让严格模式永久生效吗？谁都无法再关闭它，安全词也永远救不了你。请一直加载本模组：如果你不带它玩，给你上锁的人会收到警告。"
+        "confirm_strict_permanent": "确定要让严格模式永久生效吗？只有正式项圈的主人能解除，安全词也永远救不了你。请一直加载本模组：如果你不带它玩，给你上锁的人会收到警告。"
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -58,7 +59,7 @@
             "strict_status_free": "你现在可以关闭它了。",
             "strict_no_server_time": "服务器时间未知，请稍后再试。",
             "strict_permanent_title": "设为永久",
-            "strict_permanent_description": "谁都无法撤销，连你的主人也不行。开启前请想清楚。",
+            "strict_permanent_description": "只有正式项圈的主人能撤销。开启前请想清楚。",
             "strict_permanent_button": "设为永久",
             "strict_allow_lock": "钥匙持有者可以锁定",
             "strict_allow_lock_description": "只有钥匙持有者和你的主人能解除。",
@@ -158,6 +159,9 @@
                 "strict_enabled": "严格模式已开启",
                 "strict_disabled": "严格模式已关闭",
                 "strict_permanent": "严格模式已设为永久",
+                "strict_unpermanent": "严格模式不再永久",
+                "collar_lock_on": "已锁定更换主人",
+                "collar_lock_off": "已解锁更换主人",
                 "strict_locked": "严格模式已锁定",
                 "strict_unlocked": "严格模式已解锁",
                 "safeword_undone": "安全词已撤销（严格模式）",
@@ -218,7 +222,9 @@
             "strict_lock": "锁定严格模式",
             "strict_owner_lock": "不让佩戴者关闭严格模式",
             "strict_unlock": "解锁严格模式",
-            "strict_control_description": "主人可以开启、关闭或锁定它。获得允许的钥匙持有者可以锁定它。",
+            "strict_make_permanent": "让严格模式永久生效",
+            "strict_lift_permanent": "解除永久严格模式",
+            "strict_control_description": "主人可以开启、关闭或锁定它。获得允许的钥匙持有者可以锁定它。正式项圈的主人可以设为永久或解除。",
             "timer_hidden": "已隐藏",
             "timer_minus_day": "−1 天",
             "timer_minus_hour": "−1 小时",
@@ -279,7 +285,11 @@
         "relock_sent": "上锁请求已发送，稍等几秒。",
         "relock_slot_taken": "有别的物品挡着，请先取下",
         "relock_settings": "设置已恢复。需要的话请重新设置密码。",
-        "strict_mod_missing": "$name 戴着你的锁处于永久严格模式，但对方的插件关掉了。惩罚时间到 :D"
+        "strict_mod_missing": "$name 戴着你的锁处于永久严格模式，但对方的插件关掉了。惩罚时间到 :D",
+        "relock_all": "全部重新上锁（$count）",
+        "relock_items": "物品",
+        "relock_all_sent": "已发送 $count 个上锁请求，请稍等几秒。",
+        "relock_nothing": "没有需要重新上锁的物品。"
     },
     "bc_status": {
         "locked_self": "被 Divine Padlock 锁住了，看看你现在多无助 :3",
@@ -294,14 +304,37 @@
         "nothing": "没有可以上锁的物品。要不先把人绑起来？"
     },
     "strict_control": {
-        "usage": "/strict (会员号) on | off | lock | unlock",
-        "command_description": "(会员号) on | off | lock | unlock：严格模式",
+        "usage": "/strict (会员号) on | off | lock | unlock | permanent | unpermanent",
+        "command_description": "(会员号) on | off | lock | unlock | permanent | unpermanent：严格模式",
         "no_answer": "目标没有回应。",
         "refused": "你不能这样对待对方。",
         "done_on": "严格模式已开启~ 现在对方受到防作弊保护了 :3",
         "done_off": "严格模式已关闭，这次算对方走运，但不会太久 :3",
         "done_lock": "严格模式已锁定，现在关不掉了 :3",
-        "done_unlock": "严格模式已解锁，下次随时欢迎再被锁上 :3"
+        "done_unlock": "严格模式已解锁，下次随时欢迎再被锁上 :3",
+        "done_permanent": "严格模式现在永久生效了 :3",
+        "done_unpermanent": "严格模式不再永久了。"
+    },
+    "collar_lock": {
+        "title": "不能更换主人",
+        "description": "仅限正式项圈。开启和关闭都需要双方同意。",
+        "needs_owner": "你的正式项圈主人必须带着插件在这里。",
+        "status_on": "已与 $name 达成一致。",
+        "propose_on": "提议",
+        "propose_off": "提议解除",
+        "request_on_wearer": "$name 提议：你不能再更换主人，对方也不能释放你。",
+        "request_on_owner": "$name 提议：对方不能再更换主人，你也不能释放对方。",
+        "request_off_wearer": "$name 提议解除：你将可以再次更换主人。",
+        "request_off_owner": "$name 提议解除：对方将可以再次更换主人。",
+        "accept": "接受",
+        "refuse": "拒绝",
+        "pending": "正在等待 $name 回应。",
+        "no_answer": "$name 没有回应。",
+        "refused": "$name 拒绝了。",
+        "done_on": "已达成一致：不能更换主人。",
+        "done_off": "已解除。",
+        "blocked_break": "你已和主人约定：不能更换主人。",
+        "blocked_release": "你们已约定：不能释放对方。"
     },
     "anti_cheat": {
         "command_blocked": "想得美，$command 已被 Divine Padlock 阻止 :3"
@@ -377,6 +410,10 @@
         "strict_off": "$name 为 $wearer 关闭了严格模式，这次算走运",
         "strict_lock": "$name 为 $wearer 锁定了严格模式，这下逃不掉了",
         "strict_unlock": "$name 为 $wearer 解锁了严格模式，看来幸运女神站在这边",
+        "strict_permanent": "$name 让 $wearer 的严格模式永久生效了，再也逃不掉了 :3",
+        "strict_unpermanent": "$name 解除了 $wearer 的永久严格模式。",
+        "collar_lock_on": "$wearer 和 $owner 达成一致：$wearer 不能再更换主人。",
+        "collar_lock_off": "$wearer 和 $owner 同意解除：$wearer 又可以更换主人了。",
         "rdress_on": "$name 为 $wearer 开启了 /rdress，换装时间到 :3",
         "rdress_lock": "$name 为 $wearer 锁定了 /rdress，这下逃不掉了",
         "rdress_unlock": "$name 为 $wearer 解锁了 /rdress",

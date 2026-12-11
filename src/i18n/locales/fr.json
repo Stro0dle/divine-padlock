@@ -1,6 +1,7 @@
 {
     "toasts": {
         "mod_loaded": "$name est prêt, amuse-toi bien avec l'addon :3",
+        "mod_failed": "$name n'a pas fini de charger. Recharge la page.",
         "correct_combination": "Combinaison acceptée, ne leur dis rien",
         "profile_saved": "Enregistré dans tes profils",
         "combination_reset": "Combinaison supprimée",
@@ -13,7 +14,7 @@
         "confirm_profile_overwriting": "Un profil porte déjà ce nom. Tu veux le remplacer ?",
         "confirm_padlock_removing": "Tu veux vraiment déverrouiller cet objet ?",
         "confirm_strict_mode": "Tu veux vraiment activer le mode strict ? Protections anti-triche toujours actives, mots de passe de 8 caractères minimum, et le safeword ne sert à rien. Dure au moins 7 jours et tant que tu portes un cadenas. Ton propriétaire peut l'activer ou le désactiver.",
-        "confirm_strict_permanent": "Tu veux vraiment rendre le mode strict permanent ? Personne ne pourra jamais le désactiver et le safeword ne te libérera jamais. Garde toujours le mod chargé : si tu joues sans, la personne qui t'a mis tes cadenas est prévenue."
+        "confirm_strict_permanent": "Tu veux vraiment rendre le mode strict permanent ? Seul un propriétaire en collier définitif pourra le retirer, et le safeword ne te libérera jamais. Garde toujours le mod chargé : si tu joues sans, la personne qui t'a mis tes cadenas est prévenue."
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -58,7 +59,7 @@
             "strict_status_free": "Tu peux le désactiver maintenant.",
             "strict_no_server_time": "Heure du serveur inconnue. Réessaie dans un instant.",
             "strict_permanent_title": "Rendre permanent",
-            "strict_permanent_description": "Personne ne peut l'annuler. Même pas ton propriétaire, réfléchis bien avant de l'activer.",
+            "strict_permanent_description": "Seul un propriétaire en collier définitif peut l'annuler. Réfléchis bien avant de l'activer.",
             "strict_permanent_button": "Rendre permanent",
             "strict_allow_lock": "Les détenteurs de clé peuvent le verrouiller",
             "strict_allow_lock_description": "Seuls les détenteurs de clé et ton propriétaire peuvent le déverrouiller.",
@@ -158,6 +159,9 @@
                 "strict_enabled": "Mode strict activé",
                 "strict_disabled": "Mode strict désactivé",
                 "strict_permanent": "Mode strict rendu permanent",
+                "strict_unpermanent": "Mode strict plus permanent",
+                "collar_lock_on": "Changement de propriétaire bloqué",
+                "collar_lock_off": "Changement de propriétaire débloqué",
                 "strict_locked": "Mode strict verrouillé",
                 "strict_unlocked": "Mode strict déverrouillé",
                 "safeword_undone": "Safeword annulé (mode strict)",
@@ -218,7 +222,9 @@
             "strict_lock": "Verrouiller le mode strict",
             "strict_owner_lock": "Empêcher le porteur de désactiver le mode strict",
             "strict_unlock": "Déverrouiller le mode strict",
-            "strict_control_description": "Le propriétaire peut l'activer, le désactiver ou le verrouiller. Les détenteurs de clé peuvent le verrouiller si c'est autorisé.",
+            "strict_make_permanent": "Rendre le mode strict permanent",
+            "strict_lift_permanent": "Retirer le mode strict permanent",
+            "strict_control_description": "Le propriétaire peut l'activer, le désactiver ou le verrouiller. Les détenteurs de clé peuvent le verrouiller si c'est autorisé. Un propriétaire en collier définitif peut le rendre permanent ou l'enlever.",
             "timer_hidden": "Caché",
             "timer_minus_day": "−1 jour",
             "timer_minus_hour": "−1 h",
@@ -279,7 +285,11 @@
         "relock_sent": "Demande de verrouillage envoyée. Patiente quelques secondes.",
         "relock_slot_taken": "Un autre objet gêne, retire-le d'abord",
         "relock_settings": "Réglages restaurés. Remets la combinaison si besoin.",
-        "strict_mod_missing": "$name est en mode strict permanent avec tes cadenas, mais son addon est désactivé. C'est l'heure de la punition :D"
+        "strict_mod_missing": "$name est en mode strict permanent avec tes cadenas, mais son addon est désactivé. C'est l'heure de la punition :D",
+        "relock_all": "Tout reverrouiller ($count)",
+        "relock_items": "Objets",
+        "relock_all_sent": "$count demandes de verrouillage envoyées. Attends quelques secondes.",
+        "relock_nothing": "Rien à reverrouiller."
     },
     "bc_status": {
         "locked_self": "Verrouillé par un Divine Padlock, regarde-toi, sans défense maintenant :3",
@@ -294,14 +304,37 @@
         "nothing": "Aucun objet à verrouiller. Commence peut-être par l'attacher ?"
     },
     "strict_control": {
-        "usage": "/strict (numéro) on | off | lock | unlock",
-        "command_description": "(numéro) on | off | lock | unlock : mode strict",
+        "usage": "/strict (numéro) on | off | lock | unlock | permanent | unpermanent",
+        "command_description": "(numéro) on | off | lock | unlock | permanent | unpermanent : mode strict",
         "no_answer": "Pas de réponse de la cible.",
         "refused": "Tu ne peux pas lui faire ça.",
         "done_on": "Mode strict activé~ plus moyen de tricher maintenant :3",
         "done_off": "Mode strict désactivé, de la chance cette fois, mais pas pour longtemps :3",
         "done_lock": "Mode strict verrouillé, plus moyen de le désactiver maintenant :3",
-        "done_unlock": "Mode strict déverrouillé, libre de te refaire enfermer la prochaine fois :3"
+        "done_unlock": "Mode strict déverrouillé, libre de te refaire enfermer la prochaine fois :3",
+        "done_permanent": "Le mode strict est maintenant permanent :3",
+        "done_unpermanent": "Le mode strict n'est plus permanent."
+    },
+    "collar_lock": {
+        "title": "Impossible de changer de propriétaire",
+        "description": "Collier définitif uniquement. Il faut l'accord des deux pour l'activer, et pour le retirer.",
+        "needs_owner": "Ton propriétaire en collier définitif doit être là avec l'addon.",
+        "status_on": "Accepté avec $name.",
+        "propose_on": "Le proposer",
+        "propose_off": "Proposer de le retirer",
+        "request_on_wearer": "$name propose : plus aucun changement de propriétaire possible, ni de ton côté ni du sien.",
+        "request_on_owner": "$name propose : plus aucun changement de propriétaire possible, ni de son côté ni du tien.",
+        "request_off_wearer": "$name propose de le retirer : tu pourrais de nouveau changer de propriétaire.",
+        "request_off_owner": "$name propose de le retirer : cette personne pourrait de nouveau changer de propriétaire.",
+        "accept": "Accepter",
+        "refuse": "Refuser",
+        "pending": "En attente de la réponse de $name.",
+        "no_answer": "Pas de réponse de $name.",
+        "refused": "$name a refusé.",
+        "done_on": "Accepté : plus de changement de propriétaire.",
+        "done_off": "Retiré.",
+        "blocked_break": "Tu l'as accepté avec ton propriétaire : impossible de changer de propriétaire.",
+        "blocked_release": "Vous l'avez accepté ensemble : impossible de libérer cette personne."
     },
     "anti_cheat": {
         "command_blocked": "Bien essayé, mais $command est bloqué par Divine Padlock :3"
@@ -377,6 +410,10 @@
         "strict_off": "$name désactive le mode strict de $wearer, de la chance cette fois",
         "strict_lock": "$name verrouille le mode strict de $wearer, plus aucune issue maintenant",
         "strict_unlock": "$name déverrouille le mode strict de $wearer, on dirait que la chance est de son côté",
+        "strict_permanent": "$name rend le mode strict permanent pour $wearer, plus d'issue maintenant :3",
+        "strict_unpermanent": "$name retire le mode strict permanent de $wearer.",
+        "collar_lock_on": "$wearer et $owner sont d'accord : $wearer ne peut plus changer de propriétaire.",
+        "collar_lock_off": "$wearer et $owner sont d'accord pour le retirer : $wearer peut de nouveau changer de propriétaire.",
         "rdress_on": "$name active /rdress pour $wearer, l'heure de l'habillage :3",
         "rdress_lock": "$name verrouille /rdress pour $wearer, plus moyen d'y échapper maintenant",
         "rdress_unlock": "$name déverrouille /rdress pour $wearer",

@@ -116,6 +116,16 @@ describe("strict mode and opaque padlocks", () => {
             ?.padlock.locks?.ItemArms?.lockOutfit).toBeUndefined();
     });
 
+    it("shares the collar lock, never the owner's list of subs", () => {
+        const source = storage();
+        Object.assign(source.padlock, { collarLockedTo: 7, collarLockedToName: "Mistress", collarLockedSubs: [9] });
+        const snapshot = buildPublicSnapshot(source, "1.25.0");
+        expect(snapshot.padlock.collarLockedSubs).toBeUndefined();
+        const received = sanitizeRemoteStorage(JSON.parse(JSON.stringify(snapshot)))!;
+        expect(received.padlock).toMatchObject({ collarLockedTo: 7, collarLockedToName: "Mistress" });
+        expect(sanitizeRemoteStorage({ padlock: { collarLockedTo: "7" } })?.padlock.collarLockedTo).toBeUndefined();
+    });
+
     it("shares the single key option and reads it back", () => {
         const source = storage();
         source.padlock.locks!.ItemArms!.soleKey = true;

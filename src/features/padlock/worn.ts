@@ -34,6 +34,23 @@ export function clothesChangedSince(state: WornState): boolean {
     return clothingKey(state.appearance) !== clothingKey(Player.Appearance);
 }
 
+export function clothingBundle(): ItemBundle[] {
+    return ServerAppearanceBundle(Player.Appearance.filter(isClothing));
+}
+
+/** Empty slots only. */
+export function putMissingClothesBack(saved: readonly ItemBundle[]): boolean {
+    let changed = false;
+    for (const bundle of saved) {
+        if (InventoryGet(Player, bundle.Group)) continue;
+        const item = ServerBundledItemToAppearanceItem(Player.AssetFamily, copy(bundle));
+        if (!item || !isClothing(item)) continue;
+        Player.Appearance.push(item);
+        changed = true;
+    }
+    return changed;
+}
+
 /** Clothes as they were; items and pose as they are now. */
 export function putClothesBack(state: WornState): void {
     Player.Appearance = [...Player.Appearance.filter((item) => !isClothing(item)), ...state.appearance.filter(isClothing)];

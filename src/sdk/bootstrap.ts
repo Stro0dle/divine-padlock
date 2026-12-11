@@ -8,7 +8,8 @@ import { currentScreen } from "./ui/screen";
 import { ensureStyles } from "./ui/styles";
 
 export interface BootstrapOptions extends ModInfo {
-    fontFamily?: string
+    /** Read after login, once the player's font is known. */
+    fontFamily?: () => string
     onReady: () => void | Promise<void>
 }
 
@@ -56,7 +57,7 @@ export function bootstrap(options: BootstrapOptions): void {
     startMessaging();
 
     void whenLoggedIn().then(async () => {
-        ensureStyles(fontFamily);
+        ensureStyles(fontFamily?.());
         try {
             await onReady();
         } catch (error) {

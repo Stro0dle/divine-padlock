@@ -38,8 +38,11 @@ describe("comparablePropertiesEqual", () => {
     it("treats a missing key and an undefined key the same", () => {
         expect(comparablePropertiesEqual({ ShockLevel: undefined }, {})).toBe(true);
     });
-});
 
+    it("ignores settings that change on their own (vibrator speed, inflation)", () => {
+        expect(comparablePropertiesEqual({ TypeRecord: { v: 1 }, Intensity: 3, InflateLevel: 4 }, { TypeRecord: { v: 1 }, Intensity: 0 })).toBe(true);
+    });
+});
 describe("craftsEqual", () => {
     it("uses defaults for missing fields and ignores uncompared fields", () => {
         expect(craftsEqual({ Name: "", Description: "", Effects: {}, Private: false }, { Item: "X" })).toBe(true);

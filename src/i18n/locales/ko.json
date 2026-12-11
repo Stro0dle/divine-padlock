@@ -1,6 +1,7 @@
 {
     "toasts": {
         "mod_loaded": "$name 준비 완료, 애드온 즐겨 :3",
+        "mod_failed": "$name 로딩이 완료되지 않았어. 페이지를 새로고침해 줘",
         "correct_combination": "암호 맞음. 다른 사람한텐 비밀이야",
         "profile_saved": "프로필에 저장했어",
         "combination_reset": "암호 삭제됨",
@@ -13,7 +14,7 @@
         "confirm_profile_overwriting": "같은 이름의 프로필이 있어. 덮어쓸래?",
         "confirm_padlock_removing": "이 아이템의 잠금을 정말 풀래?",
         "confirm_strict_mode": "정말 엄격 모드를 켤래? 치트 방지는 항상 켜지고, 비밀번호는 8자 이상만 쓸 수 있고, 세이프워드는 아무 효과가 없어. 최소 7일, 그리고 자물쇠가 채워져 있는 동안 계속돼. 주인은 켜거나 끌 수 있어.",
-        "confirm_strict_permanent": "정말 엄격 모드를 영구로 할래? 아무도 끌 수 없고, 세이프워드로도 절대 풀려날 수 없어. 모드는 항상 켜 둬. 모드 없이 플레이하면 자물쇠를 채운 사람에게 경고가 가."
+        "confirm_strict_permanent": "정말 엄격 모드를 영구로 할래? 정식 칼라를 채운 주인만 해제할 수 있고, 세이프워드로도 절대 풀려날 수 없어. 모드는 항상 켜 둬. 모드 없이 플레이하면 자물쇠를 채운 사람에게 경고가 가."
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -58,7 +59,7 @@
             "strict_status_free": "이제 끌 수 있어.",
             "strict_no_server_time": "서버 시간을 알 수 없어. 잠시 후 다시 해 봐.",
             "strict_permanent_title": "영구로 하기",
-            "strict_permanent_description": "아무도 되돌릴 수 없어. 주인도 못 해. 켜기 전에 잘 생각해.",
+            "strict_permanent_description": "정식 칼라를 채운 주인만 되돌릴 수 있어. 켜기 전에 잘 생각해.",
             "strict_permanent_button": "영구로 하기",
             "strict_allow_lock": "열쇠 보유자가 잠글 수 있음",
             "strict_allow_lock_description": "열쇠 보유자와 주인만 풀 수 있어.",
@@ -158,6 +159,9 @@
                 "strict_enabled": "엄격 모드 켜짐",
                 "strict_disabled": "엄격 모드 꺼짐",
                 "strict_permanent": "엄격 모드 영구 적용",
+                "strict_unpermanent": "엄격 모드 영구 해제",
+                "collar_lock_on": "주인 변경 잠김",
+                "collar_lock_off": "주인 변경 잠금 해제",
                 "strict_locked": "엄격 모드 잠김",
                 "strict_unlocked": "엄격 모드 잠금 해제",
                 "safeword_undone": "세이프워드 취소됨 (엄격 모드)",
@@ -218,7 +222,9 @@
             "strict_lock": "엄격 모드 잠그기",
             "strict_owner_lock": "착용자가 엄격 모드를 못 끄게 하기",
             "strict_unlock": "엄격 모드 잠금 해제",
-            "strict_control_description": "주인은 켜고, 끄고, 잠글 수 있어. 허용되면 열쇠 보유자도 잠글 수 있어.",
+            "strict_make_permanent": "엄격 모드를 영구로 하기",
+            "strict_lift_permanent": "엄격 모드 영구 해제",
+            "strict_control_description": "주인은 켜고, 끄고, 잠글 수 있어. 허용되면 열쇠 보유자도 잠글 수 있어. 정식 칼라를 채운 주인은 영구로 하거나 해제할 수 있어.",
             "timer_hidden": "숨김",
             "timer_minus_day": "−1일",
             "timer_minus_hour": "−1시간",
@@ -279,7 +285,11 @@
         "relock_sent": "잠금 요청을 보냈어. 몇 초만 기다려.",
         "relock_slot_taken": "다른 아이템이 걸리적거려. 먼저 빼",
         "relock_settings": "설정 복구됨. 필요하면 암호를 다시 설정해.",
-        "strict_mod_missing": "$name 님이 네 자물쇠를 찬 채로 영구 엄격 모드인데, 애드온이 꺼져 있어. 벌 받을 시간이야 :D"
+        "strict_mod_missing": "$name 님이 네 자물쇠를 찬 채로 영구 엄격 모드인데, 애드온이 꺼져 있어. 벌 받을 시간이야 :D",
+        "relock_all": "모두 다시 잠그기 ($count)",
+        "relock_items": "아이템",
+        "relock_all_sent": "잠금 요청 $count개 전송. 몇 초 기다려.",
+        "relock_nothing": "다시 잠글 게 없어."
     },
     "bc_status": {
         "locked_self": "Divine Padlock으로 잠겨 있어. 이제 꼼짝도 못 하네 :3",
@@ -294,14 +304,37 @@
         "nothing": "잠글 아이템이 없어. 먼저 묶어 보는 건 어때?"
     },
     "strict_control": {
-        "usage": "/strict (회원 번호) on | off | lock | unlock",
-        "command_description": "(회원 번호) on | off | lock | unlock: 엄격 모드",
+        "usage": "/strict (회원 번호) on | off | lock | unlock | permanent | unpermanent",
+        "command_description": "(회원 번호) on | off | lock | unlock | permanent | unpermanent: 엄격 모드",
         "no_answer": "대상의 응답 없음.",
         "refused": "그 사람한테 그건 못 해.",
         "done_on": "엄격 모드 켜짐~ 이제 상대는 치트로부터 보호받아 :3",
         "done_off": "엄격 모드 꺼짐. 이번엔 상대가 운이 좋았지만, 오래가진 않을걸 :3",
         "done_lock": "엄격 모드 잠김. 이제 못 꺼 :3",
-        "done_unlock": "엄격 모드 잠금 해제. 다음에 또 마음껏 잠겨도 돼 :3"
+        "done_unlock": "엄격 모드 잠금 해제. 다음에 또 마음껏 잠겨도 돼 :3",
+        "done_permanent": "엄격 모드가 이제 영구야 :3",
+        "done_unpermanent": "엄격 모드가 더 이상 영구가 아니야."
+    },
+    "collar_lock": {
+        "title": "주인을 바꿀 수 없음",
+        "description": "정식 칼라만 가능. 켜려면, 그리고 끄려면 둘 다 동의해야 해.",
+        "needs_owner": "정식 칼라를 채운 주인이 애드온과 함께 여기 있어야 해.",
+        "status_on": "$name 님과 합의함.",
+        "propose_on": "제안하기",
+        "propose_off": "해제 제안하기",
+        "request_on_wearer": "$name 님의 제안: 어느 쪽에서도 주인을 바꿀 수 없게 돼.",
+        "request_on_owner": "$name 님의 제안: 어느 쪽에서도 주인을 바꿀 수 없게 돼.",
+        "request_off_wearer": "$name 님이 해제를 제안해: 다시 주인을 바꿀 수 있게 돼.",
+        "request_off_owner": "$name 님이 해제를 제안해: 상대가 다시 주인을 바꿀 수 있게 돼.",
+        "accept": "수락",
+        "refuse": "거절",
+        "pending": "$name 님의 답을 기다리는 중.",
+        "no_answer": "$name 님의 답이 없어.",
+        "refused": "$name 님이 거절했어.",
+        "done_on": "합의: 주인 변경 없음.",
+        "done_off": "해제했어.",
+        "blocked_break": "주인과 합의했어: 주인을 바꿀 수 없어.",
+        "blocked_release": "둘이 합의했어: 풀어줄 수 없어."
     },
     "anti_cheat": {
         "command_blocked": "시도는 좋았는데, $command 명령은 Divine Padlock이 막았어 :3"
@@ -377,6 +410,10 @@
         "strict_off": "$name 님이 $wearer 님의 엄격 모드를 끔. 이번엔 운이 좋았네",
         "strict_lock": "$name 님이 $wearer 님의 엄격 모드를 잠금. 이제 도망칠 수 없어",
         "strict_unlock": "$name 님이 $wearer 님의 엄격 모드 잠금을 해제. 운이 따라 주나 봐",
+        "strict_permanent": "$name 님이 $wearer 님의 엄격 모드를 영구로 했어, 이제 빠져나갈 길은 없어 :3",
+        "strict_unpermanent": "$name 님이 $wearer 님의 엄격 모드 영구를 해제했어.",
+        "collar_lock_on": "$wearer 님과 $owner 님이 합의했어: $wearer 님은 더 이상 주인을 바꿀 수 없어.",
+        "collar_lock_off": "$wearer 님과 $owner 님이 해제에 합의했어: $wearer 님은 다시 주인을 바꿀 수 있어.",
         "rdress_on": "$name 님이 $wearer 님의 /rdress를 켬, 옷 갈아입을 시간 :3",
         "rdress_lock": "$name 님이 $wearer 님의 /rdress를 잠금, 이제 빠져나갈 수 없어요",
         "rdress_unlock": "$name 님이 $wearer 님의 /rdress 잠금을 해제",

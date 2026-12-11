@@ -15,6 +15,9 @@ export const STRICT_EVENT_KINDS = [
     "strict_enabled",
     "strict_disabled",
     "strict_permanent",
+    "strict_unpermanent",
+    "collar_lock_on",
+    "collar_lock_off",
     "strict_locked",
     "strict_unlocked", "safeword_undone"
 ] as const;

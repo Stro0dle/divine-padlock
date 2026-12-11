@@ -153,54 +153,131 @@ function settingsUpdate(padlock: LedgerPadlock): PadlockUpdateDto | null {
     return update;
 }
 
-/** Waits for the wearer's mod to register the padlock first. */
-async function restoreSettings(wearer: Character, group: Group, padlock: LedgerPadlock): Promise<void> {
+/** Waits for the wearer's mod; true once sent. */
+async function restoreSettings(wearer: Character, group: Group, padlock: LedgerPadlock): Promise<boolean> {
     const update = settingsUpdate(padlock);
-    if (!update) return;
-    if (!(await waitFor(() => !!getPadlockSettings(wearer, group), { timeoutMs: 10_000, intervalMs: 250 }))) return;
+    if (!update) return false;
+    if (!(await waitFor(() => !!getPadlockSettings(wearer, group), { timeoutMs: 10_000, intervalMs: 250 }))) return false;
     sendPadlockUpdate(wearer, group, update);
-    toasts.info({ message: t("ledger.relock_settings"), duration: 6000 });
+    return true;
 }
 
-/** Puts the item back first if it is gone. BC's item permissions always apply. */
-export function relock(memberNumber: number, group: Group, padlock: LedgerPadlock): void {
-    const wearer = findCharacter(memberNumber);
-    if (!wearer) return void toasts.warning({ message: t("ledger.relock_not_here") });
-    if (!Player.CanInteract() || !ServerChatRoomGetAllowItem(Player, wearer)) {
-        return void toasts.error({ message: t("ledger.relock_not_allowed") });
-    }
+type RelockResult = "sent" | "not_allowed" | "slot_taken" | "already_locked";
+
+/** Locks locally; the caller sends the appearance. */
+function relockItem(wearer: Character, group: Group, padlock: LedgerPadlock, settings: Promise<boolean>[]): RelockResult {
     let item = InventoryGet(wearer, group);
-    if (item && item.Asset.Name !== padlock.item) return void toasts.warning({ message: t("ledger.relock_slot_taken") });
-    if (item?.Property?.LockedBy) return void toasts.info({ message: t("ledger.relock_already_locked") });
+    if (item && item.Asset.Name !== padlock.item) return "slot_taken";
+    if (item?.Property?.LockedBy) return "already_locked";
     if (!item) {
         item = putItemBack(wearer, group, padlock);
-        if (!item) return void toasts.error({ message: t("ledger.relock_not_allowed") });
+        if (!item) return "not_allowed";
     }
     const lockName = relockLockName(wearer, padlock);
-    if (!lockName) return void toasts.error({ message: t("ledger.relock_not_allowed") });
+    if (!lockName) return "not_allowed";
     InventoryLock(wearer, item, lockName as AssetLockType, Player);
-    if (!InventoryGet(wearer, group)?.Property?.LockedBy) return void toasts.error({ message: t("ledger.relock_not_allowed") });
+    if (!InventoryGet(wearer, group)?.Property?.LockedBy) return "not_allowed";
+    if (lockName === PADLOCK_ASSET_NAME && !wearer.UltimatePadlock?.padlock.locks?.[group]) {
+        settings.push(restoreSettings(wearer, group, padlock));
+    }
+    return "sent";
+}
+
+function wearerToRelock(memberNumber: number): Character | null {
+    const wearer = findCharacter(memberNumber);
+    if (!wearer) {
+        toasts.warning({ message: t("ledger.relock_not_here") });
+        return null;
+    }
+    if (!Player.CanInteract() || !ServerChatRoomGetAllowItem(Player, wearer)) {
+        toasts.error({ message: t("ledger.relock_not_allowed") });
+        return null;
+    }
+    return wearer;
+}
+
+function announceSettings(settings: Promise<boolean>[]): void {
+    if (settings.length === 0) return;
+    void Promise.all(settings).then((sent) => {
+        if (sent.some(Boolean)) toasts.info({ message: t("ledger.relock_settings"), duration: 6000 });
+    });
+}
+
+/** BC's item permissions always apply. */
+export function relock(memberNumber: number, group: Group, padlock: LedgerPadlock): void {
+    const wearer = wearerToRelock(memberNumber);
+    if (!wearer) return;
+    const settings: Promise<boolean>[] = [];
+    const result = relockItem(wearer, group, padlock, settings);
+    if (result === "slot_taken") return void toasts.warning({ message: t("ledger.relock_slot_taken") });
+    if (result === "already_locked") return void toasts.info({ message: t("ledger.relock_already_locked") });
+    if (result === "not_allowed") return void toasts.error({ message: t("ledger.relock_not_allowed") });
     ChatRoomCharacterItemUpdate(wearer, group);
     // The wearer's client still validates the lock: report a request, not a success.
     toasts.info({ message: t("ledger.relock_sent") });
-    if (lockName === PADLOCK_ASSET_NAME && !wearer.UltimatePadlock?.padlock.locks?.[group]) void restoreSettings(wearer, group, padlock);
+    announceSettings(settings);
 }
 
-function showAlert(text: string, memberNumber: number, padlocks: { group: Group; padlock: LedgerPadlock }[]): void {
+/** One update, one toast. */
+function relockAll(memberNumber: number, padlocks: { group: Group; padlock: LedgerPadlock }[]): void {
+    const wearer = wearerToRelock(memberNumber);
+    if (!wearer) return;
+    const settings: Promise<boolean>[] = [];
+    const sent = padlocks.filter(({ group, padlock }) => relockItem(wearer, group, padlock, settings) === "sent").length;
+    if (sent === 0) return void toasts.info({ message: t("ledger.relock_nothing") });
+    ChatRoomCharacterUpdate(wearer);
+    toasts.info({ message: t("ledger.relock_all_sent", { count: String(sent) }) });
+    announceSettings(settings);
+}
+
+function actionButton(text: string, primary: boolean, onClick: () => void): HTMLButtonElement {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = primary ? "up-button up-button--primary up-local__action" : "up-button up-local__action";
+    button.textContent = text;
+    button.addEventListener("click", onClick);
+    return button;
+}
+
+function showAlert(text: string, memberNumber: number, padlocks: { group: Group; padlock: LedgerPadlock }[]): HTMLElement {
     const container = document.createElement("div");
     const message = document.createElement("div");
     message.textContent = `⚠ ${text}`;
     container.append(message);
-    for (const { group, padlock } of padlocks) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "up-button up-button--primary up-local__action";
-        button.textContent = t("ledger.relock", { item: assetDisplayName(group, padlock.item) });
-        button.addEventListener("click", () => relock(memberNumber, group, padlock));
-        container.append(button);
+    const itemButtons = padlocks.map(({ group, padlock }) =>
+        actionButton(t("ledger.relock", { item: assetDisplayName(group, padlock.item) }), padlocks.length === 1,
+            () => relock(memberNumber, group, padlock)));
+    if (padlocks.length > 1) {
+        const list = document.createElement("div");
+        list.hidden = true;
+        list.append(...itemButtons);
+        const toggle = actionButton(`${t("ledger.relock_items")} ▸`, false, () => {
+            list.hidden = !list.hidden;
+            toggle.textContent = `${t("ledger.relock_items")} ${list.hidden ? "▸" : "▾"}`;
+        });
+        container.append(actionButton(t("ledger.relock_all", { count: String(padlocks.length) }), true,
+            () => relockAll(memberNumber, padlocks)), toggle, list);
+    } else {
+        container.append(...itemButtons);
     }
     sendLocal(container);
     toasts.warning({ title: t("common.padlock"), message: text, duration: 8000 });
+    return container;
+}
+
+/** Removed if the mod answers after all (slow reconnect). */
+const modAlerts = new Map<number, HTMLElement>();
+
+function showModAlert(memberNumber: number, text: string, padlocks: { group: Group; padlock: LedgerPadlock }[]): void {
+    alertOnce(`${memberNumber}:mod`, () => modAlerts.set(memberNumber, showAlert(text, memberNumber, padlocks)));
+}
+
+function withdrawModAlert(memberNumber: number): void {
+    const alert = modAlerts.get(memberNumber);
+    if (!alert) return;
+    modAlerts.delete(memberNumber);
+    alert.closest(".up-local")?.remove();
+    alerted.delete(`${memberNumber}:mod`);
 }
 
 function ledgerPadlocks(memberNumber: number): { group: Group; padlock: LedgerPadlock }[] {
@@ -231,6 +308,7 @@ function observe(wearer: Character): void {
     if (typeof memberNumber !== "number" || !storage) return;
     lastSnapshot.set(memberNumber, performance.now());
     missedPings.delete(memberNumber);
+    withdrawModAlert(memberNumber);
 
     const locks = storage.padlock.locks ?? {};
     const present = Object.keys(locks) as Group[];
@@ -275,12 +353,12 @@ function expectSnapshot(memberNumber: number): void {
         if (!findCharacter(memberNumber) || joinedAt.get(memberNumber) !== since) return;
         if ((lastSnapshot.get(memberNumber) ?? -1) >= since) return;
         // Snapshots are only sent on first contact: confirm with a ping before alerting.
-        if ((await request(PING_REQUEST, { target: memberNumber, timeoutMs: 8000 })).ok) return;
+        if ((await request(PING_REQUEST, { target: memberNumber, timeoutMs: 8000 })).ok) return withdrawModAlert(memberNumber);
         const wearer = findCharacter(memberNumber);
         const padlocks = placedPadlocks(memberNumber);
         if (!wearer || padlocks.length === 0) return;
         const text = hasPermanentStrictMark(wearer) ? "ledger.strict_mod_missing" : "ledger.mod_missing";
-        alertOnce(`${memberNumber}:mod_missing`, () => showAlert(t(text, { name: nickname(wearer) }), memberNumber, padlocks));
+        showModAlert(memberNumber, t(text, { name: nickname(wearer) }), padlocks);
     }, SNAPSHOT_GRACE);
 }
 
@@ -293,13 +371,13 @@ async function pingWearers(): Promise<void> {
         const result = await request(PING_REQUEST, { target: memberNumber, timeoutMs: 8000 });
         if (result.ok) {
             missedPings.delete(memberNumber);
+            withdrawModAlert(memberNumber);
             continue;
         }
         const misses = (missedPings.get(memberNumber) ?? 0) + 1;
         missedPings.set(memberNumber, misses);
         if (misses >= PING_MISSES_ALERT) {
-            alertOnce(`${memberNumber}:mod_stopped`, () =>
-                showAlert(t("ledger.mod_stopped", { name: nickname(wearer) }), memberNumber, placedPadlocks(memberNumber)));
+            showModAlert(memberNumber, t("ledger.mod_stopped", { name: nickname(wearer) }), placedPadlocks(memberNumber));
         }
     }
 }

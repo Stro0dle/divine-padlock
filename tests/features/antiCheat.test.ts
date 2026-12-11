@@ -38,17 +38,23 @@ const { registerAntiCheat } = await import("@/features/padlock/antiCheat");
 const { notifyBypassAttempt } = await import("@/features/padlock/guards");
 
 /** A restrained player (cannot interact) wearing a protected padlock on ItemArms, in a chat room. */
-const player = { IsPlayer: () => true, CanInteract: () => false, MemberNumber: 1 };
+const senses = { gag: 0, deaf: 0 };
+const player = { IsPlayer: () => true, CanInteract: () => false, MemberNumber: 1, GetDeafLevel: () => senses.deaf };
+type MessageCallback = (data: any, sender: any, msg: string, metadata: any) => unknown;
+const messageHandlers: { Priority: number; Callback: MessageCallback }[] = [];
+
+beforeAll(() => {
+    Object.assign(globalThis, {
+        Player: player,
+        ServerPlayerIsInChatRoom: () => true,
+        InventoryGet: () => ({ Asset: { Name: "Previous" } }),
+        SpeechTransformGagGarbleIntensity: () => senses.gag,
+        ChatRoomRegisterMessageHandler: (handler: { Priority: number; Callback: MessageCallback }) => messageHandlers.push(handler)
+    });
+    registerAntiCheat();
+});
 
 describe("external wardrobe guard", () => {
-    beforeAll(() => {
-        Object.assign(globalThis, {
-            Player: player,
-            ServerPlayerIsInChatRoom: () => true,
-            InventoryGet: () => ({ Asset: { Name: "Previous" } })
-        });
-        registerAntiCheat();
-    });
     beforeEach(() => vi.mocked(notifyBypassAttempt).mockClear());
 
     const wear = (group: string) => {
@@ -68,5 +74,51 @@ describe("external wardrobe guard", () => {
         const { next } = wear("Cloth");
         expect(next).not.toHaveBeenCalled();
         expect(notifyBypassAttempt).toHaveBeenCalledWith("external wardrobe button", player);
+    });
+});
+
+describe("anti garble guard", () => {
+    const send = () => {
+        const next = vi.fn((args: any[]) => args[1]);
+        const sent = hooks.get("ServerSend")!(["ChatRoomChat", {
+            Type: "Chat",
+            Content: "mmph",
+            Dictionary: [{ Effects: ["gagHeavy"], Original: "help" }, { Tag: "ReplyId", ReplyId: "1" }]
+        }], next);
+        return sent.Dictionary;
+    };
+
+    it("drops the ungarbled text while gagged", () => {
+        senses.gag = 3;
+        expect(send()).toEqual([{ Effects: ["gagHeavy"] }, { Tag: "ReplyId", ReplyId: "1" }]);
+    });
+
+    it("leaves it when not gagged", () => {
+        senses.gag = 0;
+        expect(send()[0].Original).toBe("help");
+    });
+});
+
+describe("anti deafen guard", () => {
+    const shown = (type: string) => {
+        const metadata = { OriginalMsg: "hello" };
+        const handler = messageHandlers.find((h) => h.Priority === 450)!;
+        handler.Callback({ Type: type }, {}, "h-llo", metadata);
+        return metadata.OriginalMsg;
+    };
+
+    it("hides the original text while deafened", () => {
+        senses.deaf = 2;
+        expect(shown("Chat")).toBeUndefined();
+    });
+
+    it("keeps it when hearing", () => {
+        senses.deaf = 0;
+        expect(shown("Chat")).toBe("hello");
+    });
+
+    it("keeps it on emotes", () => {
+        senses.deaf = 2;
+        expect(shown("Emote")).toBe("hello");
     });
 });

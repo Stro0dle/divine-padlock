@@ -9,10 +9,16 @@ export function hasPermanentStrictMark(character: Character | null | undefined):
     return shared?.[MARK_KEY] === MARK_VALUE;
 }
 
-/** Never removed. */
 export function markPermanentStrict(): void {
     if (modStorage.padlock.strictPermanent !== true || !Player.OnlineSharedSettings) return;
     if (hasPermanentStrictMark(Player)) return;
     (Player.OnlineSharedSettings as unknown as Record<string, unknown>)[MARK_KEY] = MARK_VALUE;
+    ServerAccountUpdate.QueueData({ OnlineSharedSettings: Player.OnlineSharedSettings });
+}
+
+/** Only when a full-collar owner lifts it. */
+export function unmarkPermanentStrict(): void {
+    if (!hasPermanentStrictMark(Player)) return;
+    delete (Player.OnlineSharedSettings as unknown as Record<string, unknown>)[MARK_KEY];
     ServerAccountUpdate.QueueData({ OnlineSharedSettings: Player.OnlineSharedSettings });
 }

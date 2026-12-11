@@ -4,6 +4,7 @@ import {
     canUnlockStrict,
     keyholderCanLockStrict,
     ownerCanLockStrict,
+    ownerCanSetPermanent,
     ownerCanSetStrict,
     wearerStrictBlock,
     type StrictBlock,
@@ -18,12 +19,12 @@ import { modStorage, saveStorage, storageOf } from "@/storage";
 import { trustedNow } from "./clock";
 import { logPadlockEvent } from "./eventLog";
 import { holdsKeyTo, playerLockGroups } from "./registry";
-import { markPermanentStrict } from "./strictMark";
+import { markPermanentStrict, unmarkPermanentStrict } from "./strictMark";
 
 const STRICT_REQUEST = "strictControl";
 
-export type StrictAction = "on" | "off" | "lock" | "unlock";
-const STRICT_ACTIONS: readonly StrictAction[] = ["on", "off", "lock", "unlock"];
+export type StrictAction = "on" | "off" | "lock" | "unlock" | "permanent" | "unpermanent";
+const STRICT_ACTIONS: readonly StrictAction[] = ["on", "off", "lock", "unlock", "permanent", "unpermanent"];
 const isStrictAction = (value: unknown): value is StrictAction => STRICT_ACTIONS.includes(value as StrictAction);
 
 type StrictAnswer = { result: "ok" } | { result: "refused" };
@@ -37,7 +38,8 @@ export function playerStrictContext(): StrictContext {
         self: Player.MemberNumber,
         now: trustedNow(),
         wearsPadlocks: playerLockGroups().length > 0,
-        isOwner: (member) => Player.IsOwnedByMemberNumber(member)
+        isOwner: (member) => Player.IsOwnedByMemberNumber(member),
+        isFullOwner: (member) => Player.IsOwnedByMemberNumber(member) && Player.IsFullyOwned()
     };
 }
 
@@ -99,19 +101,31 @@ export function disablePlayerStrict(): boolean {
     return true;
 }
 
-/** Irreversible. */
+/** Only a full-collar owner can lift it. */
 export function makePlayerStrictPermanent(): boolean {
     if (!playerCanMakeStrictPermanent()) return false;
+    makePermanent(Player.MemberNumber);
+    return true;
+}
+
+function makePermanent(by: number): void {
     const padlock = modStorage.padlock;
     padlock.strictPermanent = true;
     // Nobody holds it any more: it holds itself.
     delete padlock.strictLockedBy;
     delete padlock.strictLockedByName;
     delete padlock.allowStrictLock;
-    logPadlockEvent({ kind: "strict_permanent", by: Player.MemberNumber });
+    logPadlockEvent({ kind: "strict_permanent", by });
     saveStorage();
     markPermanentStrict();
-    return true;
+}
+
+/** Strict mode stays on. */
+function liftPermanent(by: number): void {
+    delete modStorage.padlock.strictPermanent;
+    logPadlockEvent({ kind: "strict_unpermanent", by });
+    saveStorage();
+    unmarkPermanentStrict();
 }
 
 /** `character` is set when `member` is in the room. Returns whether it was allowed. */
@@ -149,6 +163,14 @@ export function applyStrictRequest(action: StrictAction, member: number, charact
             saveStorage();
             return true;
         }
+        case "permanent":
+            if (!ownerCanSetPermanent(state, true, member, ctx)) return false;
+            makePermanent(member);
+            return true;
+        case "unpermanent":
+            if (!ownerCanSetPermanent(state, false, member, ctx)) return false;
+            liftPermanent(member);
+            return true;
         case "unlock":
             if (!canUnlockStrict(state, member, ctx)) return false;
             delete modStorage.padlock.strictLockedBy;
@@ -169,7 +191,8 @@ function registerWearerRequest(): void {
     });
 }
 
-export type StrictOptionLabel = "strict_turn_on" | "strict_turn_off" | "strict_unlock" | "strict_owner_lock" | "strict_lock";
+export type StrictOptionLabel = "strict_turn_on" | "strict_turn_off" | "strict_unlock" | "strict_owner_lock" | "strict_lock"
+    | "strict_make_permanent" | "strict_lift_permanent";
 
 /** What the player may ask of `target`; `groups`: the padlocks a keyholder key counts for. */
 export function strictOptions(target: Character, groups: readonly AssetGroupItemName[]): [StrictOptionLabel, StrictAction][] {
@@ -178,6 +201,9 @@ export function strictOptions(target: Character, groups: readonly AssetGroupItem
     const isOwner = target.IsOwnedByCharacter(Player);
     const options: [StrictOptionLabel, StrictAction][] = [];
     if (isOwner && ownerCanSetStrict(state)) options.push(state.strict ? ["strict_turn_off", "off"] : ["strict_turn_on", "on"]);
+    if (isOwner && target.IsFullyOwned() && state.strict) {
+        options.push(state.strictPermanent ? ["strict_lift_permanent", "unpermanent"] : ["strict_make_permanent", "permanent"]);
+    }
     if (state.strictLockedBy !== undefined && !state.strictPermanent && (state.strictLockedBy === Player.MemberNumber || isOwner)) {
         options.push(["strict_unlock", "unlock"]);
     } else if (isOwner && ownerCanLockStrict(state) && state.strictBy !== Player.MemberNumber) {

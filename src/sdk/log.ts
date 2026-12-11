@@ -14,3 +14,14 @@ export const logger = {
         if (IS_DEV) console.debug(`%c${prefix}`, STYLE, ...args);
     }
 };
+
+/** Logs instead of throwing, so one failing start-up step does not stop the others. */
+export function runStep(step: () => void): boolean {
+    try {
+        step();
+        return true;
+    } catch (error) {
+        logger.error(`${step.name || "Start-up step"} failed:`, error);
+        return false;
+    }
+}

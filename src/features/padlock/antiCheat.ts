@@ -237,6 +237,38 @@ function registerCommandGuard(): void {
     });
 }
 
+/** Anti garble / anti deafen: drops the original text. */
+function registerSenseGuards(): void {
+    // Gagged: no `Original` sent.
+    hook("ServerSend", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
+        const [command, data] = args as [string, { Type?: string; Dictionary?: unknown[] } | undefined];
+        if (command !== "ChatRoomChat" || (data?.Type !== "Chat" && data?.Type !== "Whisper") || !Array.isArray(data.Dictionary)) {
+            return next(args);
+        }
+        if (SpeechTransformGagGarbleIntensity(Player) <= 0 || !hasProtectedPadlock(Player)) return next(args);
+        const dictionary = data.Dictionary.map((entry) => {
+            if (typeof entry !== "object" || entry === null || !("Original" in entry)) return entry;
+            const { Original: _original, ...rest } = entry as Record<string, unknown>;
+            return rest;
+        });
+        (args as unknown[])[1] = { ...data, Dictionary: dictionary };
+        return next(args);
+    });
+
+    // Deafened: no `OriginalMsg` shown. Runs before BC's display (500).
+    ChatRoomRegisterMessageHandler({
+        Description: "Divine Padlock: no anti deafen",
+        Priority: 450,
+        Callback: (data, _sender, _msg, metadata) => {
+            if (metadata?.OriginalMsg && (data.Type === "Chat" || data.Type === "Whisper") &&
+                Player.GetDeafLevel() > 0 && hasProtectedPadlock(Player)) {
+                delete metadata.OriginalMsg;
+            }
+            return false;
+        }
+    });
+}
+
 export function registerAntiCheat(): void {
     installTrustedClickTracker();
     // Official safewords must always work.
@@ -246,4 +278,5 @@ export function registerAntiCheat(): void {
     registerUnlockAndRemoveGuards();
     registerUpdateGuards();
     registerCommandGuard();
+    registerSenseGuards();
 }
