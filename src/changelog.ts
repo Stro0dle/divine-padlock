@@ -12,6 +12,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.24.1",
+        changes: [
+            "Remote wardrobe: a Divine Padlock can be put on. It belongs to whoever put it.",
+            "Remote wardrobe: Inspect the lock opens the padlock's settings, from any room: combination, removal, sync and log.",
+            "Remote wardrobe: back to the item list after each action.",
+            "Remote wardrobe: a keyholder's changes are no longer seen as cheat attempts.",
+            "An outfit pasted on yourself: its padlocks are yours, as an exclusive padlock, with 5 minutes to change or remove them."
+        ]
+    },
+    {
         version: "1.24.0",
         changes: [
             "New command /dlock (member number or name): a Divine Padlock on every free lockable item.",
