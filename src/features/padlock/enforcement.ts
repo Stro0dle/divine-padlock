@@ -7,6 +7,7 @@ import type { PadlockSettings } from "@/core/types";
 import { modStorage, saveStorage, scheduleSave } from "@/storage";
 import { isExternalContext, isSelfSyncSuppressed, restoreCooldown, runInternal } from "./guards";
 import {
+    applyEffectiveBaseLock,
     buildRestoredItem,
     copyRestoredProperties,
     ensureValidatedLock,
@@ -215,6 +216,11 @@ function handleUnregisteredLocks(source: Character | null): { appearanceChanged:
             unmark(item);
             runInternal(() => InventoryUnlock(Player, group));
             appearanceChanged = true;
+        } else if (source!.IsPlayer()) {
+            // Put on by the wearer (outfit pasted on themselves): theirs, with the setup window.
+            registerPadlock(group, sourceNumber!);
+            if (applyEffectiveBaseLock(group)) appearanceChanged = true;
+            storageChanged = true;
         } else {
             registerPadlock(group, Number.isInteger(lockMember) ? lockMember : sourceNumber!);
             storageChanged = true;
