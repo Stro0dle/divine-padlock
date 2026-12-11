@@ -344,6 +344,7 @@ async function connect(targetNumber: number): Promise<void> {
             AssetFamily: bundle.AssetFamily ?? "Female3DCG",
             Appearance: Array.isArray(bundle.Appearance) ? bundle.Appearance : []
         } as ServerAccountDataSynced, targetNumber);
+        closePadlockDrafts(null, false);
         const storage = sanitizeRemoteStorage(response.data.storage);
         if (storage) character.UltimatePadlock = storage;
         remoteControlState.interacting = true;

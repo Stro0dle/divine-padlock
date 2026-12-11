@@ -231,7 +231,7 @@ export class PadlockEditorScreen extends Screen {
 
     private get acceptsCombination(): boolean {
         // The wearer cannot open a padlock they put on themselves, not even with its combination.
-        return this.isInspect && !!this.settings.combination?.type && !this.selfLocked && !this.soleKey;
+        return this.isInspect && !this.draft && !!this.settings.combination?.type && !this.selfLocked && !this.soleKey;
     }
 
     /** Put on during /rdress, not sent yet: the settings go with the changes. */

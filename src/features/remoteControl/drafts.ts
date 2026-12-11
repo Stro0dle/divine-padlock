@@ -21,7 +21,7 @@ export function isPadlockDraft(target: Character, group: Group): boolean {
 export function openPadlockDraft(target: Character, group: Group): boolean {
     const storage = target.UltimatePadlock;
     const item = InventoryGet(target, group);
-    if (!storage || !item || item.Property?.LockMemberNumber !== Player.MemberNumber) return false;
+    if (!storage || !item || Number(item.Property?.LockMemberNumber) !== Player.MemberNumber) return false;
     let draft = drafts.get(group);
     if (!draft || draft.entry.item.name !== item.Asset.Name) {
         const entry: PadlockEntry = { item: { name: item.Asset.Name }, owner: Player.MemberNumber };
