@@ -15,7 +15,7 @@ import {
     restoreCooldown,
     safewordAction
 } from "./guards";
-import { getPadlockSettings, hasKeyToPadlock, playerLockGroups } from "./registry";
+import { getPadlockSettings, hasKeyToPadlock, outfitLockedFor, playerLockGroups } from "./registry";
 import { blockedCommand } from "@/core/commands";
 import { t } from "@/i18n";
 import { findCharacter, findRoomCharacter, nickname } from "@/sdk/characters";
@@ -220,7 +220,7 @@ function registerCommandGuard(): void {
         const enabled = !!modStorage.padlock.enabled;
         const command = blockedCommand(args[0], BLOCKED_CHEAT_COMMANDS, {
             padlockProtects: enabled && worn.some((settings) => settings?.preventCheatCommands),
-            outfitLocked: enabled && worn.some((settings) => settings?.lockOutfit),
+            outfitLocked: outfitLockedFor(Player, Player),
             hidesInfo: worn.some((settings) => settings?.opaque || settings?.hideTimer),
             strict: modStorage.padlock.strict === true,
             // Nothing is blocked while no padlock is worn, even in strict mode.

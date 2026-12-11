@@ -97,8 +97,8 @@ function holdsKeyAs(group: Group, member: number, wearer: Character, relationshi
     return hasKeyByRole(settings.minimumRole, relationship());
 }
 
+/** The wearer is held too, unless she holds a key (self-setup window, listed member). */
 function outfitLocked(wearer: Character, member: number | undefined, holdsKey: (group: Group) => boolean): boolean {
-    if (member === wearer.MemberNumber) return false;
     const storage = storageOf(wearer);
     if (!storage?.padlock.enabled) return false;
     return (Object.keys(storage.padlock.locks ?? {}) as Group[]).some((group) =>

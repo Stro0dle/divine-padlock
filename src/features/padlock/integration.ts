@@ -20,6 +20,7 @@ import { sendPutPadlock } from "./network";
 import { remoteControlState } from "@/features/remoteControl/state";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { t } from "@/i18n";
+import { toasts } from "@/sdk/ui/toasts";
 
 export function markRemoteLocks(C: Character | null | undefined): void {
     if (!C || C.IsPlayer() || !C.UltimatePadlock) return;
@@ -49,7 +50,7 @@ const supportsUltimatePadlock = (C: Character | null | undefined) => !!C && (C.I
 let outfitMemo: { time: number; C: Character; locked: boolean } | null = null;
 
 function outfitLocked(C: Character | null | undefined): boolean {
-    if (!C || C.IsPlayer()) return false;
+    if (!C) return false;
     if (outfitMemo?.time === CurrentTime && outfitMemo.C === C) return outfitMemo.locked;
     const locked = outfitLockedFor(Player, C);
     outfitMemo = { time: CurrentTime, C, locked };
@@ -231,6 +232,15 @@ function registerMenuHooks(): void {
 
     hook("DialogCanChangeClothes", HookPriority.ADD_BEHAVIOR, (args, next) => {
         if (outfitLocked(CurrentCharacter)) return false;
+        return next(args);
+    });
+
+    // Every own-wardrobe button (room, main hall, private room, dialog) opens this screen.
+    hook("CharacterAppearanceLoadCharacter", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        if (args[0]?.IsPlayer() && outfitLocked(Player)) {
+            toasts.error({ message: t("bc_status.outfit_locked"), duration: 4000 });
+            return;
+        }
         return next(args);
     });
 
