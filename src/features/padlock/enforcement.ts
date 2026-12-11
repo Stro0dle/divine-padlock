@@ -22,6 +22,7 @@ import {
     getPadlockSettings,
     getSavedItemData,
     hasKeyToPadlock,
+    memberHoldsKeyTo,
     playerLockGroups,
     playerLocks,
     registerPadlock,
@@ -71,8 +72,40 @@ export function forgetPendingPadlock(group: Group): void {
     pendingRemotePadlocks.delete(group);
 }
 
+/**
+ * Loads a /rdress outfit as the controller's own changes, never as the wearer's cheat attempt.
+ * Padlocked slots they have no key to stay as they are.
+ */
+export function loadRemoteBundle(bundle: AppearanceBundle, controller: number): void {
+    const guarded = new Set<string>(playerLockGroups().filter((group) => !memberHoldsKeyTo(group, controller)));
+    const kept = guarded.size === 0 ? bundle : [
+        ...bundle.filter((entry) => !guarded.has(entry.Group)),
+        ...ServerAppearanceBundle(Player.Appearance).filter((entry) => guarded.has(entry.Group))
+    ];
+    runInternal(() => ServerAppearanceLoadFromBundle(Player, Player.AssetFamily, kept, controller));
+    acceptRemotePadlocks(controller);
+    acceptKeyholderChanges(controller);
+}
+
+/** A keyholder's change to a padlocked slot: kept, or the padlock opened by their key. */
+function acceptKeyholderChanges(controller: number): void {
+    const locks = playerLocks();
+    let changed = false;
+    for (const group of playerLockGroups()) {
+        const settings = getPadlockSettings(Player, group);
+        if (!settings || !memberHoldsKeyTo(group, controller)) continue;
+        const current = InventoryGet(Player, group);
+        const { intact, lockIntact } = isSlotIntact(current, settings, resolveSafeBaseLock(settings.baseLock, wearerLockState(Player)));
+        if (intact) continue;
+        if (lockIntact) locks[group]!.item = getSavedItemData(current!);
+        else removePadlockEntry(group, { kind: "unlocked_key", by: controller });
+        changed = true;
+    }
+    if (changed) saveStorage();
+}
+
 /** Padlocks added through /rdress belong to the controller if their role can put one; others come off. */
-export function acceptRemotePadlocks(controller: number): void {
+function acceptRemotePadlocks(controller: number): void {
     if (!modStorage.padlock.enabled) return;
     const allowed = !restoreCooldown.active && canPutPadlock(modStorage.padlock.putMinimumRole, relationshipWithPlayer(controller));
     const locks = playerLocks();

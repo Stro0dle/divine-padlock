@@ -109,8 +109,13 @@ export function outfitLockedFor(actor: Character, wearer: Character): boolean {
     return outfitLocked(wearer, actor.MemberNumber, (group) => holdsKeyTo(group, actor, wearer));
 }
 
+/** Works for absent members. */
+export function memberHoldsKeyTo(group: Group, member: number): boolean {
+    return holdsKeyAs(group, member, Player, () => relationshipWithPlayer(member));
+}
+
 export function playerOutfitLockedFor(member: number): boolean {
-    return outfitLocked(Player, member, (group) => holdsKeyAs(group, member, Player, () => relationshipWithPlayer(member)));
+    return outfitLocked(Player, member, (group) => memberHoldsKeyTo(group, member));
 }
 
 export function canPutPadlockOn(actor: Character, wearer: Character): boolean {

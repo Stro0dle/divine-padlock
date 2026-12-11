@@ -1,7 +1,8 @@
 /** `/rdress`: allowed players edit the wearer's appearance from any room, over BC beeps. */
 import { MOD_KEY, MOD_NAME, MOD_VERSION } from "@/config";
 import { buildPublicSnapshot, sanitizeRemoteStorage } from "@/core/snapshot";
-import { acceptRemotePadlocks } from "@/features/padlock/enforcement";
+import { loadRemoteBundle } from "@/features/padlock/enforcement";
+import { serverSync } from "@/features/padlock/guards";
 import { canRemoteConnect } from "@/core/roles";
 import { relationshipWithPlayer } from "@/features/padlock/relations";
 import { logPadlockEvent } from "@/features/padlock/eventLog";
@@ -143,8 +144,7 @@ function registerRequestHandlers(): void {
         }
         activeControllers.delete(controller);
         const before = beforeRemoteChange();
-        ServerAppearanceLoadFromBundle(Player, Player.AssetFamily, data.bundle, controller);
-        acceptRemotePadlocks(controller);
+        loadRemoteBundle(data.bundle, controller);
         const restraints = data.mode === "items";
         const change = afterRemoteChange(before, restraints);
         if (!change) return { wasChanged: false, unchanged: true };
@@ -232,10 +232,19 @@ async function submitRemoteChanges(target: Character): Promise<void> {
         stopInteracting();
         remoteControlState.sendingUpdate = false;
         if (CurrentCharacter) DialogLeave();
+        // Nothing applied: no sync will come, so drop what was only changed here.
+        if (!applied) showAsOpened(target);
     }
     if (unchanged) return;
     if (applied) toasts.success({ message: t("remote.applied"), duration: 5000 });
     else toasts.error({ message: t("remote.not_applied"), duration: 5000 });
+}
+
+/** A target in the room shows the outfit it had when the session opened. */
+function showAsOpened(target: Character): void {
+    if (!ChatRoomCharacter?.some((c) => c === target)) return;
+    serverSync.run(() => ServerAppearanceLoadFromBundle(target, target.AssetFamily, remoteControlState.opened, target.MemberNumber));
+    CharacterRefresh(target, false);
 }
 
 function registerDialogHooks(): void {
