@@ -11,6 +11,11 @@ const BADGE_PADDING = 6;
 let badge: HTMLCanvasElement | HTMLImageElement | null = null;
 let badgeLoading = false;
 
+/** Drawn once the whole room is, so other mods' overlays can't cover it. */
+let pendingTooltip: (() => void) | null = null;
+/** Without the room hook, drawn right away. */
+let tooltipDeferred = false;
+
 function renderBadge(image: HTMLImageElement): HTMLCanvasElement | HTMLImageElement {
     const draw = BADGE_SIZE - BADGE_PADDING * 2;
     const result = document.createElement("canvas");
@@ -65,6 +70,12 @@ function drawTooltip(label: string, iconX: number, iconY: number, iconSize: numb
     MainCanvas.restore();
 }
 
+function drawPendingTooltip(): void {
+    const draw = pendingTooltip;
+    pendingTooltip = null;
+    draw?.();
+}
+
 function drawBadge(C: Character, charX: number, charY: number, zoom: number): void {
     if (modStorage.misc.showRoomIndicator === false || ChatRoomHideIconState !== 0) return;
     const data = storageOf(C);
@@ -80,7 +91,11 @@ function drawBadge(C: Character, charX: number, charY: number, zoom: number): vo
     MainCanvas.globalAlpha = hovered ? 1 : 0.84;
     MainCanvas.drawImage(image, x, y, size, size);
     MainCanvas.restore();
-    if (hovered) drawTooltip(`${MOD_NAME} • ${C.IsPlayer() ? MOD_VERSION : data.version || "?"}`, x, y, size, zoom);
+    if (hovered) {
+        const label = `${MOD_NAME} • ${C.IsPlayer() ? MOD_VERSION : data.version || "?"}`;
+        pendingTooltip = () => drawTooltip(label, x, y, size, zoom);
+        if (!tooltipDeferred) drawPendingTooltip();
+    }
 }
 
 export function registerRoomBadge(): void {
@@ -96,4 +111,11 @@ export function registerRoomBadge(): void {
     if (!hookOptional("ChatRoomCharacterViewDrawOverlay", HookPriority.OBSERVE, onOverlay)) {
         hookOptional("ChatRoomDrawCharacterStatusIcons", HookPriority.OBSERVE, onOverlay);
     }
+    // Outermost hook: what it draws after `next` comes after every other mod's drawing.
+    tooltipDeferred = hookOptional("ChatRoomRun", HookPriority.TOP, (args, next) => {
+        pendingTooltip = null;
+        const result = next(args);
+        drawPendingTooltip();
+        return result;
+    });
 }
