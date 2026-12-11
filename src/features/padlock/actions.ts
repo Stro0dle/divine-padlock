@@ -138,11 +138,13 @@ export async function validatePlayerUpdate(
 }
 
 /** Checks groups `sender` has no key to, as one attempt. */
-async function checkUpdateCombination(sender: Character, groups: readonly Group[], update: PadlockUpdate): Promise<Map<Group, CombinationCheck>> {
+async function checkUpdateCombination(sender: Character | number, groups: readonly Group[], update: PadlockUpdate): Promise<Map<Group, CombinationCheck>> {
     const value = update.combinationToUnlock;
-    if (typeof value !== "string" || value === "" || typeof sender.MemberNumber !== "number") return new Map();
-    const locked = groups.filter((group) => playerLocks()[group] && !hasKeyToPadlock(group, sender, Player));
-    return locked.length > 0 ? checkPlayerCombinations(sender.MemberNumber, locked, value) : new Map();
+    const member = typeof sender === "number" ? sender : sender.MemberNumber;
+    if (typeof value !== "string" || value === "" || typeof member !== "number") return new Map();
+    const holdsKey = (group: Group) => (typeof sender === "number" ? memberHoldsKeyTo(group, sender) : hasKeyToPadlock(group, sender, Player));
+    const locked = groups.filter((group) => playerLocks()[group] && !holdsKey(group));
+    return locked.length > 0 ? checkPlayerCombinations(member, locked, value) : new Map();
 }
 
 /** Also un-syncs the group. */
@@ -242,8 +244,9 @@ export async function toSyncedConfig(update: SanitizedUpdate): Promise<PadlockCo
 }
 
 /** No new combination: reuses `inheritFrom`'s if authorized there. `consent`: groups awaiting sole-key consent. */
+/** `sender` is a member number when they are not in the room (/rdress from elsewhere). */
 export async function syncPlayerPadlocks(
-    sender: Character,
+    sender: Character | number,
     groups: readonly Group[],
     update: PadlockUpdate,
     inheritFrom?: Group
@@ -274,7 +277,7 @@ export async function syncPlayerPadlocks(
         if (inherited && !config.combination) config.combination = inherited;
         applySyncedConfig(bucket.groups, config, false);
         for (const [group, settings] of before) {
-            if (settings && logConfigChange(group, settings, sender.MemberNumber).length > 0) changed = true;
+            if (settings && logConfigChange(group, settings, typeof sender === "number" ? sender : sender.MemberNumber).length > 0) changed = true;
         }
     }
     if (buckets.length > 0) saveStorage();

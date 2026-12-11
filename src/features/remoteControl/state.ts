@@ -12,6 +12,8 @@ export const remoteControlState = {
     sendingUpdate: false,
     /** The wearer's mod takes padlock changes with the outfit (older versions ignore them). */
     padlockChanges: false,
+    /** It also takes syncs and answers log requests. */
+    padlockSync: false,
     /** Group whose padlock settings are open, to come back to it. */
     inspecting: null as AssetGroupItemName | null
 };

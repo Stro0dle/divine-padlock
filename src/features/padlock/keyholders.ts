@@ -12,8 +12,8 @@ import { modStorage, onRemoteStorage, schedulePersist } from "@/storage";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { eventTime } from "./clock";
 import { playerEventLog } from "./eventLog";
-import { canPutPadlockOn, getPadlockSettings, holdsKeyTo, playerLockGroups } from "./registry";
-import { relationshipBetween } from "./relations";
+import { canPutPadlockOn, getPadlockSettings, holdsKeyTo, memberHoldsKeyTo, playerLockGroups } from "./registry";
+import { relationshipBetween, relationshipWithPlayer } from "./relations";
 import { sendPadlockUpdate } from "./network";
 import { hasPermanentStrictMark } from "./strictMark";
 import { isItemGroupName, type PadlockUpdateDto } from "./dto";
@@ -38,6 +38,14 @@ function mayReadLog(reader: Character): boolean {
     const relation = relationshipBetween(reader, Player);
     if (relation.isOwner || relation.isLover) return true;
     return playerEventLog().some((event) => event.by === reader.MemberNumber);
+}
+
+/** Same readers as `mayReadLog`, for a member who may be in another room. */
+export function eventLogFor(member: number): PadlockEvent[] | undefined {
+    const relation = relationshipWithPlayer(member);
+    const allowed = playerLockGroups().some((group) => memberHoldsKeyTo(group, member)) ||
+        relation.isOwner || relation.isLover || playerEventLog().some((event) => event.by === member);
+    return allowed ? [...playerEventLog()] : undefined;
 }
 
 /** BC has fewer item groups than this. */

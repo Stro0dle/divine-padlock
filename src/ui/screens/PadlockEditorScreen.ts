@@ -35,10 +35,13 @@ import { isConfigField, type ConfigField } from "@/core/configChanges";
 import { playerEventLog } from "@/features/padlock/eventLog";
 import { returnFromInspectScreen } from "@/features/padlock/inspect";
 import {
+    fetchRemoteEventLog,
+    hasRemoteSync,
     isPadlockDraft,
     isRemoteTarget,
     pendingPadlockSettings,
     queuePadlockRemoval,
+    queuePadlockSync,
     queuePadlockUpdate,
     verifyRemoteCombination
 } from "@/features/remoteControl/padlockChanges";
@@ -884,7 +887,8 @@ export class PadlockEditorScreen extends Screen {
             return;
         }
         list.append(el("div", "up-empty", tx("log_loading")));
-        void fetchEventLog(this.target).then((events) => {
+        const log = this.isInspect && hasRemoteSync(this.target) ? fetchRemoteEventLog(this.target) : fetchEventLog(this.target);
+        void log.then((events) => {
             if (list.isConnected) render(events);
         });
     }
@@ -981,6 +985,7 @@ export class PadlockEditorScreen extends Screen {
         if (this.target.IsPlayer()) {
             if ((await syncPlayerPadlocks(Player, groups, update, inheritFrom)).changed) announceConfigChange(Player);
         }
+        else if (this.remote) queuePadlockSync(this.target, groups, update, config, inheritFrom);
         else sendPadlockSync(this.target, groups, update, inheritFrom);
         this.exit();
         toasts.success({ message: t("toasts.profile_applied"), duration: 3000 });
@@ -1171,12 +1176,12 @@ export class PadlockEditorScreen extends Screen {
             { label: tx("tabs.note"), icon: icon(faNoteSticky), tint: TINT.yellow, footer: true, load: (page) => this.loadNotePage(page) },
             { label: tx("tabs.advanced"), icon: icon(faShieldHalved), tint: TINT.red, footer: true, load: (page) => this.loadProtectionPage(page) }
         );
-        // A draft has no history yet; the log comes through the room.
-        if (this.isInspect && !this.draft && this.inRoom) {
+        // During /rdress both go through it; an older wearer's mod only answers through the room.
+        const remoteSync = this.isInspect && hasRemoteSync(this.target);
+        if (this.isInspect && (this.inRoom || remoteSync)) {
             items.push({ label: tx("tabs.log"), icon: icon(faClockRotateLeft), tint: TINT.gray, footer: false, load: (page) => this.loadLogPage(page) });
         }
-        // Syncing is sent at once by room packet, outside the /rdress changes.
-        if (this.isInspect && !this.remote) {
+        if (this.isInspect && (!this.remote || remoteSync)) {
             items.push({
                 label: tx("tabs.syncing"), icon: icon(faLayerGroup), tint: TINT.purple, footer: false,
                 load: (page) => this.loadSyncPage(page), run: () => this.runSyncPage()
