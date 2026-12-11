@@ -207,7 +207,7 @@
             "opaque_description": "Носящий видит только, какой это замок.",
             "opaque_label": "Скрыть настройки от носящего",
             "lock_outfit_label": "Запереть наряд",
-            "lock_outfit_description": "Менять одежду и предметы на носящем могут только держатели ключа.",
+            "lock_outfit_description": "Только держатели ключа могут менять одежду носящего.",
             "strict_locked_by": "Заблокировано: $name",
             "strict_by": "Включил(а)",
             "strict_since": "С",

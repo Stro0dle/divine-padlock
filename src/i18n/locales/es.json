@@ -207,7 +207,7 @@
             "opaque_description": "Quien lo lleva solo puede ver qué candado es.",
             "opaque_label": "Ocultar los ajustes a quien lo lleva",
             "lock_outfit_label": "Bloquear el atuendo",
-            "lock_outfit_description": "Solo los portadores de llave pueden cambiar la ropa u objetos de quien lo lleva.",
+            "lock_outfit_description": "Solo los portadores de llave pueden cambiar la ropa de quien lo lleva.",
             "strict_locked_by": "Bloqueado por $name",
             "strict_by": "Activado por",
             "strict_since": "Desde",

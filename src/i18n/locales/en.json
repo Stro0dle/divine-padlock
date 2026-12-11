@@ -207,7 +207,7 @@
             "opaque_description": "The wearer can only sees which padlock it is.",
             "opaque_label": "Hide the settings from the wearer",
             "lock_outfit_label": "Lock the outfit",
-            "lock_outfit_description": "Only keyholders can change clothes or items on the wearer.",
+            "lock_outfit_description": "Only keyholders can change the wearer's clothes.",
             "strict_locked_by": "Locked by $name",
             "strict_by": "Turned on by",
             "strict_since": "Since",

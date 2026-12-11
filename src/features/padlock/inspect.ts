@@ -34,9 +34,9 @@ export function returnFromInspectScreen(): void {
 
 let opening = false;
 
-/** Uses the focused group of `CurrentCharacter`. */
+/** Uses the focused group of the dialog character (the player when her own body is clicked). */
 export async function inspectPadlock(): Promise<void> {
-    const target = CurrentCharacter;
+    const target = CharacterGetCurrent();
     const focusGroup = target?.FocusGroup;
     if (opening || !target || !focusGroup) return;
     const group = focusGroup.Name as Group;
@@ -83,7 +83,7 @@ export function registerInspectScreen(): void {
     const screen = window as unknown as Record<string, unknown>;
     screen[`${INSPECT_SCREEN_NAME}Background`] = "Sheet";
     screen[`${INSPECT_SCREEN_NAME}Load`] = () => {
-        const target = CurrentCharacter;
+        const target = CharacterGetCurrent();
         const focusGroup = target?.FocusGroup;
         if (!target || !focusGroup || !getPadlockSettings(target, focusGroup.Name as Group)) {
             returnFromInspectScreen();
@@ -113,7 +113,7 @@ export function registerInspectScreen(): void {
     // Clicking our padlock in the item menu opens the inspect screen.
     hook("DialogExtendItem", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [, sourceItem] = args;
-        if (opensInspectScreen(sourceItem, CurrentCharacter)) {
+        if (opensInspectScreen(sourceItem, CharacterGetCurrent())) {
             void inspectPadlock();
             return;
         }
@@ -123,7 +123,7 @@ export function registerInspectScreen(): void {
     // Fallback for BC's base-lock screen; since R134 `...DrawHook` is captured by reference, so hook `...Draw`.
     for (const lock of BASE_LOCKS) {
         hookOptional(`InventoryItemMisc${lock}Draw`, HookPriority.ADD_BEHAVIOR, (args, next) => {
-            const C = CurrentCharacter;
+            const C = CharacterGetCurrent();
             const item = C?.FocusGroup ? InventoryGet(C, C.FocusGroup.Name) : null;
             if (opensInspectScreen(item, C)) {
                 void inspectPadlock();

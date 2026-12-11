@@ -207,7 +207,7 @@
             "opaque_description": "Người đeo chỉ thấy được đây là ổ khóa nào.",
             "opaque_label": "Ẩn cài đặt với người đeo",
             "lock_outfit_label": "Khóa trang phục",
-            "lock_outfit_description": "Chỉ người giữ chìa mới được thay quần áo hoặc vật phẩm trên người đeo.",
+            "lock_outfit_description": "Chỉ người giữ chìa khóa mới thay được quần áo của người đeo.",
             "strict_locked_by": "Bị khóa bởi $name",
             "strict_by": "Bật bởi",
             "strict_since": "Từ",

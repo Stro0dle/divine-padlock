@@ -22,3 +22,19 @@ export function putWornBack(state: WornState): void {
     Player.Appearance = state.appearance;
     Player.ActivePoseMapping = state.pose;
 }
+
+/** Clothes, body and cosmetics: what the wardrobe changes, not the item zones. */
+const isClothing = (item: Item) => item.Asset.Group.Category === "Appearance";
+
+const clothingKey = (appearance: readonly Item[]) => JSON.stringify(appearance.filter(isClothing)
+    .map((item) => [item.Asset.Group.Name, item.Asset.Name, item.Color, item.Craft, item.Property])
+    .sort((a, b) => String(a[0]).localeCompare(String(b[0]))));
+
+export function clothesChangedSince(state: WornState): boolean {
+    return clothingKey(state.appearance) !== clothingKey(Player.Appearance);
+}
+
+/** Clothes as they were; items and pose as they are now. */
+export function putClothesBack(state: WornState): void {
+    Player.Appearance = [...Player.Appearance.filter((item) => !isClothing(item)), ...state.appearance.filter(isClothing)];
+}

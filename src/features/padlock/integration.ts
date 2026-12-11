@@ -57,10 +57,6 @@ function outfitLocked(C: Character | null | undefined): boolean {
     return locked;
 }
 
-/** Item zones: the wearer keeps hers (self-tie), only her wardrobe is refused. */
-const outfitBlocks = (C: Character | null | undefined, group: string) =>
-    !!C && !C.IsPlayer() && !getPadlockSettings(C, group as AssetGroupItemName) && outfitLocked(C);
-
 function registerLockHooks(): void {
     // Applying our asset really applies an exclusive base lock, marked as Divine Padlock.
     hook("InventoryLock", HookPriority.ADD_BEHAVIOR, (args, next) => {
@@ -136,7 +132,7 @@ function registerBundleHooks(): void {
 
 function registerMenuHooks(): void {
     hook("DialogSetStatus", HookPriority.ADD_BEHAVIOR, (args, next) => {
-        const C = CurrentCharacter;
+        const C = CharacterGetCurrent();
         const [status] = args;
         if (C?.FocusGroup && typeof status === "string" && status.startsWith("This looks like its locked by a") &&
             supportsUltimatePadlock(C) && isUltimatePadlock(InventoryGet(C, C.FocusGroup.Name), C)) {
@@ -177,7 +173,7 @@ function registerMenuHooks(): void {
     // Plain icon name: BC compares icons by name on refresh, so a custom object was appended each time.
     hook("DialogGetLockIcon", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [item] = args;
-        const C = CurrentCharacter;
+        const C = CharacterGetCurrent();
         if (InventoryItemHasEffect(item, "Lock") && supportsUltimatePadlock(C ?? Player) && isUltimatePadlock(item, C)) {
             return [PADLOCK_ASSET_NAME as InventoryIcon];
         }
@@ -213,21 +209,9 @@ function registerMenuHooks(): void {
         return next(args);
     });
 
-    hook("InventoryGroupIsAvailable", HookPriority.ADD_BEHAVIOR, (args, next) => {
-        const [C, group, activity] = args;
-        if (!activity && outfitBlocks(C, group)) return t("bc_status.outfit_locked");
-        return next(args);
-    });
-
-    hook("InventoryBlockedOrLimited", HookPriority.ADD_BEHAVIOR, (args, next) => {
-        const [C, item] = args;
-        if (item?.Asset && outfitBlocks(C, item.Asset.Group.Name)) return true;
-        return next(args);
-    });
-
     hook("DialogCanInspectLock", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [item] = args;
-        if (supportsUltimatePadlock(CurrentCharacter) && isUltimatePadlock(item, CurrentCharacter)) return true;
+        if (supportsUltimatePadlock(CharacterGetCurrent()) && isUltimatePadlock(item, CharacterGetCurrent())) return true;
         return next(args);
     });
 
@@ -308,8 +292,8 @@ function registerSyncHooks(): void {
         const onPlayer = data?.Item?.Target === Player.MemberNumber;
         const outfit = onPlayer ? outfitBeforeChange(data.Source, data.Item.Group) : null;
         const result = serverSync.run(() => next(args));
-        if (outfit) restoreOutfit(outfit);
-        else if (onPlayer) onPlayerAppearanceChange(findCharacter(data.Source) ?? null);
+        if (outfit && restoreOutfit(outfit)) return result;
+        if (onPlayer) onPlayerAppearanceChange(findCharacter(data.Source) ?? null);
         return result;
     });
 
@@ -318,8 +302,8 @@ function registerSyncHooks(): void {
         const onPlayer = data?.Character?.MemberNumber === Player.MemberNumber;
         const outfit = onPlayer ? outfitBeforeChange(data.SourceMemberNumber) : null;
         const result = serverSync.run(() => next(args));
-        if (outfit) restoreOutfit(outfit);
-        else if (onPlayer) onPlayerAppearanceChange(findCharacter(data.SourceMemberNumber) ?? null);
+        if (outfit && restoreOutfit(outfit)) return result;
+        if (onPlayer) onPlayerAppearanceChange(findCharacter(data.SourceMemberNumber) ?? null);
         return result;
     });
 

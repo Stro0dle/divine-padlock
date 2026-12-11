@@ -207,7 +207,7 @@
             "opaque_description": "Quem usa só consegue ver qual cadeado é.",
             "opaque_label": "Esconder as configurações de quem usa",
             "lock_outfit_label": "Travar a roupa",
-            "lock_outfit_description": "Só portadores da chave podem trocar roupas ou itens de quem usa.",
+            "lock_outfit_description": "Só portadores da chave podem trocar as roupas de quem usa.",
             "strict_locked_by": "Travado por $name",
             "strict_by": "Ligado por",
             "strict_since": "Desde",

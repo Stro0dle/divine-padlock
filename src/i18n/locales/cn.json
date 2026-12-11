@@ -207,7 +207,7 @@
             "opaque_description": "佩戴者只能看到是哪种锁。",
             "opaque_label": "对佩戴者隐藏设置",
             "lock_outfit_label": "锁定服装",
-            "lock_outfit_description": "只有钥匙持有者能更换佩戴者的衣服或物品。",
+            "lock_outfit_description": "只有钥匙持有者能更换佩戴者的衣服。",
             "strict_locked_by": "已被 $name 锁定",
             "strict_by": "开启者",
             "strict_since": "开始于",

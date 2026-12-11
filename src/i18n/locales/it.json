@@ -207,7 +207,7 @@
             "opaque_description": "Chi lo indossa può vedere solo che lucchetto è.",
             "opaque_label": "Nascondi le impostazioni a chi lo indossa",
             "lock_outfit_label": "Blocca l'outfit",
-            "lock_outfit_description": "Solo i keyholder possono cambiare vestiti o oggetti a chi lo indossa.",
+            "lock_outfit_description": "Solo i keyholder possono cambiare i vestiti di chi lo indossa.",
             "strict_locked_by": "Bloccata da $name",
             "strict_by": "Attivata da",
             "strict_since": "Dal",

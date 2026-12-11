@@ -207,7 +207,7 @@
             "opaque_description": "着用者にはどの南京錠かだけ見える。",
             "opaque_label": "着用者に設定を隠す",
             "lock_outfit_label": "服装をロック",
-            "lock_outfit_description": "着用者の服やアイテムを変えられるのは鍵の持ち主だけ。",
+            "lock_outfit_description": "着用者の服を変えられるのは鍵の持ち主だけ。",
             "strict_locked_by": "$name がロック中",
             "strict_by": "オンにした人",
             "strict_since": "開始",

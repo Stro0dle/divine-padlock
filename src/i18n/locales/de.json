@@ -207,7 +207,7 @@
             "opaque_description": "Der Träger kann nur sehen, welches Schloss es ist.",
             "opaque_label": "Einstellungen vor dem Träger verbergen",
             "lock_outfit_label": "Outfit sperren",
-            "lock_outfit_description": "Nur Schlüsselhalter können Kleidung oder Items am Träger ändern.",
+            "lock_outfit_description": "Nur Schlüsselhalter können die Kleidung des Trägers ändern.",
             "strict_locked_by": "Gesperrt von $name",
             "strict_by": "Eingeschaltet von",
             "strict_since": "Seit",

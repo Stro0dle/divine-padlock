@@ -32,7 +32,7 @@ import {
     unsyncGroups
 } from "./registry";
 import { relationshipWithPlayer, wearerLockState } from "./relations";
-import { putWornBack, wornState, type WornState } from "./worn";
+import { clothesChangedSince, putClothesBack, wornState, type WornState } from "./worn";
 import { trackOnlineTime } from "./onlineTimer";
 import { logger } from "@/sdk/log";
 import { itemDisplayName, nickname } from "@/sdk/characters";
@@ -321,17 +321,21 @@ export function onPlayerAppearanceChange(source: Character | null): void {
 export function outfitBeforeChange(sourceNumber: unknown, group?: string): WornState | null {
     if (!modStorage.padlock.enabled || restoreCooldown.active) return null;
     if (typeof sourceNumber !== "number" || sourceNumber === Player.MemberNumber) return null;
-    if (group && playerLocks()[group as Group]) return null;
+    // Item zones stay open to everyone: only clothes are locked.
+    if (group && (playerLocks()[group as Group] || AssetGroupGet(Player.AssetFamily, group as AssetGroupName)?.Category === "Item")) return null;
     return playerOutfitLockedFor(sourceNumber) ? wornState() : null;
 }
 
-export function restoreOutfit(state: WornState): void {
-    runInternal(() => putWornBack(state));
+/** False when the clothes did not change: the caller then handles the change as usual. */
+export function restoreOutfit(state: WornState): boolean {
+    if (!clothesChangedSince(state)) return false;
+    runInternal(() => putClothesBack(state));
     CharacterRefresh(Player, false);
     scheduleAppearancePush(350);
-    if (!ServerPlayerIsInChatRoom()) return;
+    if (!ServerPlayerIsInChatRoom()) return true;
     announce("outfit", (times) => t("room.outfit_locked", { name: nickname(Player) }) + repeated(times));
     recordRestoreTrigger();
+    return true;
 }
 
 /** For hooks that must return first. */

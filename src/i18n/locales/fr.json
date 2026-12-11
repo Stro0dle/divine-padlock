@@ -207,7 +207,7 @@
             "opaque_description": "Le porteur voit seulement de quel cadenas il s'agit.",
             "opaque_label": "Cacher les réglages au porteur",
             "lock_outfit_label": "Verrouiller la tenue",
-            "lock_outfit_description": "Seuls les détenteurs de clé peuvent changer les vêtements ou les objets du porteur.",
+            "lock_outfit_description": "Seuls les détenteurs de clé peuvent changer les vêtements du porteur.",
             "strict_locked_by": "Verrouillé par $name",
             "strict_by": "Activé par",
             "strict_since": "Depuis",
