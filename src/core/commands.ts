@@ -2,14 +2,24 @@
 
 /** Other mods' cheat commands (ULTRAbc, BCAR, WCE...), refused in strict mode on top of the padlock's list. */
 export const STRICT_BLOCKED_COMMANDS: readonly string[] = [
-    "/totalrelease", "/wardrobe", "/boost", "/infolock", "/removecollar",
+    "/totalrelease", "/wardrobe", "/boost", "/removecollar",
     "/resetdifficulty", "/safeworditem", "/solidity", "/unlock", "/untie",
     "/free", "/unrestrain", "/unbind", "/strip", "/bcc", "/cheat", "/escape",
     "/removelocks", "/unlockall", "/releaseall",
     "/difficulty", "/resetinventory", "/maxstatistics", "/weaken", "/setdevious",
-    "/mapkeys", "/mapfog", "/naked", "/underwear", "/clothes", "/randomize",
-    "/outfit", "/wrobe", "/wimport1", "/wimport2", "/wimport3", "/importlooks"
+    "/mapkeys", "/mapfog", "/naked", "/underwear", "/clothes", "/randomize", "/dissolve",
+    "/outfit", "/wrobe", "/wimport1", "/wimport2", "/wimport3", "/importlooks", "/apppaste"
 ];
+
+/** Refused on the wearer while a worn padlock locks the outfit. */
+export const OUTFIT_COMMANDS: readonly string[] = [
+    "/apppaste", "/clothes", "/dissolve", "/importlooks", "/itemcolor", "/layerset", "/layershow",
+    "/naked", "/outfit", "/randomize", "/rdress", "/underwear", "/wimport1", "/wimport2", "/wimport3",
+    "/wrobe", "/wtoggle"
+];
+
+/** Refused only while a padlock with cheat protection hides its settings or timer. */
+const HIDDEN_INFO_COMMANDS: readonly string[] = ["/infolock"];
 
 /** Leave the room or cell regardless of what holds the player there. */
 export const ROOM_EXIT_COMMANDS: readonly string[] = [
@@ -21,12 +31,21 @@ export const ROOM_EXIT_COMMANDS: readonly string[] = [
 export const TARGETED_COMMANDS: readonly string[] = [
     "/release", "/totalrelease", "/untie", "/unlock", "/free", "/unrestrain", "/unbind",
     "/strip", "/removelocks", "/unlockall", "/releaseall", "/removecollar",
-    "/naked", "/underwear", "/clothes", "/randomize", "/wardrobe", "/wrobe"
+    "/naked", "/underwear", "/clothes", "/randomize", "/wardrobe", "/wrobe",
+    "/wimport1", "/wimport2", "/wimport3", "/dlock", "/hint", "/lock", "/rdress", "/sleep",
+    "/spin", "/strict", "/restrain", "/pet", "/solidity"
 ];
+
+/** Targeted commands whose target is the second argument. */
+const SECOND_ARGUMENT_TARGET: readonly string[] = ["/solidity"];
 
 export interface CommandContext {
     /** A worn padlock has "prevent cheat commands" on. */
     padlockProtects: boolean;
+    /** A worn padlock locks the outfit. */
+    outfitLocked?: boolean;
+    /** A worn padlock hides its settings or timer. */
+    hidesInfo?: boolean;
     strict: boolean;
     /** Without a padlock, nothing is blocked. */
     wearsPadlock: boolean;
@@ -47,8 +66,11 @@ export function blockedCommand(input: unknown, padlockCommands: readonly string[
     const command = commandName(input);
     if (!command || !ctx.wearsPadlock) return null;
     // Cheats on someone else are allowed.
-    const target = String(input ?? "").trim().split(/\s+/)[1];
+    const words = String(input ?? "").trim().split(/\s+/);
+    const target = words[SECOND_ARGUMENT_TARGET.includes(command) ? 2 : 1];
     if (target && TARGETED_COMMANDS.includes(command) && ctx.targetsOther?.(target)) return null;
+    if (ctx.outfitLocked && OUTFIT_COMMANDS.includes(command)) return command;
+    if (HIDDEN_INFO_COMMANDS.includes(command)) return ctx.padlockProtects && ctx.hidesInfo ? command : null;
     if (ctx.padlockProtects && padlockCommands.includes(command)) return command;
     if (!ctx.strict) return null;
     if (STRICT_BLOCKED_COMMANDS.includes(command)) return command;

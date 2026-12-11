@@ -57,9 +57,33 @@ describe("blockedCommand", () => {
     });
 
     it("never blocks ordinary or safeword commands", () => {
-        const ctx = { padlockProtects: true, strict: true, wearsPadlock: true, canLeave: held };
-        for (const command of ["/me smiles", "/whisper 1 hi", "/strict 1 on", "/connect 1", "/safewordspecific", "/beep 1 hi"]) {
-            expect(blockedCommand(command, PADLOCK, ctx)).toBeNull();
+        const ctx = { padlockProtects: true, strict: true, wearsPadlock: true, canLeave: held, targetsOther: (t: string) => t === "1" };
+        for (const command of ["/me smiles", "/whisper 1 hi", "/strict 1 on", "/connect 1", "/safeword", "/safewordspecific", "/beep 1 hi"]) {
+            expect(blockedCommand(command, [...PADLOCK, "/strict"], ctx)).toBeNull();
         }
+    });
+
+    it("blocks outfit commands on the wearer only while the outfit is locked", () => {
+        const others = (t: string) => t === "1234";
+        const locked = { padlockProtects: false, outfitLocked: true, strict: false, wearsPadlock: true, canLeave: free, targetsOther: others };
+        expect(blockedCommand("/naked", PADLOCK, locked)).toBe("/naked");
+        expect(blockedCommand("/wtoggle", PADLOCK, locked)).toBe("/wtoggle");
+        expect(blockedCommand("/naked 1234", PADLOCK, locked)).toBeNull();
+        expect(blockedCommand("/wimport2 1234", PADLOCK, locked)).toBeNull();
+        expect(blockedCommand("/naked", PADLOCK, { ...locked, outfitLocked: false })).toBeNull();
+    });
+
+    it("blocks /infolock only while a protected padlock hides its settings or timer", () => {
+        const ctx = { padlockProtects: true, strict: false, wearsPadlock: true, canLeave: free };
+        expect(blockedCommand("/infolock", PADLOCK, ctx)).toBeNull();
+        expect(blockedCommand("/infolock", PADLOCK, { ...ctx, hidesInfo: true })).toBe("/infolock");
+        expect(blockedCommand("/infolock", PADLOCK, { ...ctx, strict: true })).toBeNull();
+        expect(blockedCommand("/infolock", PADLOCK, { ...ctx, padlockProtects: false, hidesInfo: true })).toBeNull();
+    });
+
+    it("reads the target of /solidity from its second argument", () => {
+        const ctx = { padlockProtects: true, strict: true, wearsPadlock: true, canLeave: free, targetsOther: (t: string) => t === "1234" };
+        expect(blockedCommand("/solidity 1 1234", PADLOCK, ctx)).toBeNull();
+        expect(blockedCommand("/solidity 1", PADLOCK, ctx)).toBe("/solidity");
     });
 });

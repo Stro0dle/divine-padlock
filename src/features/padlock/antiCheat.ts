@@ -208,15 +208,20 @@ function playerCanLeave(): boolean {
 
 /** A tie with the player counts as self. */
 function targetsOther(target: string): boolean {
+    // A member number may name someone outside the room (/rdress, /strict).
+    if (/^\d+$/.test(target)) return Number(target) !== Player.MemberNumber;
     const character = findRoomCharacter(target);
     return !!character && !character.IsPlayer();
 }
 
 function registerCommandGuard(): void {
     hook("CommandExecute", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
+        const worn = playerLockGroups().map((group) => getPadlockSettings(Player, group));
+        const enabled = !!modStorage.padlock.enabled;
         const command = blockedCommand(args[0], BLOCKED_CHEAT_COMMANDS, {
-            padlockProtects: !!modStorage.padlock.enabled &&
-                playerLockGroups().some((group) => getPadlockSettings(Player, group)?.preventCheatCommands),
+            padlockProtects: enabled && worn.some((settings) => settings?.preventCheatCommands),
+            outfitLocked: enabled && worn.some((settings) => settings?.lockOutfit),
+            hidesInfo: worn.some((settings) => settings?.opaque || settings?.hideTimer),
             strict: modStorage.padlock.strict === true,
             // Nothing is blocked while no padlock is worn, even in strict mode.
             wearsPadlock: playerLockGroups().length > 0,
