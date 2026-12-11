@@ -11,7 +11,7 @@ import { sendLocal } from "@/sdk/messaging";
 import { waitFor } from "@/sdk/async";
 import { closeScreens, currentScreen, openScreen } from "@/sdk/ui/screen";
 import { openRemoteItems, remoteControlState } from "@/features/remoteControl/state";
-import { openPadlockDraft } from "@/features/remoteControl/drafts";
+import { openPadlockDraft } from "@/features/remoteControl/padlockChanges";
 
 type Group = AssetGroupItemName;
 
@@ -44,11 +44,9 @@ export async function inspectPadlock(): Promise<void> {
     const remote = remoteControlState.interacting && target === remoteControlState.target;
     try {
         let found = !!getPadlockSettings(target, group);
-        // Placed during this /rdress: the wearer knows it only once the changes are sent.
-        // In the same room its settings follow them; from another room nothing would carry them.
+        // Put on during this /rdress: the wearer knows it only once the changes are sent, its settings go with them.
         if (!found && remote) {
-            const inRoom = ChatRoomCharacter?.some((c) => c.MemberNumber === target.MemberNumber) ?? false;
-            if (!inRoom || !openPadlockDraft(target, group)) {
+            if (!openPadlockDraft(target, group)) {
                 sendLocal(t("remote.inspect_after_send"));
                 return;
             }

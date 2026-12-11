@@ -45,8 +45,12 @@ export function announce(key: string, render: Render, minutes = 0): void {
 export const repeated = (times: number) => (times > 1 ? ` (×${times})` : "");
 
 export function announceConfigChange(by: Character): void {
-    const text = by.IsPlayer()
-        ? t("room.config_self", { name: nickname(Player) })
-        : t("room.config_other", { name: nickname(by), wearer: nickname(Player) });
-    announce(`config:${by.MemberNumber}`, () => text);
+    if (by.IsPlayer()) announce(`config:${by.MemberNumber}`, () => t("room.config_self", { name: nickname(Player) }));
+    else announceConfigChangeBy(by.MemberNumber!, nickname(by));
+}
+
+/** For a member who may be in another room. */
+export function announceConfigChangeBy(member: number, name: string): void {
+    const text = t("room.config_other", { name, wearer: nickname(Player) });
+    announce(`config:${member}`, () => text);
 }

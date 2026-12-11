@@ -9,7 +9,7 @@ import {
     type StoredCombination
 } from "@/core/combination";
 import { changedConfigFields, type ConfigField } from "@/core/configChanges";
-import { isBaseLockApplicable, soleKeyPermission } from "@/core/roles";
+import { canSetKeyHolderRole, canUseBaseLock, isBaseLockApplicable, soleKeyPermission } from "@/core/roles";
 import type { PadlockConfig } from "@/core/types";
 import { sanitizeMemberNumbers, sanitizePadlockUpdate, type PadlockUpdate, type SanitizedUpdate, type UpdateResult } from "@/core/updates";
 import { modStorage, saveStorage, schedulePersist } from "@/storage";
@@ -19,14 +19,13 @@ import { runInternal } from "./guards";
 import { applyEffectiveBaseLock, ensureValidatedLock } from "./lockItem";
 import {
     assignSyncedConfig,
-    canSetKeyHolderRoleOn,
-    canUseBaseLockOn,
     getPadlockSettings,
     getSavedItemData,
     hasKeyToPadlock,
     hasSoleKey,
     isSelfPlaced,
     materializeSyncedConfig,
+    memberHoldsKeyTo,
     playerLocks,
     removePadlockEntry,
     selfSetupEndsAt,
@@ -34,7 +33,14 @@ import {
     type RemovalReason
 } from "./registry";
 import { penalizeWrongCombination } from "./penalty";
-import { isBaseLockAllowedByPlayerRules, relationshipBetween, wearerLockState } from "./relations";
+import {
+    baseLockChangeContext,
+    baseLockContextWithPlayer,
+    isBaseLockAllowedByPlayerRules,
+    relationshipBetween,
+    relationshipWithPlayer,
+    wearerLockState
+} from "./relations";
 import { itemDisplayName, nickname } from "@/sdk/characters";
 import { sendAction } from "@/sdk/messaging";
 
@@ -95,31 +101,36 @@ export async function checkPlayerCombination(sender: number, group: Group, value
 }
 
 /** `combinationResults`: checks already done for this packet; checked here when absent. */
+/** `sender` is a member number when they are not in the room (/rdress from elsewhere). */
 export async function validatePlayerUpdate(
-    sender: Character,
+    sender: Character | number,
     update: PadlockUpdate,
     group: Group,
     combinationResults?: Map<Group, CombinationCheck>
 ): Promise<UpdateResult> {
     const settings = getPadlockSettings(Player, group);
     const entry = playerLocks()[group];
-    if (!settings || !entry || typeof sender.MemberNumber !== "number") return { valid: false };
+    const member = typeof sender === "number" ? sender : sender.MemberNumber;
+    if (!settings || !entry || typeof member !== "number") return { valid: false };
 
-    let authorized = hasKeyToPadlock(group, sender, Player);
+    let authorized = typeof sender === "number" ? memberHoldsKeyTo(group, sender) : hasKeyToPadlock(group, sender, Player);
     if (!authorized && typeof update.combinationToUnlock === "string" && update.combinationToUnlock !== "") {
         const result = combinationResults?.get(group) ??
-            await checkPlayerCombination(sender.MemberNumber, group, update.combinationToUnlock);
+            await checkPlayerCombination(member, group, update.combinationToUnlock);
         authorized = result === "ok";
     }
 
+    const relationship = typeof sender === "number" ? relationshipWithPlayer(sender) : relationshipBetween(sender, Player);
     const result = sanitizePadlockUpdate(update, {
         authorized,
         strict: modStorage.padlock.strict === true,
         current: { baseLock: settings.baseLock, minimumRole: settings.minimumRole, soleKey: settings.soleKey },
-        soleKey: soleKeyPermission(relationshipBetween(sender, Player), sender.MemberNumber === entry.owner),
-        canSetRole: (role) => canSetKeyHolderRoleOn(sender, Player, role),
+        soleKey: soleKeyPermission(relationship, member === entry.owner),
+        canSetRole: (role) => canSetKeyHolderRole(role, relationship),
         canUseBaseLock: (baseLock) =>
-            canUseBaseLockOn(sender, Player, entry.owner, baseLock) &&
+            canUseBaseLock(baseLock, typeof sender === "number"
+                ? baseLockContextWithPlayer(sender, entry.owner)
+                : baseLockChangeContext(sender, Player, entry.owner)) &&
             isBaseLockApplicable(baseLock, wearerLockState(Player)) &&
             isBaseLockAllowedByPlayerRules(sender, baseLock)
     });

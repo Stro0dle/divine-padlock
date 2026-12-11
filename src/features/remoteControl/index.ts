@@ -14,7 +14,7 @@ import { playerOutfitLockedFor } from "@/features/padlock/registry";
 import { modStorage } from "@/storage";
 import { hook, HookPriority } from "@/utils/hooks";
 import { openRemoteItems, remoteControlState } from "./state";
-import { closePadlockDrafts } from "./drafts";
+import { applyRemotePadlockChanges, registerPadlockChangeRequests, takePadlockChanges } from "./padlockChanges";
 import { registerRemoteLock } from "./ownerLock";
 import { logger } from "@/sdk/log";
 import { showModal } from "@/sdk/ui/modal";
@@ -138,7 +138,7 @@ function registerRequestHandlers(): void {
         return { bundle: buildPlayerBundle(controller), storage: buildPublicSnapshot(modStorage, MOD_VERSION) };
     });
 
-    onRequest<{ bundle?: AppearanceBundle; mode?: unknown }>(REQUEST.update, null, (data, sender) => {
+    onRequest<{ bundle?: AppearanceBundle; mode?: unknown; padlocks?: unknown }>(REQUEST.update, null, async (data, sender) => {
         const controller = sender.memberNumber;
         if (!canControlPlayer(controller) || playerOutfitLockedFor(controller) || !activeControllers.has(controller) || !Array.isArray(data?.bundle) || !ServerPlayerIsInChatRoom()) {
             return { wasChanged: false };
@@ -148,18 +148,22 @@ function registerRequestHandlers(): void {
         loadRemoteBundle(data.bundle, controller);
         const restraints = data.mode === "items";
         const change = afterRemoteChange(before, restraints);
-        if (!change) return { wasChanged: false, unchanged: true };
-        ChatRoomCharacterUpdate(Player);
-        logPadlockEvent({ kind: "remote_changed", by: controller });
-        const note = noteFrom(sender, t(restraints ? "remote.changed_your_restraints" : "remote.changed_your_look"));
-        if (canUndoRemoteChange(change)) note.append(" ", undoButton(change));
-        sendLocal(note);
-        if (modStorage.remoteControl.notifyOthers ?? true) {
-            const by = findCharacter(controller);
-            const name = by ? nickname(by) : sender.name;
-            const text = t(restraints ? "room.restraint_changes" : "room.look_changes", { name, target: nickname(Player) });
-            announce(restraints ? "remote:restraints" : "remote", (times) => text + repeated(times));
+        const by = findCharacter(controller);
+        const name = by ? nickname(by) : sender.name;
+        if (change) {
+            ChatRoomCharacterUpdate(Player);
+            logPadlockEvent({ kind: "remote_changed", by: controller });
+            const note = noteFrom(sender, t(restraints ? "remote.changed_your_restraints" : "remote.changed_your_look"));
+            if (canUndoRemoteChange(change)) note.append(" ", undoButton(change));
+            sendLocal(note);
+            if (modStorage.remoteControl.notifyOthers ?? true) {
+                const text = t(restraints ? "room.restraint_changes" : "room.look_changes", { name, target: nickname(Player) });
+                announce(restraints ? "remote:restraints" : "remote", (times) => text + repeated(times));
+            }
         }
+        // After the outfit: padlocks put on in this session exist by now.
+        const padlocksChanged = await applyRemotePadlockChanges(data.padlocks, controller, name);
+        if (!change && !padlocksChanged) return { wasChanged: false, unchanged: true };
         return { wasChanged: true };
     });
 }
@@ -194,7 +198,7 @@ function openWardrobe(character: Character): void {
 }
 
 function stopInteracting(): void {
-    closePadlockDrafts(remoteControlState.target, false);
+    takePadlockChanges(remoteControlState.target);
     remoteControlState.interacting = false;
     remoteControlState.target = null;
     remoteControlState.opened = [];
@@ -202,7 +206,8 @@ function stopInteracting(): void {
 }
 
 async function submitRemoteChanges(target: Character): Promise<void> {
-    if (changedGroups(remoteControlState.opened, ServerAppearanceBundle(target.Appearance)).length === 0) {
+    const padlocks = takePadlockChanges(target);
+    if (!padlocks && changedGroups(remoteControlState.opened, ServerAppearanceBundle(target.Appearance)).length === 0) {
         stopInteracting();
         if (CurrentCharacter) DialogLeave();
         return;
@@ -214,8 +219,10 @@ async function submitRemoteChanges(target: Character): Promise<void> {
     try {
         const response = await request<{ wasChanged?: boolean; unchanged?: boolean }>(REQUEST.update, {
             transport: "beep",
-            data: { bundle: ServerAppearanceBundle(target.Appearance), mode: remoteControlState.restraints ? "items" : "wardrobe" },
-            target: target.MemberNumber!
+            data: { bundle: ServerAppearanceBundle(target.Appearance), mode: remoteControlState.restraints ? "items" : "wardrobe", padlocks },
+            target: target.MemberNumber!,
+            // Combinations are checked with a slow hash.
+            timeoutMs: padlocks ? 30_000 : undefined
         });
         applied = response.ok && response.data?.wasChanged === true;
         unchanged = response.ok && response.data?.unchanged === true;
@@ -223,8 +230,6 @@ async function submitRemoteChanges(target: Character): Promise<void> {
         logger.error("Failed to send remote control update:", error);
     } finally {
         toasts.dismiss(toastId);
-        // The wearer registered the new padlocks while applying: their settings can follow.
-        closePadlockDrafts(target, applied);
         stopInteracting();
         remoteControlState.sendingUpdate = false;
         if (CurrentCharacter) DialogLeave();
@@ -344,7 +349,7 @@ async function connect(targetNumber: number): Promise<void> {
             AssetFamily: bundle.AssetFamily ?? "Female3DCG",
             Appearance: Array.isArray(bundle.Appearance) ? bundle.Appearance : []
         } as ServerAccountDataSynced, targetNumber);
-        closePadlockDrafts(null, false);
+        takePadlockChanges(null);
         const storage = sanitizeRemoteStorage(response.data.storage);
         if (storage) character.UltimatePadlock = storage;
         remoteControlState.interacting = true;
@@ -368,6 +373,7 @@ async function connect(targetNumber: number): Promise<void> {
 
 export function loadRemoteControl(): void {
     registerRequestHandlers();
+    registerPadlockChangeRequests((member) => activeControllers.has(member));
     registerDialogHooks();
     registerRemoteLock();
     CommandCombine({

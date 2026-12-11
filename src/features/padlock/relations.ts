@@ -84,12 +84,25 @@ export function baseLockChangeContext(actor: Character, wearer: Character, padlo
     };
 }
 
-/** BC's lover / owner rules; only meaningful when the wearer is the player. */
-export function isBaseLockAllowedByPlayerRules(actor: Character, baseLock: BaseLock): boolean {
-    if (baseLock === BaseLock.LOVERS && Player.IsOwnedByCharacter(actor) && LogQuery("BlockLoverLockOwner", "LoverRule")) {
+/** Same as `baseLockChangeContext` on the player, for a member who may be absent. */
+export function baseLockContextWithPlayer(member: number, padlockOwner: number): BaseLockChangeContext {
+    return {
+        ...wearerLockState(Player),
+        isSelf: member === Player.MemberNumber,
+        actorIsPadlockOwner: member === padlockOwner,
+        actorOwnsWearer: Player.IsOwnedByMemberNumber(member),
+        isLoverPair: Player.IsLoverOfMemberNumber(member)
+    };
+}
+
+/** BC's lover / owner rules; only meaningful when the wearer is the player. `actor` may be an absent member's number. */
+export function isBaseLockAllowedByPlayerRules(actor: Character | number, baseLock: BaseLock): boolean {
+    const member = typeof actor === "number" ? actor : actor.MemberNumber;
+    const ownsPlayer = typeof actor === "number" ? Player.IsOwnedByMemberNumber(actor) : Player.IsOwnedByCharacter(actor);
+    if (baseLock === BaseLock.LOVERS && ownsPlayer && LogQuery("BlockLoverLockOwner", "LoverRule")) {
         return false;
     }
-    if (actor.MemberNumber === Player.MemberNumber) {
+    if (member === Player.MemberNumber) {
         if (baseLock === BaseLock.OWNER && LogQuery("BlockOwnerLockSelf", "OwnerRule")) return false;
         if (baseLock === BaseLock.LOVERS && LogQuery("BlockLoverLockSelf", "LoverRule")) return false;
     }

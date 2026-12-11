@@ -34,7 +34,14 @@ import { announceConfigChange } from "@/features/padlock/announce";
 import { isConfigField, type ConfigField } from "@/core/configChanges";
 import { playerEventLog } from "@/features/padlock/eventLog";
 import { returnFromInspectScreen } from "@/features/padlock/inspect";
-import { isPadlockDraft, savePadlockDraft } from "@/features/remoteControl/drafts";
+import {
+    isPadlockDraft,
+    isRemoteTarget,
+    pendingPadlockSettings,
+    queuePadlockRemoval,
+    queuePadlockUpdate,
+    verifyRemoteCombination
+} from "@/features/remoteControl/padlockChanges";
 import { fetchEventLog } from "@/features/padlock/keyholders";
 import { requestCombinationCheck, sendPadlockSync, sendPadlockUpdate, sendRemovePadlock } from "@/features/padlock/network";
 import {
@@ -152,7 +159,7 @@ export class PadlockEditorScreen extends Screen {
             this.target = args.target;
             this.group = args.group.Name;
             this.profileName = null;
-            const { item: _item, ...settings } = cloneDeep(getPadlockSettings(args.target, args.group.Name)!);
+            const { item: _item, ...settings } = cloneDeep(pendingPadlockSettings(args.target, args.group.Name) ?? getPadlockSettings(args.target, args.group.Name)!);
             this.settings = settings;
             this.lock = { type: settings.combination?.type ?? "password", value: "", changed: false, cleared: false };
         } else {
@@ -239,10 +246,19 @@ export class PadlockEditorScreen extends Screen {
         return this.isInspect && isPadlockDraft(this.target, this.group!);
     }
 
+    /** /rdress target: changes wait and go with the outfit, from any room. */
+    private get remote(): boolean {
+        return this.isInspect && isRemoteTarget(this.target);
+    }
+
+    private get inRoom(): boolean {
+        return this.target.IsPlayer() || (ChatRoomCharacter?.some((c) => c.MemberNumber === this.target.MemberNumber) ?? false);
+    }
+
     private canEdit(): boolean {
         if (!this.isInspect || this.draft) return true;
-        // Changes travel through the room (e.g. /rdress from another room): read only.
-        if (!this.target.IsPlayer() && !ChatRoomCharacter?.some((c) => c.MemberNumber === this.target.MemberNumber)) return false;
+        // Room packets do not reach another room; /rdress sends its own way.
+        if (!this.remote && !this.inRoom) return false;
         return this.unlock.correct || hasKeyToPadlock(this.group!, Player, this.target);
     }
 
@@ -250,7 +266,9 @@ export class PadlockEditorScreen extends Screen {
         this.unlock.value = value;
         const result: CombinationCheck | "error" = this.target.IsPlayer()
             ? await checkPlayerCombination(Player.MemberNumber, this.group!, value)
-            : await requestCombinationCheck(this.target, this.group!, value);
+            : this.remote
+                ? await verifyRemoteCombination(this.target, this.group!, value)
+                : await requestCombinationCheck(this.target, this.group!, value);
         this.unlock.correct = result === "ok";
         for (const input of inputs) {
             input.classList.toggle("up-input--valid", this.unlock.correct);
@@ -308,7 +326,7 @@ export class PadlockEditorScreen extends Screen {
             return;
         }
         if (!this.isInspect) this.saveProfile();
-        else if (this.draft) savePadlockDraft(this.target, this.group!, this.buildUpdate());
+        else if (this.remote) queuePadlockUpdate(this.target, this.group!, this.settings, this.buildUpdate());
         else if (this.target.IsPlayer()) await this.applyOwnUpdate();
         else sendPadlockUpdate(this.target, this.group!, this.buildUpdate());
         this.exit();
@@ -362,7 +380,8 @@ export class PadlockEditorScreen extends Screen {
         if (this.target.IsPlayer()) {
             unlockPlayerPadlock(this.group!, { kind: "unlocked_combination", by: Player.MemberNumber }, combinationUnlockMessage(Player));
         } else {
-            sendRemovePadlock(this.target, this.group!, this.unlock.value);
+            if (this.remote) queuePadlockRemoval(this.target, this.group!, this.unlock.value);
+            else sendRemovePadlock(this.target, this.group!, this.unlock.value);
         }
         this.exit();
     }
@@ -1152,15 +1171,16 @@ export class PadlockEditorScreen extends Screen {
             { label: tx("tabs.note"), icon: icon(faNoteSticky), tint: TINT.yellow, footer: true, load: (page) => this.loadNotePage(page) },
             { label: tx("tabs.advanced"), icon: icon(faShieldHalved), tint: TINT.red, footer: true, load: (page) => this.loadProtectionPage(page) }
         );
-        // A draft has no history yet, and syncing needs padlocks the wearer already has.
-        if (this.isInspect && !this.draft) {
-            items.push(
-                { label: tx("tabs.log"), icon: icon(faClockRotateLeft), tint: TINT.gray, footer: false, load: (page) => this.loadLogPage(page) },
-                {
-                    label: tx("tabs.syncing"), icon: icon(faLayerGroup), tint: TINT.purple, footer: false,
-                    load: (page) => this.loadSyncPage(page), run: () => this.runSyncPage()
-                }
-            );
+        // A draft has no history yet; the log comes through the room.
+        if (this.isInspect && !this.draft && this.inRoom) {
+            items.push({ label: tx("tabs.log"), icon: icon(faClockRotateLeft), tint: TINT.gray, footer: false, load: (page) => this.loadLogPage(page) });
+        }
+        // Syncing is sent at once by room packet, outside the /rdress changes.
+        if (this.isInspect && !this.remote) {
+            items.push({
+                label: tx("tabs.syncing"), icon: icon(faLayerGroup), tint: TINT.purple, footer: false,
+                load: (page) => this.loadSyncPage(page), run: () => this.runSyncPage()
+            });
         }
 
         const footer = el("div", "up-footer");
