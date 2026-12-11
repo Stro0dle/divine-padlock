@@ -148,7 +148,7 @@ function drawBadge(C: Character, charX: number, charY: number, zoom: number): vo
 
     const size = 40 * zoom;
     const x = charX + 144 * zoom;
-    const y = charY + 40 * zoom;
+    const y = charY - 4 * zoom;
     const hovered = MouseIn(x, y, size, size);
     MainCanvas.save();
     MainCanvas.globalAlpha = hovered ? 1 : 0.84;
