@@ -346,6 +346,7 @@
         "undone": "Zdalna zmiana cofnięta.",
         "restraints_undone": "Zmiana więzów cofnięta.",
         "undo_expired": "Czas minął. Nie możesz już cofnąć zmian.",
+        "inspect_after_send": "Najpierw wyślij swoje zmiany, aby zobaczyć ustawienia tej kłódki.",
         "usage": "Użycie: /rdress [numer członkowski]",
         "command_description": "[numer członkowski]: przebierz kogoś z innego pokoju ($name)",
         "reject": {

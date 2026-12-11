@@ -346,6 +346,7 @@
         "undone": "Changement à distance annulé.",
         "restraints_undone": "Changement des attaches annulé.",
         "undo_expired": "Le délai est écoulé. Tu ne peux plus annuler les changements.",
+        "inspect_after_send": "Envoie d'abord tes changements pour voir les réglages de ce cadenas.",
         "usage": "Utilisation : /rdress [numéro de membre]",
         "command_description": "[numéro de membre] : changer les vêtements de quelqu'un depuis un autre salon ($name)",
         "reject": {

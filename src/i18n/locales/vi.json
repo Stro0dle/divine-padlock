@@ -346,6 +346,7 @@
         "undone": "Đã hoàn tác thay đổi từ xa.",
         "restraints_undone": "Đã hoàn tác thay đổi đồ trói.",
         "undo_expired": "Hết thời gian chờ rồi. Bạn không thể hoàn tác thay đổi nữa.",
+        "inspect_after_send": "Hãy gửi thay đổi trước để xem cài đặt của ổ khóa này.",
         "usage": "Cách dùng: /rdress [số thành viên]",
         "command_description": "[số thành viên]: thay đồ cho người ở phòng khác ($name)",
         "reject": {

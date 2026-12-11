@@ -346,6 +346,7 @@
         "undone": "Remote change undone.",
         "restraints_undone": "Restraint changes undone.",
         "undo_expired": "Waiting time is expired. You can't undo the changes.",
+        "inspect_after_send": "Send your changes first to see this padlock's settings.",
         "usage": "Usage: /rdress [member number]",
         "command_description": "[member number]: change someone clothes from another room ($name)",
         "reject": {

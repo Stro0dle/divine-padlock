@@ -346,6 +346,7 @@
         "undone": "远程更改已撤销。",
         "restraints_undone": "束缚更改已撤销。",
         "undo_expired": "等待时间已过，无法撤销更改。",
+        "inspect_after_send": "请先发送你的更改，才能查看这把锁的设置。",
         "usage": "用法：/rdress [会员编号]",
         "command_description": "[会员编号]：从别的房间给某人换衣服（$name）",
         "reject": {

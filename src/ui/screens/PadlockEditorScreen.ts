@@ -235,6 +235,8 @@ export class PadlockEditorScreen extends Screen {
 
     private canEdit(): boolean {
         if (!this.isInspect) return true;
+        // Changes travel through the room (e.g. /rdress from another room): read only.
+        if (!this.target.IsPlayer() && !ChatRoomCharacter?.some((c) => c.MemberNumber === this.target.MemberNumber)) return false;
         return this.unlock.correct || hasKeyToPadlock(this.group!, Player, this.target);
     }
 

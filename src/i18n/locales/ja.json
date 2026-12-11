@@ -346,6 +346,7 @@
         "undone": "リモートの変更を元に戻した。",
         "restraints_undone": "拘束の変更を元に戻した。",
         "undo_expired": "待ち時間が過ぎた。もう元に戻せない。",
+        "inspect_after_send": "この錠の設定を見るには、先に変更を送信してね。",
         "usage": "使い方：/rdress [メンバー番号]",
         "command_description": "[メンバー番号]：別の部屋から誰かを着替えさせる（$name）",
         "reject": {

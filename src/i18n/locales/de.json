@@ -346,6 +346,7 @@
         "undone": "Fernänderung rückgängig gemacht.",
         "restraints_undone": "Fesselungsänderung rückgängig gemacht.",
         "undo_expired": "Die Wartezeit ist abgelaufen. Du kannst die Änderungen nicht mehr rückgängig machen.",
+        "inspect_after_send": "Sende zuerst deine Änderungen, um die Einstellungen dieses Schlosses zu sehen.",
         "usage": "Verwendung: /rdress [Mitgliedsnummer]",
         "command_description": "[Mitgliedsnummer]: jemanden aus einem anderen Raum umziehen ($name)",
         "reject": {

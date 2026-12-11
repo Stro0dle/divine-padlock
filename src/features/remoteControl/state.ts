@@ -9,5 +9,16 @@ export const remoteControlState = {
     /** Restraints menu rather than wardrobe. */
     restraints: false,
     /** Request in flight; prevents double submits. */
-    sendingUpdate: false
+    sendingUpdate: false,
+    /** Group whose padlock settings are open, to come back to it. */
+    inspecting: null as AssetGroupItemName | null
 };
+
+/** The item menu on the remote character, at `group`. */
+export function openRemoteItems(character: Character, group: AssetGroupItemName = "ItemArms"): void {
+    ChatRoomFocusCharacter(character as OnlineCharacter);
+    DialogChangeMode("items");
+    DialogChangeFocusToGroup(character, group);
+    // Built while loading, before the opacity reset applied.
+    CharacterAppearanceBuildCanvas(character);
+}

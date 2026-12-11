@@ -346,6 +346,7 @@
         "undone": "원격 변경을 되돌렸어.",
         "restraints_undone": "구속구 변경을 되돌렸어.",
         "undo_expired": "대기 시간이 지났어. 변경 사항을 되돌릴 수 없어.",
+        "inspect_after_send": "이 자물쇠의 설정을 보려면 먼저 변경 사항을 보내세요.",
         "usage": "사용법: /rdress [회원 번호]",
         "command_description": "[회원 번호]: 다른 방에서 누군가의 옷 갈아입히기 ($name)",
         "reject": {

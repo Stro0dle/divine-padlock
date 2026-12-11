@@ -346,6 +346,7 @@
         "undone": "Mudança remota desfeita.",
         "restraints_undone": "Mudança nas amarras desfeita.",
         "undo_expired": "O tempo de espera acabou. Não dá mais pra desfazer as mudanças.",
+        "inspect_after_send": "Envie suas mudanças primeiro para ver as configurações deste cadeado.",
         "usage": "Uso: /rdress [número de membro]",
         "command_description": "[número de membro]: trocar a roupa de alguém em outra sala ($name)",
         "reject": {

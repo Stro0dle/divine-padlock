@@ -13,7 +13,7 @@ import { changedGroups } from "@/core/items";
 import { playerOutfitLockedFor } from "@/features/padlock/registry";
 import { modStorage } from "@/storage";
 import { hook, HookPriority } from "@/utils/hooks";
-import { remoteControlState } from "./state";
+import { openRemoteItems, remoteControlState } from "./state";
 import { registerRemoteLock } from "./ownerLock";
 import { logger } from "@/sdk/log";
 import { showModal } from "@/sdk/ui/modal";
@@ -181,14 +181,6 @@ function chooseMode(name: string): Promise<RemoteMode | null> {
     });
 }
 
-function openItems(character: OnlineCharacter): void {
-    ChatRoomFocusCharacter(character);
-    DialogChangeMode("items");
-    DialogChangeFocusToGroup(character, "ItemArms");
-    // Built while loading, before the opacity reset applied.
-    CharacterAppearanceBuildCanvas(character);
-}
-
 /** Accepting sends the outfit; cancelling sends nothing. */
 function openWardrobe(character: Character): void {
     CharacterAppearanceLoadCharacter(character, (accepted) => {
@@ -256,7 +248,8 @@ function registerDialogHooks(): void {
     });
 
     hook("DialogLeave", HookPriority.ADD_BEHAVIOR, (args, next) => {
-        if (!remoteControlState.interacting) return next(args);
+        // Opening the padlock settings really leaves the dialog: it comes back on return.
+        if (!remoteControlState.interacting || remoteControlState.inspecting) return next(args);
         if (!remoteControlState.restraints) return DialogLeaveFocusItem();
         // In a room BC leaves the dialog after each action (lock, unlock, swap, extended item, struggle):
         // back to the refreshed item list instead, the session stays open.
@@ -354,7 +347,7 @@ async function connect(targetNumber: number): Promise<void> {
         remoteControlState.opened = ServerAppearanceBundle(character.Appearance);
         remoteControlState.restraints = mode === "items";
         character.AllowItem = true;
-        if (mode === "items") openItems(character);
+        if (mode === "items") openRemoteItems(character);
         else openWardrobe(character);
     } catch (error) {
         remoteControlState.interacting = false;

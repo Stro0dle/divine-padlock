@@ -346,6 +346,7 @@
         "undone": "Cambio remoto deshecho.",
         "restraints_undone": "Cambio de ataduras deshecho.",
         "undo_expired": "Se acabó el tiempo de espera. Ya no puedes deshacer los cambios.",
+        "inspect_after_send": "Envía primero tus cambios para ver los ajustes de este candado.",
         "usage": "Uso: /rdress [número de miembro]",
         "command_description": "[número de miembro]: cambiar la ropa de alguien desde otra sala ($name)",
         "reject": {

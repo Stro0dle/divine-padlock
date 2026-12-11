@@ -346,6 +346,7 @@
         "undone": "Modifica remota annullata.",
         "restraints_undone": "Modifica delle costrizioni annullata.",
         "undo_expired": "Il tempo di attesa è scaduto. Non puoi più annullare le modifiche.",
+        "inspect_after_send": "Invia prima le tue modifiche per vedere le impostazioni di questo lucchetto.",
         "usage": "Uso: /rdress [numero membro]",
         "command_description": "[numero membro]: cambia i vestiti a qualcuno da un'altra stanza ($name)",
         "reject": {

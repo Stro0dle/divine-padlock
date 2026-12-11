@@ -10,6 +10,7 @@ import { t } from "@/i18n";
 import { sendLocal } from "@/sdk/messaging";
 import { waitFor } from "@/sdk/async";
 import { closeScreens, currentScreen, openScreen } from "@/sdk/ui/screen";
+import { openRemoteItems, remoteControlState } from "@/features/remoteControl/state";
 
 type Group = AssetGroupItemName;
 
@@ -18,6 +19,14 @@ function waitForSettings(target: Character, group: Group, timeoutMs: number): Pr
 }
 
 export function returnFromInspectScreen(): void {
+    const group = remoteControlState.inspecting;
+    const target = remoteControlState.target;
+    remoteControlState.inspecting = null;
+    // During /rdress: back to the item menu where the padlock was.
+    if (group && target && remoteControlState.interacting && ChatRoomData !== null) {
+        void CommonSetScreen("Online", "ChatRoom").then(() => openRemoteItems(target, group));
+        return;
+    }
     if (ChatRoomData !== null) void CommonSetScreen("Online", "ChatRoom");
     else void CommonSetScreen("Room", "MainHall");
 }
@@ -31,8 +40,14 @@ export async function inspectPadlock(): Promise<void> {
     if (opening || !target || !focusGroup) return;
     const group = focusGroup.Name as Group;
     opening = true;
+    const remote = remoteControlState.interacting && target === remoteControlState.target;
     try {
         let found = !!getPadlockSettings(target, group);
+        // Placed during this /rdress: the wearer knows it only once the changes are sent.
+        if (!found && remote) {
+            sendLocal(t("remote.inspect_after_send"));
+            return;
+        }
         if (!found && !target.IsPlayer() && target.UltimatePadlock) {
             // We just locked it ourselves: remind the wearer in case the first packet was lost.
             const item = InventoryGet(target, group);
@@ -48,6 +63,7 @@ export async function inspectPadlock(): Promise<void> {
             return;
         }
         markRemoteLocks(target);
+        if (remote) remoteControlState.inspecting = group;
         await CommonSetScreen("Character", INSPECT_SCREEN_NAME as ModuleScreens["Character"]);
         DialogLeave();
     } finally {

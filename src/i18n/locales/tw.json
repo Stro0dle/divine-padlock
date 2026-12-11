@@ -346,6 +346,7 @@
         "undone": "遠端更改已復原。",
         "restraints_undone": "束縛更改已復原。",
         "undo_expired": "等待時間已過，無法復原變更。",
+        "inspect_after_send": "請先送出你的變更，才能查看這把鎖的設定。",
         "usage": "用法：/rdress [會員編號]",
         "command_description": "[會員編號]：從其他房間幫別人換衣服（$name）",
         "reject": {
