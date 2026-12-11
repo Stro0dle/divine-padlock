@@ -217,8 +217,13 @@ function handleUnregisteredLocks(source: Character | null): { appearanceChanged:
             runInternal(() => InventoryUnlock(Player, group));
             appearanceChanged = true;
         } else if (source!.IsPlayer()) {
-            // Put on by the wearer (outfit pasted on themselves): theirs, with the setup window.
+            // Put on by the wearer (outfit pasted on themselves): theirs, on the exclusive padlock, with the setup window.
             registerPadlock(group, sourceNumber!);
+            const entry = playerLocks()[group];
+            if (entry) {
+                delete entry.baseLock;
+                delete entry.minimumRole;
+            }
             if (applyEffectiveBaseLock(group)) appearanceChanged = true;
             storageChanged = true;
         } else {
