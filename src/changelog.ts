@@ -12,6 +12,24 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.24.0",
+        changes: [
+            "New command /dlock (member number or name): a Divine Padlock on every free lockable item.",
+            "New timer option \"Remove the item when it ends\".",
+            "Other mods' commands (/release, /strip...) are no longer blocked when aimed at another player.",
+            "The wearer can read the note, even with hidden settings.",
+            "Badge above players who use Divine Padlock, with its version on hover.",
+            "Divine Padlock button on profiles: the strict mode page, with every detail. Their owner can turn it on, off or lock it there.",
+            "Remote wardrobe: choice between restraints and wardrobe.",
+            "Remote wardrobe: Undo also removes the restraints and locks that were added, and only reverts what was changed.",
+            "Remote wardrobe: nothing is sent or announced when nothing changed.",
+            "Remote wardrobe: the owner can turn it on and lock it.",
+            "Strict mode: option to turn off the remote wardrobe Undo.",
+            "Anonymous player count: only the mod's version is sent.",
+            "Remaining texts translated."
+        ]
+    },
+    {
         version: "1.23.1",
         changes: [
             "You can remove a padlock you put on yourself again during its first 5 minutes. After that, you still can't.",
