@@ -447,6 +447,7 @@
         "request_on": "$name veut réautoriser ton anti deafen.",
         "changed_off": "$name a bloqué ton anti deafen.",
         "changed_on": "$name a autorisé ton anti deafen.",
-        "done": "C'est fait."
+        "done": "C'est fait.",
+        "description": "Décoché, toutes les triches anti deafen sont bloquées quand des écouteurs d-lockés rendent sourd, sauf la règle BCX « Hearing whitelist »."
     }
 }

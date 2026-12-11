@@ -447,6 +447,7 @@
         "request_on": "$name quiere volver a permitir tu anti sordera.",
         "changed_off": "$name bloqueó tu anti sordera.",
         "changed_on": "$name permitió tu anti sordera.",
-        "done": "Hecho."
+        "done": "Hecho.",
+        "description": "Desmarcado, se bloquea todo truco anti sordera mientras unos auriculares con d-lock ensordecen, salvo la regla de BCX \"Hearing whitelist\"."
     }
 }

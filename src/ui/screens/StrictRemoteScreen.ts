@@ -257,6 +257,7 @@ export class StrictRemoteScreen extends Screen {
         this.toggle({
             parent: deaf,
             label: t("anti_deaf.allow"),
+            description: t("anti_deaf.description"),
             checked: !storage.padlock.antiDeafOff,
             disabled: () => permission === "denied",
             onChange: (checked) => {

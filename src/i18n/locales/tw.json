@@ -447,6 +447,7 @@
         "request_on": "$name 想要重新允許你的反耳聾。",
         "changed_off": "$name 禁止了你的反耳聾。",
         "changed_on": "$name 允許了你的反耳聾。",
-        "done": "完成。"
+        "done": "完成。",
+        "description": "取消勾選後，被 d-lock 耳機致聾時所有反耳聾作弊都會被阻止，BCX 規則「Hearing whitelist」除外。"
     }
 }

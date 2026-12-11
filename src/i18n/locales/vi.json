@@ -447,6 +447,7 @@
         "request_on": "$name muốn cho phép lại chống điếc của bạn.",
         "changed_off": "$name đã chặn chống điếc của bạn.",
         "changed_on": "$name đã cho phép chống điếc của bạn.",
-        "done": "Xong."
+        "done": "Xong.",
+        "description": "Bỏ chọn thì mọi gian lận chống điếc bị chặn khi tai nghe d-lock làm điếc, trừ luật BCX \"Hearing whitelist\"."
     }
 }

@@ -447,6 +447,7 @@
         "request_on": "$name があなたのアンチ難聴を再び許可しようとしています。",
         "changed_off": "$name があなたのアンチ難聴をブロックしました。",
         "changed_on": "$name があなたのアンチ難聴を許可しました。",
-        "done": "完了。"
+        "done": "完了。",
+        "description": "オフにすると、d-lock されたヘッドホンで難聴の間、アンチ難聴のチートはすべてブロックされます。BCX のルール「Hearing whitelist」は除きます。"
     }
 }

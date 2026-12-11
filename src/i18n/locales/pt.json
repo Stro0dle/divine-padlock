@@ -447,6 +447,7 @@
         "request_on": "$name quer permitir de novo sua anti surdez.",
         "changed_off": "$name bloqueou sua anti surdez.",
         "changed_on": "$name permitiu sua anti surdez.",
-        "done": "Feito."
+        "done": "Feito.",
+        "description": "Desmarcado, todo truque anti surdez fica bloqueado enquanto fones com d-lock ensurdecem, exceto a regra do BCX \"Hearing whitelist\"."
     }
 }

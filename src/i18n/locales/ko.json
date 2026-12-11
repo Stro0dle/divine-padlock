@@ -447,6 +447,7 @@
         "request_on": "$name 님이 당신의 안티 청각 차단을 다시 허용하려 해요.",
         "changed_off": "$name 님이 당신의 안티 청각 차단을 막았어요.",
         "changed_on": "$name 님이 당신의 안티 청각 차단을 허용했어요.",
-        "done": "완료."
+        "done": "완료.",
+        "description": "끄면 d-lock 헤드폰으로 청각이 막힌 동안 모든 안티 청각 차단 치트가 막혀요. BCX 규칙 \"Hearing whitelist\"는 제외예요."
     }
 }

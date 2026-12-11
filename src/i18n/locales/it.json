@@ -447,6 +447,7 @@
         "request_on": "$name vuole consentire di nuovo la tua anti sordità.",
         "changed_off": "$name ha bloccato la tua anti sordità.",
         "changed_on": "$name ha consentito la tua anti sordità.",
-        "done": "Fatto."
+        "done": "Fatto.",
+        "description": "Se disattivato, ogni trucco anti sordità è bloccato mentre cuffie con d-lock assordano, tranne la regola BCX \"Hearing whitelist\"."
     }
 }

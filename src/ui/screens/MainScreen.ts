@@ -209,7 +209,7 @@ export class MainScreen extends Screen {
         this.toggle({
             parent: access,
             label: t("anti_deaf.allow"),
-            description: playerSettingsLocked() ? settingsLockedBy() : undefined,
+            description: playerSettingsLocked() ? settingsLockedBy() : t("anti_deaf.description"),
             checked: () => !modStorage.padlock.antiDeafOff,
             disabled: deafLocked,
             onChange: (checked) => {

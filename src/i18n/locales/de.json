@@ -447,6 +447,7 @@
         "request_on": "$name will deine Anti-Taubheit wieder erlauben.",
         "changed_off": "$name hat deine Anti-Taubheit gesperrt.",
         "changed_on": "$name hat deine Anti-Taubheit erlaubt.",
-        "done": "Erledigt."
+        "done": "Erledigt.",
+        "description": "Deaktiviert: jeder Anti-Taubheit-Cheat ist gesperrt, solange d-gesperrte Kopfhörer taub machen, außer der BCX-Regel \"Hearing whitelist\"."
     }
 }

@@ -447,6 +447,7 @@
         "request_on": "$name chce znów zezwolić na twoją anty głuchotę.",
         "changed_off": "$name zablokował(a) twoją anty głuchotę.",
         "changed_on": "$name zezwolił(a) na twoją anty głuchotę.",
-        "done": "Gotowe."
+        "done": "Gotowe.",
+        "description": "Odznaczone: każdy cheat anty głuchoty jest blokowany, gdy słuchawki z d-lockiem ogłuszają, poza regułą BCX \"Hearing whitelist\"."
     }
 }

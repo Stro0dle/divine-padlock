@@ -12,6 +12,24 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.25.0",
+        changes: [
+            "Strict mode: a full-collar owner can make it permanent or lift that, even if the wearer turned it on.",
+            "New \"Owner can't be changed\": full collar only, both must agree to turn it on and off.",
+            "The owner can change the wearer's padlock settings from the profile page and lock them.",
+            "Anti garble option: the owner or the wearer can block WCE's anti garble while a d-locked gag is worn.",
+            "Anti deafen option: the owner changes it directly, others the wearer allows need her consent. A selector sets who can change it.",
+            "Blocked anti deafen: WCE's and BC's \"Show ungarbled contents\" box too, except the BCX rule \"Hearing whitelist\".",
+            "Strict mode, d-locked: WCE lockpick hints, auto struggle, layering while bound and IM beeps past BCX rules are blocked.",
+            "/dlock locks every lockable item whatever the layers, and works on yourself while bound.",
+            "More ULTRAbc cheat commands blocked: /pose2, /allcolor, /colorchanger, /mapx, /mapy, /timercell, /login.",
+            "Locked outfit: clothes BC drops at login are put back.",
+            "Settings changed by your own game (LSCG, vibrator modes, inflation) are kept.",
+            "Keyholder alert: one \"Re-lock all\" button and a folded item list.",
+            "Sturdier loading: an error message if the padlock did not load."
+        ]
+    },
+    {
         version: "1.24.2",
         changes: [
             "Lock the outfit: only the clothes are locked. Anyone can still add or remove items.",

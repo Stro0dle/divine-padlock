@@ -447,6 +447,7 @@
         "request_on": "$name wants to allow your anti deafen again.",
         "changed_off": "$name blocked your anti deafen.",
         "changed_on": "$name allowed your anti deafen.",
-        "done": "Done."
+        "done": "Done.",
+        "description": "Unticked, every anti deafen cheat is blocked while d-locked headphones deafen, except the BCX rule \"Hearing whitelist\"."
     }
 }
