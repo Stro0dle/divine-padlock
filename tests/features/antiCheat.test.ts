@@ -13,7 +13,7 @@ vi.mock("@/utils/hooks", () => ({
 }));
 vi.mock("@/features/remoteControl/state", () => ({ remoteControlState: { interacting: false } }));
 vi.mock("@/storage", () => ({
-    modStorage: { padlock: { enabled: true } },
+    modStorage: { padlock: { enabled: true, strict: true } },
     storageOf: () => ({ padlock: { enabled: true, locks: { ItemArms: {}, ItemMouth: {}, ItemEars: {} } } })
 }));
 vi.mock("@/features/padlock/enforcement", () => ({ scheduleRestore: vi.fn() }));
@@ -36,6 +36,7 @@ vi.mock("@/sdk/messaging", () => ({ sendAction: vi.fn() }));
 
 const { registerAntiCheat } = await import("@/features/padlock/antiCheat");
 const { notifyBypassAttempt } = await import("@/features/padlock/guards");
+const { modStorage } = await import("@/storage");
 
 /** A restrained player (cannot interact) with protected padlocks on ItemArms, ItemMouth and ItemEars, in a chat room. */
 const senses = { gag: 0, gagFrom: "ItemMouth", deaf: 0, deafFrom: "ItemEars" };
@@ -99,6 +100,14 @@ describe("anti garble guard", () => {
     it("leaves it when not gagged", () => {
         senses.gag = 0;
         expect(send()[0].Original).toBe("help");
+    });
+
+    it("leaves it outside strict mode", () => {
+        senses.gag = 3;
+        senses.gagFrom = "ItemMouth";
+        modStorage.padlock.strict = false;
+        expect(send()[0].Original).toBe("help");
+        modStorage.padlock.strict = true;
     });
 
     it("leaves it when the gag is not d-locked", () => {

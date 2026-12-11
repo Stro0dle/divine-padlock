@@ -17,6 +17,8 @@ vi.mock("@/sdk/mod", () => ({ callOriginal: vi.fn(() => "original") }));
 vi.mock("@/sdk/ui/toasts", () => ({ toasts: { error: vi.fn() } }));
 const state = { locked: true };
 vi.mock("@/features/padlock/antiCheat", () => ({ hasProtectedPadlock: () => state.locked }));
+const padlock = { strict: true };
+vi.mock("@/storage", () => ({ modStorage: { padlock } }));
 
 const { registerWceGuards } = await import("@/features/padlock/wce");
 const { callOriginal } = await import("@/sdk/mod");
@@ -43,6 +45,7 @@ beforeAll(() => {
 
 beforeEach(() => {
     state.locked = true;
+    padlock.strict = true;
     for (const key of Object.keys(rules)) delete rules[key];
     vi.mocked(callOriginal).mockClear();
     im.classList.add.mockClear();
@@ -54,6 +57,13 @@ describe("cheats while d-locked", () => {
         const next = vi.fn();
         expect(hooks.get("StruggleLockPickDraw")!([{}], next)).toBe("original");
         expect(next).not.toHaveBeenCalled();
+    });
+
+    it("leaves lockpicking alone outside strict mode", () => {
+        padlock.strict = false;
+        const next = vi.fn();
+        hooks.get("StruggleLockPickDraw")!([{}], next);
+        expect(next).toHaveBeenCalledOnce();
     });
 
     it("leaves lockpicking alone without a d-lock", () => {

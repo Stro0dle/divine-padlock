@@ -1,7 +1,8 @@
-/** WCE-style cheats (lockpick hints, auto struggle, layering while bound, IM bypass) stopped while d-locked. */
+/** WCE-style cheats (lockpick hints, auto struggle, layering while bound, IM bypass) stopped in strict mode while d-locked. */
 import { MOD_NAME } from "@/config";
 import { t } from "@/i18n";
 import { callOriginal } from "@/sdk/mod";
+import { modStorage } from "@/storage";
 import { toasts } from "@/sdk/ui/toasts";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { hasProtectedPadlock } from "./antiCheat";
@@ -25,7 +26,7 @@ function bcxEnforced(rule: BcxRule): boolean {
 }
 
 function blocked(): boolean {
-    return hasProtectedPadlock(Player);
+    return modStorage.padlock.strict === true && hasProtectedPadlock(Player);
 }
 
 export function imSendBlocked(): boolean {
