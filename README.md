@@ -6,27 +6,39 @@ A [Bondage Club](https://www.bondage-europe.com/) mod that adds the **Divine Pad
 
 **Tampermonkey (recommended, auto-updates):** install [Tampermonkey](https://www.tampermonkey.net/), open [divine-padlock.user.js](https://github.com/Stro0dle/divine-padlock/raw/main/divine-padlock.user.js) and click **Install**.
 
+**FUSAM** (very easy to install, can be enabled for all account or specific account)
+
 **Bookmark:** create a bookmark with this URL and click it each time Bondage Club is open:
 
 ```
 javascript:(()=>{const s=document.createElement('script');s.crossOrigin='anonymous';s.src='https://stro0dle.github.io/divine-padlock/bundle.js?'+Date.now();document.head.appendChild(s);})();
 ```
 
-Use only one of the two.
+Use only one of the three.
 
 ## Features
 
 - **Divine Padlock**: pick it in an item's lock list. Only keyholders can open it, and it comes back if removed without a key. Each padlock has:
-  - a combination (long password or 6-digit PIN),
-  - a timer that opens it at a set date, which keyholders can extend, shorten or hide from the wearer,
-  - keyholders by role (friend, whitelist, family, lover, owner) or by member number,
-  - a penalty that adds time for each cheat attempt, failed escape or wrong combination,
-  - a note anyone inspecting it can read,
-  - blocking of other mods' cheat buttons and commands.
+  + a combination (long password or 6-digit PIN),
+  + a timer that opens it at a set date, which keyholders can extend, shorten or hide from the wearer,
+  + keyholders by role (friend, whitelist, family, lover, owner) or by member number,
+  + a penalty that adds time for each cheat attempt, failed escape or wrong combination,
+  + a note anyone inspecting it can read,
+  + blocking of other mods' cheat buttons and commands like UBC, BCC, WCE, LCE and console.
 - **Single key**: only whoever placed the padlock can open it, plus the wearer's owner as a safety. Whitelist and closer turn it on directly; anyone else needs the wearer to accept.
 - **Self-bondage**: on a padlock you put on yourself, you have 5 minutes to set it up. After that, you can't open it yourself.
 - **Strict mode**: cheat protections always on, long passwords only, and the safeword frees nothing. It lasts at least 7 days and while padlocked. The wearer can make it permanent; their owner can turn it on, off or lock it.
+- **Every cheat blocking feature so far**:
+  + Cheat buttons and commands that help you getting out of restraints (UBC, BCC, safeword, maid service, witch from magic school)
+  + Blocks anti garble, anti deafen (WCE, LCE)
+  + Blocks changing/removing owner/slave collar with console command
+  + Blocks using commands to change clothes/restraints while being bound & locked with d-lock, also restore outfit last worn if you somehow lose them upon login
+  + Blocks using commands to show hint for locks
+  + Blocks using commands to change advanced option for items you normally cant
+  + Blocks using commands to change restraint tightness  while being bound & locked with d-lock
+  + Blocks using cheats to access layering while being bound with d-lock
 - **Hidden settings**: keyholders can hide the settings from the wearer, who still sees who placed the padlock.
+- **Protection**: alert keyholders if their slaves turn off the addon, and a button to relock their restraints.
 - **Profiles and sync**: save a setup and apply it to several padlocks at once.
 - **Log**: each padlock records who locked, changed or opened it, and every blocked cheat attempt.
 - **Keyholder alerts**: whoever placed a padlock is warned if it disappears without a recorded unlock, with a button to lock it again.

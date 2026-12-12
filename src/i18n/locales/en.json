@@ -309,7 +309,7 @@
     },
     "strict_control": {
         "usage": "/strict (member number) on | off | lock | unlock | permanent | unpermanent",
-        "command_description": "(member number) on | off | lock | unlock | permanent | unpermanent: strict mode",
+        "command_description": "(member number) on | off | lock | unlock | permanent | unpermanent: change the target strict mode",
         "no_answer": "No answer from target.",
         "refused": "You can't do that to them.",
         "done_on": "Strict mode turned on~ they are now protected from cheating :3",
@@ -319,10 +319,10 @@
         "request_lock": "$name asks to lock your strict mode.",
         "done_unlock": "Strict mode unlocked, you're free to get locked next time :3",
         "done_permanent": "Strict mode is now permanent :3",
-        "done_unpermanent": "Strict mode is no longer permanent."
+        "done_unpermanent": "Strict mode is no longer permanent :c"
     },
     "collar_lock": {
-        "title": "Owner can't be changed",
+        "title": "Block changing/removing owner",
         "description": "Full collar only. Both must agree to turn it on, and to turn it off.",
         "needs_owner": "Your full-collar owner must be here with the addon.",
         "status_on": "Agreed with $name.",
@@ -332,14 +332,14 @@
         "lock_off": "Unblock owner change",
         "request_on_wearer": "$name proposes: you can no longer change owner, and they can't release you.",
         "request_on_owner": "$name proposes: they can no longer change owner, and you can't release them.",
-        "request_off_wearer": "$name proposes to lift it: you could change owner again.",
-        "request_off_owner": "$name proposes to lift it: they could change owner again.",
+        "request_off_wearer": "$name proposes to lift it: you can change owner again.",
+        "request_off_owner": "$name proposes to lift it: they can change owner again.",
         "accept": "Accept",
         "refuse": "Refuse",
         "pending": "Waiting for $name to respond.",
         "no_answer": "No answer from $name.",
-        "refused": "$name refused.",
-        "done_on": "Agreed: no owner change.",
+        "refused": "$name refused your request.",
+        "done_on": "Blocking owner change is ON",
         "done_off": "Lifted.",
         "blocked_break": "You agreed with your owner: you can't change owner.",
         "blocked_release": "You agreed with them: you can't release them."
@@ -451,7 +451,7 @@
         "consent_hint": "They have to accept.",
         "request_off": "$name wants to block your anti deafen.",
         "request_on": "$name wants to allow your anti deafen again.",
-        "changed_off": "$name blocked your anti deafen.",
+        "changed_off": "$name blocked your anti deafen. Now you can't hear anyone except for your whitelists",
         "changed_on": "$name allowed your anti deafen.",
         "done": "Done.",
         "description": "While d-locked headphones deafen, except the BCX rule \"Hearing whitelist\"."
