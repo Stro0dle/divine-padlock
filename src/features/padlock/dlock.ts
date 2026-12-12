@@ -5,6 +5,8 @@ import { findRoomCharacter, nickname } from "@/sdk/characters";
 import { sendAction, sendLocal } from "@/sdk/messaging";
 import { canPutPadlockOn } from "./registry";
 import { batchLock } from "./guards";
+import { sendPutPadlocks } from "./network";
+import { groupOf } from "./marker";
 import { saveStorage } from "@/storage";
 
 /** Every lockable item without a lock, even under other layers. */
@@ -25,8 +27,9 @@ function lockAll(query: string): void {
     batchLock.run(() => {
         for (const item of items) InventoryLock(target, item, PADLOCK_ASSET_NAME as AssetLockType, Player);
     });
-    // The wearer's mod registers them from the appearance update.
     if (target.IsPlayer()) saveStorage();
+    // BC drops the marker on items the sender could not add: the packet still registers them.
+    else if (target.UltimatePadlock) sendPutPadlocks(target, items.map(groupOf));
     ChatRoomCharacterUpdate(target);
     sendAction(t("room.dlock", { name: nickname(Player), target: nickname(target), count: items.length }));
 }

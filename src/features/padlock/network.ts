@@ -1,7 +1,7 @@
 import { modStorage } from "@/storage";
 import { applyPlayerUpdate, checkPlayerCombination, combinationUnlockMessage, syncPlayerPadlocks, unlockPlayerPadlock, validatePlayerUpdate, type CombinationCheck } from "./actions";
 import { CombinationMessage, CombinationResultMessage, PutPadlockMessage, SyncPadlocksMessage, UpdatePadlockMessage, VerifyCombinationMessage, type PadlockUpdateDto } from "./dto";
-import { expectRemotePadlock } from "./enforcement";
+import { expectRemotePadlocks } from "./enforcement";
 import { announceConfigChange } from "./announce";
 import { askSoleKeyConsent, registerSoleKeyPackets } from "./soleKey";
 import { restoreCooldown } from "./guards";
@@ -27,8 +27,9 @@ export function registerPadlockPackets(): void {
     onPacket(PACKET.put, PutPadlockMessage, (data: PutPadlockMessage, sender: Character) => {
         if (!isForPlayer(data) || typeof sender?.MemberNumber !== "number") return;
         if (!modStorage.padlock.enabled || restoreCooldown.active) return;
-        if (playerLocks()[data.groupName] || !canPutPadlockOn(sender, Player)) return;
-        expectRemotePadlock(data.groupName, sender.MemberNumber);
+        if (!canPutPadlockOn(sender, Player)) return;
+        const groups = (data.groupNames ?? [data.groupName]).filter((group) => !playerLocks()[group]);
+        if (groups.length > 0) expectRemotePadlocks(groups, sender.MemberNumber);
     });
 
     onPacket(PACKET.update, UpdatePadlockMessage, async (data: UpdatePadlockMessage, sender: Character) => {
@@ -80,6 +81,11 @@ const pendingVerifications = new Map<string, {
 
 export function sendPutPadlock(target: Character, group: Group): void {
     sendPacket<PutPadlockMessage>(PACKET.put, { groupName: group, targetMemberNumber: target.MemberNumber! }, target.MemberNumber);
+}
+
+export function sendPutPadlocks(target: Character, groups: Group[]): void {
+    if (groups.length === 0) return;
+    sendPacket<PutPadlockMessage>(PACKET.put, { groupName: groups[0]!, groupNames: groups, targetMemberNumber: target.MemberNumber! }, target.MemberNumber);
 }
 
 export function sendPadlockUpdate(target: Character, group: Group, config: PadlockUpdateDto): void {

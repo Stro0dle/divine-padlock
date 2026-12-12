@@ -118,6 +118,12 @@ abstract class TargetedMessage {
 export class PutPadlockMessage extends TargetedMessage {
     @ValidateWith((dto: PutPadlockMessage) => isItemGroupName(dto.groupName))
     groupName!: AssetGroupItemName;
+
+    @IsOptional()
+    @IsArray()
+    @ArrayMaxSize(LIMITS.groupNamesMax)
+    @ValidateWith((dto: PutPadlockMessage) => dto.groupNames === undefined || (Array.isArray(dto.groupNames) && dto.groupNames.every(isItemGroupName)))
+    groupNames?: AssetGroupItemName[];
 }
 
 export class UpdatePadlockMessage extends TargetedMessage {

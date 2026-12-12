@@ -25,12 +25,13 @@ type Group = AssetGroupItemName;
 const pendingRemotePadlocks = new Map<Group, { ownerId: number; expiresAt: number }>();
 
 /** The item update may arrive before or after this message, so registration is retried briefly. */
-export function expectRemotePadlock(group: Group, ownerId: number): void {
-    pendingRemotePadlocks.set(group, { ownerId, expiresAt: Date.now() + TIMING.pendingRemotePadlockTtl });
-    if (!tryRegisterPendingPadlock(group)) {
-        setTimeout(() => tryRegisterPendingPadlock(group), 300);
-        setTimeout(() => tryRegisterPendingPadlock(group), 1000);
-    }
+export function expectRemotePadlocks(groups: Group[], ownerId: number): void {
+    const expiresAt = Date.now() + TIMING.pendingRemotePadlockTtl;
+    for (const group of groups) pendingRemotePadlocks.set(group, { ownerId, expiresAt });
+    const registerAll = () => groups.filter((group) => !tryRegisterPendingPadlock(group)).length === 0;
+    if (registerAll()) return;
+    setTimeout(registerAll, 300);
+    setTimeout(registerAll, 1000);
 }
 
 function tryRegisterPendingPadlock(group: Group): boolean {
