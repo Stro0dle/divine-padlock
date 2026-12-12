@@ -61,8 +61,8 @@
             "strict_permanent_title": "Ustaw na stałe",
             "strict_permanent_description": "Cofnąć to może tylko właściciel z pełną obrożą. Zastanów się dobrze, zanim to włączysz.",
             "strict_permanent_button": "Ustaw na stałe",
-            "strict_allow_lock": "Posiadacze klucza mogą go zablokować",
-            "strict_allow_lock_description": "Tylko posiadacze klucza i twój właściciel mogą go odblokować.",
+            "strict_allow_lock": "Posiadacze klucza mogą poprosić o włączenie lub blokadę",
+            "strict_allow_lock_description": "Akceptujesz każdą prośbę. Po zablokowaniu odblokować może tylko ten posiadacz klucza albo twój właściciel.",
             "strict_remote_undo": "Cofanie zmian /rdress",
             "allow_anti_garble": "Zezwalaj na anti garble",
             "locked_strict": "Tryb surowy jest włączony. Powodzenia."
@@ -141,6 +141,8 @@
             "remove_member": "Usuń $number",
             "member_numbers_invalid": "Tylko cyfry.",
             "strict_password_hint": "Tryb surowy: co najmniej $min znaków.",
+            "pin_invalid_hint": "PIN: $length cyfr.",
+            "password_invalid_hint": "Hasło: tylko litery, cyfry i !@#$%^&*.",
             "pin_weak_hint": "PIN da się zgadnąć. Hasło jest bezpieczniejsze.",
             "strict_mode_active": "Tryb surowy: zawsze włączony.",
             "log_unavailable": "Dziennik niedostępny.",
@@ -225,7 +227,7 @@
             "strict_unlock": "Odblokuj tryb surowy",
             "strict_make_permanent": "Ustaw tryb surowy na stałe",
             "strict_lift_permanent": "Zdejmij stały tryb surowy",
-            "strict_control_description": "Właściciel może go włączyć, wyłączyć albo zablokować. Posiadacze klucza mogą go zablokować, jeśli wolno. Właściciel z pełną obrożą może ustawić go na stałe albo to zdjąć.",
+            "strict_control_description": "Właściciel może go włączyć, wyłączyć albo zablokować. Posiadacze klucza mogą poprosić o włączenie lub blokadę, jeśli wolno. Właściciel z pełną obrożą może ustawić go na stałe albo to zdjąć.",
             "timer_hidden": "Ukryty",
             "timer_minus_day": "−1 dzień",
             "timer_minus_hour": "−1 godz.",
@@ -271,6 +273,7 @@
     "changelog": {
         "title": "$name: lista zmian",
         "updated": "$name został właśnie zaktualizowany do $version OwO. Kliknij tutaj, żeby zobaczyć nowości :3",
+        "save_reset": "$name: twoje zapisane dane były uszkodzone i zostały zresetowane. Kopia jest zachowana w tej przeglądarce.",
         "close": "Zamknij"
     },
     "ledger": {
@@ -312,6 +315,8 @@
         "done_on": "Tryb surowy włączony~ teraz koniec z oszukiwaniem :3",
         "done_off": "Tryb surowy wyłączony, tym razem się upiekło, ale nie na długo :3",
         "done_lock": "Tryb surowy zablokowany, teraz nie da się go wyłączyć :3",
+        "request_on": "$name prosi o włączenie twojego trybu surowego.",
+        "request_lock": "$name prosi o zablokowanie twojego trybu surowego.",
         "done_unlock": "Tryb surowy odblokowany, następnym razem znów możesz dać się zamknąć :3",
         "done_permanent": "Tryb surowy jest teraz na stałe :3",
         "done_unpermanent": "Tryb surowy nie jest już na stałe."

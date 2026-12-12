@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-    changedGroups,
-    colorsEqual,
-    comparablePropertiesEqual,
-    craftsEqual,
-    normalizeProperties,
-    pickProperties
-} from "@/core/items";
+import { changedGroups, colorsEqual, comparablePropertiesEqual, craftsEqual, normalizeProperties, pickProperties, withGroupsFrom } from "@/core/items";
 
 describe("pickProperties", () => {
     it("keeps only the requested own keys", () => {
@@ -74,5 +67,22 @@ describe("changedGroups", () => {
         const red = { ...gag, Color: ["#FF0000"] };
         expect(changedGroups([gag], [red, hat]).sort()).toEqual(["Hat", "ItemMouth"]);
         expect(changedGroups([gag, hat], [gag])).toEqual(["Hat"]);
+    });
+});
+
+describe("withGroupsFrom", () => {
+    const shirt = { Group: "Cloth", Name: "Shirt" };
+    const gag = { Group: "ItemMouth", Name: "BallGag" };
+    const cuffs = { Group: "ItemArms", Name: "Cuffs" };
+    const rope = { Group: "ItemArms", Name: "Rope" };
+
+    it("takes only the given groups, keeps the rest as it is now", () => {
+        const now = [shirt, gag, cuffs];
+        const sent = [rope];
+        expect(withGroupsFrom(now, sent, ["ItemArms"])).toEqual([shirt, gag, rope]);
+    });
+
+    it("empties a given group missing from the incoming list", () => {
+        expect(withGroupsFrom([shirt, gag], [shirt], ["ItemMouth"])).toEqual([shirt]);
     });
 });

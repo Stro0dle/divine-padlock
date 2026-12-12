@@ -17,7 +17,7 @@ import { findCharacter, nickname } from "@/sdk/characters";
 import { icon } from "@/sdk/ui/icons";
 import { el, Screen, TINT } from "@/sdk/ui/screen";
 import { storageOf } from "@/storage";
-import { formatDateTime, roleLabel } from "../labels";
+import { formatDateTime, roleLabel } from "@/ui/labels";
 
 const tx = (key: string, params?: Record<string, string | number>) => t(`settings.padlock_editor.${key}`, params);
 const tr = (key: string) => t(`settings.remote_control.${key}`);

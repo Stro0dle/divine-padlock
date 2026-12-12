@@ -1,4 +1,5 @@
 /** `/rdress`: allowed players edit the wearer's appearance from any room, over BC beeps. */
+import { isEqual } from "lodash-es";
 import { MOD_KEY, MOD_NAME, MOD_VERSION } from "@/config";
 import { buildPublicSnapshot, sanitizeRemoteStorage } from "@/core/snapshot";
 import { loadRemoteBundle } from "@/features/padlock/enforcement";
@@ -9,7 +10,17 @@ import { logPadlockEvent } from "@/features/padlock/eventLog";
 import { announce, repeated } from "@/features/padlock/announce";
 import { sanitizeMemberNumbers } from "@/core/updates";
 import { afterRemoteChange, beforeRemoteChange, canUndoRemoteChange, undoRemoteChange, type RemoteChange } from "./undo";
-import { changedGroups } from "@/core/items";
+import { changedGroups, withGroupsFrom } from "@/core/items";
+
+const isBundleEntry = (entry: unknown): entry is ItemBundle =>
+    typeof entry === "object" && entry !== null && typeof (entry as ItemBundle).Group === "string";
+
+/** Any difference counts, difficulty included: these slots are applied as sent. */
+function differingGroups(before: AppearanceBundle, after: AppearanceBundle): string[] {
+    const slot = (items: AppearanceBundle, group: string) => items.find((item) => item.Group === group);
+    const groups = new Set([...before, ...after].map((item) => item.Group));
+    return [...groups].filter((group) => !isEqual(slot(before, group), slot(after, group)));
+}
 import { playerOutfitLockedFor } from "@/features/padlock/registry";
 import { modStorage } from "@/storage";
 import { hook, HookPriority } from "@/utils/hooks";
@@ -142,14 +153,17 @@ function registerRequestHandlers(): void {
         return { bundle: buildPlayerBundle(controller), storage: buildPublicSnapshot(modStorage, MOD_VERSION), padlocks: true, padlockSync: true };
     });
 
-    onRequest<{ bundle?: AppearanceBundle; mode?: unknown; padlocks?: unknown; padlockSyncs?: unknown }>(REQUEST.update, null, async (data, sender) => {
+    onRequest<{ bundle?: AppearanceBundle; groups?: unknown; mode?: unknown; padlocks?: unknown; padlockSyncs?: unknown }>(REQUEST.update, null, async (data, sender) => {
         const controller = sender.memberNumber;
         if (!canControlPlayer(controller) || playerOutfitLockedFor(controller) || !activeControllers.has(controller) || !Array.isArray(data?.bundle) || !ServerPlayerIsInChatRoom()) {
             return { wasChanged: false };
         }
         activeControllers.delete(controller);
         const before = beforeRemoteChange();
-        loadRemoteBundle(data.bundle, controller);
+        // Only the slots the controller changed: changes made by others meanwhile stay.
+        const groups = Array.isArray(data.groups) ? data.groups.filter((group): group is string => typeof group === "string") : null;
+        const bundle = groups ? withGroupsFrom(ServerAppearanceBundle(Player.Appearance), data.bundle.filter(isBundleEntry), groups) : data.bundle;
+        loadRemoteBundle(bundle, controller);
         const restraints = data.mode === "items";
         const change = afterRemoteChange(before, restraints);
         const by = findCharacter(controller);
@@ -213,19 +227,21 @@ function stopInteracting(): void {
 
 async function submitRemoteChanges(target: Character): Promise<void> {
     const padlocks = takePadlockChanges(target);
-    if (!padlocks && changedGroups(remoteControlState.opened, ServerAppearanceBundle(target.Appearance)).length === 0) {
+    const bundle = ServerAppearanceBundle(target.Appearance);
+    if (!padlocks && changedGroups(remoteControlState.opened, bundle).length === 0) {
         stopInteracting();
         if (CurrentCharacter) DialogLeave();
         return;
     }
     remoteControlState.sendingUpdate = true;
+    const opened = remoteControlState.opened;
     const toastId = toasts.spinner({ title: t("remote.updating"), message: t("remote.member_number", { number: target.MemberNumber! }) });
     let applied = false;
     let unchanged = false;
     try {
         const response = await request<{ wasChanged?: boolean; unchanged?: boolean }>(REQUEST.update, {
             transport: "beep",
-            data: { bundle: ServerAppearanceBundle(target.Appearance), mode: remoteControlState.restraints ? "items" : "wardrobe", padlocks: padlocks?.changes, padlockSyncs: padlocks?.syncs },
+            data: { bundle, groups: differingGroups(remoteControlState.opened, bundle), mode: remoteControlState.restraints ? "items" : "wardrobe", padlocks: padlocks?.changes, padlockSyncs: padlocks?.syncs },
             target: target.MemberNumber!,
             // Combinations are checked with a slow hash.
             timeoutMs: padlocks ? 30_000 : undefined
@@ -240,7 +256,7 @@ async function submitRemoteChanges(target: Character): Promise<void> {
         remoteControlState.sendingUpdate = false;
         if (CurrentCharacter) DialogLeave();
         // Nothing applied: no sync will come, so drop what was only changed here.
-        if (!applied) showAsOpened(target);
+        if (!applied) showAsOpened(target, opened);
     }
     if (unchanged) return;
     if (applied) toasts.success({ message: t("remote.applied"), duration: 5000 });
@@ -248,9 +264,9 @@ async function submitRemoteChanges(target: Character): Promise<void> {
 }
 
 /** A target in the room shows the outfit it had when the session opened. */
-function showAsOpened(target: Character): void {
+function showAsOpened(target: Character, opened: AppearanceBundle): void {
     if (!ChatRoomCharacter?.some((c) => c === target)) return;
-    serverSync.run(() => ServerAppearanceLoadFromBundle(target, target.AssetFamily, remoteControlState.opened, target.MemberNumber));
+    serverSync.run(() => ServerAppearanceLoadFromBundle(target, target.AssetFamily, opened, target.MemberNumber));
     CharacterRefresh(target, false);
 }
 

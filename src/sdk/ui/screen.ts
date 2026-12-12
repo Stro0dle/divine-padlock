@@ -4,7 +4,7 @@
  */
 import { faCheck, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { icon } from "./icons";
-import { logger } from "../log";
+import { logger } from "@/sdk/log";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, computeBox, type Anchor, type Placement } from "./layout";
 import { ensureStyles } from "./styles";
 import { uiTexts } from "./texts";

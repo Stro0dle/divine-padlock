@@ -61,8 +61,8 @@
             "strict_permanent_title": "设为永久",
             "strict_permanent_description": "只有正式项圈的主人能撤销。开启前请想清楚。",
             "strict_permanent_button": "设为永久",
-            "strict_allow_lock": "钥匙持有者可以锁定",
-            "strict_allow_lock_description": "只有钥匙持有者和你的主人能解除。",
+            "strict_allow_lock": "钥匙持有者可以请求开启或锁定",
+            "strict_allow_lock_description": "每个请求都需要你同意。锁定后，只有该钥匙持有者或你的主人能解除。",
             "strict_remote_undo": "撤销 /rdress 更改",
             "allow_anti_garble": "允许反口塞",
             "locked_strict": "严格模式已开启。祝你好运。"
@@ -141,6 +141,8 @@
             "remove_member": "移除 $number",
             "member_numbers_invalid": "只能输入数字。",
             "strict_password_hint": "严格模式：至少 $min 个字符。",
+            "pin_invalid_hint": "PIN：$length 位数字。",
+            "password_invalid_hint": "密码：仅限字母、数字和 !@#$%^&*。",
             "pin_weak_hint": "PIN 可能被猜到，密码更安全。",
             "strict_mode_active": "严格模式：始终开启。",
             "log_unavailable": "日志不可用。",
@@ -225,7 +227,7 @@
             "strict_unlock": "解锁严格模式",
             "strict_make_permanent": "让严格模式永久生效",
             "strict_lift_permanent": "解除永久严格模式",
-            "strict_control_description": "主人可以开启、关闭或锁定它。获得允许的钥匙持有者可以锁定它。正式项圈的主人可以设为永久或解除。",
+            "strict_control_description": "主人可以开启、关闭或锁定它。获得允许的钥匙持有者可以请求开启或锁定它。正式项圈的主人可以设为永久或解除。",
             "timer_hidden": "已隐藏",
             "timer_minus_day": "−1 天",
             "timer_minus_hour": "−1 小时",
@@ -271,6 +273,7 @@
     "changelog": {
         "title": "$name 更新日志",
         "updated": "$name 刚刚更新到 $version 啦 OwO。点这里看看有什么新内容 :3",
+        "save_reset": "$name：你保存的数据已损坏，已被重置。此浏览器中保留了一份副本。",
         "close": "关闭"
     },
     "ledger": {
@@ -312,6 +315,8 @@
         "done_on": "严格模式已开启~ 现在对方受到防作弊保护了 :3",
         "done_off": "严格模式已关闭，这次算对方走运，但不会太久 :3",
         "done_lock": "严格模式已锁定，现在关不掉了 :3",
+        "request_on": "$name 请求开启你的严格模式。",
+        "request_lock": "$name 请求锁定你的严格模式。",
         "done_unlock": "严格模式已解锁，下次随时欢迎再被锁上 :3",
         "done_permanent": "严格模式现在永久生效了 :3",
         "done_unpermanent": "严格模式不再永久了。"

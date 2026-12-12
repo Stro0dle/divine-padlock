@@ -1,14 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-    AttemptLimiter,
-    createStoredCombination,
-    generateSalt,
-    hashCombination,
-    isCombinationReset,
-    isValidCombination,
-    sanitizeAttemptState,
-    verifyCombination
-} from "@/core/combination";
+import { AttemptLimiter, createStoredCombination, generateSalt, hashCombination, isCombinationReset, isValidCombination, sanitizeAttemptState, verifyCombination } from "@/core/combination";
 
 describe("isValidCombination", () => {
     it("accepts exactly six digits for a PIN", () => {

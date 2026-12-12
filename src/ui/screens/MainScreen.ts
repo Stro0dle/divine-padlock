@@ -6,13 +6,7 @@ import { showChangelog } from "@/changelog";
 import { PUT_ROLES, PutRole, REMOTE_ROLES, RemoteRole } from "@/core/roles";
 import { canChangeStrictLockOption, strictMinimumEndsAt } from "@/core/strict";
 import type { PadlockProfile } from "@/core/types";
-import {
-    disablePlayerStrict,
-    enablePlayerStrict,
-    makePlayerStrictPermanent,
-    playerCanMakeStrictPermanent,
-    playerStrictBlock
-} from "@/features/padlock/strict";
+import { disablePlayerStrict, enablePlayerStrict, makePlayerStrictPermanent, playerCanMakeStrictPermanent, playerStrictBlock } from "@/features/padlock/strict";
 import { isLanguage, LANGUAGES, t } from "@/i18n";
 import { confirmDialog } from "@/sdk/ui/dialogs";
 import { closeModal } from "@/sdk/ui/modal";
@@ -20,8 +14,8 @@ import { closeScreens, el, Screen, TINT } from "@/sdk/ui/screen";
 import { toasts } from "@/sdk/ui/toasts";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { modStorage, saveStorage } from "@/storage";
-import { baseLockLabel, formatDateTime, roleLabel } from "../labels";
-import { renderMemberNumbersEditor, type MemberNumbersEditor } from "../components/memberNumbersEditor";
+import { baseLockLabel, formatDateTime, roleLabel } from "@/ui/labels";
+import { renderMemberNumbersEditor, type MemberNumbersEditor } from "@/ui/components/memberNumbersEditor";
 import { PadlockEditorScreen } from "./PadlockEditorScreen";
 import { playerRemoteLocked } from "@/features/remoteControl/ownerLock";
 import { playerCollarLocked, proposeCollarLock } from "@/features/padlock/collarLock";

@@ -2,20 +2,7 @@
 import { hook, HookPriority, modInfo } from "./mod";
 import { randomId } from "./async";
 import { logger } from "./log";
-import {
-    decodeBeep,
-    decodePacket,
-    encodeBeep,
-    encodePacket,
-    KeyedQueue,
-    parseRequestEnvelope,
-    parseResponseEnvelope,
-    PendingRequests,
-    REQUEST_PACKET,
-    RESPONSE_PACKET,
-    type RequestEnvelope,
-    type RequestResult
-} from "./protocol";
+import { decodeBeep, decodePacket, encodeBeep, encodePacket, KeyedQueue, parseRequestEnvelope, parseResponseEnvelope, PendingRequests, REQUEST_PACKET, RESPONSE_PACKET, type RequestEnvelope, type RequestResult } from "./protocol";
 import { validatePayload, type Schema } from "./validation";
 
 export type { RequestResult } from "./protocol";

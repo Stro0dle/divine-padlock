@@ -5,7 +5,7 @@ import type { SavedItem } from "@/core/types";
 import { debounce } from "@/utils/hooks";
 import { runInternal, suppressSelfSync } from "./guards";
 import { mark } from "./marker";
-import { getPadlockSettings, getSavedItemData, playerLocks, unsyncGroups } from "./registry";
+import { detachFromSync, getPadlockSettings, getSavedItemData, playerLocks } from "./registry";
 import { effectiveLockMemberNumber, wearerLockState } from "./relations";
 import { logger } from "@/sdk/log";
 
@@ -28,9 +28,8 @@ export function ensureValidatedLock(item: Item, group: Group, owner: number, req
     if (item.Property?.LockedBy !== baseLock) {
         logger.warn(`${baseLock} was rejected by BC on ${group}, falling back to ExclusivePadlock`);
         baseLock = BaseLock.EXCLUSIVE;
-        const entry = playerLocks()[group];
+        const entry = detachFromSync(group);
         if (entry) entry.baseLock = baseLock;
-        unsyncGroups([group]);
         writeLockProperties(item, baseLock, owner);
         ValidationSanitizeLock(Player, item);
     }
@@ -42,21 +41,25 @@ export function ensureValidatedLock(item: Item, group: Group, owner: number, req
 export function applyEffectiveBaseLock(group: Group): boolean {
     const item = InventoryGet(Player, group);
     const settings = getPadlockSettings(Player, group);
-    const entry = playerLocks()[group];
-    if (!item || !settings || !entry || item.Asset.Name !== settings.item.name) return false;
+    if (!item || !settings || !playerLocks()[group] || item.Asset.Name !== settings.item.name) return false;
 
     mark(item);
     const baseLock = resolveSafeBaseLock(settings.baseLock, wearerLockState(Player));
     const lockMemberNumber = effectiveLockMemberNumber(Player, settings.owner, baseLock);
     let changed = false;
     if (settings.baseLock && baseLock !== settings.baseLock) {
-        entry.baseLock = baseLock;
-        unsyncGroups([group]);
+        const entry = detachFromSync(group);
+        if (entry) entry.baseLock = baseLock;
         changed = true;
     }
     if (item.Property?.LockedBy !== baseLock || item.Property?.LockMemberNumber !== lockMemberNumber) {
-        entry.baseLock = ensureValidatedLock(item, group, settings.owner, baseLock);
-        entry.item = getSavedItemData(item);
+        const validated = ensureValidatedLock(item, group, settings.owner, baseLock);
+        // Read again: falling back may have replaced the entry.
+        const entry = playerLocks()[group];
+        if (entry) {
+            entry.baseLock = validated;
+            entry.item = getSavedItemData(item);
+        }
         changed = true;
     }
     return changed;

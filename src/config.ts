@@ -23,6 +23,9 @@ export const INSPECT_SCREEN_NAME = "InspectUltimatePadlock";
 
 export const STRICT_REMOTE_SCREEN_NAME = "UltimatePadlockStrictRemote";
 
+/** `OnlineSharedSettings` key marking permanent strict mode. */
+export const STRICT_MARK_KEY = "UltimatePadlockStrict";
+
 /** Milliseconds. */
 export const TIMING = {
     /** More restores than this within `cooldownWindow` trips the safety cooldown. */

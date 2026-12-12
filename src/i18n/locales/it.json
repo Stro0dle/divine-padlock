@@ -61,8 +61,8 @@
             "strict_permanent_title": "Rendi permanente",
             "strict_permanent_description": "Solo un proprietario con collare definitivo può annullarlo. Pensaci bene prima di attivarlo.",
             "strict_permanent_button": "Rendi permanente",
-            "strict_allow_lock": "I keyholder possono bloccarla",
-            "strict_allow_lock_description": "Solo i keyholder e il tuo proprietario possono sbloccarla.",
+            "strict_allow_lock": "I keyholder possono chiedere di attivarla o bloccarla",
+            "strict_allow_lock_description": "Accetti ogni richiesta. Una volta bloccata, solo quel keyholder o il tuo proprietario possono sbloccarla.",
             "strict_remote_undo": "Annulla modifiche /rdress",
             "allow_anti_garble": "Consenti anti garble",
             "locked_strict": "La modalità rigida è attiva. Buona fortuna."
@@ -141,6 +141,8 @@
             "remove_member": "Rimuovi $number",
             "member_numbers_invalid": "Solo cifre.",
             "strict_password_hint": "Modalità rigida: almeno $min caratteri.",
+            "pin_invalid_hint": "PIN: $length cifre.",
+            "password_invalid_hint": "Password: solo lettere, cifre e !@#$%^&*.",
             "pin_weak_hint": "Un PIN si può indovinare. Una password è più sicura.",
             "strict_mode_active": "Modalità rigida: sempre attiva.",
             "log_unavailable": "Registro non disponibile.",
@@ -225,7 +227,7 @@
             "strict_unlock": "Sblocca la modalità rigida",
             "strict_make_permanent": "Rendi permanente la modalità rigida",
             "strict_lift_permanent": "Togli la modalità rigida permanente",
-            "strict_control_description": "Il proprietario può attivarla, disattivarla o bloccarla. I keyholder possono bloccarla se consentito. Un proprietario con collare definitivo può renderla permanente o toglierlo.",
+            "strict_control_description": "Il proprietario può attivarla, disattivarla o bloccarla. I keyholder possono chiedere di attivarla o bloccarla, se consentito. Un proprietario con collare definitivo può renderla permanente o toglierlo.",
             "timer_hidden": "Nascosto",
             "timer_minus_day": "−1 giorno",
             "timer_minus_hour": "−1 h",
@@ -271,6 +273,7 @@
     "changelog": {
         "title": "Novità di $name",
         "updated": "$name è appena stato aggiornato a $version OwO. Clicca qui per le novità :3",
+        "save_reset": "$name: i tuoi dati salvati erano danneggiati e sono stati azzerati. Una copia resta in questo browser.",
         "close": "Chiudi"
     },
     "ledger": {
@@ -312,6 +315,8 @@
         "done_on": "Modalità rigida attivata~ ora niente più cheat :3",
         "done_off": "Modalità rigida disattivata, stavolta è andata bene, ma non per molto :3",
         "done_lock": "Modalità rigida bloccata, ora non si spegne più :3",
+        "request_on": "$name chiede di attivare la tua modalità rigida.",
+        "request_lock": "$name chiede di bloccare la tua modalità rigida.",
         "done_unlock": "Modalità rigida sbloccata, libertà fino al prossimo lucchetto :3",
         "done_permanent": "La modalità rigida ora è permanente :3",
         "done_unpermanent": "La modalità rigida non è più permanente."

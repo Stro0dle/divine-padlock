@@ -6,16 +6,7 @@ import { isPadlockAsset, PADLOCK_IMAGE } from "./asset";
 import { checkPadlocks, onPlayerAppearanceChange, outfitBeforeChange, restoreOutfit } from "./enforcement";
 import { internalAction, serverSync } from "./guards";
 import { groupOf, hasBaseLock, isMarked, mark, unmark } from "./marker";
-import {
-    canPutPadlockOn,
-    getPadlockSettings,
-    hasKeyToPadlock,
-    isUltimatePadlock,
-    outfitLockedFor,
-    playerLocks,
-    registerPadlock,
-    removePadlockEntry
-} from "./registry";
+import { canPutPadlockOn, getPadlockSettings, hasKeyToPadlock, isUltimatePadlock, outfitLockedFor, playerLocks, registerPadlock, removePadlockEntry } from "./registry";
 import { sendPutPadlock } from "./network";
 import { remoteControlState } from "@/features/remoteControl/state";
 import { findCharacter, nickname } from "@/sdk/characters";
@@ -74,6 +65,8 @@ function registerLockHooks(): void {
         mark(item);
         const group = groupOf(item);
         if (C.IsPlayer()) {
+            // Re-locking a padlocked slot never takes it over.
+            if (playerLocks()[group]) return result;
             registerPadlock(group, appliedByMemberNumber(appliedBy));
             saveStorage();
         } else if (C.UltimatePadlock) {
@@ -310,13 +303,14 @@ function registerSyncHooks(): void {
     // Changes the player makes through the item menu.
     hook("ChatRoomCharacterItemUpdate", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const result = next(args);
-        if (!remoteControlState.interacting && args[0]?.IsPlayer()) onPlayerAppearanceChange(Player);
+        if (!remoteControlState.interacting && !serverSync.active && args[0]?.IsPlayer()) onPlayerAppearanceChange(Player);
         return result;
     });
 
+    // BC's correction update during a sync is not the wearer's change: the sync handler checks it with its real source.
     hook("ChatRoomCharacterUpdate", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const result = next(args);
-        if (!remoteControlState.interacting && !internalAction.active && args[0]?.IsPlayer()) onPlayerAppearanceChange(Player);
+        if (!remoteControlState.interacting && !internalAction.active && !serverSync.active && args[0]?.IsPlayer()) onPlayerAppearanceChange(Player);
         return result;
     });
 

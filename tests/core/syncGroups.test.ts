@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-    findSyncedConfig,
-    isGroupSyncedWith,
-    pruneSyncedConfigs,
-    publicConfig,
-    withGroupsAssigned,
-    withoutGroups
-} from "@/core/syncGroups";
+import { findSyncedConfig, isGroupSyncedWith, pruneSyncedConfigs, publicConfig, withGroupsAssigned, withoutGroups } from "@/core/syncGroups";
 import { BaseLock, KeyHolderRole } from "@/core/roles";
 import type { SyncedConfig } from "@/core/types";
 

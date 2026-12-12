@@ -1,5 +1,5 @@
 import { isEqual } from "lodash-es";
-import { COMPARED_CRAFT_KEYS, COMPARED_ITEM_PROPERTIES } from "../config";
+import { COMPARED_CRAFT_KEYS, COMPARED_ITEM_PROPERTIES } from "@/config";
 
 type Props = Record<string, unknown>;
 
@@ -95,6 +95,12 @@ export function sameWornItem(a: WornSlot | undefined, b: WornSlot | undefined): 
     if (!a || !b) return a === b;
     return a.Name === b.Name && colorsEqual(a.Color, b.Color) && craftsEqual(a.Craft, b.Craft) &&
         isEqual(meaningfulProperties(a.Property), meaningfulProperties(b.Property));
+}
+
+/** `current` with only `groups` taken from `incoming`. */
+export function withGroupsFrom<T extends { Group: string }>(current: readonly T[], incoming: readonly T[], groups: readonly string[]): T[] {
+    const taken = new Set(groups);
+    return [...current.filter((item) => !taken.has(item.Group)), ...incoming.filter((item) => taken.has(item.Group))];
 }
 
 /** Groups whose item really differs. */

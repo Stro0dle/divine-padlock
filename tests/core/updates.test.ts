@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BaseLock, KeyHolderRole } from "@/core/roles";
-import {
-    isStrictCombination,
-    isValidUnlockTime,
-    parseMemberNumbersInput,
-    sanitizeMemberNumbers,
-    sanitizePadlockUpdate,
-    type UpdateContext
-} from "@/core/updates";
+import { isStrictCombination, isValidUnlockTime, parseMemberNumbersInput, sanitizeMemberNumbers, sanitizePadlockUpdate, type UpdateContext } from "@/core/updates";
 
 const ctx = (overrides: Partial<UpdateContext> = {}): UpdateContext => ({
     authorized: true,

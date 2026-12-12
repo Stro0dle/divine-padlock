@@ -4,7 +4,7 @@ import { penalizedUnlockTime } from "@/core/timerRules";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { toasts } from "@/sdk/ui/toasts";
-import { modStorage, saveStorage } from "@/storage";
+import { saveStorage } from "@/storage";
 import { eventTime } from "./clock";
 import { announce, repeated } from "./announce";
 import { logPadlockEvent } from "./eventLog";

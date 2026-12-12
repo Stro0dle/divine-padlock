@@ -2,7 +2,7 @@
  * Room snapshot omits profiles (plain-text combinations), combination secrets, attempts, log, ledger,
  * and item restore data (big outfits would overflow BC's hidden message size).
  */
-import { LIMITS } from "../config";
+import { LIMITS } from "@/config";
 import { isPenaltyMinutes } from "./timerRules";
 import { isCombinationType } from "./combination";
 import { isBaseLock, isKeyHolderRole, isPutRole, isRemoteRole } from "./roles";

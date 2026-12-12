@@ -61,8 +61,8 @@
             "strict_permanent_title": "永久にする",
             "strict_permanent_description": "元に戻せるのは正式な首輪のオーナーだけ。オンにする前によく考えてね。",
             "strict_permanent_button": "永久にする",
-            "strict_allow_lock": "鍵の持ち主がロックできる",
-            "strict_allow_lock_description": "解除できるのは鍵の持ち主とオーナーだけ。",
+            "strict_allow_lock": "鍵の持ち主がオンやロックを申請できる",
+            "strict_allow_lock_description": "申請ごとにあなたが承認する。ロック後に解除できるのは、その鍵の持ち主とオーナーだけ。",
             "strict_remote_undo": "/rdress の変更を元に戻す",
             "allow_anti_garble": "アンチガーブルを許可",
             "locked_strict": "厳格モードがオン。せいぜい頑張ってね。"
@@ -141,6 +141,8 @@
             "remove_member": "$number を外す",
             "member_numbers_invalid": "数字のみ。",
             "strict_password_hint": "厳格モード：最低$min文字。",
+            "pin_invalid_hint": "PIN：$length桁の数字。",
+            "password_invalid_hint": "パスワード：英字、数字、!@#$%^&* のみ。",
             "pin_weak_hint": "PINは推測されるかも。パスワードの方が安全。",
             "strict_mode_active": "厳格モード：常にオン。",
             "log_unavailable": "ログを取得できない。",
@@ -225,7 +227,7 @@
             "strict_unlock": "厳格モードのロックを解除",
             "strict_make_permanent": "厳格モードを永久にする",
             "strict_lift_permanent": "厳格モードの永久を解除する",
-            "strict_control_description": "オーナーはオン・オフ・ロックができる。許可されていれば鍵の持ち主もロックできる。正式な首輪のオーナーは永久にしたり解除したりできる。",
+            "strict_control_description": "オーナーはオン・オフ・ロックができる。許可されていれば鍵の持ち主もオンやロックを申請できる。正式な首輪のオーナーは永久にしたり解除したりできる。",
             "timer_hidden": "非表示",
             "timer_minus_day": "−1日",
             "timer_minus_hour": "−1時間",
@@ -271,6 +273,7 @@
     "changelog": {
         "title": "$name 更新履歴",
         "updated": "$name がたった今 $version に更新されたよ OwO。ここをクリックして新しいところをチェックしてね :3",
+        "save_reset": "$name：保存データが破損していたためリセットされました。このブラウザにコピーを保存しています。",
         "close": "閉じる"
     },
     "ledger": {
@@ -312,6 +315,8 @@
         "done_on": "厳格モードをオン~ これで相手はチートから守られるね :3",
         "done_off": "厳格モードをオフ。今回は相手の運がよかったね、でも長くは続かないよ :3",
         "done_lock": "厳格モードをロック。もうオフにはできないよ :3",
+        "request_on": "$name があなたの厳格モードをオンにしたいと申請しています。",
+        "request_lock": "$name があなたの厳格モードをロックしたいと申請しています。",
         "done_unlock": "厳格モードのロックを解除。次もいつでもロックされにきてね :3",
         "done_permanent": "厳格モードが永久になったよ :3",
         "done_unpermanent": "厳格モードは永久じゃなくなったよ。"

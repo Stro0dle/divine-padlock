@@ -1,13 +1,6 @@
 /** Validates padlock updates, local or from the network. BC state comes in via {@link UpdateContext}. */
-import { LIMITS } from "../config";
-import {
-    BaseLock,
-    allowsMemberNumbers,
-    isBaseLock,
-    KeyHolderRole,
-    minimumRoleForBaseLock,
-    type SoleKeyPermission
-} from "./roles";
+import { LIMITS } from "@/config";
+import { BaseLock, allowsMemberNumbers, isBaseLock, KeyHolderRole, minimumRoleForBaseLock, type SoleKeyPermission } from "./roles";
 import { CombinationType, isCombinationReset, isCombinationType, isValidCombination } from "./combination";
 import { isPenaltyMinutes } from "./timerRules";
 

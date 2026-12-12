@@ -1,33 +1,30 @@
 /** Every strict request is checked on the wearer's side against `core/strict.ts`. */
-import {
-    canMakeStrictPermanent,
-    canUnlockStrict,
-    keyholderCanLockStrict,
-    ownerCanLockStrict,
-    ownerCanSetPermanent,
-    ownerCanSetStrict,
-    wearerStrictBlock,
-    type StrictBlock,
-    type StrictContext,
-    type StrictState
-} from "@/core/strict";
+import { canMakeStrictPermanent, canUnlockStrict, keyholderCanLockStrict, keyholderCanTurnOnStrict, ownerCanLockStrict, ownerCanSetPermanent, ownerCanSetStrict, wearerStrictBlock, type StrictBlock, type StrictContext, type StrictState } from "@/core/strict";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
-import { onRequest, request, sendAction, sendLocal } from "@/sdk/messaging";
+import { onPacket, onRequest, request, sendAction, sendLocal, sendPacket } from "@/sdk/messaging";
+import { closeModal, showModal } from "@/sdk/ui/modal";
 import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, saveStorage, storageOf } from "@/storage";
 import { trustedNow } from "./clock";
 import { logPadlockEvent } from "./eventLog";
-import { holdsKeyTo, playerLockGroups } from "./registry";
+import { holdsKeyTo, memberHoldsKeyTo, playerLockGroups } from "./registry";
 import { markPermanentStrict, unmarkPermanentStrict } from "./strictMark";
 
 const STRICT_REQUEST = "strictControl";
+const ANSWER_PACKET = "strictAnswer";
+/** The popup closes earlier, so a late accept never lands after the requester gave up. */
+const ANSWER_MS = 90_000;
+const POPUP_MS = ANSWER_MS - 10_000;
 
 export type StrictAction = "on" | "off" | "lock" | "unlock" | "permanent" | "unpermanent";
 const STRICT_ACTIONS: readonly StrictAction[] = ["on", "off", "lock", "unlock", "permanent", "unpermanent"];
 const isStrictAction = (value: unknown): value is StrictAction => STRICT_ACTIONS.includes(value as StrictAction);
 
-type StrictAnswer = { result: "ok" } | { result: "refused" };
+type StrictAnswer = { result: "ok" | "pending" | "refused" };
+
+/** A key to a padlock worn right now, a role key included (checked on the wearer's own data). */
+const holdsWornKey = (member: number) => playerLockGroups().some((group) => memberHoldsKeyTo(group, member));
 
 export function playerStrictState(): StrictState {
     return modStorage.padlock;
@@ -128,8 +125,15 @@ function liftPermanent(by: number): void {
     unmarkPermanentStrict();
 }
 
-/** `character` is set when `member` is in the room. Returns whether it was allowed. */
-export function applyStrictRequest(action: StrictAction, member: number, character: Character | undefined, name: string): boolean {
+/** A keyholder's request the wearer must accept first. */
+function needsConsent(action: StrictAction, member: number): boolean {
+    const state = playerStrictState();
+    if (playerStrictContext().isOwner(member) || !holdsWornKey(member)) return false;
+    return (action === "on" && keyholderCanTurnOnStrict(state)) || (action === "lock" && keyholderCanLockStrict(state));
+}
+
+/** `consented`: a keyholder's request the wearer accepted. Returns whether it was allowed. */
+export function applyStrictRequest(action: StrictAction, member: number, name: string, consented = false): boolean {
     const state = playerStrictState();
     const ctx = playerStrictContext();
     if (member === Player.MemberNumber) return false;
@@ -137,14 +141,14 @@ export function applyStrictRequest(action: StrictAction, member: number, charact
 
     switch (action) {
         case "on":
-            if (!isOwner || !ownerCanSetStrict(state)) return false;
-            return turnOn(member, name);
+            if (isOwner) return ownerCanSetStrict(state) && turnOn(member, name);
+            return consented && needsConsent(action, member) && turnOn(member, name);
         case "off":
             if (!isOwner || !ownerCanSetStrict(state)) return false;
             if (state.strict) turnOff(member);
             return true;
         case "lock": {
-            // The owner locks it whatever the wearer chose; a keyholder only if the wearer allows it.
+            // The owner locks it whatever the wearer chose; a keyholder only if she allows it and accepts.
             if (isOwner) {
                 if (!ownerCanLockStrict(state)) return false;
                 modStorage.padlock.strictLockedBy = member;
@@ -153,10 +157,7 @@ export function applyStrictRequest(action: StrictAction, member: number, charact
                 saveStorage();
                 return true;
             }
-            if (!keyholderCanLockStrict(state)) return false;
-            // A keyholder of a padlock worn right now (checked on the wearer's own data).
-            const keyholder = !!character && playerLockGroups().some((group) => holdsKeyTo(group, character, Player));
-            if (!keyholder) return false;
+            if (!consented || !needsConsent(action, member)) return false;
             modStorage.padlock.strictLockedBy = member;
             modStorage.padlock.strictLockedByName = name;
             logPadlockEvent({ kind: "strict_locked", by: member });
@@ -181,13 +182,78 @@ export function applyStrictRequest(action: StrictAction, member: number, charact
     }
 }
 
+/** Senders with a request on screen. */
+const asking = new Set<number>();
+
+function askConsent(who: string, action: "on" | "lock"): Promise<boolean> {
+    return new Promise((resolve) => {
+        let answered = false;
+        const finish = (accepted: boolean) => {
+            if (answered) return;
+            answered = true;
+            clearTimeout(timer);
+            resolve(accepted);
+        };
+        const timer = setTimeout(() => {
+            if (!answered) closeModal();
+        }, POPUP_MS);
+        showModal({
+            title: t("settings.padlock.strict_title"),
+            body: [t(`strict_control.request_${action}`, { name: who })],
+            buttons: [
+                { text: t("collar_lock.refuse"), variant: "secondary", onClick: () => finish(false) },
+                { text: t("collar_lock.accept"), onClick: () => finish(true) }
+            ],
+            onDismiss: () => finish(false)
+        });
+    });
+}
+
 function registerWearerRequest(): void {
     onRequest<{ action?: unknown }>(STRICT_REQUEST, null, (data, sender): StrictAnswer => {
         const action = data?.action;
-        if (!isStrictAction(action) || !applyStrictRequest(action, sender.memberNumber, sender.character, sender.name)) return { result: "refused" };
+        const member = sender.memberNumber;
+        if (!isStrictAction(action)) return { result: "refused" };
         const who = sender.character ? nickname(sender.character) : sender.name;
-        sendAction(t(`room.strict_${action}`, { name: who, wearer: nickname(Player) }));
-        return { result: "ok" };
+        const announce = () => sendAction(t(`room.strict_${action}`, { name: who, wearer: nickname(Player) }));
+        if (applyStrictRequest(action, member, sender.name)) {
+            announce();
+            return { result: "ok" };
+        }
+        if ((action !== "on" && action !== "lock") || !needsConsent(action, member) || asking.has(member)) return { result: "refused" };
+        asking.add(member);
+        void askConsent(`${who} (${member})`, action).finally(() => asking.delete(member)).then((accepted) => {
+            const done = accepted && applyStrictRequest(action, member, sender.name, true);
+            if (done) announce();
+            sendPacket(ANSWER_PACKET, { action, accepted: done }, member);
+        });
+        return { result: "pending" };
+    });
+}
+
+/** Requests sent by the player, waiting for the wearer. */
+const waiting = new Map<number, { action: StrictAction; deadline: number; resolve: (accepted: boolean) => void }>();
+
+function waitForAnswer(member: number, action: StrictAction): Promise<boolean> {
+    waiting.get(member)?.resolve(false);
+    return new Promise((resolve) => {
+        const deadline = Date.now() + ANSWER_MS;
+        waiting.set(member, { action, deadline, resolve });
+        setTimeout(() => {
+            if (waiting.get(member)?.deadline !== deadline) return;
+            waiting.delete(member);
+            resolve(false);
+        }, ANSWER_MS);
+    });
+}
+
+function registerAnswers(): void {
+    onPacket<{ action?: unknown; accepted?: unknown }>(ANSWER_PACKET, null, (data, sender) => {
+        const member = sender?.MemberNumber;
+        const entry = typeof member === "number" ? waiting.get(member) : undefined;
+        if (!entry || data?.action !== entry.action) return;
+        waiting.delete(member!);
+        entry.resolve(data.accepted === true && Date.now() <= entry.deadline);
     });
 }
 
@@ -200,7 +266,9 @@ export function strictOptions(target: Character, groups: readonly AssetGroupItem
     if (!state || target.IsPlayer()) return [];
     const isOwner = target.IsOwnedByCharacter(Player);
     const options: [StrictOptionLabel, StrictAction][] = [];
+    const keyholder = groups.some((group) => holdsKeyTo(group, Player, target));
     if (isOwner && ownerCanSetStrict(state)) options.push(state.strict ? ["strict_turn_off", "off"] : ["strict_turn_on", "on"]);
+    else if (keyholder && keyholderCanTurnOnStrict(state)) options.push(["strict_turn_on", "on"]);
     if (isOwner && target.IsFullyOwned() && state.strict) {
         options.push(state.strictPermanent ? ["strict_lift_permanent", "unpermanent"] : ["strict_make_permanent", "permanent"]);
     }
@@ -209,25 +277,38 @@ export function strictOptions(target: Character, groups: readonly AssetGroupItem
     } else if (isOwner && ownerCanLockStrict(state) && state.strictBy !== Player.MemberNumber) {
         // Turned on by the wearer: the owner can still keep them from turning it off.
         options.push(["strict_owner_lock", "lock"]);
-    } else if (keyholderCanLockStrict(state) && groups.some((group) => holdsKeyTo(group, Player, target))) {
+    } else if (keyholder && keyholderCanLockStrict(state)) {
         options.push(["strict_lock", "lock"]);
     }
     return options;
 }
 
 export async function sendStrictRequest(target: number, action: StrictAction): Promise<boolean> {
-    const inRoom = !!findCharacter(target);
+    const other = findCharacter(target);
+    const answer = waitForAnswer(target, action);
     const response = await request<{ result?: unknown }>(STRICT_REQUEST, {
         target,
         data: { action },
-        transport: inRoom ? "packet" : "beep",
+        transport: other ? "packet" : "beep",
         timeoutMs: 8000
     });
+    const result = response.ok ? response.data?.result : undefined;
+    if (result !== "pending") {
+        waiting.get(target)?.resolve(false);
+        waiting.delete(target);
+    }
     if (!response.ok) {
         toasts.error({ message: t("strict_control.no_answer"), duration: 6000 });
         return false;
     }
-    if (response.data?.result !== "ok") {
+    if (result === "pending") {
+        const name = other ? nickname(other) : `#${target}`;
+        toasts.info({ message: t("collar_lock.pending", { name }), duration: 5000 });
+        if (!(await answer)) {
+            toasts.error({ message: t("collar_lock.refused", { name }), duration: 6000 });
+            return false;
+        }
+    } else if (result !== "ok") {
         toasts.error({ message: t("strict_control.refused"), duration: 6000 });
         return false;
     }
@@ -237,6 +318,7 @@ export async function sendStrictRequest(target: number, action: StrictAction): P
 
 export function registerStrictControl(): void {
     registerWearerRequest();
+    registerAnswers();
     markPermanentStrict();
     CommandCombine({
         Tag: "strict",

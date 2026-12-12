@@ -61,8 +61,8 @@
             "strict_permanent_title": "Dauerhaft machen",
             "strict_permanent_description": "Nur ein Besitzer mit festem Halsband kann es rückgängig machen. Überleg es dir gut.",
             "strict_permanent_button": "Dauerhaft machen",
-            "strict_allow_lock": "Schlüsselhalter können ihn sperren",
-            "strict_allow_lock_description": "Nur Schlüsselhalter und dein Besitzer können ihn entsperren.",
+            "strict_allow_lock": "Schlüsselhalter können Einschalten oder Sperren anfragen",
+            "strict_allow_lock_description": "Du nimmst jede Anfrage selbst an. Einmal gesperrt, können nur dieser Schlüsselhalter oder dein Besitzer ihn entsperren.",
             "strict_remote_undo": "/rdress-Änderungen rückgängig machen",
             "allow_anti_garble": "Anti-Garble erlauben",
             "locked_strict": "Strenger Modus ist an. Viel Glück."
@@ -141,6 +141,8 @@
             "remove_member": "$number entfernen",
             "member_numbers_invalid": "Nur Ziffern.",
             "strict_password_hint": "Strenger Modus: mindestens $min Zeichen.",
+            "pin_invalid_hint": "PIN: $length Ziffern.",
+            "password_invalid_hint": "Passwort: nur Buchstaben, Ziffern und !@#$%^&*.",
             "pin_weak_hint": "Eine PIN kann man erraten. Ein Passwort ist sicherer.",
             "strict_mode_active": "Strenger Modus: immer an.",
             "log_unavailable": "Log nicht verfügbar.",
@@ -225,7 +227,7 @@
             "strict_unlock": "Strengen Modus entsperren",
             "strict_make_permanent": "Strengen Modus dauerhaft machen",
             "strict_lift_permanent": "Dauerhaften strengen Modus aufheben",
-            "strict_control_description": "Der Besitzer kann ihn an- und ausschalten oder sperren. Schlüsselhalter können ihn sperren, wenn erlaubt. Ein Besitzer mit festem Halsband kann ihn dauerhaft machen oder das aufheben.",
+            "strict_control_description": "Der Besitzer kann ihn an- und ausschalten oder sperren. Schlüsselhalter können Einschalten oder Sperren anfragen, wenn erlaubt. Ein Besitzer mit festem Halsband kann ihn dauerhaft machen oder das aufheben.",
             "timer_hidden": "Verborgen",
             "timer_minus_day": "−1 Tag",
             "timer_minus_hour": "−1 Std.",
@@ -271,6 +273,7 @@
     "changelog": {
         "title": "$name Changelog",
         "updated": "$name wurde gerade auf $version aktualisiert OwO. Klick hier für die Neuerungen :3",
+        "save_reset": "$name: Deine gespeicherten Daten waren beschädigt und wurden zurückgesetzt. Eine Kopie bleibt in diesem Browser.",
         "close": "Schließen"
     },
     "ledger": {
@@ -312,6 +315,8 @@
         "done_on": "Strenger Modus an~ jetzt ist Schluss mit Schummeln :3",
         "done_off": "Strenger Modus aus, diesmal Glück gehabt, aber nicht mehr lange :3",
         "done_lock": "Strenger Modus gesperrt, ausschalten ist jetzt nicht mehr drin :3",
+        "request_on": "$name möchte deinen strengen Modus einschalten.",
+        "request_lock": "$name möchte deinen strengen Modus sperren.",
         "done_unlock": "Strenger Modus entsperrt, frei bis zum nächsten Abschließen :3",
         "done_permanent": "Der strenge Modus ist jetzt dauerhaft :3",
         "done_unpermanent": "Der strenge Modus ist nicht mehr dauerhaft."

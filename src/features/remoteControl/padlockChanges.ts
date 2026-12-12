@@ -4,14 +4,7 @@ import { BaseLock, minimumRoleForBaseLock } from "@/core/roles";
 import { sanitizeEventLog, type PadlockEvent } from "@/core/eventLog";
 import type { PadlockConfig, PadlockSettings } from "@/core/types";
 import type { PadlockUpdate } from "@/core/updates";
-import {
-    applyPlayerUpdate,
-    checkPlayerCombination,
-    syncPlayerPadlocks,
-    unlockPlayerPadlock,
-    validatePlayerUpdate,
-    type CombinationCheck
-} from "@/features/padlock/actions";
+import { applyPlayerUpdate, checkPlayerCombination, syncPlayerPadlocks, unlockPlayerPadlock, validatePlayerUpdate, type CombinationCheck } from "@/features/padlock/actions";
 import { announceConfigChangeBy } from "@/features/padlock/announce";
 import { PadlockUpdateDto } from "@/features/padlock/dto";
 import { runInternal } from "@/features/padlock/guards";

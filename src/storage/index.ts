@@ -1,5 +1,5 @@
 /** Own data: compressed in `Player.ExtensionSettings[MOD_KEY]`. Others: public snapshot on `Character.UltimatePadlock`. */
-import { MOD_KEY, MOD_VERSION } from "@/config";
+import { MOD_KEY, MOD_VERSION, STRICT_MARK_KEY } from "@/config";
 import { sanitizeAttemptState } from "@/core/combination";
 import { sanitizeEventLog } from "@/core/eventLog";
 import { pruneLedger, sanitizeLedger } from "@/core/ledger";
@@ -32,17 +32,61 @@ export function storageOf(target: Character | null | undefined): ModStorage | nu
     return target.IsPlayer() ? modStorage : target.UltimatePadlock ?? null;
 }
 
+let unreadableSave = false;
+/** The save as the mod last read or wrote it. */
+let savedValue: string | null = null;
+
+export function lastSavedValue(): string | null {
+    return savedValue;
+}
+
+/** Puts back a save changed in memory by something else. Returns true if it had changed. */
+export function keepSavedValue(): boolean {
+    const settings = Player.ExtensionSettings as Record<string, unknown> | undefined;
+    if (savedValue === null || !settings || settings[MOD_KEY] === savedValue) return false;
+    settings[MOD_KEY] = savedValue;
+    return true;
+}
+
+/** The save could not be read at load: everything was reset. */
+export function saveWasUnreadable(): boolean {
+    return unreadableSave;
+}
+
 function readSavedStorage(): ModStorage | null {
     const raw = (Player.ExtensionSettings as Record<string, unknown> | undefined)?.[MOD_KEY];
     if (typeof raw !== "string") return null;
+    let parsed: unknown = null;
     try {
         const json = LZString.decompressFromBase64(raw);
-        const parsed: unknown = json ? JSON.parse(json) : null;
-        return typeof parsed === "object" && parsed !== null ? (parsed as ModStorage) : null;
+        parsed = json ? JSON.parse(json) : null;
     } catch (error) {
-        logger.error("Failed to read saved storage, starting fresh:", error);
-        return null;
+        logger.error("Failed to read saved storage:", error);
     }
+    if (typeof parsed === "object" && parsed !== null) {
+        savedValue = raw;
+        return parsed as ModStorage;
+    }
+    logger.error("Saved storage unreadable, starting fresh; a copy is kept in localStorage.");
+    unreadableSave = true;
+    try {
+        localStorage.setItem(`${MOD_KEY}_unreadable_${Player.MemberNumber}`, raw);
+    } catch {
+        // Storage blocked or full.
+    }
+    return null;
+}
+
+/** Permanent strict mode survives a lost or unreadable save: the shared mark brings it back. */
+function restorePermanentStrict(storage: ModStorage): void {
+    const shared = Player.OnlineSharedSettings as unknown as Record<string, unknown> | undefined;
+    if (shared?.[STRICT_MARK_KEY] !== "permanent" || storage.padlock.strictPermanent) return;
+    storage.padlock.strict = true;
+    storage.padlock.strictPermanent = true;
+    storage.padlock.strictSince ??= Date.now();
+    storage.padlock.enabled = true;
+    delete storage.padlock.strictLockedBy;
+    delete storage.padlock.strictLockedByName;
 }
 
 /** Repairs partial or old saves. */
@@ -110,7 +154,8 @@ function writeStorage(): void {
     const json = JSON.stringify(modStorage);
     if (json === lastWritten) return;
     lastWritten = json;
-    (Player.ExtensionSettings as Record<string, unknown>)[MOD_KEY] = LZString.compressToBase64(json);
+    savedValue = LZString.compressToBase64(json);
+    (Player.ExtensionSettings as Record<string, unknown>)[MOD_KEY] = savedValue;
     ServerPlayerExtensionSettingsSync(MOD_KEY as keyof ExtensionSettings);
 }
 
@@ -131,7 +176,9 @@ export function scheduleSave(delayMs?: number): void {
 }
 
 export function loadStorage(): void {
-    modStorage = withDefaults(readSavedStorage());
+    const saved = readSavedStorage();
+    modStorage = withDefaults(saved);
+    if (!saved) restorePermanentStrict(modStorage);
     // Drop ledger entries that expired while offline.
     modStorage.ledger = pruneLedger(modStorage.ledger ?? {}, undefined, Date.now());
 

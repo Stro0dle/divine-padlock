@@ -1,7 +1,8 @@
 /**
  * Strict mode rules, enforced by the wearer's client on every request (hidden buttons enforce nothing).
  * Only turning off is restricted: 7-day minimum, not while padlocked, never once permanent.
- * An owner can toggle or lock it; an allowed keyholder can lock it. Only the locker or owner unlocks.
+ * An owner can toggle or lock it; an allowed keyholder can turn it on or lock it with the wearer's consent.
+ * Only the locker or owner unlocks.
  * Only a full-collar owner can make it permanent or lift that.
  */
 
@@ -79,6 +80,12 @@ export function ownerCanSetStrict(state: StrictState): boolean {
     return !state.strictPermanent;
 }
 
+/** With the wearer's consent, asked each time. */
+export function keyholderCanTurnOnStrict(state: StrictState): boolean {
+    return !!state.allowStrictLock && !state.strict;
+}
+
+/** With the wearer's consent, asked each time. */
 export function keyholderCanLockStrict(state: StrictState): boolean {
     return !!state.allowStrictLock && !!state.strict && !state.strictPermanent && state.strictLockedBy === undefined;
 }

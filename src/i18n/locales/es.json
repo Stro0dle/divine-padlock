@@ -61,8 +61,8 @@
             "strict_permanent_title": "Hacer permanente",
             "strict_permanent_description": "Solo un dueño con collar definitivo puede deshacerlo. Piénsalo bien antes de activarlo.",
             "strict_permanent_button": "Hacer permanente",
-            "strict_allow_lock": "Los portadores de llave pueden bloquearlo",
-            "strict_allow_lock_description": "Solo los portadores de llave y tu dueño pueden desbloquearlo.",
+            "strict_allow_lock": "Los portadores de llave pueden pedir activarlo o bloquearlo",
+            "strict_allow_lock_description": "Aceptas cada petición. Una vez bloqueado, solo ese portador o tu dueño pueden desbloquearlo.",
             "strict_remote_undo": "Deshacer cambios de /rdress",
             "allow_anti_garble": "Permitir anti garble",
             "locked_strict": "El modo estricto está activo. Suerte."
@@ -141,6 +141,8 @@
             "remove_member": "Quitar $number",
             "member_numbers_invalid": "Solo números.",
             "strict_password_hint": "Modo estricto: mínimo $min caracteres.",
+            "pin_invalid_hint": "PIN: $length dígitos.",
+            "password_invalid_hint": "Contraseña: solo letras, números y !@#$%^&*.",
             "pin_weak_hint": "Un PIN se puede adivinar. Una contraseña es más segura.",
             "strict_mode_active": "Modo estricto: siempre activo.",
             "log_unavailable": "Registro no disponible.",
@@ -225,7 +227,7 @@
             "strict_unlock": "Desbloquear modo estricto",
             "strict_make_permanent": "Hacer permanente el modo estricto",
             "strict_lift_permanent": "Quitar el modo estricto permanente",
-            "strict_control_description": "El dueño puede activarlo, desactivarlo o bloquearlo. Los portadores de llave pueden bloquearlo si se permite. Un dueño con collar definitivo puede hacerlo permanente o quitarlo.",
+            "strict_control_description": "El dueño puede activarlo, desactivarlo o bloquearlo. Los portadores de llave pueden pedir activarlo o bloquearlo si se permite. Un dueño con collar definitivo puede hacerlo permanente o quitarlo.",
             "timer_hidden": "Oculto",
             "timer_minus_day": "−1 día",
             "timer_minus_hour": "−1 h",
@@ -271,6 +273,7 @@
     "changelog": {
         "title": "Novedades de $name",
         "updated": "$name acaba de actualizarse a $version OwO. Haz clic aquí para ver las novedades :3",
+        "save_reset": "$name: tus datos guardados estaban dañados y se han restablecido. Se guarda una copia en este navegador.",
         "close": "Cerrar"
     },
     "ledger": {
@@ -312,6 +315,8 @@
         "done_on": "Modo estricto activado~ se le acabaron las trampas :3",
         "done_off": "Modo estricto desactivado, esta vez tuvo suerte, pero no por mucho :3",
         "done_lock": "Modo estricto bloqueado, ya no hay forma de desactivarlo :3",
+        "request_on": "$name pide activar tu modo estricto.",
+        "request_lock": "$name pide bloquear tu modo estricto.",
         "done_unlock": "Modo estricto desbloqueado, libertad hasta el próximo candado :3",
         "done_permanent": "El modo estricto ahora es permanente :3",
         "done_unpermanent": "El modo estricto ya no es permanente."

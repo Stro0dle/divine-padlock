@@ -61,8 +61,8 @@
             "strict_permanent_title": "Rendre permanent",
             "strict_permanent_description": "Seul un propriétaire en collier définitif peut l'annuler. Réfléchis bien avant de l'activer.",
             "strict_permanent_button": "Rendre permanent",
-            "strict_allow_lock": "Les détenteurs de clé peuvent le verrouiller",
-            "strict_allow_lock_description": "Seuls les détenteurs de clé et ton propriétaire peuvent le déverrouiller.",
+            "strict_allow_lock": "Les détenteurs de clé peuvent demander à l'activer ou le verrouiller",
+            "strict_allow_lock_description": "Tu acceptes chaque demande. Une fois verrouillé, seuls ce détenteur ou ton propriétaire peuvent le déverrouiller.",
             "strict_remote_undo": "Annuler les changements /rdress",
             "allow_anti_garble": "Autoriser l'anti garble",
             "locked_strict": "Le mode strict est actif. Bonne chance."
@@ -141,6 +141,8 @@
             "remove_member": "Retirer $number",
             "member_numbers_invalid": "Chiffres uniquement.",
             "strict_password_hint": "Mode strict : $min caractères minimum.",
+            "pin_invalid_hint": "PIN : $length chiffres.",
+            "password_invalid_hint": "Mot de passe : lettres, chiffres et !@#$%^&* uniquement.",
             "pin_weak_hint": "Un code PIN peut se deviner. Un mot de passe est plus sûr.",
             "strict_mode_active": "Mode strict : toujours actif.",
             "log_unavailable": "Journal indisponible.",
@@ -225,7 +227,7 @@
             "strict_unlock": "Déverrouiller le mode strict",
             "strict_make_permanent": "Rendre le mode strict permanent",
             "strict_lift_permanent": "Retirer le mode strict permanent",
-            "strict_control_description": "Le propriétaire peut l'activer, le désactiver ou le verrouiller. Les détenteurs de clé peuvent le verrouiller si c'est autorisé. Un propriétaire en collier définitif peut le rendre permanent ou l'enlever.",
+            "strict_control_description": "Le propriétaire peut l'activer, le désactiver ou le verrouiller. Les détenteurs de clé peuvent demander à l'activer ou le verrouiller, si c'est autorisé. Un propriétaire en collier définitif peut le rendre permanent ou l'enlever.",
             "timer_hidden": "Caché",
             "timer_minus_day": "−1 jour",
             "timer_minus_hour": "−1 h",
@@ -271,6 +273,7 @@
     "changelog": {
         "title": "Nouveautés de $name",
         "updated": "$name vient de passer en $version OwO. Clique ici pour voir les nouveautés :3",
+        "save_reset": "$name : tes données sauvegardées étaient corrompues et ont été réinitialisées. Une copie est gardée dans ce navigateur.",
         "close": "Fermer"
     },
     "ledger": {
@@ -312,6 +315,8 @@
         "done_on": "Mode strict activé~ plus moyen de tricher maintenant :3",
         "done_off": "Mode strict désactivé, de la chance cette fois, mais pas pour longtemps :3",
         "done_lock": "Mode strict verrouillé, plus moyen de le désactiver maintenant :3",
+        "request_on": "$name demande à activer ton mode strict.",
+        "request_lock": "$name demande à verrouiller ton mode strict.",
         "done_unlock": "Mode strict déverrouillé, libre de te refaire enfermer la prochaine fois :3",
         "done_permanent": "Le mode strict est maintenant permanent :3",
         "done_unpermanent": "Le mode strict n'est plus permanent."

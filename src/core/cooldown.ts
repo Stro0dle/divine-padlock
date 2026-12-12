@@ -1,5 +1,5 @@
 /** Pauses restoring when another mod keeps fighting over the same item (restore loop). */
-import { TIMING } from "../config";
+import { TIMING } from "@/config";
 
 export class TriggerCooldown {
     private count = 0;

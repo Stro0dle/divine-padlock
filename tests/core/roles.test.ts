@@ -1,25 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-    BaseLock,
-    canPutPadlock,
-    canRemoteConnect,
-    canSetKeyHolderRole,
-    canUseBaseLock,
-    hasKeyByRole,
-    isBaseLock,
-    isBaseLockApplicable,
-    isRoleCompatibleWithBaseLock,
-    KeyHolderRole,
-    meetsRole,
-    minimumRoleForBaseLock,
-    NO_RELATIONSHIP,
-    PutRole,
-    Relationship,
-    RemoteRole,
-    resolveSafeBaseLock,
-    soleKeyPermission,
-    type BaseLockChangeContext
-} from "@/core/roles";
+import { BaseLock, canPutPadlock, canRemoteConnect, canSetKeyHolderRole, canUseBaseLock, hasKeyByRole, isBaseLock, isBaseLockApplicable, isRoleCompatibleWithBaseLock, KeyHolderRole, meetsRole, minimumRoleForBaseLock, NO_RELATIONSHIP, PutRole, Relationship, RemoteRole, resolveSafeBaseLock, soleKeyPermission, type BaseLockChangeContext } from "@/core/roles";
 
 const rel = (overrides: Partial<Relationship> = {}): Relationship => ({ ...NO_RELATIONSHIP, ...overrides });
 const stranger = rel();

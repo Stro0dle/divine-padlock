@@ -61,8 +61,8 @@
             "strict_permanent_title": "Make permanent",
             "strict_permanent_description": "Only a full-collar owner can undo it. Think carefully before enabling this.",
             "strict_permanent_button": "Make permanent",
-            "strict_allow_lock": "Keyholders can lock it",
-            "strict_allow_lock_description": "Only keyholders and your owner can unlock it.",
+            "strict_allow_lock": "Keyholders can ask to turn it on or lock it",
+            "strict_allow_lock_description": "You accept each request. Once locked, only that keyholder or your owner can unlock it.",
             "strict_remote_undo": "Undo /rdress changes",
             "allow_anti_garble": "Allow anti garble",
             "locked_strict": "Strict mode is on. Good luck."
@@ -141,6 +141,8 @@
             "remove_member": "Remove $number",
             "member_numbers_invalid": "Digits only.",
             "strict_password_hint": "Strict mode: $min characters minimum.",
+            "pin_invalid_hint": "PIN: $length digits.",
+            "password_invalid_hint": "Password: letters, digits and !@#$%^&* only.",
             "pin_weak_hint": "A PIN can be guessed. A password is safer.",
             "strict_mode_active": "Strict mode: Always on.",
             "log_unavailable": "Log unavailable.",
@@ -225,7 +227,7 @@
             "strict_unlock": "Unlock strict mode",
             "strict_make_permanent": "Make strict mode permanent",
             "strict_lift_permanent": "Lift permanent strict mode",
-            "strict_control_description": "The owner can turn it on, off or lock it. Keyholders can lock it if allowed. A full-collar owner can make it permanent or lift that.",
+            "strict_control_description": "The owner can turn it on, off or lock it. Keyholders can ask to turn it on or lock it, if allowed. A full-collar owner can make it permanent or lift that.",
             "timer_hidden": "Hidden",
             "timer_minus_day": "−1 day",
             "timer_minus_hour": "−1 h",
@@ -271,6 +273,7 @@
     "changelog": {
         "title": "$name changelog",
         "updated": "$name has just been updated to $version OwO. Click here to see what's new :3",
+        "save_reset": "$name: your saved data was corrupted and has been reset. A copy is kept in this browser.",
         "close": "Close"
     },
     "ledger": {
@@ -312,6 +315,8 @@
         "done_on": "Strict mode turned on~ they are now protected from cheating :3",
         "done_off": "Strict mode turned off, they got lucky this time, but not for long :3",
         "done_lock": "Strict mode locked, no turning it off now :3",
+        "request_on": "$name asks to turn on your strict mode.",
+        "request_lock": "$name asks to lock your strict mode.",
         "done_unlock": "Strict mode unlocked, you're free to get locked next time :3",
         "done_permanent": "Strict mode is now permanent :3",
         "done_unpermanent": "Strict mode is no longer permanent."

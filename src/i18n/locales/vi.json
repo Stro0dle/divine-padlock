@@ -61,8 +61,8 @@
             "strict_permanent_title": "Bật vĩnh viễn",
             "strict_permanent_description": "Chỉ chủ nhân đã đeo vòng cổ chính thức mới hoàn tác được. Nghĩ kỹ trước khi bật nhé.",
             "strict_permanent_button": "Bật vĩnh viễn",
-            "strict_allow_lock": "Người giữ chìa được khóa nó",
-            "strict_allow_lock_description": "Chỉ người giữ chìa và chủ nhân của bạn mới mở được.",
+            "strict_allow_lock": "Người giữ chìa được xin bật hoặc khóa nó",
+            "strict_allow_lock_description": "Bạn chấp nhận từng yêu cầu. Khi đã khóa, chỉ người giữ chìa đó hoặc chủ nhân của bạn mới mở được.",
             "strict_remote_undo": "Hoàn tác thay đổi /rdress",
             "allow_anti_garble": "Cho phép anti garble",
             "locked_strict": "Chế độ nghiêm ngặt đang bật. Chúc may mắn."
@@ -141,6 +141,8 @@
             "remove_member": "Xóa $number",
             "member_numbers_invalid": "Chỉ nhập chữ số.",
             "strict_password_hint": "Chế độ nghiêm ngặt: tối thiểu $min ký tự.",
+            "pin_invalid_hint": "PIN: $length chữ số.",
+            "password_invalid_hint": "Mật khẩu: chỉ chữ cái, chữ số và !@#$%^&*.",
             "pin_weak_hint": "PIN có thể bị đoán ra. Mật khẩu an toàn hơn.",
             "strict_mode_active": "Chế độ nghiêm ngặt: Luôn bật.",
             "log_unavailable": "Không có nhật ký.",
@@ -225,7 +227,7 @@
             "strict_unlock": "Mở khóa chế độ nghiêm ngặt",
             "strict_make_permanent": "Đặt chế độ nghiêm ngặt vĩnh viễn",
             "strict_lift_permanent": "Gỡ chế độ nghiêm ngặt vĩnh viễn",
-            "strict_control_description": "Chủ nhân có thể bật, tắt hoặc khóa nó. Người giữ chìa có thể khóa nếu được phép. Chủ nhân đã đeo vòng cổ chính thức có thể đặt vĩnh viễn hoặc gỡ bỏ.",
+            "strict_control_description": "Chủ nhân có thể bật, tắt hoặc khóa nó. Người giữ chìa có thể xin bật hoặc khóa nếu được phép. Chủ nhân đã đeo vòng cổ chính thức có thể đặt vĩnh viễn hoặc gỡ bỏ.",
             "timer_hidden": "Ẩn",
             "timer_minus_day": "−1 ngày",
             "timer_minus_hour": "−1 giờ",
@@ -271,6 +273,7 @@
     "changelog": {
         "title": "Nhật ký thay đổi $name",
         "updated": "$name vừa được cập nhật lên $version OwO. Bấm vào đây xem có gì mới nha :3",
+        "save_reset": "$name: dữ liệu đã lưu của bạn bị hỏng và đã được đặt lại. Một bản sao được giữ trong trình duyệt này.",
         "close": "Đóng"
     },
     "ledger": {
@@ -312,6 +315,8 @@
         "done_on": "Đã bật chế độ nghiêm ngặt~ giờ họ được bảo vệ khỏi gian lận rồi :3",
         "done_off": "Đã tắt chế độ nghiêm ngặt, lần này họ may đấy, nhưng không lâu đâu :3",
         "done_lock": "Đã khóa chế độ nghiêm ngặt, giờ hết tắt được rồi :3",
+        "request_on": "$name xin bật chế độ nghiêm ngặt của bạn.",
+        "request_lock": "$name xin khóa chế độ nghiêm ngặt của bạn.",
         "done_unlock": "Đã mở khóa chế độ nghiêm ngặt, lần sau cứ thoải mái bị khóa tiếp nha :3",
         "done_permanent": "Chế độ nghiêm ngặt giờ là vĩnh viễn :3",
         "done_unpermanent": "Chế độ nghiêm ngặt không còn vĩnh viễn."

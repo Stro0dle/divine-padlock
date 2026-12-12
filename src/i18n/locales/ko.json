@@ -61,8 +61,8 @@
             "strict_permanent_title": "영구로 하기",
             "strict_permanent_description": "정식 칼라를 채운 주인만 되돌릴 수 있어. 켜기 전에 잘 생각해.",
             "strict_permanent_button": "영구로 하기",
-            "strict_allow_lock": "열쇠 보유자가 잠글 수 있음",
-            "strict_allow_lock_description": "열쇠 보유자와 주인만 풀 수 있어.",
+            "strict_allow_lock": "열쇠 보유자가 켜기나 잠금을 요청할 수 있음",
+            "strict_allow_lock_description": "요청마다 네가 수락해. 잠긴 뒤에는 그 열쇠 보유자나 주인만 풀 수 있어.",
             "strict_remote_undo": "/rdress 변경 되돌리기",
             "allow_anti_garble": "안티 가블 허용",
             "locked_strict": "엄격 모드가 켜져 있어. 행운을 빌어."
@@ -141,6 +141,8 @@
             "remove_member": "$number 제거",
             "member_numbers_invalid": "숫자만.",
             "strict_password_hint": "엄격 모드: 최소 $min자.",
+            "pin_invalid_hint": "PIN: 숫자 $length자리.",
+            "password_invalid_hint": "비밀번호: 영문, 숫자, !@#$%^&*만.",
             "pin_weak_hint": "PIN은 추측될 수 있어. 비밀번호가 더 안전해.",
             "strict_mode_active": "엄격 모드: 항상 켜짐.",
             "log_unavailable": "기록을 볼 수 없어.",
@@ -225,7 +227,7 @@
             "strict_unlock": "엄격 모드 잠금 해제",
             "strict_make_permanent": "엄격 모드를 영구로 하기",
             "strict_lift_permanent": "엄격 모드 영구 해제",
-            "strict_control_description": "주인은 켜고, 끄고, 잠글 수 있어. 허용되면 열쇠 보유자도 잠글 수 있어. 정식 칼라를 채운 주인은 영구로 하거나 해제할 수 있어.",
+            "strict_control_description": "주인은 켜고, 끄고, 잠글 수 있어. 허용되면 열쇠 보유자도 켜기나 잠금을 요청할 수 있어. 정식 칼라를 채운 주인은 영구로 하거나 해제할 수 있어.",
             "timer_hidden": "숨김",
             "timer_minus_day": "−1일",
             "timer_minus_hour": "−1시간",
@@ -271,6 +273,7 @@
     "changelog": {
         "title": "$name 변경 내역",
         "updated": "$name 방금 $version 버전으로 업데이트됐어 OwO. 뭐가 새로운지 여기를 눌러 봐 :3",
+        "save_reset": "$name: 저장된 데이터가 손상되어 초기화됐어. 이 브라우저에 사본을 남겨 뒀어.",
         "close": "닫기"
     },
     "ledger": {
@@ -312,6 +315,8 @@
         "done_on": "엄격 모드 켜짐~ 이제 상대는 치트로부터 보호받아 :3",
         "done_off": "엄격 모드 꺼짐. 이번엔 상대가 운이 좋았지만, 오래가진 않을걸 :3",
         "done_lock": "엄격 모드 잠김. 이제 못 꺼 :3",
+        "request_on": "$name 님이 네 엄격 모드를 켜려고 요청했어.",
+        "request_lock": "$name 님이 네 엄격 모드를 잠그려고 요청했어.",
         "done_unlock": "엄격 모드 잠금 해제. 다음에 또 마음껏 잠겨도 돼 :3",
         "done_permanent": "엄격 모드가 이제 영구야 :3",
         "done_unpermanent": "엄격 모드가 더 이상 영구가 아니야."

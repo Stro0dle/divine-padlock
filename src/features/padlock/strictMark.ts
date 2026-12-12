@@ -1,7 +1,7 @@
 /** Kept in OnlineSharedSettings (BC shares unknown keys), so it shows even when the wearer's mod is off. */
+import { STRICT_MARK_KEY as MARK_KEY } from "@/config";
 import { modStorage } from "@/storage";
 
-const MARK_KEY = "UltimatePadlockStrict";
 const MARK_VALUE = "permanent";
 
 export function hasPermanentStrictMark(character: Character | null | undefined): boolean {

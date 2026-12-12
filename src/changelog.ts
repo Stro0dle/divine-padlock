@@ -1,7 +1,7 @@
 /** Add an entry at the top for every release. */
 import { MOD_NAME, MOD_VERSION } from "@/config";
 import { t } from "@/i18n";
-import { modStorage, saveStorage } from "@/storage";
+import { modStorage, saveStorage, saveWasUnreadable } from "@/storage";
 import { showModal } from "@/sdk/ui/modal";
 import { sendLocal } from "@/sdk/messaging";
 
@@ -426,6 +426,26 @@ export function showChangelog(): void {
     });
 }
 
+/** Once the chat exists. */
+function postWhenChatReady(text: string, onClick?: () => void): void {
+    const timer = setInterval(() => {
+        if (!document.getElementById("InputChat")) return;
+        clearInterval(timer);
+        const notice = document.createElement("p");
+        notice.style.margin = "0";
+        notice.textContent = text;
+        if (onClick) {
+            notice.style.cursor = "pointer";
+            notice.onclick = onClick;
+        }
+        sendLocal(notice);
+    }, 1000);
+}
+
+export function announceSaveResetIfNeeded(): void {
+    if (saveWasUnreadable()) postWhenChatReady(t("changelog.save_reset", { name: MOD_NAME }));
+}
+
 /** Waits for the chat to exist before posting the notice. */
 export function announceUpdateIfNeeded(): void {
     if (modStorage.version === MOD_VERSION) return;
@@ -433,14 +453,5 @@ export function announceUpdateIfNeeded(): void {
     modStorage.version = MOD_VERSION;
     saveStorage();
     if (!previous) return; // fresh install
-    const timer = setInterval(() => {
-        if (!document.getElementById("InputChat")) return;
-        clearInterval(timer);
-        const notice = document.createElement("p");
-        notice.style.margin = "0";
-        notice.style.cursor = "pointer";
-        notice.textContent = t("changelog.updated", { name: MOD_NAME, version: MOD_VERSION });
-        notice.onclick = showChangelog;
-        sendLocal(notice);
-    }, 1000);
+    postWhenChatReady(t("changelog.updated", { name: MOD_NAME, version: MOD_VERSION }), showChangelog);
 }

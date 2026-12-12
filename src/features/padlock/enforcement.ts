@@ -6,31 +6,12 @@ import { canPutPadlock, resolveSafeBaseLock, type BaseLock } from "@/core/roles"
 import type { PadlockSettings } from "@/core/types";
 import { modStorage, saveStorage, schedulePersist, scheduleSave } from "@/storage";
 import { isExternalContext, isSelfSyncSuppressed, restoreCooldown, runInternal } from "./guards";
-import {
-    applyEffectiveBaseLock,
-    buildRestoredItem,
-    copyRestoredProperties,
-    ensureValidatedLock,
-    removeGroupFromAppearance,
-    scheduleAppearancePush
-} from "./lockItem";
+import { applyEffectiveBaseLock, buildRestoredItem, copyRestoredProperties, ensureValidatedLock, removeGroupFromAppearance, scheduleAppearancePush } from "./lockItem";
 import { announce, repeated } from "./announce";
 import { trustedNow } from "./clock";
 import { logPadlockEvent } from "./eventLog";
 import { groupOf, hasBaseLock, isMarked, mark, unmark } from "./marker";
-import {
-    canPutPadlockOn,
-    getPadlockSettings,
-    getSavedItemData,
-    hasKeyToPadlock,
-    memberHoldsKeyTo,
-    playerLockGroups,
-    playerLocks,
-    registerPadlock,
-    removePadlockEntry,
-    playerOutfitLockedFor,
-    unsyncGroups
-} from "./registry";
+import { canPutPadlockOn, getPadlockSettings, getSavedItemData, hasKeyToPadlock, memberHoldsKeyTo, playerLockGroups, playerLocks, registerPadlock, removePadlockEntry, playerOutfitLockedFor, detachFromSync } from "./registry";
 import { relationshipWithPlayer, wearerLockState } from "./relations";
 import { clothesChangedSince, clothingBundle, putClothesBack, putMissingClothesBack, wornState, type WornState } from "./worn";
 import { trackOnlineTime } from "./onlineTimer";
@@ -84,8 +65,9 @@ export function loadRemoteBundle(bundle: AppearanceBundle, controller: number): 
         ...ServerAppearanceBundle(Player.Appearance).filter((entry) => guarded.has(entry.Group))
     ];
     runInternal(() => ServerAppearanceLoadFromBundle(Player, Player.AssetFamily, kept, controller));
-    acceptRemotePadlocks(controller);
+    // A swapped padlocked item frees its slot before the new padlock is registered.
     acceptKeyholderChanges(controller);
+    acceptRemotePadlocks(controller);
 }
 
 /** A keyholder's change to a padlocked slot: kept, or the padlock opened by their key. */
@@ -225,7 +207,7 @@ function handleUnregisteredLocks(source: Character | null): { appearanceChanged:
             unmark(item);
             runInternal(() => InventoryUnlock(Player, group));
             appearanceChanged = true;
-        } else if (source!.IsPlayer()) {
+        } else if (source.IsPlayer()) {
             // Put on by the wearer (outfit pasted on themselves): theirs, on the exclusive padlock, with the setup window.
             registerPadlock(group, sourceNumber!);
             const entry = playerLocks()[group];
@@ -265,8 +247,8 @@ export function checkPadlocks(source: Character | null, forceRestore = false, se
             const current = InventoryGet(Player, group);
             const baseLock = resolveSafeBaseLock(settings.baseLock, wearerLockState(Player));
             if (settings.baseLock && baseLock !== settings.baseLock) {
-                locks[group]!.baseLock = baseLock;
-                unsyncGroups([group]);
+                const entry = detachFromSync(group);
+                if (entry) entry.baseLock = baseLock;
                 storageChanged = true;
             }
 

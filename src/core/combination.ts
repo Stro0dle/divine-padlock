@@ -2,7 +2,7 @@
  * The salted hash never leaves the wearer's storage; others verify by asking the wearer, who rate-limits.
  * The wearer can still brute-force offline: PBKDF2 protects long passwords, a 6-digit PIN only slows down.
  */
-import { LIMITS } from "../config";
+import { LIMITS } from "@/config";
 
 export type CombinationType = "pin" | "password";
 export const COMBINATION_TYPES: readonly CombinationType[] = ["pin", "password"];

@@ -61,8 +61,8 @@
             "strict_permanent_title": "Tornar permanente",
             "strict_permanent_description": "Só um dono com coleira definitiva pode desfazer. Pense bem antes de ativar.",
             "strict_permanent_button": "Tornar permanente",
-            "strict_allow_lock": "Portadores da chave podem travar",
-            "strict_allow_lock_description": "Só os portadores da chave e seu dono podem destravar.",
+            "strict_allow_lock": "Portadores da chave podem pedir para ligar ou travar",
+            "strict_allow_lock_description": "Você aceita cada pedido. Depois de travado, só esse portador ou seu dono podem destravar.",
             "strict_remote_undo": "Desfazer mudanças do /rdress",
             "allow_anti_garble": "Permitir anti garble",
             "locked_strict": "O modo estrito está ativo. Boa sorte."
@@ -141,6 +141,8 @@
             "remove_member": "Remover $number",
             "member_numbers_invalid": "Só números.",
             "strict_password_hint": "Modo estrito: mínimo de $min caracteres.",
+            "pin_invalid_hint": "PIN: $length dígitos.",
+            "password_invalid_hint": "Senha: apenas letras, números e !@#$%^&*.",
             "pin_weak_hint": "Um PIN pode ser adivinhado. Uma senha é mais segura.",
             "strict_mode_active": "Modo estrito: sempre ativo.",
             "log_unavailable": "Registro indisponível.",
@@ -225,7 +227,7 @@
             "strict_unlock": "Destravar modo estrito",
             "strict_make_permanent": "Tornar o modo estrito permanente",
             "strict_lift_permanent": "Tirar o modo estrito permanente",
-            "strict_control_description": "O dono pode ligar, desligar ou travar. Portadores da chave podem travar se permitido. Um dono com coleira definitiva pode torná-lo permanente ou tirar isso.",
+            "strict_control_description": "O dono pode ligar, desligar ou travar. Portadores da chave podem pedir para ligar ou travar, se permitido. Um dono com coleira definitiva pode torná-lo permanente ou tirar isso.",
             "timer_hidden": "Escondido",
             "timer_minus_day": "−1 dia",
             "timer_minus_hour": "−1 h",
@@ -271,6 +273,7 @@
     "changelog": {
         "title": "Novidades do $name",
         "updated": "$name acabou de ser atualizado para $version OwO. Clique aqui pra ver as novidades :3",
+        "save_reset": "$name: seus dados salvos estavam corrompidos e foram redefinidos. Uma cópia fica guardada neste navegador.",
         "close": "Fechar"
     },
     "ledger": {
@@ -312,6 +315,8 @@
         "done_on": "Modo estrito ligado~ agora não tem mais trapaça :3",
         "done_off": "Modo estrito desligado, teve sorte dessa vez, mas não por muito tempo :3",
         "done_lock": "Modo estrito travado, agora não dá mais pra desligar :3",
+        "request_on": "$name pede para ligar seu modo estrito.",
+        "request_lock": "$name pede para travar seu modo estrito.",
         "done_unlock": "Modo estrito destravado, da próxima vez fique à vontade pra levar outra tranca :3",
         "done_permanent": "O modo estrito agora é permanente :3",
         "done_unpermanent": "O modo estrito não é mais permanente."

@@ -1,11 +1,5 @@
 /** The owner changes the wearer's settings and can lock them. Checked on the wearer's side. */
-import {
-    canSetOwnerSetting,
-    isOwnerSetting,
-    isOwnerSettingValue,
-    settingsLockBinds,
-    type OwnerSetting
-} from "@/core/ownerSettings";
+import { canSetOwnerSetting, isOwnerSetting, isOwnerSettingValue, settingsLockBinds, type OwnerSetting } from "@/core/ownerSettings";
 import { PutRole } from "@/core/roles";
 import { DEFAULT_ANTI_DEAF_ROLE } from "@/core/antiDeaf";
 import type { ModStorage } from "@/core/types";

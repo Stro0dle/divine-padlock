@@ -1,14 +1,5 @@
 import { cloneDeep } from "lodash-es";
-import {
-    canPutPadlock,
-    canSetKeyHolderRole,
-    canUseBaseLock,
-    hasKeyByRole,
-    KeyHolderRole,
-    minimumRoleForBaseLock,
-    BaseLock,
-    type Relationship
-} from "@/core/roles";
+import { canPutPadlock, canSetKeyHolderRole, canUseBaseLock, hasKeyByRole, KeyHolderRole, minimumRoleForBaseLock, BaseLock, type Relationship } from "@/core/roles";
 import { findSyncedConfig, isGroupSyncedWith, pruneSyncedConfigs, withGroupsAssigned, withoutGroups } from "@/core/syncGroups";
 import type { RemovalKind } from "@/core/eventLog";
 import type { PadlockConfig, PadlockEntry, PadlockSettings, SavedItem } from "@/core/types";
@@ -98,7 +89,7 @@ function holdsKeyAs(group: Group, member: number, wearer: Character, relationshi
 }
 
 /** The wearer is held too, unless she holds a key (self-setup window, listed member). */
-function outfitLocked(wearer: Character, member: number | undefined, holdsKey: (group: Group) => boolean): boolean {
+function outfitLocked(wearer: Character, holdsKey: (group: Group) => boolean): boolean {
     const storage = storageOf(wearer);
     if (!storage?.padlock.enabled) return false;
     return (Object.keys(storage.padlock.locks ?? {}) as Group[]).some((group) =>
@@ -106,7 +97,7 @@ function outfitLocked(wearer: Character, member: number | undefined, holdsKey: (
 }
 
 export function outfitLockedFor(actor: Character, wearer: Character): boolean {
-    return outfitLocked(wearer, actor.MemberNumber, (group) => holdsKeyTo(group, actor, wearer));
+    return outfitLocked(wearer, (group) => holdsKeyTo(group, actor, wearer));
 }
 
 /** Works for absent members. */
@@ -115,7 +106,7 @@ export function memberHoldsKeyTo(group: Group, member: number): boolean {
 }
 
 export function playerOutfitLockedFor(member: number): boolean {
-    return outfitLocked(Player, member, (group) => memberHoldsKeyTo(group, member));
+    return outfitLocked(Player, (group) => memberHoldsKeyTo(group, member));
 }
 
 export function canPutPadlockOn(actor: Character, wearer: Character): boolean {
@@ -144,6 +135,13 @@ export function materializeSyncedConfig(group: Group): void {
     const next: PadlockEntry = { ...cloneDeep(synced), item: entry.item, owner: entry.owner };
     if (entry.placedAt !== undefined) next.placedAt = entry.placedAt;
     playerLocks()[group] = next;
+}
+
+/** Leaves its sync group with the settings it had there. */
+export function detachFromSync(group: Group): PadlockEntry | undefined {
+    materializeSyncedConfig(group);
+    unsyncGroups([group]);
+    return playerLocks()[group];
 }
 
 export function unsyncGroups(groups: readonly Group[]): void {

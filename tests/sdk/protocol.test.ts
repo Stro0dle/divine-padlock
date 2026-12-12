@@ -1,14 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-    decodeBeep,
-    decodePacket,
-    encodeBeep,
-    encodePacket,
-    KeyedQueue,
-    PACKET_TAG,
-    PendingRequests,
-    parseRequestEnvelope
-} from "@/sdk/protocol";
+import { decodeBeep, decodePacket, encodeBeep, encodePacket, KeyedQueue, PACKET_TAG, PendingRequests, parseRequestEnvelope } from "@/sdk/protocol";
 
 const KEY = "ULTIMATE_PADLOCK";
 

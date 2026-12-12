@@ -1,10 +1,5 @@
 /** Bridges BC characters to the pure permission model in `core/roles.ts`. */
-import {
-    BaseLock,
-    type BaseLockChangeContext,
-    type Relationship,
-    type WearerLockState
-} from "@/core/roles";
+import { BaseLock, type BaseLockChangeContext, type Relationship, type WearerLockState } from "@/core/roles";
 import { afcLoverNumbers } from "@/core/afcLovers";
 
 /** The wearer's own AFC list decides, never the actor's. */

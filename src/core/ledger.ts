@@ -1,5 +1,5 @@
 /** Keyholder-side record of keyed padlocks, to spot unexplained removals. Out of the wearer's reach. */
-import { LIMITS } from "../config";
+import { LIMITS } from "@/config";
 import { isBaseLock, type BaseLock } from "./roles";
 import { sanitizePublicConfig } from "./snapshot";
 import type { PadlockConfig } from "./types";

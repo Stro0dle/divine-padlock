@@ -1,18 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-    canChangeStrictLockOption,
-    canMakeStrictPermanent,
-    canUnlockStrict,
-    keyholderCanLockStrict,
-    ownerCanLockStrict,
-    ownerCanSetPermanent,
-    ownerCanSetStrict,
-    sanitizeStrictState,
-    STRICT_MIN_DURATION_MS,
-    wearerStrictBlock,
-    type StrictContext,
-    type StrictState
-} from "@/core/strict";
+import { canChangeStrictLockOption, canMakeStrictPermanent, canUnlockStrict, keyholderCanLockStrict, ownerCanLockStrict, ownerCanSetPermanent, ownerCanSetStrict, sanitizeStrictState, STRICT_MIN_DURATION_MS, wearerStrictBlock, type StrictContext, type StrictState } from "@/core/strict";
 
 const SELF = 100;
 const OWNER = 200;

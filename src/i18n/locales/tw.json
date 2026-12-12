@@ -61,8 +61,8 @@
             "strict_permanent_title": "設為永久",
             "strict_permanent_description": "只有正式項圈的主人能復原。開啟前請想清楚。",
             "strict_permanent_button": "設為永久",
-            "strict_allow_lock": "鑰匙持有者可以鎖定",
-            "strict_allow_lock_description": "只有鑰匙持有者和你的主人能解除。",
+            "strict_allow_lock": "鑰匙持有者可以請求開啟或鎖定",
+            "strict_allow_lock_description": "每個請求都需要你同意。鎖定後，只有該鑰匙持有者或你的主人能解除。",
             "strict_remote_undo": "復原 /rdress 更改",
             "allow_anti_garble": "允許反口塞",
             "locked_strict": "嚴格模式開著喔。祝你好運。"
@@ -141,6 +141,8 @@
             "remove_member": "移除 $number",
             "member_numbers_invalid": "只能輸入數字。",
             "strict_password_hint": "嚴格模式：至少 $min 個字元。",
+            "pin_invalid_hint": "PIN：$length 位數字。",
+            "password_invalid_hint": "密碼：僅限字母、數字和 !@#$%^&*。",
             "pin_weak_hint": "PIN 碼可能被猜到，用密碼比較安全。",
             "strict_mode_active": "嚴格模式：一直開著。",
             "log_unavailable": "無法取得紀錄。",
@@ -225,7 +227,7 @@
             "strict_unlock": "解鎖嚴格模式",
             "strict_make_permanent": "讓嚴格模式永久生效",
             "strict_lift_permanent": "解除永久嚴格模式",
-            "strict_control_description": "主人可以開啟、關閉或鎖定它。被允許的鑰匙持有者可以鎖定它。正式項圈的主人可以設為永久或解除。",
+            "strict_control_description": "主人可以開啟、關閉或鎖定它。被允許的鑰匙持有者可以請求開啟或鎖定它。正式項圈的主人可以設為永久或解除。",
             "timer_hidden": "已隱藏",
             "timer_minus_day": "−1 天",
             "timer_minus_hour": "−1 小時",
@@ -271,6 +273,7 @@
     "changelog": {
         "title": "$name 更新紀錄",
         "updated": "$name 剛剛更新到 $version 了 OwO。點這裡看看有什麼新東西 :3",
+        "save_reset": "$name：你儲存的資料已損壞，已被重設。此瀏覽器中保留了一份副本。",
         "close": "關閉"
     },
     "ledger": {
@@ -312,6 +315,8 @@
         "done_on": "嚴格模式已開啟~ 現在對方受到防作弊保護了 :3",
         "done_off": "嚴格模式已關閉，這次算對方好運，但不會太久 :3",
         "done_lock": "嚴格模式已鎖定，現在關不掉了 :3",
+        "request_on": "$name 請求開啟你的嚴格模式。",
+        "request_lock": "$name 請求鎖定你的嚴格模式。",
         "done_unlock": "嚴格模式已解鎖，下次隨時歡迎再被鎖上 :3",
         "done_permanent": "嚴格模式現在永久生效了 :3",
         "done_unpermanent": "嚴格模式不再永久了。"

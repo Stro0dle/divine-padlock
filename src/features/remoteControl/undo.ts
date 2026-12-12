@@ -14,6 +14,8 @@ export interface RemoteChange {
     before: Item[]
     /** Slot → asset the controller left there ("" when emptied). */
     changed: Map<string, string>
+    /** Slot → lock the controller left there ("" when none). */
+    locksLeft: Map<string, string>
     expiresAt: number
     /** Made from the restraints menu rather than the wardrobe. */
     restraints: boolean
@@ -22,7 +24,8 @@ export interface RemoteChange {
 let pending: RemoteChange | null = null;
 
 const groupOf = (item: Item) => item.Asset.Group.Name;
-const isLocked = (item: Item | undefined) => !!item?.Property?.LockedBy;
+const lockOf = (item: Item | undefined): string => item?.Property?.LockedBy ?? "";
+const isLocked = (item: Item | undefined) => lockOf(item) !== "";
 const slotIn = (items: Item[], group: string) => items.find((item) => groupOf(item) === group);
 
 export function beforeRemoteChange(): Item[] {
@@ -36,7 +39,8 @@ export function afterRemoteChange(before: Item[], restraints: boolean): RemoteCh
     if (groups.length === 0) return null;
     logger.log("Remote change:", groups);
     const changed = new Map(groups.map((group) => [group, slotIn(Player.Appearance, group)?.Asset.Name ?? ""]));
-    pending = { before, changed, expiresAt: Date.now() + UNDO_WINDOW_MS, restraints };
+    const locksLeft = new Map(groups.map((group) => [group, lockOf(slotIn(Player.Appearance, group))]));
+    pending = { before, changed, locksLeft, expiresAt: Date.now() + UNDO_WINDOW_MS, restraints };
     return pending;
 }
 
@@ -51,7 +55,9 @@ function undoneAppearance(undo: RemoteChange): { appearance: Item[]; reverted: n
     for (const [group, leftThere] of undo.changed) {
         const was = slotIn(undo.before, group);
         const now = slotIn(Player.Appearance, group);
-        const keep = (now?.Asset.Name ?? "") !== leftThere || isLocked(was) || !!playerLocks()[group as AssetGroupItemName];
+        // Locked or relocked by someone else since: theirs now.
+        const relocked = lockOf(now) !== (undo.locksLeft.get(group) ?? "");
+        const keep = (now?.Asset.Name ?? "") !== leftThere || relocked || isLocked(was) || !!playerLocks()[group as AssetGroupItemName];
         const item = keep ? now : was;
         if (keep) kept.push(group);
         else reverted++;

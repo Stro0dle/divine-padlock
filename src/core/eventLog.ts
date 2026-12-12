@@ -1,5 +1,5 @@
 /** Wearer-kept log shown to keyholders, to tell a legitimate removal from tampering. */
-import { LIMITS } from "../config";
+import { LIMITS } from "@/config";
 
 /** Legitimate ways a padlock disappears. */
 export const REMOVAL_KINDS = [

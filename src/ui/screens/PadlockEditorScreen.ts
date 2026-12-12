@@ -4,16 +4,8 @@ import { cloneDeep } from "lodash-es";
 import { faCheck, faClockRotateLeft, faKey, faLayerGroup, faLock, faNoteSticky, faShieldHalved, faUsers, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { icon } from "@/sdk/ui/icons";
 import { LIMITS } from "@/config";
-import type { CombinationType } from "@/core/combination";
-import {
-    allowsMemberNumbers,
-    BASE_LOCKS,
-    BaseLock,
-    KEY_HOLDER_ROLES,
-    KeyHolderRole,
-    isRoleCompatibleWithBaseLock,
-    minimumRoleForBaseLock
-} from "@/core/roles";
+import { isValidCombination, type CombinationType } from "@/core/combination";
+import { allowsMemberNumbers, BASE_LOCKS, BaseLock, KEY_HOLDER_ROLES, KeyHolderRole, isRoleCompatibleWithBaseLock, minimumRoleForBaseLock } from "@/core/roles";
 import { publicConfig } from "@/core/syncGroups";
 import type { PadlockConfig, PadlockProfile } from "@/core/types";
 import { isStrictCombination, type PadlockUpdate } from "@/core/updates";
@@ -21,43 +13,15 @@ import { PENALTY_CHOICES, parsePenaltyInput, shiftedUnlockTime } from "@/core/ti
 import { eventTime } from "@/features/padlock/clock";
 import type { StrictState } from "@/core/strict";
 import type { PadlockEvent } from "@/core/eventLog";
-import {
-    applyPlayerUpdate,
-    checkPlayerCombination,
-    combinationUnlockMessage,
-    syncPlayerPadlocks,
-    unlockPlayerPadlock,
-    validatePlayerUpdate,
-    type CombinationCheck
-} from "@/features/padlock/actions";
+import { applyPlayerUpdate, checkPlayerCombination, combinationUnlockMessage, syncPlayerPadlocks, unlockPlayerPadlock, validatePlayerUpdate, type CombinationCheck } from "@/features/padlock/actions";
 import { announceConfigChange } from "@/features/padlock/announce";
 import { isConfigField, type ConfigField } from "@/core/configChanges";
 import { playerEventLog } from "@/features/padlock/eventLog";
 import { returnFromInspectScreen } from "@/features/padlock/inspect";
-import {
-    fetchRemoteEventLog,
-    hasRemoteSync,
-    isPadlockDraft,
-    isRemoteTarget,
-    pendingPadlockSettings,
-    queuePadlockRemoval,
-    queuePadlockSync,
-    queuePadlockUpdate,
-    verifyRemoteCombination
-} from "@/features/remoteControl/padlockChanges";
+import { fetchRemoteEventLog, hasRemoteSync, isPadlockDraft, isRemoteTarget, pendingPadlockSettings, queuePadlockRemoval, queuePadlockSync, queuePadlockUpdate, verifyRemoteCombination } from "@/features/remoteControl/padlockChanges";
 import { fetchEventLog } from "@/features/padlock/keyholders";
 import { requestCombinationCheck, sendPadlockSync, sendPadlockUpdate, sendRemovePadlock } from "@/features/padlock/network";
-import {
-    canSetKeyHolderRoleOn,
-    canUseBaseLockOn,
-    getPadlockSettings,
-    hasKeyToPadlock,
-    hasSoleKey,
-    isGroupSyncedWithConfig,
-    isSelfPlaced,
-    isUltimatePadlock,
-    selfSetupEndsAt
-} from "@/features/padlock/registry";
+import { canSetKeyHolderRoleOn, canUseBaseLockOn, getPadlockSettings, hasKeyToPadlock, hasSoleKey, isGroupSyncedWithConfig, isSelfPlaced, isUltimatePadlock, selfSetupEndsAt } from "@/features/padlock/registry";
 import { t } from "@/i18n";
 import { assetDisplayName, findCharacter, itemDisplayName, nickname } from "@/sdk/characters";
 import { confirmDialog, promptDialog } from "@/sdk/ui/dialogs";
@@ -65,9 +29,9 @@ import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@/sdk/ui/layout";
 import { checkIcon, el, Screen, TINT, type NavItem } from "@/sdk/ui/screen";
 import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, saveStorage, storageOf } from "@/storage";
-import { renderMemberNumbersEditor, type MemberNumbersEditor } from "../components/memberNumbersEditor";
-import { baseLockLabel, formatDateTime, roleLabel } from "../labels";
-import { SyncSelection, zoneClassNames, type SyncZone, type ZoneStatus } from "../syncSelection";
+import { renderMemberNumbersEditor, type MemberNumbersEditor } from "@/ui/components/memberNumbersEditor";
+import { baseLockLabel, formatDateTime, roleLabel } from "@/ui/labels";
+import { SyncSelection, zoneClassNames, type SyncZone, type ZoneStatus } from "@/ui/syncSelection";
 
 type Group = AssetGroupItemName;
 type ZonedGroup = AssetGroup & { Name: Group; Zone: [number, number, number, number][] };
@@ -324,6 +288,11 @@ export class PadlockEditorScreen extends Screen {
 
     private async save(): Promise<void> {
         if (!this.canEdit()) return;
+        if (this.lock.changed && this.lock.value !== "" && !isValidCombination(this.lock.type, this.lock.value)) {
+            const message = this.lock.type === "pin" ? tx("pin_invalid_hint", { length: LIMITS.pinLength }) : tx("password_invalid_hint");
+            toasts.error({ message, duration: 5000 });
+            return;
+        }
         if (this.strictTarget && this.lock.changed && this.lock.value !== "" && !isStrictCombination(this.lock.type, this.lock.value)) {
             toasts.error({ message: tx("strict_password_hint", { min: LIMITS.strictPasswordMinLength }), duration: 5000 });
             return;
@@ -537,6 +506,7 @@ export class PadlockEditorScreen extends Screen {
                 this.lock.type = value;
                 combination.value = value === "pin" ? combination.value.replace(/\D/g, "").slice(0, LIMITS.pinLength) : combination.value;
                 this.lock.value = combination.value;
+                this.lock.changed = combination.value !== "" || this.lock.cleared || !this.isInspect;
                 applyLimits();
                 if (hint) {
                     hint.textContent = hintText();
