@@ -53,6 +53,8 @@ function withDefaults(storage: ModStorage | null): ModStorage {
         if (typeof storage[key] !== "object" || storage[key] === null) (storage as unknown as Record<string, object>)[key] = defaults[key];
     }
     if (typeof storage.version !== "string") storage.version = "";
+    const counted = storage.misc.counted;
+    if (typeof counted !== "object" || counted === null || Array.isArray(counted)) delete storage.misc.counted;
     const padlock = storage.padlock;
     padlock.attempts = sanitizeAttemptState(padlock.attempts);
     padlock.log = sanitizeEventLog(padlock.log);

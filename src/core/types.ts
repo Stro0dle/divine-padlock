@@ -100,6 +100,8 @@ export interface ModStorage {
         showRoomIndicator?: boolean
         /** Absent: follow Bondage Club's language. */
         language?: string
+        /** Last period each telemetry counter was sent for. */
+        counted?: Record<string, string>
     }
 }
 

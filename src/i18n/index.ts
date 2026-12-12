@@ -38,6 +38,12 @@ const DICTIONARIES: Record<string, Dictionary> = Object.fromEntries(LANGUAGES.ma
 
 export const isLanguage = (code: unknown): code is string => LANGUAGES.some((language) => language.code === code);
 
+/** The language texts are shown in. */
+export function activeLanguage(): string {
+    const locale = currentLocale().toLowerCase();
+    return isLanguage(locale) ? locale : "en";
+}
+
 function currentLocale(): string {
     const chosen = modStorage?.misc?.language;
     if (isLanguage(chosen)) return chosen;
