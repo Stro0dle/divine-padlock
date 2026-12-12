@@ -34,7 +34,7 @@ export function imSendBlocked(): boolean {
 }
 
 export function imViewBlocked(): boolean {
-    return (bcxEnforced("speech_restrict_beep_receive") || (bcxEnforced("alt_hide_friends") && Player.GetBlindLevel() >= 3)) && blocked();
+    return blocked() && (bcxEnforced("speech_restrict_beep_receive") || (bcxEnforced("alt_hide_friends") && Player.GetBlindLevel() >= 3));
 }
 
 /** Struggle steps only come from real key presses or clicks; WCE's timer has none. */

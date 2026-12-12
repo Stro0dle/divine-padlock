@@ -4,6 +4,8 @@ import { t } from "@/i18n";
 import { findRoomCharacter, nickname } from "@/sdk/characters";
 import { sendAction, sendLocal } from "@/sdk/messaging";
 import { canPutPadlockOn } from "./registry";
+import { batchLock } from "./guards";
+import { saveStorage } from "@/storage";
 
 /** Every lockable item without a lock, even under other layers. */
 function freeLockableItems(target: Character): Item[] {
@@ -20,8 +22,11 @@ function lockAll(query: string): void {
 
     const items = freeLockableItems(target);
     if (items.length === 0) return sendLocal(t("dlock.nothing"));
-    // The InventoryLock hook registers each padlock.
-    for (const item of items) InventoryLock(target, item, PADLOCK_ASSET_NAME as AssetLockType, Player);
+    batchLock.run(() => {
+        for (const item of items) InventoryLock(target, item, PADLOCK_ASSET_NAME as AssetLockType, Player);
+    });
+    // The wearer's mod registers them from the appearance update.
+    if (target.IsPlayer()) saveStorage();
     ChatRoomCharacterUpdate(target);
     sendAction(t("room.dlock", { name: nickname(Player), target: nickname(target), count: items.length }));
 }

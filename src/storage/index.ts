@@ -159,9 +159,16 @@ function writeStorage(): void {
     ServerPlayerExtensionSettingsSync(MOD_KEY as keyof ExtensionSettings);
 }
 
+let saveQueued = false;
+
 export function saveStorage(): void {
-    writeStorage();
-    broadcast.schedule();
+    if (saveQueued) return;
+    saveQueued = true;
+    queueMicrotask(() => {
+        saveQueued = false;
+        writeStorage();
+        broadcast.schedule();
+    });
 }
 
 /** For data outside the snapshot (log, attempts, ledger): no broadcast, so keyholders never echo saves. */

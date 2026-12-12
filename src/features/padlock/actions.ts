@@ -9,7 +9,7 @@ import { modStorage, saveStorage, schedulePersist } from "@/storage";
 import { trustedNow } from "./clock";
 import { logPadlockEvent } from "./eventLog";
 import { runInternal } from "./guards";
-import { applyEffectiveBaseLock, ensureValidatedLock } from "./lockItem";
+import { applyEffectiveBaseLock, ensureValidatedLock, scheduleAppearancePush } from "./lockItem";
 import { assignSyncedConfig, getPadlockSettings, getSavedItemData, hasKeyToPadlock, hasSoleKey, isSelfPlaced, detachFromSync, memberHoldsKeyTo, playerLocks, removePadlockEntry, selfSetupEndsAt, type RemovalReason } from "./registry";
 import { penalizeWrongCombination } from "./penalty";
 import { baseLockChangeContext, baseLockContextWithPlayer, isBaseLockAllowedByPlayerRules, relationshipBetween, relationshipWithPlayer, wearerLockState } from "./relations";
@@ -175,9 +175,7 @@ export async function applyPlayerUpdate(group: Group, update: SanitizedUpdate, b
             const before = [item.Property?.LockedBy, item.Property?.LockMemberNumber];
             entry.baseLock = ensureValidatedLock(item, group, entry.owner, update.baseLock);
             entry.item = getSavedItemData(item);
-            if (before[0] !== item.Property?.LockedBy || before[1] !== item.Property?.LockMemberNumber) {
-                runInternal(() => ChatRoomCharacterUpdate(Player));
-            }
+            if (before[0] !== item.Property?.LockedBy || before[1] !== item.Property?.LockMemberNumber) scheduleAppearancePush(100);
         }
     }
     const changed = logConfigChange(group, before, by);

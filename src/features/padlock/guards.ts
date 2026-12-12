@@ -12,6 +12,7 @@ export const internalAction = createScopeFlag();
 export const safewordAction = createScopeFlag();
 /** Appearance data arriving from the server. */
 export const serverSync = createScopeFlag();
+export const batchLock = createScopeFlag();
 
 export function runInternal<T>(fn: () => T): T {
     return internalAction.run(fn);

@@ -12,6 +12,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.26.0",
+        changes: [
+            "New /help dlock: every Divine Padlock command.",
+            "Keyholders can ask to turn on or lock strict mode; the wearer accepts each time.",
+            "While d-locked: leaving your owner, lowering the difficulty and removing the owner collar are blocked, console included.",
+            "More console cheats blocked: edited save, strict mark, packets sent straight to the server.",
+            "Anti garble and anti deafen are now \"Block\" options: ticked means blocked.",
+            "Lighter on the network, for phones: /dlock and anti-cheat restores send much less.",
+            "Unreadable save: a chat notice, and a permanent strict mode comes back.",
+            "Fixes: padlocks from a room sync are no longer self-placed; padlock swaps through /rdress."
+        ]
+    },
+    {
         version: "1.25.0",
         changes: [
             "Strict mode: a full-collar owner can make it permanent or lift that, even if the wearer turned it on.",

@@ -4,7 +4,7 @@ import { hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { BaseLock } from "@/core/roles";
 import { isPadlockAsset, PADLOCK_IMAGE } from "./asset";
 import { checkPadlocks, onPlayerAppearanceChange, outfitBeforeChange, restoreOutfit } from "./enforcement";
-import { internalAction, serverSync } from "./guards";
+import { batchLock, internalAction, serverSync } from "./guards";
 import { groupOf, hasBaseLock, isMarked, mark, unmark } from "./marker";
 import { canPutPadlockOn, getPadlockSettings, hasKeyToPadlock, isUltimatePadlock, outfitLockedFor, playerLocks, registerPadlock, removePadlockEntry } from "./registry";
 import { sendPutPadlock } from "./network";
@@ -68,8 +68,8 @@ function registerLockHooks(): void {
             // Re-locking a padlocked slot never takes it over.
             if (playerLocks()[group]) return result;
             registerPadlock(group, appliedByMemberNumber(appliedBy));
-            saveStorage();
-        } else if (C.UltimatePadlock) {
+            if (!batchLock.active) saveStorage();
+        } else if (C.UltimatePadlock && !batchLock.active) {
             sendPutPadlock(C, group);
         }
         return result;

@@ -374,8 +374,15 @@ export function restoreLockedOutfit(): void {
 }
 
 /** For hooks that must return first. */
+let restoreQueued = false;
+
 export function scheduleRestore(): void {
-    setTimeout(() => checkPadlocks(null, false), 0);
+    if (restoreQueued) return;
+    restoreQueued = true;
+    setTimeout(() => {
+        restoreQueued = false;
+        checkPadlocks(null, false);
+    }, 0);
 }
 
 const tamperedSince = new Map<Group, number>();
