@@ -64,7 +64,7 @@
             "strict_allow_lock": "Les détenteurs de clé peuvent demander à l'activer ou le verrouiller",
             "strict_allow_lock_description": "Tu acceptes chaque demande. Une fois verrouillé, seuls ce détenteur ou ton propriétaire peuvent le déverrouiller.",
             "strict_remote_undo": "Annuler les changements /rdress",
-            "allow_anti_garble": "Autoriser l'anti garble",
+            "block_anti_garble": "Bloquer l'anti garble",
             "locked_strict": "Le mode strict est actif. Bonne chance."
         },
         "profiles": {
@@ -357,7 +357,8 @@
     },
     "anti_cheat": {
         "command_blocked": "Bien essayé, mais $command est bloqué par Divine Padlock :3",
-        "beep_blocked": "Bien essayé, mais tes règles BCX bloquent les beeps :3"
+        "beep_blocked": "Bien essayé, mais tes règles BCX bloquent les beeps :3",
+        "padlock_keeps": "Pas tant que tu portes un Divine Padlock."
     },
     "strict": {
         "safeword_undone": "Ta tentative de t'échapper avec le safeword est bloquée par Divine Padlock, pas si vite :3"
@@ -445,7 +446,7 @@
     },
     "anti_deaf": {
         "title": "Anti deafen",
-        "allow": "Autoriser l'anti deafen",
+        "block": "Bloquer l'anti deafen",
         "role": "Qui peut le changer",
         "consent_hint": "Cette personne doit accepter.",
         "request_off": "$name veut bloquer ton anti deafen.",
@@ -453,6 +454,6 @@
         "changed_off": "$name a bloqué ton anti deafen.",
         "changed_on": "$name a autorisé ton anti deafen.",
         "done": "C'est fait.",
-        "description": "Décoché, toutes les triches anti deafen sont bloquées quand des écouteurs d-lockés rendent sourd, sauf la règle BCX « Hearing whitelist »."
+        "description": "Quand des écouteurs d-lockés rendent sourd, sauf la règle BCX « Hearing whitelist »."
     }
 }

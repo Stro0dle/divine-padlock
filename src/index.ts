@@ -13,6 +13,7 @@ import { setUiTexts } from "@/sdk/ui/texts";
 import { PADLOCK_IMAGE } from "@/features/padlock/asset";
 import { faFeatherPointed } from "@fortawesome/free-solid-svg-icons";
 import { startTelemetry } from "@/features/telemetry";
+import { registerCommandHelp } from "@/features/commandHelp";
 
 async function initialize(): Promise<void> {
     let ok = runStep(loadStorage);
@@ -27,6 +28,7 @@ async function initialize(): Promise<void> {
     });
     ok = runStep(registerSettingsMenu) && ok;
     ok = runStep(loadRemoteControl) && ok;
+    runStep(registerCommandHelp);
 
     const padlock = await loadPadlockFeature().catch((error) => {
         logger.error("Failed to load the Divine Padlock:", error);

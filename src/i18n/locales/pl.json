@@ -64,7 +64,7 @@
             "strict_allow_lock": "Posiadacze klucza mogą poprosić o włączenie lub blokadę",
             "strict_allow_lock_description": "Akceptujesz każdą prośbę. Po zablokowaniu odblokować może tylko ten posiadacz klucza albo twój właściciel.",
             "strict_remote_undo": "Cofanie zmian /rdress",
-            "allow_anti_garble": "Zezwalaj na anti garble",
+            "block_anti_garble": "Blokuj anti garble",
             "locked_strict": "Tryb surowy jest włączony. Powodzenia."
         },
         "profiles": {
@@ -357,7 +357,8 @@
     },
     "anti_cheat": {
         "command_blocked": "Niezła próba, ale $command jest zablokowana przez Divine Padlock :3",
-        "beep_blocked": "Niezła próba, ale twoje zasady BCX blokują beepy :3"
+        "beep_blocked": "Niezła próba, ale twoje zasady BCX blokują beepy :3",
+        "padlock_keeps": "Nie, dopóki nosisz Divine Padlock."
     },
     "strict": {
         "safeword_undone": "Divine Padlock blokuje twoją próbę ucieczki safewordem, nie tak szybko :3"
@@ -445,7 +446,7 @@
     },
     "anti_deaf": {
         "title": "Anty głuchota",
-        "allow": "Zezwalaj na anty głuchotę",
+        "block": "Blokuj anty głuchotę",
         "role": "Kto może to zmienić",
         "consent_hint": "Ta osoba musi się zgodzić.",
         "request_off": "$name chce zablokować twoją anty głuchotę.",
@@ -453,6 +454,6 @@
         "changed_off": "$name zablokował(a) twoją anty głuchotę.",
         "changed_on": "$name zezwolił(a) na twoją anty głuchotę.",
         "done": "Gotowe.",
-        "description": "Odznaczone: każdy cheat anty głuchoty jest blokowany, gdy słuchawki z d-lockiem ogłuszają, poza regułą BCX \"Hearing whitelist\"."
+        "description": "Gdy słuchawki z d-lockiem ogłuszają, poza regułą BCX \"Hearing whitelist\"."
     }
 }

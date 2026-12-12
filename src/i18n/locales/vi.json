@@ -64,7 +64,7 @@
             "strict_allow_lock": "Người giữ chìa được xin bật hoặc khóa nó",
             "strict_allow_lock_description": "Bạn chấp nhận từng yêu cầu. Khi đã khóa, chỉ người giữ chìa đó hoặc chủ nhân của bạn mới mở được.",
             "strict_remote_undo": "Hoàn tác thay đổi /rdress",
-            "allow_anti_garble": "Cho phép anti garble",
+            "block_anti_garble": "Chặn anti garble",
             "locked_strict": "Chế độ nghiêm ngặt đang bật. Chúc may mắn."
         },
         "profiles": {
@@ -357,7 +357,8 @@
     },
     "anti_cheat": {
         "command_blocked": "Thử hay đấy, nhưng $command đã bị Divine Padlock chặn rồi :3",
-        "beep_blocked": "Cố gắng hay đấy, nhưng luật BCX của bạn chặn beep :3"
+        "beep_blocked": "Cố gắng hay đấy, nhưng luật BCX của bạn chặn beep :3",
+        "padlock_keeps": "Không được khi đang đeo Divine Padlock."
     },
     "strict": {
         "safeword_undone": "Định dùng safeword để trốn à? Divine Padlock chặn rồi, đâu dễ thế :3"
@@ -445,7 +446,7 @@
     },
     "anti_deaf": {
         "title": "Chống điếc",
-        "allow": "Cho phép chống điếc",
+        "block": "Chặn chống điếc",
         "role": "Ai có thể đổi",
         "consent_hint": "Người đó phải đồng ý.",
         "request_off": "$name muốn chặn chống điếc của bạn.",
@@ -453,6 +454,6 @@
         "changed_off": "$name đã chặn chống điếc của bạn.",
         "changed_on": "$name đã cho phép chống điếc của bạn.",
         "done": "Xong.",
-        "description": "Bỏ chọn thì mọi gian lận chống điếc bị chặn khi tai nghe d-lock làm điếc, trừ luật BCX \"Hearing whitelist\"."
+        "description": "Khi tai nghe d-lock làm điếc, trừ luật BCX \"Hearing whitelist\"."
     }
 }

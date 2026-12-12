@@ -247,7 +247,13 @@ export class StrictRemoteScreen extends Screen {
         });
         toggle(padlocks, "allowStrictLock", t("settings.padlock.strict_allow_lock"), isOwner);
         toggle(padlocks, "remoteUndo", t("settings.padlock.strict_remote_undo"), isOwner || isLocker);
-        toggle(padlocks, "antiGarble", t("settings.padlock.allow_anti_garble"), isOwner);
+        this.toggle({
+            parent: padlocks,
+            label: t("settings.padlock.block_anti_garble"),
+            checked: readOwnerSetting(storage, "antiGarble") !== true,
+            disabled: () => !isOwner,
+            onChange: (checked) => send("antiGarble", !checked)
+        });
 
         const remote = this.section({ parent: page, title: tr("name") });
         toggle(remote, "notifyOthers", t("settings.remote_control.notify_others"), isOwner);
@@ -256,12 +262,12 @@ export class StrictRemoteScreen extends Screen {
         const deaf = this.section({ parent: page, title: t("anti_deaf.title"), description: permission === "consent" ? t("anti_deaf.consent_hint") : undefined });
         this.toggle({
             parent: deaf,
-            label: t("anti_deaf.allow"),
+            label: t("anti_deaf.block"),
             description: t("anti_deaf.description"),
-            checked: !storage.padlock.antiDeafOff,
+            checked: !!storage.padlock.antiDeafOff,
             disabled: () => permission === "denied",
             onChange: (checked) => {
-                void sendAntiDeaf(this.member, !checked).then((ok) => {
+                void sendAntiDeaf(this.member, checked).then((ok) => {
                     if (!ok) {
                         this.unload();
                         this.load();

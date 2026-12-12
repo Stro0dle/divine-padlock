@@ -64,7 +64,7 @@
             "strict_allow_lock": "Portadores da chave podem pedir para ligar ou travar",
             "strict_allow_lock_description": "Você aceita cada pedido. Depois de travado, só esse portador ou seu dono podem destravar.",
             "strict_remote_undo": "Desfazer mudanças do /rdress",
-            "allow_anti_garble": "Permitir anti garble",
+            "block_anti_garble": "Bloquear anti garble",
             "locked_strict": "O modo estrito está ativo. Boa sorte."
         },
         "profiles": {
@@ -357,7 +357,8 @@
     },
     "anti_cheat": {
         "command_blocked": "Boa tentativa, mas $command está bloqueado pelo Divine Padlock :3",
-        "beep_blocked": "Boa tentativa, mas as tuas regras do BCX bloqueiam os beeps :3"
+        "beep_blocked": "Boa tentativa, mas as tuas regras do BCX bloqueiam os beeps :3",
+        "padlock_keeps": "Não enquanto você usar um Divine Padlock."
     },
     "strict": {
         "safeword_undone": "Sua tentativa de escapar com a safeword foi bloqueada pelo Divine Padlock, não tão rápido :3"
@@ -445,7 +446,7 @@
     },
     "anti_deaf": {
         "title": "Anti surdez",
-        "allow": "Permitir anti surdez",
+        "block": "Bloquear anti surdez",
         "role": "Quem pode mudar",
         "consent_hint": "A pessoa precisa aceitar.",
         "request_off": "$name quer bloquear sua anti surdez.",
@@ -453,6 +454,6 @@
         "changed_off": "$name bloqueou sua anti surdez.",
         "changed_on": "$name permitiu sua anti surdez.",
         "done": "Feito.",
-        "description": "Desmarcado, todo truque anti surdez fica bloqueado enquanto fones com d-lock ensurdecem, exceto a regra do BCX \"Hearing whitelist\"."
+        "description": "Enquanto fones com d-lock ensurdecem, exceto a regra do BCX \"Hearing whitelist\"."
     }
 }

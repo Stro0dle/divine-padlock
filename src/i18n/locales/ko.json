@@ -64,7 +64,7 @@
             "strict_allow_lock": "열쇠 보유자가 켜기나 잠금을 요청할 수 있음",
             "strict_allow_lock_description": "요청마다 네가 수락해. 잠긴 뒤에는 그 열쇠 보유자나 주인만 풀 수 있어.",
             "strict_remote_undo": "/rdress 변경 되돌리기",
-            "allow_anti_garble": "안티 가블 허용",
+            "block_anti_garble": "안티 가블 금지",
             "locked_strict": "엄격 모드가 켜져 있어. 행운을 빌어."
         },
         "profiles": {
@@ -357,7 +357,8 @@
     },
     "anti_cheat": {
         "command_blocked": "시도는 좋았는데, $command 명령은 Divine Padlock이 막았어 :3",
-        "beep_blocked": "좋은 시도지만, BCX 규칙이 비프를 막고 있어 :3"
+        "beep_blocked": "좋은 시도지만, BCX 규칙이 비프를 막고 있어 :3",
+        "padlock_keeps": "Divine Padlock을 착용한 동안은 안 돼요."
     },
     "strict": {
         "safeword_undone": "세이프워드로 탈출하려 했지? Divine Padlock이 막았어, 그렇게 쉽진 않지 :3"
@@ -445,7 +446,7 @@
     },
     "anti_deaf": {
         "title": "안티 청각 차단",
-        "allow": "안티 청각 차단 허용",
+        "block": "안티 청각 차단 금지",
         "role": "변경할 수 있는 사람",
         "consent_hint": "상대의 동의가 필요해요.",
         "request_off": "$name 님이 당신의 안티 청각 차단을 막으려 해요.",
@@ -453,6 +454,6 @@
         "changed_off": "$name 님이 당신의 안티 청각 차단을 막았어요.",
         "changed_on": "$name 님이 당신의 안티 청각 차단을 허용했어요.",
         "done": "완료.",
-        "description": "끄면 d-lock 헤드폰으로 청각이 막힌 동안 모든 안티 청각 차단 치트가 막혀요. BCX 규칙 \"Hearing whitelist\"는 제외예요."
+        "description": "d-lock 헤드폰으로 청각이 막힌 동안. BCX 규칙 \"Hearing whitelist\"는 제외예요."
     }
 }

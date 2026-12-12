@@ -3,14 +3,16 @@ import { BLOCKED_CHEAT_COMMANDS, MOD_KEY, STRICT_MARK_KEY, WARDROBE_GUARD_IGNORE
 import { guardAccountUpdate } from "@/core/accountGuard";
 import { remoteControlState } from "@/features/remoteControl/state";
 import { keepSavedValue, lastSavedValue, modStorage, storageOf } from "@/storage";
-import { hook, hookOptional, HookPriority } from "@/utils/hooks";
+import { createScopeFlag, hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { scheduleRestore } from "./enforcement";
 import { announce, repeated } from "./announce";
 import { logPadlockEvent } from "./eventLog";
 import { penalizeCheatAttempt } from "./penalty";
 import { markPermanentStrict } from "./strictMark";
 import { hadRecentTrustedClick, installTrustedClickTracker, isExternalContext, notifyBypassAttempt, restoreCooldown, safewordAction } from "./guards";
-import { getPadlockSettings, hasKeyToPadlock, outfitLockedFor, playerLockGroups } from "./registry";
+import { getPadlockSettings, hasKeyToPadlock, outfitLockedFor, playerCheatsBlocked, playerLockGroups } from "./registry";
+import { breakRefusal } from "./collarLock";
+import { toasts } from "@/sdk/ui/toasts";
 import { blockedCommand } from "@/core/commands";
 import { t } from "@/i18n";
 import { findCharacter, findRoomCharacter, nickname } from "@/sdk/characters";
@@ -77,6 +79,27 @@ function characterFromUpdatePacket(payload: Record<string, unknown>): Character 
     return ChatRoomCharacter?.find((c) => c.CharacterID === payload.ID) ?? null;
 }
 
+const ownerRuleMessage = createScopeFlag();
+
+function consoleCheat(command: string): void {
+    announce(`cheat:${command}`, (times) => t("room.cheat", { name: nickname(Player), command }) + repeated(times));
+    logPadlockEvent({ kind: "bypass_blocked", detail: command });
+    penalizeCheatAttempt(command);
+    ChatRoomSendLocal(t("anti_cheat.command_blocked", { command }), 10_000);
+}
+
+function refuseForPadlock(): void {
+    toasts.error({ message: t("anti_cheat.padlock_keeps"), duration: 5000 });
+}
+
+function removesOwnerCollar(target: Character, items: (Item | string | undefined)[]): boolean {
+    if (!target.IsPlayer() || ownerRuleMessage.active || !Player.IsOwned() || !playerCheatsBlocked()) return false;
+    return items.some((entry) => {
+        const item = typeof entry === "string" ? InventoryGet(target, entry as AssetGroupName) : entry;
+        return !!item?.Asset?.OwnerOnly;
+    });
+}
+
 function registerUnlockAndRemoveGuards(): void {
     hook("InventoryUnlock", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         const [target, itemOrGroup] = args;
@@ -101,6 +124,10 @@ function registerUnlockAndRemoveGuards(): void {
         const target = args[0] as Character | undefined;
         const items = Array.isArray(args[1]) ? args[1] : [args[1]];
         const groups = items.map((entry: Item | string) => (typeof entry === "string" ? entry : entry?.Asset?.Group?.Name));
+        if (target && isExternalContext() && removesOwnerCollar(target, items)) {
+            consoleCheat("SlaveCollar");
+            return [];
+        }
         if (target && isExternalContext() && groups.some((group: string | undefined) => isGroupProtected(group, target))) {
             block("remove item button", target);
             return [];
@@ -172,6 +199,8 @@ function registerUpdateGuards(): void {
     hook("ServerSend", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         const [command, data] = args as [string, unknown];
         if (command === "AccountUpdate") guardAccount(data);
+        else if (command === "AccountDifficulty" && lowersDifficulty(data)) return restoreDifficulty();
+        else if (command === "ChatRoomChat" && fakeCollarRelease(data)) return;
         else if (isExternalContext() && blockedPacket(command, data, "direct")) return;
         return next(args);
     });
@@ -185,7 +214,7 @@ function registerUpdateGuards(): void {
 }
 
 const APPROVE_PRIORITY = -100 as HookPriority;
-const SOCKET_GUARDED = new Set(["AccountUpdate", "ChatRoomCharacterUpdate", "ChatRoomCharacterItemUpdate"]);
+const SOCKET_GUARDED = new Set(["AccountUpdate", "AccountOwnership", "ChatRoomCharacterUpdate", "ChatRoomCharacterItemUpdate"]);
 const SOCKET_MARK = Symbol("divinePadlockSocket");
 /** Payloads that went through ServerSend, with their message. */
 const approved = new WeakMap<object, string>();
@@ -239,10 +268,16 @@ function guardSocket(): void {
     const emit = socket.emit;
     const guarded = function (this: unknown, message: unknown, ...args: unknown[]) {
         const data = args[0];
+        if (message === "AccountDifficulty" && lowersDifficulty(data)) {
+            restoreDifficulty();
+            return this;
+        }
         if (typeof message === "string" && SOCKET_GUARDED.has(message) &&
             typeof data === "object" && data !== null && approved.get(data) !== message) {
             if (message === "AccountUpdate") guardAccount(data);
-            else if (blockedPacket(message, data, "socket")) return this;
+            else if (message === "AccountOwnership") {
+                if ((data as { Action?: unknown }).Action === "Break" && breakRefusal()) return this;
+            } else if (blockedPacket(message, data, "socket")) return this;
         }
         return emit.call(this, message, ...args);
     } as Socket["emit"];
@@ -250,11 +285,59 @@ function guardSocket(): void {
     socket.emit = guarded;
 }
 
+type Difficulty = { Level: DifficultyLevel; LastChange?: number };
+let keptDifficulty: Difficulty | null = null;
+
+function lowersDifficulty(level: unknown): boolean {
+    return typeof level === "number" && !!keptDifficulty && level < keptDifficulty.Level && playerCheatsBlocked();
+}
+
+function restoreDifficulty(): void {
+    if (keptDifficulty) Player.Difficulty = { ...keptDifficulty };
+}
+
+function keepDifficulty(): void {
+    if (keptDifficulty && Player.GetDifficulty() < keptDifficulty.Level && playerCheatsBlocked()) {
+        restoreDifficulty();
+        consoleCheat("Player.Difficulty");
+        return;
+    }
+    const current = Player.Difficulty;
+    keptDifficulty = typeof current?.Level === "number" ? { Level: current.Level, LastChange: current.LastChange } : null;
+}
+
+function fakeCollarRelease(data: unknown): boolean {
+    return (data as { Content?: unknown } | null)?.Content === "PlayerOwnerCollarRelease" && !ownerRuleMessage.active && playerCheatsBlocked();
+}
+
+function registerOwnerGuards(): void {
+    hook("ChatRoomMessage", HookPriority.OBSERVE, (args, next) => {
+        const data = args[0];
+        const rule = data?.Type === "Hidden" && typeof data.Content === "string" && data.Content.startsWith("OwnerRule");
+        return rule ? ownerRuleMessage.run(() => next(args)) : next(args);
+    });
+    hook("LogAdd", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
+        const [name, group] = args;
+        if (name === "ReleasedCollar" && group === "OwnerRule" && !ownerRuleMessage.active && Player.IsOwned() && playerCheatsBlocked()) {
+            return consoleCheat("ReleasedCollar");
+        }
+        return next(args);
+    });
+    hookOptional("PreferenceSubscreenDifficultyConfirm", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
+        if (PreferenceDifficultyLevel !== null && PreferenceDifficultyLevel < Player.GetDifficulty() && playerCheatsBlocked()) {
+            return refuseForPadlock();
+        }
+        return next(args);
+    });
+}
+
 /** The save edited in memory waits for the next sync: put back at once. */
 function watchConsoleTampering(): void {
+    keepDifficulty();
     setInterval(() => {
         guardSocket();
         keepSavedValue();
+        keepDifficulty();
     }, 1_000);
 }
 
@@ -395,6 +478,7 @@ export function registerAntiCheat(): void {
     registerUpdateGuards();
     registerCommandGuard();
     registerSenseGuards();
+    registerOwnerGuards();
     guardSocket();
     watchConsoleTampering();
 }

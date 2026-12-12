@@ -64,7 +64,7 @@
             "strict_allow_lock": "Keyholders can ask to turn it on or lock it",
             "strict_allow_lock_description": "You accept each request. Once locked, only that keyholder or your owner can unlock it.",
             "strict_remote_undo": "Undo /rdress changes",
-            "allow_anti_garble": "Allow anti garble",
+            "block_anti_garble": "Block anti garble",
             "locked_strict": "Strict mode is on. Good luck."
         },
         "profiles": {
@@ -357,7 +357,8 @@
     },
     "anti_cheat": {
         "command_blocked": "Nice try, but $command is blocked by Divine Padlock :3",
-        "beep_blocked": "Nice try, but your BCX rules block beeps :3"
+        "beep_blocked": "Nice try, but your BCX rules block beeps :3",
+        "padlock_keeps": "Not while you wear a Divine Padlock."
     },
     "strict": {
         "safeword_undone": "Your attempt to use safeword to escape is blocked by Divine Padlock, not so fast :3"
@@ -445,7 +446,7 @@
     },
     "anti_deaf": {
         "title": "Anti deafen",
-        "allow": "Allow anti deafen",
+        "block": "Block anti deafen",
         "role": "Who can change it",
         "consent_hint": "They have to accept.",
         "request_off": "$name wants to block your anti deafen.",
@@ -453,6 +454,6 @@
         "changed_off": "$name blocked your anti deafen.",
         "changed_on": "$name allowed your anti deafen.",
         "done": "Done.",
-        "description": "Unticked, every anti deafen cheat is blocked while d-locked headphones deafen, except the BCX rule \"Hearing whitelist\"."
+        "description": "While d-locked headphones deafen, except the BCX rule \"Hearing whitelist\"."
     }
 }

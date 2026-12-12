@@ -64,7 +64,7 @@
             "strict_allow_lock": "鍵の持ち主がオンやロックを申請できる",
             "strict_allow_lock_description": "申請ごとにあなたが承認する。ロック後に解除できるのは、その鍵の持ち主とオーナーだけ。",
             "strict_remote_undo": "/rdress の変更を元に戻す",
-            "allow_anti_garble": "アンチガーブルを許可",
+            "block_anti_garble": "アンチガーブルをブロック",
             "locked_strict": "厳格モードがオン。せいぜい頑張ってね。"
         },
         "profiles": {
@@ -357,7 +357,8 @@
     },
     "anti_cheat": {
         "command_blocked": "残念でした、$command は Divine Padlock がブロック中だよ :3",
-        "beep_blocked": "残念、BCX のルールでビープは送れないよ :3"
+        "beep_blocked": "残念、BCX のルールでビープは送れないよ :3",
+        "padlock_keeps": "Divine Padlock をつけている間はできません。"
     },
     "strict": {
         "safeword_undone": "セーフワードで逃げようとした？Divine Padlock がブロックしたよ、そう簡単にはいかないからね :3"
@@ -445,7 +446,7 @@
     },
     "anti_deaf": {
         "title": "アンチ難聴",
-        "allow": "アンチ難聴を許可",
+        "block": "アンチ難聴をブロック",
         "role": "変更できる人",
         "consent_hint": "相手の同意が必要です。",
         "request_off": "$name があなたのアンチ難聴をブロックしようとしています。",
@@ -453,6 +454,6 @@
         "changed_off": "$name があなたのアンチ難聴をブロックしました。",
         "changed_on": "$name があなたのアンチ難聴を許可しました。",
         "done": "完了。",
-        "description": "オフにすると、d-lock されたヘッドホンで難聴の間、アンチ難聴のチートはすべてブロックされます。BCX のルール「Hearing whitelist」は除きます。"
+        "description": "d-lock されたヘッドホンで難聴の間。BCX のルール「Hearing whitelist」は除きます。"
     }
 }

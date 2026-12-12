@@ -64,7 +64,7 @@
             "strict_allow_lock": "I keyholder possono chiedere di attivarla o bloccarla",
             "strict_allow_lock_description": "Accetti ogni richiesta. Una volta bloccata, solo quel keyholder o il tuo proprietario possono sbloccarla.",
             "strict_remote_undo": "Annulla modifiche /rdress",
-            "allow_anti_garble": "Consenti anti garble",
+            "block_anti_garble": "Blocca anti garble",
             "locked_strict": "La modalità rigida è attiva. Buona fortuna."
         },
         "profiles": {
@@ -357,7 +357,8 @@
     },
     "anti_cheat": {
         "command_blocked": "Bel tentativo, ma $command è bloccato da Divine Padlock :3",
-        "beep_blocked": "Bel tentativo, ma le tue regole BCX bloccano i beep :3"
+        "beep_blocked": "Bel tentativo, ma le tue regole BCX bloccano i beep :3",
+        "padlock_keeps": "Non finché indossi un Divine Padlock."
     },
     "strict": {
         "safeword_undone": "Il tuo tentativo di scappare con la safeword è bloccato da Divine Padlock, non così in fretta :3"
@@ -445,7 +446,7 @@
     },
     "anti_deaf": {
         "title": "Anti sordità",
-        "allow": "Consenti anti sordità",
+        "block": "Blocca anti sordità",
         "role": "Chi può cambiarlo",
         "consent_hint": "Deve accettare.",
         "request_off": "$name vuole bloccare la tua anti sordità.",
@@ -453,6 +454,6 @@
         "changed_off": "$name ha bloccato la tua anti sordità.",
         "changed_on": "$name ha consentito la tua anti sordità.",
         "done": "Fatto.",
-        "description": "Se disattivato, ogni trucco anti sordità è bloccato mentre cuffie con d-lock assordano, tranne la regola BCX \"Hearing whitelist\"."
+        "description": "Mentre cuffie con d-lock assordano, tranne la regola BCX \"Hearing whitelist\"."
     }
 }

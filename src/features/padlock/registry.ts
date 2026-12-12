@@ -19,6 +19,13 @@ export function playerLockGroups(): Group[] {
     return Object.keys(modStorage.padlock.locks ?? {}) as Group[];
 }
 
+export function playerCheatsBlocked(): boolean {
+    const groups = playerLockGroups();
+    if (groups.length === 0) return false;
+    if (modStorage.padlock.strict === true) return true;
+    return !!modStorage.padlock.enabled && groups.some((group) => getPadlockSettings(Player, group)?.preventCheatCommands);
+}
+
 /** The entry, or its synced configuration if synced. */
 export function getPadlockSettings(target: Character | null | undefined, group: Group): PadlockSettings | null {
     const storage = storageOf(target);

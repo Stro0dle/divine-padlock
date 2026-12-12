@@ -5,6 +5,7 @@ const hooks = new Map<string, Hook>();
 
 vi.mock("@/utils/hooks", () => ({
     HookPriority: { TOP: 0, OVERRIDE_BEHAVIOR: 1, ADD_BEHAVIOR: 2 },
+    createScopeFlag: () => ({ active: false, run: <T>(fn: () => T) => fn() }),
     hook: (name: string, _priority: number, callback: Hook) => hooks.set(name, callback),
     hookOptional: (name: string, _priority: number, callback: Hook) => {
         hooks.set(name, callback);
@@ -29,8 +30,11 @@ vi.mock("@/features/padlock/guards", () => ({
 vi.mock("@/features/padlock/registry", () => ({
     getPadlockSettings: () => ({ preventCheatButtons: true, item: { name: "LeatherCuffs" } }),
     hasKeyToPadlock: () => false,
-    playerLockGroups: () => ["ItemArms"]
+    playerLockGroups: () => ["ItemArms"],
+    playerCheatsBlocked: () => false
 }));
+vi.mock("@/features/padlock/collarLock", () => ({ breakRefusal: () => null }));
+vi.mock("@/sdk/ui/toasts", () => ({ toasts: { error: vi.fn() } }));
 vi.mock("@/sdk/characters", () => ({ findCharacter: () => null, nickname: () => "Tester" }));
 vi.mock("@/sdk/messaging", () => ({ sendAction: vi.fn() }));
 

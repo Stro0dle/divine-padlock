@@ -8,6 +8,7 @@ import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, onRemoteStorage, saveStorage, schedulePersist, storageOf } from "@/storage";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { logPadlockEvent } from "./eventLog";
+import { playerCheatsBlocked } from "./registry";
 
 const REQUEST = "collarLock";
 const ANSWER_PACKET = "collarLockAnswer";
@@ -24,6 +25,12 @@ const fullyOwnedByPlayer = (sub: Character | undefined): sub is Character => !!s
 /** The player can't change owner. */
 export function playerCollarLocked(): boolean {
     return collarLockBinds(modStorage.padlock, isFullOwnerOfPlayer);
+}
+
+export function breakRefusal(): string | null {
+    if (playerCollarLocked()) return "collar_lock.blocked_break";
+    if (playerCheatsBlocked()) return "anti_cheat.padlock_keeps";
+    return null;
 }
 
 /** As the owner: `member` can't be released. Away subs: the player's own list. */
@@ -188,7 +195,8 @@ function registerGuards(): void {
     hook("ServerSend", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         const [command, data] = args as unknown as [string, { MemberNumber?: unknown; Action?: unknown } | undefined];
         if (command === "AccountOwnership") {
-            if (data?.Action === "Break" && !serverCleared && playerCollarLocked()) return refuse("collar_lock.blocked_break");
+            const refusal = data?.Action === "Break" && !serverCleared ? breakRefusal() : null;
+            if (refusal) return refuse(refusal);
             if (data?.Action === "Release" && typeof data.MemberNumber === "number" && subCollarLocked(data.MemberNumber)) {
                 return refuse("collar_lock.blocked_release");
             }
@@ -199,7 +207,8 @@ function registerGuards(): void {
     hook("CharacterClearOwnership", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         const [character, push = true] = args;
         if (!character?.IsPlayer()) return next(args);
-        if (push && playerCollarLocked()) return refuse("collar_lock.blocked_break");
+        const refusal = push ? breakRefusal() : null;
+        if (refusal) return refuse(refusal);
         serverCleared = !push;
         try {
             return next(args);
@@ -209,7 +218,8 @@ function registerGuards(): void {
     });
     // Changes reputation and the log before clearing.
     hookOptional("ManagementReleaseFromOwner", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
-        if (playerCollarLocked()) return refuse("collar_lock.blocked_break");
+        const refusal = breakRefusal();
+        if (refusal) return refuse(refusal);
         return next(args);
     });
 }

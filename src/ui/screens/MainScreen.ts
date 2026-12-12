@@ -187,14 +187,14 @@ export class MainScreen extends Screen {
 
         this.toggle({
             parent: access,
-            label: t("settings.padlock.allow_anti_garble"),
+            label: t("settings.padlock.block_anti_garble"),
             description: playerSettingsLocked() ? settingsLockedBy() : undefined,
-            checked: () => !modStorage.padlock.antiGarbleOff,
+            checked: () => !!modStorage.padlock.antiGarbleOff,
             disabled: () => playerSettingsLocked() || (!!modStorage.padlock.antiGarbleOff && gaggedUnderPadlock()),
             onChange: (checked) => {
                 if (playerSettingsLocked() || (modStorage.padlock.antiGarbleOff && gaggedUnderPadlock())) return;
-                if (checked) delete modStorage.padlock.antiGarbleOff;
-                else modStorage.padlock.antiGarbleOff = true;
+                if (checked) modStorage.padlock.antiGarbleOff = true;
+                else delete modStorage.padlock.antiGarbleOff;
                 saveStorage();
             }
         });
@@ -202,14 +202,14 @@ export class MainScreen extends Screen {
         const deafLocked = () => playerSettingsLocked() || (!!modStorage.padlock.antiDeafOff && deafenedUnderPadlock());
         this.toggle({
             parent: access,
-            label: t("anti_deaf.allow"),
+            label: t("anti_deaf.block"),
             description: playerSettingsLocked() ? settingsLockedBy() : t("anti_deaf.description"),
-            checked: () => !modStorage.padlock.antiDeafOff,
+            checked: () => !!modStorage.padlock.antiDeafOff,
             disabled: deafLocked,
             onChange: (checked) => {
                 if (deafLocked()) return;
-                if (checked) delete modStorage.padlock.antiDeafOff;
-                else modStorage.padlock.antiDeafOff = true;
+                if (checked) modStorage.padlock.antiDeafOff = true;
+                else delete modStorage.padlock.antiDeafOff;
                 saveStorage();
             }
         });

@@ -64,7 +64,7 @@
             "strict_allow_lock": "鑰匙持有者可以請求開啟或鎖定",
             "strict_allow_lock_description": "每個請求都需要你同意。鎖定後，只有該鑰匙持有者或你的主人能解除。",
             "strict_remote_undo": "復原 /rdress 更改",
-            "allow_anti_garble": "允許反口塞",
+            "block_anti_garble": "禁止反口塞",
             "locked_strict": "嚴格模式開著喔。祝你好運。"
         },
         "profiles": {
@@ -357,7 +357,8 @@
     },
     "anti_cheat": {
         "command_blocked": "想得美，$command 已被 Divine Padlock 封鎖 :3",
-        "beep_blocked": "想得美，你的 BCX 規則禁止發送私訊 :3"
+        "beep_blocked": "想得美，你的 BCX 規則禁止發送私訊 :3",
+        "padlock_keeps": "戴著 Divine Padlock 時不行。"
     },
     "strict": {
         "safeword_undone": "想用安全詞逃走？被 Divine Padlock 擋下了，沒那麼快 :3"
@@ -445,7 +446,7 @@
     },
     "anti_deaf": {
         "title": "反耳聾",
-        "allow": "允許反耳聾",
+        "block": "禁止反耳聾",
         "role": "誰可以更改",
         "consent_hint": "需要對方同意。",
         "request_off": "$name 想要禁止你的反耳聾。",
@@ -453,6 +454,6 @@
         "changed_off": "$name 禁止了你的反耳聾。",
         "changed_on": "$name 允許了你的反耳聾。",
         "done": "完成。",
-        "description": "取消勾選後，被 d-lock 耳機致聾時所有反耳聾作弊都會被阻止，BCX 規則「Hearing whitelist」除外。"
+        "description": "被 d-lock 耳機致聾時生效，BCX 規則「Hearing whitelist」除外。"
     }
 }

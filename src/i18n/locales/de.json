@@ -64,7 +64,7 @@
             "strict_allow_lock": "Schlüsselhalter können Einschalten oder Sperren anfragen",
             "strict_allow_lock_description": "Du nimmst jede Anfrage selbst an. Einmal gesperrt, können nur dieser Schlüsselhalter oder dein Besitzer ihn entsperren.",
             "strict_remote_undo": "/rdress-Änderungen rückgängig machen",
-            "allow_anti_garble": "Anti-Garble erlauben",
+            "block_anti_garble": "Anti-Garble sperren",
             "locked_strict": "Strenger Modus ist an. Viel Glück."
         },
         "profiles": {
@@ -357,7 +357,8 @@
     },
     "anti_cheat": {
         "command_blocked": "Netter Versuch, aber $command wird von Divine Padlock blockiert :3",
-        "beep_blocked": "Netter Versuch, aber deine BCX-Regeln blockieren Beeps :3"
+        "beep_blocked": "Netter Versuch, aber deine BCX-Regeln blockieren Beeps :3",
+        "padlock_keeps": "Nicht, solange du ein Divine Padlock trägst."
     },
     "strict": {
         "safeword_undone": "Dein Fluchtversuch per Safeword wurde von Divine Padlock blockiert, nicht so schnell :3"
@@ -445,7 +446,7 @@
     },
     "anti_deaf": {
         "title": "Anti-Taubheit",
-        "allow": "Anti-Taubheit erlauben",
+        "block": "Anti-Taubheit sperren",
         "role": "Wer es ändern darf",
         "consent_hint": "Die Person muss zustimmen.",
         "request_off": "$name will deine Anti-Taubheit sperren.",
@@ -453,6 +454,6 @@
         "changed_off": "$name hat deine Anti-Taubheit gesperrt.",
         "changed_on": "$name hat deine Anti-Taubheit erlaubt.",
         "done": "Erledigt.",
-        "description": "Deaktiviert: jeder Anti-Taubheit-Cheat ist gesperrt, solange d-gesperrte Kopfhörer taub machen, außer der BCX-Regel \"Hearing whitelist\"."
+        "description": "Solange d-gesperrte Kopfhörer taub machen, außer der BCX-Regel \"Hearing whitelist\"."
     }
 }
