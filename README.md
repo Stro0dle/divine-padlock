@@ -37,6 +37,7 @@ Use only one of the three.
   + Blocks using commands to change advanced option for items you normally cant
   + Blocks using commands to change restraint tightness  while being bound & locked with d-lock
   + Blocks using cheats to access layering while being bound with d-lock
+  + Blocks using cheats to leave the room while legs are bound/not possible with BCX rule
 - **Hidden settings**: keyholders can hide the settings from the wearer, who still sees who placed the padlock.
 - **Protection**: alert keyholders if their slaves turn off the addon, and a button to relock their restraints.
 - **Profiles and sync**: save a setup and apply it to several padlocks at once.
