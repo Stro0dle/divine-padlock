@@ -11,6 +11,7 @@ import { sanitizeSettingsLock } from "@/core/ownerSettings";
 import { sanitizeMemberNumbers } from "@/core/updates";
 import { createDefaultStorage, type ModStorage } from "@/core/types";
 import { isPutRole } from "@/core/roles";
+import { BLOCK_FLAGS, sanitizeBlockedBy } from "@/core/antiDeaf";
 import { debounce, hook, HookPriority } from "@/utils/hooks";
 import { logger } from "@/sdk/log";
 import { onPacket, sendPacket } from "@/sdk/messaging";
@@ -121,6 +122,9 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     if (!isPutRole(padlock.antiGarbleRole)) delete padlock.antiGarbleRole;
     if (padlock.bcxOff !== true) delete padlock.bcxOff;
     if (!isPutRole(padlock.bcxRole)) delete padlock.bcxRole;
+    const blockedBy = sanitizeBlockedBy(padlock.blockedBy, (kind) => padlock[BLOCK_FLAGS[kind]] === true);
+    if (blockedBy) padlock.blockedBy = blockedBy;
+    else delete padlock.blockedBy;
     const subs = sanitizeMemberNumbers(padlock.collarLockedSubs);
     if (subs.length > 0) padlock.collarLockedSubs = subs;
     else delete padlock.collarLockedSubs;

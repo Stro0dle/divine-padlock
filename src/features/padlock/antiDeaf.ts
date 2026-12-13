@@ -1,4 +1,4 @@
-import { antiDeafPermission } from "@/core/antiDeaf";
+import { antiDeafPermission, setBlock, type BlockKind } from "@/core/antiDeaf";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { onPacket, onRequest, request, sendPacket } from "@/sdk/messaging";
@@ -8,7 +8,7 @@ import { modStorage, saveStorage } from "@/storage";
 import { playerSettingsLocked } from "./ownerSettings";
 import { relationshipWithPlayer } from "./relations";
 
-export type AntiKind = "garble" | "deaf" | "bcx";
+export type AntiKind = BlockKind;
 
 const KINDS = {
     garble: { request: "antiGarble", answer: "antiGarbleAnswer", flag: "antiGarbleOff", role: "antiGarbleRole", texts: "anti_garble" },
@@ -25,9 +25,8 @@ type Answer = { result: "ok" | "pending" | "refused" };
 const isOff = (kind: AntiKind) => modStorage.padlock[KINDS[kind].flag] === true;
 const permissionOf = (kind: AntiKind, member: number) => antiDeafPermission(modStorage.padlock[KINDS[kind].role], relationshipWithPlayer(member));
 
-function apply(kind: AntiKind, off: boolean, name: string): void {
-    if (off) modStorage.padlock[KINDS[kind].flag] = true;
-    else delete modStorage.padlock[KINDS[kind].flag];
+function apply(kind: AntiKind, off: boolean, member: number, name: string): void {
+    setBlock(modStorage.padlock, kind, off, { member, name });
     saveStorage();
     toasts.info({ message: t(`${KINDS[kind].texts}.${off ? "changed_off" : "changed_on"}`, { name }), duration: 5000 });
 }
@@ -65,7 +64,7 @@ function registerRequests(kind: AntiKind): void {
         if (typeof off !== "boolean" || off === isOff(kind)) return { result: "refused" };
         const permission = permissionOf(kind, member);
         if (permission === "direct") {
-            apply(kind, off, sender.name);
+            apply(kind, off, member, sender.name);
             return { result: "ok" };
         }
         const other = sender.character;
@@ -74,7 +73,7 @@ function registerRequests(kind: AntiKind): void {
         asking.add(key);
         void askConsent(kind, other, off).finally(() => asking.delete(key)).then((accepted) => {
             const allowed = accepted && !playerSettingsLocked() && permissionOf(kind, member) !== "denied";
-            if (allowed) apply(kind, off, nickname(other));
+            if (allowed) apply(kind, off, member, nickname(other));
             sendPacket(KINDS[kind].answer, { off, accepted: allowed }, member);
         });
         return { result: "pending" };

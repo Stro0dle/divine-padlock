@@ -6,6 +6,7 @@ import type { LedgerState } from "./ledger";
 import type { StrictState } from "./strict";
 import type { CollarLockState } from "./collarLock";
 import type { SettingsLockState } from "./ownerSettings";
+import type { BlockedBy } from "./antiDeaf";
 
 /** Restored when the protected item is tampered with. */
 export interface SavedItem {
@@ -78,6 +79,8 @@ export interface ModStorage {
         bcxOff?: boolean
         /** Who may change `bcxOff`; below owner, with the wearer's consent. */
         bcxRole?: PutRole
+        /** Turned on by someone else: the wearer can't lift it. */
+        blockedBy?: BlockedBy
         profiles?: PadlockProfile[]
         synced?: SyncedConfig[]
         locks?: Partial<Record<AssetGroupItemName, PadlockEntry>>

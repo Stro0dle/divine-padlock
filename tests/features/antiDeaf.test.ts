@@ -4,7 +4,7 @@ import { NO_RELATIONSHIP, PutRole, type Relationship } from "@/core/roles";
 type Handler = (data: unknown, sender: { memberNumber: number; name: string; character?: unknown }) => unknown;
 const handlers = new Map<string, Handler>();
 const modal = { buttons: [] as { onClick: () => void }[] };
-const padlock: { antiDeafOff?: boolean; antiDeafRole?: PutRole; antiGarbleOff?: boolean; antiGarbleRole?: PutRole; bcxOff?: boolean; bcxRole?: PutRole } = {};
+const padlock: { antiDeafOff?: boolean; antiDeafRole?: PutRole; antiGarbleOff?: boolean; antiGarbleRole?: PutRole; bcxOff?: boolean; bcxRole?: PutRole; blockedBy?: object } = {};
 const relations = new Map<number, Relationship>();
 let locked = false;
 
@@ -47,6 +47,7 @@ beforeEach(() => {
     delete padlock.antiGarbleRole;
     delete padlock.bcxOff;
     delete padlock.bcxRole;
+    delete padlock.blockedBy;
     locked = false;
     modal.buttons = [];
     vi.mocked(sendPacket).mockClear();
@@ -108,8 +109,10 @@ describe("block BCX requests", () => {
     it("applies the owner's change at once", () => {
         expect(askBcx(OWNER, true)).toEqual({ result: "ok" });
         expect(padlock.bcxOff).toBe(true);
+        expect(padlock.blockedBy).toEqual({ bcx: { member: OWNER, name: "X" } });
         expect(askBcx(OWNER, false)).toEqual({ result: "ok" });
         expect(padlock.bcxOff).toBeUndefined();
+        expect(padlock.blockedBy).toBeUndefined();
     });
 
     it("refuses below the owner by default", () => {

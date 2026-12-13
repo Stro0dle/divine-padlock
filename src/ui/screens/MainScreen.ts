@@ -21,7 +21,7 @@ import { playerRemoteLocked } from "@/features/remoteControl/ownerLock";
 import { playerCollarLocked, proposeCollarLock } from "@/features/padlock/collarLock";
 import { playerSettingsLocked } from "@/features/padlock/ownerSettings";
 import { deafenedUnderPadlock, gaggedUnderPadlock, hasProtectedPadlock } from "@/features/padlock/antiCheat";
-import { DEFAULT_ANTI_DEAF_ROLE } from "@/core/antiDeaf";
+import { BLOCK_FLAGS, blockedByOther, DEFAULT_ANTI_DEAF_ROLE, setBlock, type BlockKind } from "@/core/antiDeaf";
 
 /** Settings that weaken the padlocks are frozen while at least one padlock is worn. */
 const wearsPadlocks = () => Object.keys(modStorage.padlock.locks ?? {}).length > 0;
@@ -188,27 +188,30 @@ export class MainScreen extends Screen {
         this.value(this.section({ parent: page, title: t("owner_settings.title") }), tx("strict_locker"),
             modStorage.padlock.settingsLockedBy !== undefined ? settingsLockedByLabel() : "—");
 
-        this.restriction(page, "anti_garble", "antiGarbleOff", "antiGarbleRole", gaggedUnderPadlock);
-        this.restriction(page, "anti_deaf", "antiDeafOff", "antiDeafRole", deafenedUnderPadlock);
-        this.restriction(page, "block_bcx", "bcxOff", "bcxRole", () => hasProtectedPadlock(Player));
+        this.restriction(page, "garble", "anti_garble", "antiGarbleRole", gaggedUnderPadlock);
+        this.restriction(page, "deaf", "anti_deaf", "antiDeafRole", deafenedUnderPadlock);
+        this.restriction(page, "bcx", "block_bcx", "bcxRole", () => hasProtectedPadlock(Player));
     }
 
-    /** Can't be lifted while it binds, nor once the owner locked the settings. */
-    private restriction(page: HTMLElement, texts: string, flag: "antiGarbleOff" | "antiDeafOff" | "bcxOff", role: "antiGarbleRole" | "antiDeafRole" | "bcxRole", binds: () => boolean): void {
+    /** Can't be lifted while it binds, once the owner locked the settings, or when someone else turned it on. */
+    private restriction(page: HTMLElement, kind: BlockKind, texts: string, role: "antiGarbleRole" | "antiDeafRole" | "bcxRole", binds: () => boolean): void {
         const padlock = modStorage.padlock;
-        const locked = () => playerSettingsLocked() || (!!padlock[flag] && binds());
+        const flag = BLOCK_FLAGS[kind];
+        const by = () => blockedByOther(padlock, kind, Player.MemberNumber ?? -1);
+        const locked = () => playerSettingsLocked() || (!!padlock[flag] && (binds() || !!by()));
+        const blocker = by();
         const roleLocked = () => playerSettingsLocked() || !!padlock[flag];
         const section = this.section({ parent: page, title: t(`${texts}.title`) });
         this.toggle({
             parent: section,
             label: t(`${texts}.block`),
-            description: playerSettingsLocked() ? settingsLockedBy() : t(`${texts}.description`),
+            description: playerSettingsLocked() ? settingsLockedBy()
+                : blocker ? tp("strict_status_locked", { name: keptLabel(blocker.member, blocker.name) }) : t(`${texts}.description`),
             checked: () => !!padlock[flag],
             disabled: locked,
             onChange: (checked) => {
                 if (locked()) return;
-                if (checked) padlock[flag] = true;
-                else delete padlock[flag];
+                setBlock(padlock, kind, checked);
                 saveStorage();
             }
         });

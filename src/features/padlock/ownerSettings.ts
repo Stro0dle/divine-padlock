@@ -1,7 +1,7 @@
 /** The owner changes the wearer's settings and can lock them. Checked on the wearer's side. */
 import { canSetOwnerSetting, isOwnerSetting, isOwnerSettingValue, settingsLockBinds, type OwnerSetting } from "@/core/ownerSettings";
 import { PutRole } from "@/core/roles";
-import { DEFAULT_ANTI_DEAF_ROLE } from "@/core/antiDeaf";
+import { DEFAULT_ANTI_DEAF_ROLE, setBlock, type Blocker } from "@/core/antiDeaf";
 import type { ModStorage } from "@/core/types";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
@@ -36,7 +36,7 @@ export function readOwnerSetting(storage: ModStorage, key: OwnerSetting): OwnerS
     }
 }
 
-function writeOwnerSetting(key: OwnerSetting, value: OwnerSettingValue): void {
+function writeOwnerSetting(key: OwnerSetting, value: OwnerSettingValue, by: Blocker): void {
     const { padlock, remoteControl } = modStorage;
     switch (key) {
         case "padlocksEnabled":
@@ -54,8 +54,7 @@ function writeOwnerSetting(key: OwnerSetting, value: OwnerSettingValue): void {
             else padlock.remoteUndoOff = true;
             break;
         case "antiGarble":
-            if (value === true) delete padlock.antiGarbleOff;
-            else padlock.antiGarbleOff = true;
+            setBlock(padlock, "garble", value !== true, by);
             break;
         case "antiGarbleRole":
             padlock.antiGarbleRole = value as PutRole;
@@ -96,7 +95,7 @@ function applyRequest(data: Record<string, unknown> | undefined, member: number,
         padlocksRequired: Object.keys(padlock.locks ?? {}).length > 0 || !!padlock.strict
     };
     if (!canSetOwnerSetting(key, value, member, ctx)) return false;
-    writeOwnerSetting(key, value as OwnerSettingValue);
+    writeOwnerSetting(key, value as OwnerSettingValue, { member, name });
     saveStorage();
     toasts.info({ message: t("owner_settings.changed", { name }), duration: 4000 });
     return true;
