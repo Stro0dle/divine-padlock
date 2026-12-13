@@ -450,7 +450,6 @@
         "title": "Anti garble",
         "block": "Bloquear anti garble",
         "request_off": "$name quer bloquear seu anti garble.",
-        "request_on": "$name quer permitir de novo seu anti garble.",
         "changed_off": "$name bloqueou seu anti garble.",
         "changed_on": "$name permitiu seu anti garble.",
         "description": "Enquanto uma mordaça com d-lock te distorce, os outros só leem as palavras distorcidas."
@@ -461,7 +460,6 @@
         "role": "Quem pode mudar",
         "consent_hint": "A pessoa precisa aceitar.",
         "request_off": "$name quer bloquear sua anti surdez.",
-        "request_on": "$name quer permitir de novo sua anti surdez.",
         "changed_off": "$name bloqueou sua anti surdez.",
         "changed_on": "$name permitiu sua anti surdez.",
         "done": "Feito.",
@@ -471,7 +469,6 @@
         "title": "Bloquear BCX",
         "block": "Bloquear BCX",
         "request_off": "$name quer bloquear suas configurações do BCX.",
-        "request_on": "$name quer permitir de novo suas configurações do BCX.",
         "changed_off": "$name bloqueou suas configurações do BCX.",
         "changed_on": "$name permitiu suas configurações do BCX.",
         "description": "Configurações globais, módulos e limpeza de dados do BCX ficam desativados."

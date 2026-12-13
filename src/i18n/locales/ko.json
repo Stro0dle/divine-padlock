@@ -450,7 +450,6 @@
         "title": "안티 가블",
         "block": "안티 가블 금지",
         "request_off": "$name 님이 당신의 안티 가블을 막으려 해요.",
-        "request_on": "$name 님이 당신의 안티 가블을 다시 허용하려 해요.",
         "changed_off": "$name 님이 당신의 안티 가블을 막았어요.",
         "changed_on": "$name 님이 당신의 안티 가블을 허용했어요.",
         "description": "d-lock 재갈로 말이 뭉개지는 동안, 다른 사람은 뭉개진 말만 읽어요."
@@ -461,7 +460,6 @@
         "role": "변경할 수 있는 사람",
         "consent_hint": "상대의 동의가 필요해요.",
         "request_off": "$name 님이 당신의 안티 청각 차단을 막으려 해요.",
-        "request_on": "$name 님이 당신의 안티 청각 차단을 다시 허용하려 해요.",
         "changed_off": "$name 님이 당신의 안티 청각 차단을 막았어요.",
         "changed_on": "$name 님이 당신의 안티 청각 차단을 허용했어요.",
         "done": "완료.",
@@ -471,7 +469,6 @@
         "title": "BCX 차단",
         "block": "BCX 차단",
         "request_off": "$name님이 당신의 BCX 설정을 차단하려고 합니다.",
-        "request_on": "$name님이 당신의 BCX 설정을 다시 허용하려고 합니다.",
         "changed_off": "$name님이 당신의 BCX 설정을 차단했습니다.",
         "changed_on": "$name님이 당신의 BCX 설정을 허용했습니다.",
         "description": "BCX 전역 설정, 모듈, 데이터 초기화가 비활성화됩니다."

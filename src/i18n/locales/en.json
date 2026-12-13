@@ -450,7 +450,6 @@
         "title": "Anti garble",
         "block": "Block anti garble",
         "request_off": "$name wants to block your anti garble.",
-        "request_on": "$name wants to allow your anti garble again.",
         "changed_off": "$name blocked your anti garble.",
         "changed_on": "$name allowed your anti garble.",
         "description": "While a d-locked gag garbles you, others only read the garbled words."
@@ -461,7 +460,6 @@
         "role": "Who can change it",
         "consent_hint": "They have to accept.",
         "request_off": "$name wants to block your anti deafen.",
-        "request_on": "$name wants to allow your anti deafen again.",
         "changed_off": "$name blocked your anti deafen. Now you can't hear anyone except for your whitelists",
         "changed_on": "$name allowed your anti deafen.",
         "done": "Done.",
@@ -471,7 +469,6 @@
         "title": "Block BCX",
         "block": "Block BCX",
         "request_off": "$name wants to block your BCX settings.",
-        "request_on": "$name wants to allow your BCX settings again.",
         "changed_off": "$name blocked your BCX settings.",
         "changed_on": "$name allowed your BCX settings.",
         "description": "BCX global settings, modules and data reset are greyed out."

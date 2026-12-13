@@ -450,7 +450,6 @@
         "title": "反口塞",
         "block": "禁止反口塞",
         "request_off": "$name 想要禁止你的反口塞。",
-        "request_on": "$name 想要重新允許你的反口塞。",
         "changed_off": "$name 禁止了你的反口塞。",
         "changed_on": "$name 允許了你的反口塞。",
         "description": "被 d-lock 的口塞堵住時，其他人只能看到含糊的話。"
@@ -461,7 +460,6 @@
         "role": "誰可以更改",
         "consent_hint": "需要對方同意。",
         "request_off": "$name 想要禁止你的反耳聾。",
-        "request_on": "$name 想要重新允許你的反耳聾。",
         "changed_off": "$name 禁止了你的反耳聾。",
         "changed_on": "$name 允許了你的反耳聾。",
         "done": "完成。",
@@ -471,7 +469,6 @@
         "title": "封鎖 BCX",
         "block": "封鎖 BCX",
         "request_off": "$name 想要封鎖你的 BCX 設定。",
-        "request_on": "$name 想要重新允許你的 BCX 設定。",
         "changed_off": "$name 封鎖了你的 BCX 設定。",
         "changed_on": "$name 允許了你的 BCX 設定。",
         "description": "BCX 全域設定、模組和資料清除變為灰色。"

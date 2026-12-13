@@ -450,7 +450,6 @@
         "title": "Anti garble",
         "block": "Blokuj anti garble",
         "request_off": "$name chce zablokować twój anti garble.",
-        "request_on": "$name chce znów zezwolić na twój anti garble.",
         "changed_off": "$name zablokował(a) twój anti garble.",
         "changed_on": "$name zezwolił(a) na twój anti garble.",
         "description": "Gdy knebel z d-lockiem zniekształca twoją mowę, inni czytają tylko zniekształcone słowa."
@@ -461,7 +460,6 @@
         "role": "Kto może to zmienić",
         "consent_hint": "Ta osoba musi się zgodzić.",
         "request_off": "$name chce zablokować twoją anty głuchotę.",
-        "request_on": "$name chce znów zezwolić na twoją anty głuchotę.",
         "changed_off": "$name zablokował(a) twoją anty głuchotę.",
         "changed_on": "$name zezwolił(a) na twoją anty głuchotę.",
         "done": "Gotowe.",
@@ -471,7 +469,6 @@
         "title": "Zablokuj BCX",
         "block": "Zablokuj BCX",
         "request_off": "$name chce zablokować twoje ustawienia BCX.",
-        "request_on": "$name chce znów zezwolić na twoje ustawienia BCX.",
         "changed_off": "$name zablokował(a) twoje ustawienia BCX.",
         "changed_on": "$name zezwolił(a) na twoje ustawienia BCX.",
         "description": "Globalne ustawienia, moduły i czyszczenie danych BCX są wyszarzone."

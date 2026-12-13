@@ -450,7 +450,6 @@
         "title": "Anti garble",
         "block": "Bloquer l'anti garble",
         "request_off": "$name veut bloquer ton anti garble.",
-        "request_on": "$name veut réautoriser ton anti garble.",
         "changed_off": "$name a bloqué ton anti garble.",
         "changed_on": "$name a autorisé ton anti garble.",
         "description": "Quand un bâillon d-locké déforme ta voix, les autres ne lisent que les mots déformés."
@@ -461,7 +460,6 @@
         "role": "Qui peut le changer",
         "consent_hint": "Cette personne doit accepter.",
         "request_off": "$name veut bloquer ton anti deafen.",
-        "request_on": "$name veut réautoriser ton anti deafen.",
         "changed_off": "$name a bloqué ton anti deafen.",
         "changed_on": "$name a autorisé ton anti deafen.",
         "done": "C'est fait.",
@@ -471,7 +469,6 @@
         "title": "Bloquer BCX",
         "block": "Bloquer BCX",
         "request_off": "$name veut bloquer tes réglages BCX.",
-        "request_on": "$name veut autoriser à nouveau tes réglages BCX.",
         "changed_off": "$name a bloqué tes réglages BCX.",
         "changed_on": "$name a autorisé tes réglages BCX.",
         "description": "Les réglages globaux, les modules et la remise à zéro de BCX sont grisés."

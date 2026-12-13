@@ -450,7 +450,6 @@
         "title": "アンチガーブル",
         "block": "アンチガーブルをブロック",
         "request_off": "$name があなたのアンチガーブルをブロックしようとしています。",
-        "request_on": "$name があなたのアンチガーブルを再び許可しようとしています。",
         "changed_off": "$name があなたのアンチガーブルをブロックしました。",
         "changed_on": "$name があなたのアンチガーブルを許可しました。",
         "description": "d-lock された猿ぐつわで話が乱れている間、他の人には乱れた言葉しか見えません。"
@@ -461,7 +460,6 @@
         "role": "変更できる人",
         "consent_hint": "相手の同意が必要です。",
         "request_off": "$name があなたのアンチ難聴をブロックしようとしています。",
-        "request_on": "$name があなたのアンチ難聴を再び許可しようとしています。",
         "changed_off": "$name があなたのアンチ難聴をブロックしました。",
         "changed_on": "$name があなたのアンチ難聴を許可しました。",
         "done": "完了。",
@@ -471,7 +469,6 @@
         "title": "BCXをブロック",
         "block": "BCXをブロック",
         "request_off": "$nameがあなたのBCX設定をブロックしようとしています。",
-        "request_on": "$nameがあなたのBCX設定を再び許可しようとしています。",
         "changed_off": "$nameがあなたのBCX設定をブロックしました。",
         "changed_on": "$nameがあなたのBCX設定を許可しました。",
         "description": "BCXのグローバル設定、モジュール、データ消去がグレーアウトされます。"

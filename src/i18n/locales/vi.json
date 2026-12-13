@@ -450,7 +450,6 @@
         "title": "Anti garble",
         "block": "Chặn anti garble",
         "request_off": "$name muốn chặn anti garble của bạn.",
-        "request_on": "$name muốn cho phép lại anti garble của bạn.",
         "changed_off": "$name đã chặn anti garble của bạn.",
         "changed_on": "$name đã cho phép anti garble của bạn.",
         "description": "Khi bịt miệng có d-lock làm méo lời bạn, người khác chỉ đọc được lời bị méo."
@@ -461,7 +460,6 @@
         "role": "Ai có thể đổi",
         "consent_hint": "Người đó phải đồng ý.",
         "request_off": "$name muốn chặn chống điếc của bạn.",
-        "request_on": "$name muốn cho phép lại chống điếc của bạn.",
         "changed_off": "$name đã chặn chống điếc của bạn.",
         "changed_on": "$name đã cho phép chống điếc của bạn.",
         "done": "Xong.",
@@ -471,7 +469,6 @@
         "title": "Chặn BCX",
         "block": "Chặn BCX",
         "request_off": "$name muốn chặn cài đặt BCX của bạn.",
-        "request_on": "$name muốn cho phép lại cài đặt BCX của bạn.",
         "changed_off": "$name đã chặn cài đặt BCX của bạn.",
         "changed_on": "$name đã cho phép cài đặt BCX của bạn.",
         "description": "Cài đặt chung, mô-đun và xóa dữ liệu BCX bị làm mờ."

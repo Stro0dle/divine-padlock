@@ -33,7 +33,7 @@ function apply(kind: AntiKind, off: boolean, member: number, name: string): void
 
 const asking = new Set<string>();
 
-function askConsent(kind: AntiKind, from: Character, off: boolean): Promise<boolean> {
+function askConsent(kind: AntiKind, from: Character): Promise<boolean> {
     return new Promise((resolve) => {
         let answered = false;
         const finish = (accepted: boolean) => {
@@ -47,7 +47,7 @@ function askConsent(kind: AntiKind, from: Character, off: boolean): Promise<bool
         }, POPUP_MS);
         showModal({
             title: t(`${KINDS[kind].texts}.title`),
-            body: [t(`${KINDS[kind].texts}.${off ? "request_off" : "request_on"}`, { name: `${nickname(from)} (${from.MemberNumber})` })],
+            body: [t(`${KINDS[kind].texts}.request_off`, { name: `${nickname(from)} (${from.MemberNumber})` })],
             buttons: [
                 { text: t("collar_lock.refuse"), variant: "secondary", onClick: () => finish(false) },
                 { text: t("collar_lock.accept"), onClick: () => finish(true) }
@@ -63,7 +63,8 @@ function registerRequests(kind: AntiKind): void {
         const member = sender.memberNumber;
         if (typeof off !== "boolean" || off === isOff(kind)) return { result: "refused" };
         const permission = permissionOf(kind, member);
-        if (permission === "direct") {
+        // Lifting a block needs no consent.
+        if (permission === "direct" || (!off && permission === "consent" && !playerSettingsLocked())) {
             apply(kind, off, member, sender.name);
             return { result: "ok" };
         }
@@ -71,7 +72,7 @@ function registerRequests(kind: AntiKind): void {
         const key = `${kind}:${member}`;
         if (permission === "denied" || playerSettingsLocked() || !other || asking.has(key)) return { result: "refused" };
         asking.add(key);
-        void askConsent(kind, other, off).finally(() => asking.delete(key)).then((accepted) => {
+        void askConsent(kind, other).finally(() => asking.delete(key)).then((accepted) => {
             const allowed = accepted && !playerSettingsLocked() && permissionOf(kind, member) !== "denied";
             if (allowed) apply(kind, off, member, nickname(other));
             sendPacket(KINDS[kind].answer, { off, accepted: allowed }, member);

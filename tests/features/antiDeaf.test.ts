@@ -127,3 +127,22 @@ describe("block BCX requests", () => {
         expect(padlock.bcxOff).toBe(true);
     });
 });
+
+describe("lifting a block", () => {
+    it("needs no consent within the role", () => {
+        padlock.bcxRole = PutRole.LOVER;
+        padlock.bcxOff = true;
+        expect(askBcx(LOVER, false)).toEqual({ result: "ok" });
+        expect(padlock.bcxOff).toBeUndefined();
+        expect(modal.buttons).toEqual([]);
+    });
+
+    it("is still refused below the role or while the owner locked the settings", () => {
+        padlock.bcxOff = true;
+        expect(askBcx(LOVER, false)).toEqual({ result: "refused" });
+        padlock.bcxRole = PutRole.LOVER;
+        locked = true;
+        expect(askBcx(LOVER, false)).toEqual({ result: "refused" });
+        expect(padlock.bcxOff).toBe(true);
+    });
+});

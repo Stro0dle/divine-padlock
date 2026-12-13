@@ -450,7 +450,6 @@
         "title": "Anti-Garble",
         "block": "Anti-Garble sperren",
         "request_off": "$name will dein Anti-Garble sperren.",
-        "request_on": "$name will dein Anti-Garble wieder erlauben.",
         "changed_off": "$name hat dein Anti-Garble gesperrt.",
         "changed_on": "$name hat dein Anti-Garble erlaubt.",
         "description": "Solange ein d-gesperrter Knebel dich verzerrt, lesen andere nur die verzerrten Worte."
@@ -461,7 +460,6 @@
         "role": "Wer es ändern darf",
         "consent_hint": "Die Person muss zustimmen.",
         "request_off": "$name will deine Anti-Taubheit sperren.",
-        "request_on": "$name will deine Anti-Taubheit wieder erlauben.",
         "changed_off": "$name hat deine Anti-Taubheit gesperrt.",
         "changed_on": "$name hat deine Anti-Taubheit erlaubt.",
         "done": "Erledigt.",
@@ -471,7 +469,6 @@
         "title": "BCX sperren",
         "block": "BCX sperren",
         "request_off": "$name möchte deine BCX-Einstellungen sperren.",
-        "request_on": "$name möchte deine BCX-Einstellungen wieder erlauben.",
         "changed_off": "$name hat deine BCX-Einstellungen gesperrt.",
         "changed_on": "$name hat deine BCX-Einstellungen erlaubt.",
         "description": "Globale BCX-Einstellungen, Module und Datenlöschung sind ausgegraut."
