@@ -64,7 +64,6 @@
             "strict_allow_lock": "钥匙持有者可以请求开启或锁定",
             "strict_allow_lock_description": "每个请求都需要你同意。锁定后，只有该钥匙持有者或你的主人能解除。",
             "strict_remote_undo": "撤销 /rdress 更改",
-            "block_anti_garble": "禁止反口塞",
             "locked_strict": "严格模式已开启。祝你好运。"
         },
         "profiles": {
@@ -191,6 +190,7 @@
             "log_description": "谁上锁、改过或打开过它，以及每一次作弊尝试。",
             "sync_source": "要应用的设置",
             "sync_source_description": "把这些设置或一个配置复制到其他锁上。",
+            "sync_no_profiles": "没有已保存的配置",
             "sync_zones": "锁",
             "sync_hint": "点击列表里或角色身上的锁。",
             "select_all": "全选",
@@ -290,6 +290,8 @@
         "relock_slot_taken": "有别的物品挡着，请先取下",
         "relock_settings": "设置已恢复。需要的话请重新设置密码。",
         "strict_mod_missing": "$name 戴着你的锁处于永久严格模式，但对方的插件关掉了。惩罚时间到 :D",
+        "strict_removed": "$name 的严格模式在你不在时被解除了。",
+        "strict_mod_off": "$name 处于严格模式，但对方的插件关掉了。",
         "relock_all": "全部重新上锁（$count）",
         "relock_items": "物品",
         "relock_all_sent": "已发送 $count 个上锁请求，请稍等几秒。",
@@ -444,6 +446,15 @@
         "escape": "傻乎乎的 $name 以为能逃出锁：+$minutes 分钟",
         "combination_unlock": "$name 解锁了 $wearer 的 $items，自由的感觉如何？"
     },
+    "anti_garble": {
+        "title": "反口塞",
+        "block": "禁止反口塞",
+        "request_off": "$name 想要禁止你的反口塞。",
+        "request_on": "$name 想要重新允许你的反口塞。",
+        "changed_off": "$name 禁止了你的反口塞。",
+        "changed_on": "$name 允许了你的反口塞。",
+        "description": "被 d-lock 的口塞堵住时，其他人只能看到含糊的话。"
+    },
     "anti_deaf": {
         "title": "反耳聋",
         "block": "禁止反耳聋",
@@ -455,5 +466,14 @@
         "changed_on": "$name 允许了你的反耳聋。",
         "done": "完成。",
         "description": "被 d-lock 耳机致聋时生效，BCX 规则“Hearing whitelist”除外。"
+    },
+    "block_bcx": {
+        "title": "屏蔽 BCX",
+        "block": "屏蔽 BCX",
+        "request_off": "$name 想要屏蔽你的 BCX 设置。",
+        "request_on": "$name 想要重新允许你的 BCX 设置。",
+        "changed_off": "$name 屏蔽了你的 BCX 设置。",
+        "changed_on": "$name 允许了你的 BCX 设置。",
+        "description": "d-lock 期间，BCX 全局设置、模块和数据清除变为灰色。"
     }
 }

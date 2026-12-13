@@ -29,7 +29,9 @@ export function readOwnerSetting(storage: ModStorage, key: OwnerSetting): OwnerS
         case "allowStrictLock": return !!padlock.allowStrictLock;
         case "remoteUndo": return !padlock.remoteUndoOff;
         case "antiGarble": return !padlock.antiGarbleOff;
+        case "antiGarbleRole": return padlock.antiGarbleRole ?? DEFAULT_ANTI_DEAF_ROLE;
         case "antiDeafRole": return padlock.antiDeafRole ?? DEFAULT_ANTI_DEAF_ROLE;
+        case "bcxRole": return padlock.bcxRole ?? DEFAULT_ANTI_DEAF_ROLE;
         case "notifyOthers": return remoteControl.notifyOthers ?? true;
     }
 }
@@ -55,8 +57,14 @@ function writeOwnerSetting(key: OwnerSetting, value: OwnerSettingValue): void {
             if (value === true) delete padlock.antiGarbleOff;
             else padlock.antiGarbleOff = true;
             break;
+        case "antiGarbleRole":
+            padlock.antiGarbleRole = value as PutRole;
+            break;
         case "antiDeafRole":
             padlock.antiDeafRole = value as PutRole;
+            break;
+        case "bcxRole":
+            padlock.bcxRole = value as PutRole;
             break;
         case "notifyOthers":
             remoteControl.notifyOthers = value === true;

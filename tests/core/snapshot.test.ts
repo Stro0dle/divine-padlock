@@ -13,6 +13,9 @@ const storage = (): ModStorage => ({
         antiGarbleOff: true,
         antiDeafOff: true,
         antiDeafRole: PutRole.LOVER,
+        antiGarbleRole: PutRole.FRIEND,
+        bcxOff: true,
+        bcxRole: PutRole.OWNER,
         profiles: [{ name: "p", combination: { type: "pin", value: "123456" } }],
         synced: [{
             note: "shared",
@@ -63,6 +66,9 @@ describe("sanitizeRemoteStorage", () => {
         expect(received?.padlock.antiGarbleOff).toBe(true);
         expect(received?.padlock.antiDeafOff).toBe(true);
         expect(received?.padlock.antiDeafRole).toBe(PutRole.LOVER);
+        expect(received?.padlock.antiGarbleRole).toBe(PutRole.FRIEND);
+        expect(received?.padlock.bcxOff).toBe(true);
+        expect(received?.padlock.bcxRole).toBe(PutRole.OWNER);
         expect(received?.padlock.synced).toHaveLength(1);
     });
 
@@ -80,6 +86,8 @@ describe("sanitizeRemoteStorage", () => {
                 putMinimumRole: "everyone",
                 antiGarbleOff: "yes",
                 antiDeafRole: "god",
+                bcxOff: "yes",
+                bcxRole: "god",
                 locks: {
                     ItemArms: { item: { name: "Cuffs" }, owner: 1, minimumRole: "god", baseLock: "TimerPadlock" },
                     ItemLegs: { item: {}, owner: 1 },
@@ -93,6 +101,8 @@ describe("sanitizeRemoteStorage", () => {
         expect(received?.padlock.putMinimumRole).toBeUndefined();
         expect(received?.padlock.antiGarbleOff).toBeUndefined();
         expect(received?.padlock.antiDeafRole).toBeUndefined();
+        expect(received?.padlock.bcxOff).toBeUndefined();
+        expect(received?.padlock.bcxRole).toBeUndefined();
         expect(Object.keys(received?.padlock.locks ?? {})).toEqual(["ItemArms"]);
         expect(received?.padlock.locks?.ItemArms).toEqual({ item: { name: "Cuffs" }, owner: 1 });
         expect(received?.padlock.synced).toEqual([{ groupNames: ["ItemArms"] }]);

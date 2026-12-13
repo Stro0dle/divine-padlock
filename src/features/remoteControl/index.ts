@@ -33,6 +33,7 @@ import { toasts } from "@/sdk/ui/toasts";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { onRequest, request, sendLocal, type RequestSender } from "@/sdk/messaging";
+import { noteOpened, noteOwnAction } from "@/features/padlock/receipts";
 
 const REQUEST = {
     connect: "remoteControlConnect",
@@ -239,6 +240,8 @@ async function submitRemoteChanges(target: Character): Promise<void> {
     let applied = false;
     let unchanged = false;
     try {
+        noteOwnAction(target.MemberNumber, true);
+        noteOpened(target, bundle);
         const response = await request<{ wasChanged?: boolean; unchanged?: boolean }>(REQUEST.update, {
             transport: "beep",
             data: { bundle, groups: differingGroups(remoteControlState.opened, bundle), mode: remoteControlState.restraints ? "items" : "wardrobe", padlocks: padlocks?.changes, padlockSyncs: padlocks?.syncs },

@@ -64,7 +64,6 @@
             "strict_allow_lock": "Keyholders can ask to turn it on or lock it",
             "strict_allow_lock_description": "You accept each request. Once locked, only that keyholder or your owner can unlock it.",
             "strict_remote_undo": "Undo /rdress changes",
-            "block_anti_garble": "Block anti garble",
             "locked_strict": "Strict mode is on. Good luck."
         },
         "profiles": {
@@ -191,6 +190,7 @@
             "log_description": "Who locked, changed or opened it, and every cheat attempt.",
             "sync_source": "Settings to apply",
             "sync_source_description": "Copy these settings or a profile to other padlocks.",
+            "sync_no_profiles": "No profile saved",
             "sync_zones": "Padlocks",
             "sync_hint": "Click a padlock in the list or on the character.",
             "select_all": "Select all",
@@ -290,6 +290,8 @@
         "relock_slot_taken": "Another item is in the way, remove it first",
         "relock_settings": "Settings restored. Set the combination again if needed.",
         "strict_mod_missing": "$name is in permanent strict mode with your padlocks, but their addon is off. Punishment time :D",
+        "strict_removed": "$name's strict mode was lifted without you.",
+        "strict_mod_off": "$name is in strict mode, but their addon is off.",
         "relock_all": "Re-lock all ($count)",
         "relock_items": "Items",
         "relock_all_sent": "$count lock requests sent. Wait a few secs.",
@@ -444,6 +446,15 @@
         "escape": "Silly $name thinks they can escape from the lock: +$minutes min for them",
         "combination_unlock": "$name unlocks $wearer's $items, how's the freedom feels?"
     },
+    "anti_garble": {
+        "title": "Anti garble",
+        "block": "Block anti garble",
+        "request_off": "$name wants to block your anti garble.",
+        "request_on": "$name wants to allow your anti garble again.",
+        "changed_off": "$name blocked your anti garble.",
+        "changed_on": "$name allowed your anti garble.",
+        "description": "While a d-locked gag garbles you, others only read the garbled words."
+    },
     "anti_deaf": {
         "title": "Anti deafen",
         "block": "Block anti deafen",
@@ -455,5 +466,14 @@
         "changed_on": "$name allowed your anti deafen.",
         "done": "Done.",
         "description": "While d-locked headphones deafen, except the BCX rule \"Hearing whitelist\"."
+    },
+    "block_bcx": {
+        "title": "Block BCX",
+        "block": "Block BCX",
+        "request_off": "$name wants to block your BCX settings.",
+        "request_on": "$name wants to allow your BCX settings again.",
+        "changed_off": "$name blocked your BCX settings.",
+        "changed_on": "$name allowed your BCX settings.",
+        "description": "While d-locked, BCX global settings, modules and data reset are greyed out."
     }
 }

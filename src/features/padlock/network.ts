@@ -6,6 +6,7 @@ import { announceConfigChange } from "./announce";
 import { askSoleKeyConsent, registerSoleKeyPackets } from "./soleKey";
 import { restoreCooldown } from "./guards";
 import { canPutPadlockOn, playerLocks } from "./registry";
+import { noteOwnAction } from "./receipts";
 import { logger } from "@/sdk/log";
 import { onPacket, sendPacket } from "@/sdk/messaging";
 
@@ -89,14 +90,17 @@ export function sendPutPadlocks(target: Character, groups: Group[]): void {
 }
 
 export function sendPadlockUpdate(target: Character, group: Group, config: PadlockUpdateDto): void {
+    noteOwnAction(target.MemberNumber, true);
     sendPacket<UpdatePadlockMessage>(PACKET.update, { groupName: group, config, targetMemberNumber: target.MemberNumber! }, target.MemberNumber);
 }
 
 export function sendPadlockSync(target: Character, groups: Group[], settings: PadlockUpdateDto, inheritCombinationFrom?: Group): void {
+    noteOwnAction(target.MemberNumber, true);
     sendPacket<SyncPadlocksMessage>(PACKET.sync, { groupNames: groups, settings, inheritCombinationFrom, targetMemberNumber: target.MemberNumber! }, target.MemberNumber);
 }
 
 export function sendRemovePadlock(target: Character, group: Group, combination: string): void {
+    noteOwnAction(target.MemberNumber, true);
     sendPacket<CombinationMessage>(PACKET.remove, { groupName: group, combination, targetMemberNumber: target.MemberNumber! }, target.MemberNumber);
 }
 

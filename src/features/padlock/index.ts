@@ -3,6 +3,7 @@ import { runStep } from "@/sdk/log";
 import { modStorage, scheduleSave } from "@/storage";
 import { registerAntiCheat } from "./antiCheat";
 import { registerWceGuards } from "./wce";
+import { registerBcxBlock } from "./bcx";
 import { registerPadlockAsset } from "./asset";
 import { startTrustedClock } from "./clock";
 import { checkPadlocks, restoreLockedOutfit, startWatchdog } from "./enforcement";
@@ -19,7 +20,7 @@ import { registerRoomBadge } from "./roomBadge";
 import { registerStrictSafeword } from "./safeword";
 import { registerCollarLock } from "./collarLock";
 import { registerOwnerSettings } from "./ownerSettings";
-import { registerAntiDeaf } from "./antiDeaf";
+import { registerAntiSwitches } from "./antiDeaf";
 import { getPadlockSettings, getSavedItemData, playerLockGroups, pruneOrphanedSync, removePadlockEntry } from "./registry";
 import { wearerLockState } from "./relations";
 
@@ -79,11 +80,12 @@ export async function loadPadlockFeature(): Promise<boolean> {
         registerRoomBadge,
         registerAntiCheat,
         registerWceGuards,
+        registerBcxBlock,
         registerEscapePenalty,
         registerStrictSafeword,
         registerCollarLock,
         registerOwnerSettings,
-        registerAntiDeaf,
+        registerAntiSwitches,
         startKeyholderProtection
     ]) ok = runStep(step) && ok;
 

@@ -20,7 +20,7 @@ import { PadlockEditorScreen } from "./PadlockEditorScreen";
 import { playerRemoteLocked } from "@/features/remoteControl/ownerLock";
 import { playerCollarLocked, proposeCollarLock } from "@/features/padlock/collarLock";
 import { playerSettingsLocked } from "@/features/padlock/ownerSettings";
-import { deafenedUnderPadlock, gaggedUnderPadlock } from "@/features/padlock/antiCheat";
+import { deafenedUnderPadlock, gaggedUnderPadlock, hasProtectedPadlock } from "@/features/padlock/antiCheat";
 import { DEFAULT_ANTI_DEAF_ROLE } from "@/core/antiDeaf";
 
 /** Settings that weaken the padlocks are frozen while at least one padlock is worn. */
@@ -185,16 +185,30 @@ export class MainScreen extends Screen {
             }
         });
 
+        const garbleLocked = () => playerSettingsLocked() || (!!modStorage.padlock.antiGarbleOff && gaggedUnderPadlock());
         this.toggle({
             parent: access,
-            label: t("settings.padlock.block_anti_garble"),
-            description: playerSettingsLocked() ? settingsLockedBy() : undefined,
+            label: t("anti_garble.block"),
+            description: playerSettingsLocked() ? settingsLockedBy() : t("anti_garble.description"),
             checked: () => !!modStorage.padlock.antiGarbleOff,
-            disabled: () => playerSettingsLocked() || (!!modStorage.padlock.antiGarbleOff && gaggedUnderPadlock()),
+            disabled: garbleLocked,
             onChange: (checked) => {
-                if (playerSettingsLocked() || (modStorage.padlock.antiGarbleOff && gaggedUnderPadlock())) return;
+                if (garbleLocked()) return;
                 if (checked) modStorage.padlock.antiGarbleOff = true;
                 else delete modStorage.padlock.antiGarbleOff;
+                saveStorage();
+            }
+        });
+        this.segmented({
+            parent: this.row({ parent: access, label: t("anti_deaf.role") }),
+            menu: true,
+            label: t("anti_deaf.role"),
+            items: PUT_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
+            value: () => modStorage.padlock.antiGarbleRole ?? DEFAULT_ANTI_DEAF_ROLE,
+            isDisabled: garbleLocked,
+            onChange: (value) => {
+                if (garbleLocked()) return;
+                modStorage.padlock.antiGarbleRole = value;
                 saveStorage();
             }
         });
@@ -223,6 +237,34 @@ export class MainScreen extends Screen {
             onChange: (value) => {
                 if (deafLocked()) return;
                 modStorage.padlock.antiDeafRole = value;
+                saveStorage();
+            }
+        });
+
+        const bcxLocked = () => playerSettingsLocked() || (!!modStorage.padlock.bcxOff && hasProtectedPadlock(Player));
+        this.toggle({
+            parent: access,
+            label: t("block_bcx.block"),
+            description: playerSettingsLocked() ? settingsLockedBy() : t("block_bcx.description"),
+            checked: () => !!modStorage.padlock.bcxOff,
+            disabled: bcxLocked,
+            onChange: (checked) => {
+                if (bcxLocked()) return;
+                if (checked) modStorage.padlock.bcxOff = true;
+                else delete modStorage.padlock.bcxOff;
+                saveStorage();
+            }
+        });
+        this.segmented({
+            parent: this.row({ parent: access, label: t("anti_deaf.role") }),
+            menu: true,
+            label: t("anti_deaf.role"),
+            items: PUT_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
+            value: () => modStorage.padlock.bcxRole ?? DEFAULT_ANTI_DEAF_ROLE,
+            isDisabled: bcxLocked,
+            onChange: (value) => {
+                if (bcxLocked()) return;
+                modStorage.padlock.bcxRole = value;
                 saveStorage();
             }
         });

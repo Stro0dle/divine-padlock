@@ -64,7 +64,6 @@
             "strict_allow_lock": "鍵の持ち主がオンやロックを申請できる",
             "strict_allow_lock_description": "申請ごとにあなたが承認する。ロック後に解除できるのは、その鍵の持ち主とオーナーだけ。",
             "strict_remote_undo": "/rdress の変更を元に戻す",
-            "block_anti_garble": "アンチガーブルをブロック",
             "locked_strict": "厳格モードがオン。せいぜい頑張ってね。"
         },
         "profiles": {
@@ -191,6 +190,7 @@
             "log_description": "誰がかけた・変えた・開けたか、そしてすべてのズルの試み。",
             "sync_source": "適用する設定",
             "sync_source_description": "この設定かプロファイルを他の南京錠にコピー。",
+            "sync_no_profiles": "保存されたプロファイルはありません",
             "sync_zones": "南京錠",
             "sync_hint": "リストかキャラクター上の南京錠をクリック。",
             "select_all": "すべて選択",
@@ -290,6 +290,8 @@
         "relock_slot_taken": "別のアイテムがじゃまだよ。先に外してね",
         "relock_settings": "設定を復元。必要ならパスコードをもう一度設定してね。",
         "strict_mod_missing": "$name はあなたの南京錠で永久厳格モード中なのに、アドオンがオフになってる。おしおきの時間だね :D",
+        "strict_removed": "$name の厳格モードがあなた抜きで解除された。",
+        "strict_mod_off": "$name は厳格モード中なのに、アドオンがオフになってる。",
         "relock_all": "すべて再ロック（$count）",
         "relock_items": "アイテム",
         "relock_all_sent": "$count 件のロック要求を送信。数秒待ってね。",
@@ -444,6 +446,15 @@
         "escape": "おバカな $name は逃げられると思ったみたい：+$minutes 分",
         "combination_unlock": "$name が $wearer の $items のロックを外す。自由の味はどう？"
     },
+    "anti_garble": {
+        "title": "アンチガーブル",
+        "block": "アンチガーブルをブロック",
+        "request_off": "$name があなたのアンチガーブルをブロックしようとしています。",
+        "request_on": "$name があなたのアンチガーブルを再び許可しようとしています。",
+        "changed_off": "$name があなたのアンチガーブルをブロックしました。",
+        "changed_on": "$name があなたのアンチガーブルを許可しました。",
+        "description": "d-lock された猿ぐつわで話が乱れている間、他の人には乱れた言葉しか見えません。"
+    },
     "anti_deaf": {
         "title": "アンチ難聴",
         "block": "アンチ難聴をブロック",
@@ -455,5 +466,14 @@
         "changed_on": "$name があなたのアンチ難聴を許可しました。",
         "done": "完了。",
         "description": "d-lock されたヘッドホンで難聴の間。BCX のルール「Hearing whitelist」は除きます。"
+    },
+    "block_bcx": {
+        "title": "BCXをブロック",
+        "block": "BCXをブロック",
+        "request_off": "$nameがあなたのBCX設定をブロックしようとしています。",
+        "request_on": "$nameがあなたのBCX設定を再び許可しようとしています。",
+        "changed_off": "$nameがあなたのBCX設定をブロックしました。",
+        "changed_on": "$nameがあなたのBCX設定を許可しました。",
+        "description": "d-lock中はBCXのグローバル設定、モジュール、データ消去がグレーアウトされます。"
     }
 }

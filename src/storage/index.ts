@@ -118,6 +118,9 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     if (padlock.antiGarbleOff !== true) delete padlock.antiGarbleOff;
     if (padlock.antiDeafOff !== true) delete padlock.antiDeafOff;
     if (!isPutRole(padlock.antiDeafRole)) delete padlock.antiDeafRole;
+    if (!isPutRole(padlock.antiGarbleRole)) delete padlock.antiGarbleRole;
+    if (padlock.bcxOff !== true) delete padlock.bcxOff;
+    if (!isPutRole(padlock.bcxRole)) delete padlock.bcxRole;
     const subs = sanitizeMemberNumbers(padlock.collarLockedSubs);
     if (subs.length > 0) padlock.collarLockedSubs = subs;
     else delete padlock.collarLockedSubs;

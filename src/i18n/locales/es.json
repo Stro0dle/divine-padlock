@@ -64,7 +64,6 @@
             "strict_allow_lock": "Los portadores de llave pueden pedir activarlo o bloquearlo",
             "strict_allow_lock_description": "Aceptas cada petición. Una vez bloqueado, solo ese portador o tu dueño pueden desbloquearlo.",
             "strict_remote_undo": "Deshacer cambios de /rdress",
-            "block_anti_garble": "Bloquear anti garble",
             "locked_strict": "El modo estricto está activo. Suerte."
         },
         "profiles": {
@@ -191,6 +190,7 @@
             "log_description": "Quién lo puso, cambió o abrió, y cada intento de trampa.",
             "sync_source": "Ajustes a aplicar",
             "sync_source_description": "Copia estos ajustes o un perfil a otros candados.",
+            "sync_no_profiles": "Ningún perfil guardado",
             "sync_zones": "Candados",
             "sync_hint": "Haz clic en un candado de la lista o en el personaje.",
             "select_all": "Seleccionar todo",
@@ -290,6 +290,8 @@
         "relock_slot_taken": "Hay otro objeto en medio, quítalo primero",
         "relock_settings": "Ajustes restaurados. Vuelve a poner la combinación si hace falta.",
         "strict_mod_missing": "$name está en modo estricto permanente con tus candados, pero su addon está desactivado. Hora del castigo :D",
+        "strict_removed": "El modo estricto de $name se quitó sin ti.",
+        "strict_mod_off": "$name está en modo estricto, pero su addon está desactivado.",
         "relock_all": "Volver a bloquear todo ($count)",
         "relock_items": "Objetos",
         "relock_all_sent": "$count solicitudes de bloqueo enviadas. Espera unos segundos.",
@@ -444,6 +446,15 @@
         "escape": "Pobre $name, cree que puede escapar del candado: +$minutes min de regalo",
         "combination_unlock": "$name desbloquea $items de $wearer, ¿qué tal sienta la libertad?"
     },
+    "anti_garble": {
+        "title": "Anti garble",
+        "block": "Bloquear anti garble",
+        "request_off": "$name quiere bloquear tu anti garble.",
+        "request_on": "$name quiere volver a permitir tu anti garble.",
+        "changed_off": "$name bloqueó tu anti garble.",
+        "changed_on": "$name permitió tu anti garble.",
+        "description": "Mientras una mordaza con d-lock te distorsiona, los demás solo leen las palabras distorsionadas."
+    },
     "anti_deaf": {
         "title": "Anti sordera",
         "block": "Bloquear anti sordera",
@@ -455,5 +466,14 @@
         "changed_on": "$name permitió tu anti sordera.",
         "done": "Hecho.",
         "description": "Mientras unos auriculares con d-lock ensordecen, salvo la regla de BCX \"Hearing whitelist\"."
+    },
+    "block_bcx": {
+        "title": "Bloquear BCX",
+        "block": "Bloquear BCX",
+        "request_off": "$name quiere bloquear tus ajustes de BCX.",
+        "request_on": "$name quiere permitir de nuevo tus ajustes de BCX.",
+        "changed_off": "$name bloqueó tus ajustes de BCX.",
+        "changed_on": "$name permitió tus ajustes de BCX.",
+        "description": "Con d-lock, los ajustes globales, los módulos y el borrado de datos de BCX quedan en gris."
     }
 }

@@ -4,6 +4,7 @@ import { guardAccountUpdate } from "@/core/accountGuard";
 import { remoteControlState } from "@/features/remoteControl/state";
 import { keepSavedValue, lastSavedValue, modStorage, storageOf } from "@/storage";
 import { createScopeFlag, hook, hookOptional, HookPriority } from "@/utils/hooks";
+import { pulse } from "@/utils/pulse";
 import { scheduleRestore } from "./enforcement";
 import { announce, repeated } from "./announce";
 import { logPadlockEvent } from "./eventLog";
@@ -261,12 +262,13 @@ function blockedPacket(command: string, data: unknown, via: string): boolean {
 
 type Socket = { emit: ((...args: unknown[]) => unknown) & { [SOCKET_MARK]?: true } };
 
-/** Packets sent straight to the socket skip ServerSend. */
-function guardSocket(): void {
-    const socket = (globalThis as { ServerSocket?: Socket | null }).ServerSocket;
-    if (!socket || typeof socket.emit !== "function" || socket.emit[SOCKET_MARK]) return;
-    const emit = socket.emit;
+let emitting = false;
+
+function guardEmit(holder: Socket | null | undefined): void {
+    if (!holder || typeof holder.emit !== "function" || holder.emit[SOCKET_MARK]) return;
+    const emit = holder.emit;
     const guarded = function (this: unknown, message: unknown, ...args: unknown[]) {
+        if (emitting) return emit.call(this, message, ...args);
         const data = args[0];
         if (message === "AccountDifficulty" && lowersDifficulty(data)) {
             restoreDifficulty();
@@ -279,10 +281,23 @@ function guardSocket(): void {
                 if ((data as { Action?: unknown }).Action === "Break" && breakRefusal()) return this;
             } else if (blockedPacket(message, data, "socket")) return this;
         }
-        return emit.call(this, message, ...args);
+        emitting = true;
+        try {
+            return emit.call(this, message, ...args);
+        } finally {
+            emitting = false;
+        }
     } as Socket["emit"];
     guarded[SOCKET_MARK] = true;
-    socket.emit = guarded;
+    holder.emit = guarded;
+}
+
+function guardSocket(): void {
+    const socket = (globalThis as { ServerSocket?: Socket | null }).ServerSocket;
+    if (!socket) return;
+    guardEmit(socket);
+    const shared = Object.getPrototypeOf(socket) as Socket | null;
+    if (shared && Object.prototype.hasOwnProperty.call(shared, "emit")) guardEmit(shared);
 }
 
 type Difficulty = { Level: DifficultyLevel; LastChange?: number };
@@ -334,7 +349,7 @@ function registerOwnerGuards(): void {
 /** The save edited in memory waits for the next sync: put back at once. */
 function watchConsoleTampering(): void {
     keepDifficulty();
-    setInterval(() => {
+    pulse(() => {
         guardSocket();
         keepSavedValue();
         keepDifficulty();

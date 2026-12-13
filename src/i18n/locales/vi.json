@@ -64,7 +64,6 @@
             "strict_allow_lock": "Người giữ chìa được xin bật hoặc khóa nó",
             "strict_allow_lock_description": "Bạn chấp nhận từng yêu cầu. Khi đã khóa, chỉ người giữ chìa đó hoặc chủ nhân của bạn mới mở được.",
             "strict_remote_undo": "Hoàn tác thay đổi /rdress",
-            "block_anti_garble": "Chặn anti garble",
             "locked_strict": "Chế độ nghiêm ngặt đang bật. Chúc may mắn."
         },
         "profiles": {
@@ -191,6 +190,7 @@
             "log_description": "Ai đã khóa, sửa hay mở nó, và mọi lần gian lận.",
             "sync_source": "Cài đặt để áp dụng",
             "sync_source_description": "Chép cài đặt này hoặc một hồ sơ sang ổ khóa khác.",
+            "sync_no_profiles": "Chưa lưu hồ sơ nào",
             "sync_zones": "Ổ khóa",
             "sync_hint": "Bấm vào ổ khóa trong danh sách hoặc trên nhân vật.",
             "select_all": "Chọn hết",
@@ -290,6 +290,8 @@
         "relock_slot_taken": "Có món khác đang chắn chỗ, tháo nó ra trước",
         "relock_settings": "Đã khôi phục cài đặt. Đặt lại mã khóa nếu cần.",
         "strict_mod_missing": "$name đang ở chế độ nghiêm ngặt vĩnh viễn với ổ khóa của bạn, nhưng addon của họ đang tắt. Tới giờ phạt rồi :D",
+        "strict_removed": "Chế độ nghiêm ngặt của $name đã bị gỡ mà không có bạn.",
+        "strict_mod_off": "$name đang ở chế độ nghiêm ngặt, nhưng addon của họ đang tắt.",
         "relock_all": "Khóa lại tất cả ($count)",
         "relock_items": "Vật phẩm",
         "relock_all_sent": "Đã gửi $count yêu cầu khóa. Chờ vài giây.",
@@ -444,6 +446,15 @@
         "escape": "$name ngây thơ tưởng thoát được ổ khóa: phạt +$minutes phút",
         "combination_unlock": "$name mở khóa $items của $wearer, tự do thấy sao nào?"
     },
+    "anti_garble": {
+        "title": "Anti garble",
+        "block": "Chặn anti garble",
+        "request_off": "$name muốn chặn anti garble của bạn.",
+        "request_on": "$name muốn cho phép lại anti garble của bạn.",
+        "changed_off": "$name đã chặn anti garble của bạn.",
+        "changed_on": "$name đã cho phép anti garble của bạn.",
+        "description": "Khi bịt miệng có d-lock làm méo lời bạn, người khác chỉ đọc được lời bị méo."
+    },
     "anti_deaf": {
         "title": "Chống điếc",
         "block": "Chặn chống điếc",
@@ -455,5 +466,14 @@
         "changed_on": "$name đã cho phép chống điếc của bạn.",
         "done": "Xong.",
         "description": "Khi tai nghe d-lock làm điếc, trừ luật BCX \"Hearing whitelist\"."
+    },
+    "block_bcx": {
+        "title": "Chặn BCX",
+        "block": "Chặn BCX",
+        "request_off": "$name muốn chặn cài đặt BCX của bạn.",
+        "request_on": "$name muốn cho phép lại cài đặt BCX của bạn.",
+        "changed_off": "$name đã chặn cài đặt BCX của bạn.",
+        "changed_on": "$name đã cho phép cài đặt BCX của bạn.",
+        "description": "Khi bị d-lock, cài đặt chung, mô-đun và xóa dữ liệu BCX bị làm mờ."
     }
 }

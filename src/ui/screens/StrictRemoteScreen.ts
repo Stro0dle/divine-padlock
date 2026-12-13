@@ -7,7 +7,7 @@ import { proposeCollarLock } from "@/features/padlock/collarLock";
 import { readOwnerSetting, sendOwnerSetting } from "@/features/padlock/ownerSettings";
 import type { OwnerSetting } from "@/core/ownerSettings";
 import { sendRemoteLockRequest } from "@/features/remoteControl/ownerLock";
-import { sendAntiDeaf } from "@/features/padlock/antiDeaf";
+import { sendAntiSwitch } from "@/features/padlock/antiDeaf";
 import { relationshipBetween } from "@/features/padlock/relations";
 import { antiDeafPermission } from "@/core/antiDeaf";
 import type { RemoteLockAction } from "@/core/remoteLock";
@@ -64,10 +64,10 @@ export class StrictRemoteScreen extends Screen {
         const storage = target ? storageOf(target) : undefined;
         if (!target || !storage) return "";
         const { strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, collarLockedTo } = storage.padlock;
-        const { enabled: padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiDeafOff, antiDeafRole } = storage.padlock;
+        const { enabled: padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, bcxOff, bcxRole } = storage.padlock;
         const { enabled, lockedBy, connectMinimumRole, notifyOthers } = storage.remoteControl;
         return JSON.stringify([strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, collarLockedTo,
-            padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiDeafOff, antiDeafRole, enabled, lockedBy, connectMinimumRole, notifyOthers,
+            padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, bcxOff, bcxRole, enabled, lockedBy, connectMinimumRole, notifyOthers,
             target.IsOwnedByCharacter(Player), target.IsFullyOwned()]);
     }
 
@@ -254,18 +254,40 @@ export class StrictRemoteScreen extends Screen {
         });
         toggle(padlocks, "allowStrictLock", t("settings.padlock.strict_allow_lock"), isOwner);
         toggle(padlocks, "remoteUndo", t("settings.padlock.strict_remote_undo"), isOwner || isLocker);
-        this.toggle({
-            parent: padlocks,
-            label: t("settings.padlock.block_anti_garble"),
-            checked: readOwnerSetting(storage, "antiGarble") !== true,
-            disabled: () => !isOwner,
-            onChange: (checked) => send("antiGarble", !checked)
-        });
-
         const remote = this.section({ parent: page, title: tr("name") });
         toggle(remote, "notifyOthers", t("settings.remote_control.notify_others"), isOwner);
 
-        const permission = antiDeafPermission(storage.padlock.antiDeafRole, relationshipBetween(Player, target));
+        const relationship = relationshipBetween(Player, target);
+        const garblePermission = antiDeafPermission(storage.padlock.antiGarbleRole, relationship);
+        const garble = this.section({ parent: page, title: t("anti_garble.title"), description: garblePermission === "consent" ? t("anti_deaf.consent_hint") : undefined });
+        this.toggle({
+            parent: garble,
+            label: t("anti_garble.block"),
+            description: t("anti_garble.description"),
+            checked: !!storage.padlock.antiGarbleOff,
+            disabled: () => garblePermission === "denied",
+            onChange: (checked) => {
+                // The owner goes through the owner settings, which older wearers also answer.
+                if (isOwner) return send("antiGarble", !checked);
+                void sendAntiSwitch("garble", this.member, checked).then((ok) => {
+                    if (!ok) {
+                        this.unload();
+                        this.load();
+                    }
+                });
+            }
+        });
+        this.segmented({
+            parent: this.row({ parent: garble, label: t("anti_deaf.role") }),
+            menu: true,
+            label: t("anti_deaf.role"),
+            items: PUT_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
+            value: readOwnerSetting(storage, "antiGarbleRole") as PutRole,
+            isDisabled: () => !isOwner,
+            onChange: (role) => send("antiGarbleRole", role)
+        });
+
+        const permission = antiDeafPermission(storage.padlock.antiDeafRole, relationship);
         const deaf = this.section({ parent: page, title: t("anti_deaf.title"), description: permission === "consent" ? t("anti_deaf.consent_hint") : undefined });
         this.toggle({
             parent: deaf,
@@ -274,7 +296,7 @@ export class StrictRemoteScreen extends Screen {
             checked: !!storage.padlock.antiDeafOff,
             disabled: () => permission === "denied",
             onChange: (checked) => {
-                void sendAntiDeaf(this.member, checked).then((ok) => {
+                void sendAntiSwitch("deaf", this.member, checked).then((ok) => {
                     if (!ok) {
                         this.unload();
                         this.load();
@@ -290,6 +312,33 @@ export class StrictRemoteScreen extends Screen {
             value: readOwnerSetting(storage, "antiDeafRole") as PutRole,
             isDisabled: () => !isOwner,
             onChange: (role) => send("antiDeafRole", role)
+        });
+
+        const bcxPermission = antiDeafPermission(storage.padlock.bcxRole, relationship);
+        const bcx = this.section({ parent: page, title: t("block_bcx.title"), description: bcxPermission === "consent" ? t("anti_deaf.consent_hint") : undefined });
+        this.toggle({
+            parent: bcx,
+            label: t("block_bcx.block"),
+            description: t("block_bcx.description"),
+            checked: !!storage.padlock.bcxOff,
+            disabled: () => bcxPermission === "denied",
+            onChange: (checked) => {
+                void sendAntiSwitch("bcx", this.member, checked).then((ok) => {
+                    if (!ok) {
+                        this.unload();
+                        this.load();
+                    }
+                });
+            }
+        });
+        this.segmented({
+            parent: this.row({ parent: bcx, label: t("anti_deaf.role") }),
+            menu: true,
+            label: t("anti_deaf.role"),
+            items: PUT_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
+            value: readOwnerSetting(storage, "bcxRole") as PutRole,
+            isDisabled: () => !isOwner,
+            onChange: (role) => send("bcxRole", role)
         });
 
         this.actions(page, t("owner_settings.lock_description"), [
