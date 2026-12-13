@@ -144,6 +144,10 @@ function registerMenuHooks(): void {
         if (DialogMenuMode === "locked" && C?.FocusGroup && Array.isArray(DialogMenuButton) &&
             supportsUltimatePadlock(C) && isUltimatePadlock(InventoryGet(C, C.FocusGroup.Name), C)) {
             DialogMenuButton = DialogMenuButton.map((button) => (button === "InspectLockDisabled" ? "InspectLock" : button));
+            // BCX's key rules add a greyed unlock button even without the key.
+            if (!hasKeyToPadlock(C.FocusGroup.Name as AssetGroupItemName, Player, C)) {
+                DialogMenuButton = DialogMenuButton.filter((button) => (button as string) !== "BCX_UnlockDisabled");
+            }
         }
         return result;
     });
