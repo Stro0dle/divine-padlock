@@ -4,7 +4,7 @@ import { NO_RELATIONSHIP, PutRole, type Relationship } from "@/core/roles";
 type Handler = (data: unknown, sender: { memberNumber: number; name: string; character?: unknown }) => unknown;
 const handlers = new Map<string, Handler>();
 const modal = { buttons: [] as { onClick: () => void }[] };
-const padlock: { antiDeafOff?: boolean; antiDeafRole?: PutRole } = {};
+const padlock: { antiDeafOff?: boolean; antiDeafRole?: PutRole; antiGarbleOff?: boolean; antiGarbleRole?: PutRole; bcxOff?: boolean; bcxRole?: PutRole; blockedBy?: object } = {};
 const relations = new Map<number, Relationship>();
 let locked = false;
 
@@ -22,24 +22,32 @@ vi.mock("@/storage", () => ({ modStorage: { padlock }, saveStorage: vi.fn() }));
 vi.mock("@/features/padlock/ownerSettings", () => ({ playerSettingsLocked: () => locked }));
 vi.mock("@/features/padlock/relations", () => ({ relationshipWithPlayer: (member: number) => relations.get(member) ?? NO_RELATIONSHIP }));
 
-const { registerAntiDeaf } = await import("@/features/padlock/antiDeaf");
+const { registerAntiSwitches } = await import("@/features/padlock/antiDeaf");
 const { sendPacket } = await import("@/sdk/messaging");
 
 const OWNER = 1;
 const LOVER = 2;
 const FRIEND = 3;
-const ask = (member: number, off: boolean) => handlers.get("antiDeaf")!({ off }, { memberNumber: member, name: "X", character: { MemberNumber: member } });
+const askFor = (request: string) => (member: number, off: boolean) => handlers.get(request)!({ off }, { memberNumber: member, name: "X", character: { MemberNumber: member } });
+const ask = askFor("antiDeaf");
+const askGarble = askFor("antiGarble");
+const askBcx = askFor("blockBcx");
 
 beforeAll(() => {
     relations.set(OWNER, { ...NO_RELATIONSHIP, isOwner: true });
     relations.set(LOVER, { ...NO_RELATIONSHIP, isLover: true });
     relations.set(FRIEND, { ...NO_RELATIONSHIP, isFriend: true });
-    registerAntiDeaf();
+    registerAntiSwitches();
 });
 
 beforeEach(() => {
     delete padlock.antiDeafOff;
+    delete padlock.antiGarbleOff;
     padlock.antiDeafRole = PutRole.LOVER;
+    delete padlock.antiGarbleRole;
+    delete padlock.bcxOff;
+    delete padlock.bcxRole;
+    delete padlock.blockedBy;
     locked = false;
     modal.buttons = [];
     vi.mocked(sendPacket).mockClear();
@@ -74,5 +82,67 @@ describe("anti deafen requests", () => {
         locked = true;
         expect(ask(LOVER, true)).toEqual({ result: "refused" });
         expect(ask(OWNER, true)).toEqual({ result: "ok" });
+    });
+});
+
+describe("anti garble requests", () => {
+    it("applies the owner's change at once, apart from anti deafen", () => {
+        expect(askGarble(OWNER, true)).toEqual({ result: "ok" });
+        expect(padlock.antiGarbleOff).toBe(true);
+        expect(padlock.antiDeafOff).toBeUndefined();
+    });
+
+    it("refuses below the owner by default", () => {
+        expect(askGarble(LOVER, true)).toEqual({ result: "refused" });
+    });
+
+    it("waits for the wearer's consent within the role", async () => {
+        padlock.antiGarbleRole = PutRole.LOVER;
+        expect(askGarble(LOVER, true)).toEqual({ result: "pending" });
+        modal.buttons[1].onClick();
+        await vi.waitFor(() => expect(sendPacket).toHaveBeenCalledWith("antiGarbleAnswer", { off: true, accepted: true }, LOVER));
+        expect(padlock.antiGarbleOff).toBe(true);
+    });
+});
+
+describe("block BCX requests", () => {
+    it("applies the owner's change at once", () => {
+        expect(askBcx(OWNER, true)).toEqual({ result: "ok" });
+        expect(padlock.bcxOff).toBe(true);
+        expect(padlock.blockedBy).toEqual({ bcx: { member: OWNER, name: "X" } });
+        expect(askBcx(OWNER, false)).toEqual({ result: "ok" });
+        expect(padlock.bcxOff).toBeUndefined();
+        expect(padlock.blockedBy).toBeUndefined();
+    });
+
+    it("refuses below the owner by default", () => {
+        expect(askBcx(LOVER, true)).toEqual({ result: "refused" });
+    });
+
+    it("waits for the wearer's consent within the role", async () => {
+        padlock.bcxRole = PutRole.LOVER;
+        expect(askBcx(LOVER, true)).toEqual({ result: "pending" });
+        modal.buttons[1].onClick();
+        await vi.waitFor(() => expect(sendPacket).toHaveBeenCalledWith("blockBcxAnswer", { off: true, accepted: true }, LOVER));
+        expect(padlock.bcxOff).toBe(true);
+    });
+});
+
+describe("lifting a block", () => {
+    it("needs no consent within the role", () => {
+        padlock.bcxRole = PutRole.LOVER;
+        padlock.bcxOff = true;
+        expect(askBcx(LOVER, false)).toEqual({ result: "ok" });
+        expect(padlock.bcxOff).toBeUndefined();
+        expect(modal.buttons).toEqual([]);
+    });
+
+    it("is still refused below the role or while the owner locked the settings", () => {
+        padlock.bcxOff = true;
+        expect(askBcx(LOVER, false)).toEqual({ result: "refused" });
+        padlock.bcxRole = PutRole.LOVER;
+        locked = true;
+        expect(askBcx(LOVER, false)).toEqual({ result: "refused" });
+        expect(padlock.bcxOff).toBe(true);
     });
 });

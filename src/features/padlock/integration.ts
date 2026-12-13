@@ -2,6 +2,7 @@ import { PADLOCK_ASSET_NAME } from "@/config";
 import { onRemoteStorage, saveStorage } from "@/storage";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { BaseLock } from "@/core/roles";
+import { sentOpens, type SentItem } from "@/core/sent";
 import { isPadlockAsset, PADLOCK_IMAGE } from "./asset";
 import { checkPadlocks, onPlayerAppearanceChange, outfitBeforeChange, restoreOutfit } from "./enforcement";
 import { batchLock, internalAction, serverSync } from "./guards";
@@ -143,6 +144,10 @@ function registerMenuHooks(): void {
         if (DialogMenuMode === "locked" && C?.FocusGroup && Array.isArray(DialogMenuButton) &&
             supportsUltimatePadlock(C) && isUltimatePadlock(InventoryGet(C, C.FocusGroup.Name), C)) {
             DialogMenuButton = DialogMenuButton.map((button) => (button === "InspectLockDisabled" ? "InspectLock" : button));
+            // BCX's key rules add a greyed unlock button even without the key.
+            if (!hasKeyToPadlock(C.FocusGroup.Name as AssetGroupItemName, Player, C)) {
+                DialogMenuButton = DialogMenuButton.filter((button) => (button as string) !== "BCX_UnlockDisabled");
+            }
         }
         return result;
     });
@@ -287,7 +292,7 @@ function registerSyncHooks(): void {
         const outfit = onPlayer ? outfitBeforeChange(data.Source, data.Item.Group) : null;
         const result = serverSync.run(() => next(args));
         if (outfit && restoreOutfit(outfit)) return result;
-        if (onPlayer) onPlayerAppearanceChange(findCharacter(data.Source) ?? null);
+        if (onPlayer) onPlayerAppearanceChange(findCharacter(data.Source) ?? null, (group, name, lock) => sentOpens([data.Item], group, name, lock, data.Item.Group));
         return result;
     });
 
@@ -297,7 +302,8 @@ function registerSyncHooks(): void {
         const outfit = onPlayer ? outfitBeforeChange(data.SourceMemberNumber) : null;
         const result = serverSync.run(() => next(args));
         if (outfit && restoreOutfit(outfit)) return result;
-        if (onPlayer) onPlayerAppearanceChange(findCharacter(data.SourceMemberNumber) ?? null);
+        const sent = data?.Character?.Appearance as readonly SentItem[] | undefined;
+        if (onPlayer) onPlayerAppearanceChange(findCharacter(data.SourceMemberNumber) ?? null, Array.isArray(sent) ? (group, name, lock) => sentOpens(sent, group, name, lock) : undefined);
         return result;
     });
 

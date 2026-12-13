@@ -1,5 +1,5 @@
 import { PADLOCK_IMAGE } from "@/features/padlock/asset";
-import { faBookmark, faGauge, faLock, faTowerBroadcast, faTrashCan } from "@fortawesome/free-solid-svg-icons";
+import { faBookmark, faGauge, faLock, faShieldHalved, faTowerBroadcast, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { icon } from "@/sdk/ui/icons";
 import { MOD_NAME, MOD_REPOSITORY_URL, MOD_VERSION } from "@/config";
 import { showChangelog } from "@/changelog";
@@ -21,12 +21,13 @@ import { playerRemoteLocked } from "@/features/remoteControl/ownerLock";
 import { playerCollarLocked, proposeCollarLock } from "@/features/padlock/collarLock";
 import { playerSettingsLocked } from "@/features/padlock/ownerSettings";
 import { deafenedUnderPadlock, gaggedUnderPadlock } from "@/features/padlock/antiCheat";
-import { DEFAULT_ANTI_DEAF_ROLE } from "@/core/antiDeaf";
+import { BLOCK_FLAGS, blockedByOther, DEFAULT_ANTI_DEAF_ROLE, setBlock, type BlockKind } from "@/core/antiDeaf";
 
 /** Settings that weaken the padlocks are frozen while at least one padlock is worn. */
 const wearsPadlocks = () => Object.keys(modStorage.padlock.locks ?? {}).length > 0;
 
 const tp = (key: string, params?: Record<string, string | number>) => t(`settings.padlock.${key}`, params);
+const tx = (key: string) => t(`settings.padlock_editor.${key}`);
 
 function memberLabel(member: number | undefined): string {
     const character = findCharacter(member);
@@ -51,17 +52,15 @@ function strictStatus(): string {
     }
 }
 
-function settingsLockedBy(): string {
-    const { settingsLockedBy: member, settingsLockedByName: name } = modStorage.padlock;
-    const label = findCharacter(member) || !name ? memberLabel(member) : `${name} (${member})`;
-    return t("owner_settings.wearer_locked", { name: label });
+/** Away members: the name kept when they acted. */
+function keptLabel(member: number | undefined, name?: string): string {
+    return findCharacter(member) || !name ? memberLabel(member) : `${name} (${member})`;
 }
 
-function remoteLockedBy(): string {
-    const { lockedBy, lockedByName } = modStorage.remoteControl;
-    const label = findCharacter(lockedBy) || !lockedByName ? memberLabel(lockedBy) : `${lockedByName} (${lockedBy})`;
-    return tp("strict_status_locked", { name: label });
-}
+const settingsLockedByLabel = () => keptLabel(modStorage.padlock.settingsLockedBy, modStorage.padlock.settingsLockedByName);
+const settingsLockedBy = () => t("owner_settings.wearer_locked", { name: settingsLockedByLabel() });
+const remoteLockedByLabel = () => keptLabel(modStorage.remoteControl.lockedBy, modStorage.remoteControl.lockedByName);
+const remoteLockedBy = () => tp("strict_status_locked", { name: remoteLockedByLabel() });
 
 /** Kept across reopenings (e.g. back from the profile editor). */
 let lastPage = 0;
@@ -90,6 +89,7 @@ export class MainScreen extends Screen {
             items: [
                 { label: t("settings.main.overview"), icon: icon(faGauge), tint: TINT.gray, load: (page) => this.loadOverview(page) },
                 { label: t("settings.padlock.name"), icon: icon(faLock), tint: TINT.bronze, load: (page) => this.loadPadlock(page) },
+                { label: tp("strict_title"), icon: icon(faShieldHalved), tint: TINT.red, load: (page) => this.loadStrict(page) },
                 { label: t("settings.profiles.name"), icon: icon(faBookmark), tint: TINT.purple, load: (page) => this.loadProfiles(page) },
                 {
                     label: t("settings.remote_control.name"), icon: icon(faTowerBroadcast), tint: TINT.blue,
@@ -185,47 +185,65 @@ export class MainScreen extends Screen {
             }
         });
 
-        this.toggle({
-            parent: access,
-            label: t("settings.padlock.block_anti_garble"),
-            description: playerSettingsLocked() ? settingsLockedBy() : undefined,
-            checked: () => !!modStorage.padlock.antiGarbleOff,
-            disabled: () => playerSettingsLocked() || (!!modStorage.padlock.antiGarbleOff && gaggedUnderPadlock()),
-            onChange: (checked) => {
-                if (playerSettingsLocked() || (modStorage.padlock.antiGarbleOff && gaggedUnderPadlock())) return;
-                if (checked) modStorage.padlock.antiGarbleOff = true;
-                else delete modStorage.padlock.antiGarbleOff;
-                saveStorage();
-            }
-        });
+        this.value(this.section({ parent: page, title: t("owner_settings.title") }), tx("strict_locker"),
+            modStorage.padlock.settingsLockedBy !== undefined ? settingsLockedByLabel() : "—");
 
-        const deafLocked = () => playerSettingsLocked() || (!!modStorage.padlock.antiDeafOff && deafenedUnderPadlock());
+        this.restriction(page, "garble", "anti_garble", "antiGarbleRole", gaggedUnderPadlock);
+        this.restriction(page, "deaf", "anti_deaf", "antiDeafRole", deafenedUnderPadlock);
+        this.restriction(page, "bcx", "block_bcx", "bcxRole", () => false);
+    }
+
+    /** Can't be lifted while it binds, once the owner locked the settings, or when someone else turned it on. */
+    private restriction(page: HTMLElement, kind: BlockKind, texts: string, role: "antiGarbleRole" | "antiDeafRole" | "bcxRole", binds: () => boolean): void {
+        const padlock = modStorage.padlock;
+        const flag = BLOCK_FLAGS[kind];
+        const by = () => blockedByOther(padlock, kind, Player.MemberNumber ?? -1);
+        const locked = () => playerSettingsLocked() || (!!padlock[flag] && (binds() || !!by()));
+        const blocker = by();
+        const roleLocked = () => playerSettingsLocked() || !!padlock[flag];
+        const section = this.section({ parent: page, title: t(`${texts}.title`) });
         this.toggle({
-            parent: access,
-            label: t("anti_deaf.block"),
-            description: playerSettingsLocked() ? settingsLockedBy() : t("anti_deaf.description"),
-            checked: () => !!modStorage.padlock.antiDeafOff,
-            disabled: deafLocked,
+            parent: section,
+            label: t(`${texts}.block`),
+            description: playerSettingsLocked() ? settingsLockedBy()
+                : blocker ? tp("strict_status_locked", { name: keptLabel(blocker.member, blocker.name) }) : t(`${texts}.description`),
+            checked: () => !!padlock[flag],
+            disabled: locked,
             onChange: (checked) => {
-                if (deafLocked()) return;
-                if (checked) modStorage.padlock.antiDeafOff = true;
-                else delete modStorage.padlock.antiDeafOff;
+                if (locked()) return;
+                setBlock(padlock, kind, checked);
                 saveStorage();
             }
         });
         this.segmented({
-            parent: this.row({ parent: access, label: t("anti_deaf.role") }),
+            parent: this.row({ parent: section, label: t("anti_deaf.role") }),
             menu: true,
             label: t("anti_deaf.role"),
-            items: PUT_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
-            value: () => modStorage.padlock.antiDeafRole ?? DEFAULT_ANTI_DEAF_ROLE,
-            isDisabled: deafLocked,
+            items: PUT_ROLES.map((value) => ({ label: roleLabel(value), value })),
+            value: () => padlock[role] ?? DEFAULT_ANTI_DEAF_ROLE,
+            isDisabled: roleLocked,
             onChange: (value) => {
-                if (deafLocked()) return;
-                modStorage.padlock.antiDeafRole = value;
+                if (roleLocked()) return;
+                padlock[role] = value;
                 saveStorage();
             }
         });
+    }
+
+    private loadStrict(page: HTMLElement): void {
+        const padlock = modStorage.padlock;
+        this.pageHead(page, tp("strict_title"), tp("strict_description"));
+        const status = this.section({ parent: page });
+        this.value(status, tp("strict_title"), strictValue());
+        if (padlock.strict) {
+            if (padlock.strictBy !== undefined) this.value(status, tx("strict_by"), keptLabel(padlock.strictBy, padlock.strictByName));
+            if (typeof padlock.strictSince === "number") this.value(status, tx("strict_since"), formatDateTime(padlock.strictSince));
+            const minimum = strictMinimumEndsAt(padlock);
+            if (minimum !== null && !padlock.strictPermanent) this.value(status, tx("strict_minimum"), formatDateTime(minimum));
+            if (!padlock.strictPermanent) {
+                this.value(status, tx("strict_locker"), padlock.strictLockedBy !== undefined ? keptLabel(padlock.strictLockedBy, padlock.strictLockedByName) : "—");
+            }
+        }
 
         this.strictSection(page);
         this.collarLockSection(page);
@@ -238,7 +256,7 @@ export class MainScreen extends Screen {
         const ownerHere = () => owner !== undefined && !!findCharacter(owner)?.UltimatePadlock;
         const locked = playerCollarLocked();
         const lockedTo = padlock.collarLockedTo;
-        const name = findCharacter(lockedTo) || !padlock.collarLockedToName ? memberLabel(lockedTo) : `${padlock.collarLockedToName} (${lockedTo})`;
+        const name = keptLabel(lockedTo, padlock.collarLockedToName);
         const notes = [locked ? t("collar_lock.status_on", { name }) : "", ownerHere() ? "" : t("collar_lock.needs_owner")].filter(Boolean);
 
         const section = this.section({ parent: page, title: t("collar_lock.title"), description: t("collar_lock.description") });
@@ -260,7 +278,7 @@ export class MainScreen extends Screen {
 
     private strictSection(page: HTMLElement): void {
         const padlock = modStorage.padlock;
-        const section = this.section({ parent: page, title: tp("strict_title"), description: tp("strict_description") });
+        const section = this.section({ parent: page });
         const slot = this.row({ parent: section, label: tp("strict_title"), description: padlock.strict ? strictStatus() : undefined });
         if (!padlock.strictPermanent) {
             if (padlock.strict) this.strictOnControls(section, slot);
@@ -371,6 +389,7 @@ export class MainScreen extends Screen {
 
     private loadRemoteControl(page: HTMLElement): void {
         this.pageHead(page, t("settings.remote_control.name"), t("settings.remote_control.description"));
+        this.value(this.section({ parent: page }), tx("strict_locker"), modStorage.remoteControl.lockedBy !== undefined ? remoteLockedByLabel() : "—");
         const access = this.section({ parent: page });
         this.toggle({
             parent: access,

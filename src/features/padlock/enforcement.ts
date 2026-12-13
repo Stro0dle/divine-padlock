@@ -3,6 +3,7 @@ import { cloneDeep } from "lodash-es";
 import { TIMING } from "@/config";
 import { colorsEqual, comparablePropertiesEqual, craftsEqual } from "@/core/items";
 import { canPutPadlock, resolveSafeBaseLock, type BaseLock } from "@/core/roles";
+import { sentOpens, type SentItem } from "@/core/sent";
 import type { PadlockSettings } from "@/core/types";
 import { modStorage, saveStorage, schedulePersist, scheduleSave } from "@/storage";
 import { isExternalContext, isSelfSyncSuppressed, restoreCooldown, runInternal } from "./guards";
@@ -16,6 +17,7 @@ import { relationshipWithPlayer, wearerLockState } from "./relations";
 import { clothesChangedSince, clothingBundle, putClothesBack, putMissingClothesBack, wornState, type WornState } from "./worn";
 import { trackOnlineTime } from "./onlineTimer";
 import { logger } from "@/sdk/log";
+import { pulse } from "@/utils/pulse";
 import { itemDisplayName, nickname } from "@/sdk/characters";
 import { sendAction } from "@/sdk/messaging";
 import { t } from "@/i18n";
@@ -67,22 +69,27 @@ export function loadRemoteBundle(bundle: AppearanceBundle, controller: number): 
     ];
     runInternal(() => ServerAppearanceLoadFromBundle(Player, Player.AssetFamily, kept, controller));
     // A swapped padlocked item frees its slot before the new padlock is registered.
-    acceptKeyholderChanges(controller);
+    acceptKeyholderChanges(controller, bundle);
     acceptRemotePadlocks(controller);
 }
 
 /** A keyholder's change to a padlocked slot: kept, or the padlock opened by their key. */
-function acceptKeyholderChanges(controller: number): void {
+function acceptKeyholderChanges(controller: number, sent: readonly SentItem[]): void {
     const locks = playerLocks();
     let changed = false;
     for (const group of playerLockGroups()) {
         const settings = getPadlockSettings(Player, group);
         if (!settings || !memberHoldsKeyTo(group, controller)) continue;
         const current = InventoryGet(Player, group);
-        const { intact, lockIntact } = isSlotIntact(current, settings, resolveSafeBaseLock(settings.baseLock, wearerLockState(Player)));
+        const baseLock = resolveSafeBaseLock(settings.baseLock, wearerLockState(Player));
+        const { intact, lockIntact } = isSlotIntact(current, settings, baseLock);
         if (intact) continue;
         if (lockIntact) locks[group]!.item = getSavedItemData(current!);
-        else removePadlockEntry(group, { kind: "unlocked_key", by: controller });
+        else if (sentOpens(sent, group, settings.item.name, baseLock)) removePadlockEntry(group, { kind: "unlocked_key", by: controller });
+        else {
+            scheduleRestore();
+            continue;
+        }
         changed = true;
     }
     if (changed) saveStorage();
@@ -226,11 +233,13 @@ function handleUnregisteredLocks(source: Character | null): { appearanceChanged:
     return { appearanceChanged, storageChanged };
 }
 
+export type SentOpens = (group: Group, itemName: string, lock: BaseLock) => boolean;
+
 /**
  * `forceRestore`: boot / room sync, never accept changes nor register unknown locks.
  * `selfChange`: sent by the wearer's own game.
  */
-export function checkPadlocks(source: Character | null, forceRestore = false, selfChange = false): void {
+export function checkPadlocks(source: Character | null, forceRestore = false, selfChange = false, opens?: SentOpens): void {
     if (!modStorage.padlock.enabled || checking) return;
     checking = true;
     try {
@@ -261,7 +270,8 @@ export function checkPadlocks(source: Character | null, forceRestore = false, se
 
             // Keyholders without the mod get the item put back, even with the right role.
             const keyholderChange = source !== null && runsUltimatePadlock(source) &&
-                hasKeyToPadlock(group, source, Player) && (!forceRestore || lockIntact);
+                hasKeyToPadlock(group, source, Player) &&
+                (lockIntact || (!forceRestore && (!opens || opens(group, settings.item.name, baseLock))));
             if (keyholderChange) {
                 if (lockIntact) locks[group]!.item = getSavedItemData(current!);
                 else removePadlockEntry(group, { kind: "unlocked_key", by: source!.MemberNumber });
@@ -321,9 +331,9 @@ function runsUltimatePadlock(character: Character): boolean {
     return character.IsPlayer() || !!character.UltimatePadlock;
 }
 
-export function onPlayerAppearanceChange(source: Character | null): void {
+export function onPlayerAppearanceChange(source: Character | null, opens?: SentOpens): void {
     if (source?.IsPlayer() && isSelfSyncSuppressed()) return;
-    checkPadlocks(source, false, !!source?.IsPlayer());
+    checkPadlocks(source, false, !!source?.IsPlayer(), opens);
 }
 
 export function outfitBeforeChange(sourceNumber: unknown, group?: string): WornState | null {
@@ -458,11 +468,12 @@ function watchTampering(): void {
     if (restore) checkPadlocks(null, false);
 }
 
-let watchdogTimer: ReturnType<typeof setInterval> | null = null;
+let watchdogStarted = false;
 
 export function startWatchdog(): void {
-    if (watchdogTimer !== null) return;
-    watchdogTimer = setInterval(() => {
+    if (watchdogStarted) return;
+    watchdogStarted = true;
+    pulse(() => {
         trackOnlineTime();
         rememberLockedOutfit();
         if (restoreCooldown.active || playerLockGroups().length === 0) return;

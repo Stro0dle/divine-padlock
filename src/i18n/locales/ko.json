@@ -64,7 +64,6 @@
             "strict_allow_lock": "열쇠 보유자가 켜기나 잠금을 요청할 수 있음",
             "strict_allow_lock_description": "요청마다 네가 수락해. 잠긴 뒤에는 그 열쇠 보유자나 주인만 풀 수 있어.",
             "strict_remote_undo": "/rdress 변경 되돌리기",
-            "block_anti_garble": "안티 가블 금지",
             "locked_strict": "엄격 모드가 켜져 있어. 행운을 빌어."
         },
         "profiles": {
@@ -191,6 +190,7 @@
             "log_description": "누가 채우고, 바꾸고, 열었는지, 그리고 모든 치트 시도.",
             "sync_source": "적용할 설정",
             "sync_source_description": "이 설정이나 프로필을 다른 자물쇠에 복사해.",
+            "sync_no_profiles": "저장된 프로필 없음",
             "sync_zones": "자물쇠",
             "sync_hint": "목록이나 캐릭터 위의 자물쇠를 클릭해.",
             "select_all": "전체 선택",
@@ -290,6 +290,8 @@
         "relock_slot_taken": "다른 아이템이 걸리적거려. 먼저 빼",
         "relock_settings": "설정 복구됨. 필요하면 암호를 다시 설정해.",
         "strict_mod_missing": "$name 님이 네 자물쇠를 찬 채로 영구 엄격 모드인데, 애드온이 꺼져 있어. 벌 받을 시간이야 :D",
+        "strict_removed": "$name 님의 엄격 모드가 너 없이 해제됐어.",
+        "strict_mod_off": "$name 님이 엄격 모드인데, 애드온이 꺼져 있어.",
         "relock_all": "모두 다시 잠그기 ($count)",
         "relock_items": "아이템",
         "relock_all_sent": "잠금 요청 $count개 전송. 몇 초 기다려.",
@@ -444,16 +446,31 @@
         "escape": "바보 같은 $name 님이 탈출할 수 있다고 착각: +$minutes분",
         "combination_unlock": "$name 님이 $wearer 님의 $items 잠금을 해제. 자유의 맛은 어때?"
     },
+    "anti_garble": {
+        "title": "안티 가블",
+        "block": "안티 가블 금지",
+        "request_off": "$name 님이 당신의 안티 가블을 막으려 해요.",
+        "changed_off": "$name 님이 당신의 안티 가블을 막았어요.",
+        "changed_on": "$name 님이 당신의 안티 가블을 허용했어요.",
+        "description": "d-lock 재갈로 말이 뭉개지는 동안, 다른 사람은 뭉개진 말만 읽어요."
+    },
     "anti_deaf": {
         "title": "안티 청각 차단",
         "block": "안티 청각 차단 금지",
         "role": "변경할 수 있는 사람",
         "consent_hint": "상대의 동의가 필요해요.",
         "request_off": "$name 님이 당신의 안티 청각 차단을 막으려 해요.",
-        "request_on": "$name 님이 당신의 안티 청각 차단을 다시 허용하려 해요.",
         "changed_off": "$name 님이 당신의 안티 청각 차단을 막았어요.",
         "changed_on": "$name 님이 당신의 안티 청각 차단을 허용했어요.",
         "done": "완료.",
         "description": "d-lock 헤드폰으로 청각이 막힌 동안. BCX 규칙 \"Hearing whitelist\"는 제외예요."
+    },
+    "block_bcx": {
+        "title": "BCX 차단",
+        "block": "BCX 차단",
+        "request_off": "$name님이 당신의 BCX 설정을 차단하려고 합니다.",
+        "changed_off": "$name님이 당신의 BCX 설정을 차단했습니다.",
+        "changed_on": "$name님이 당신의 BCX 설정을 허용했습니다.",
+        "description": "BCX 전역 설정, 모듈, 데이터 초기화가 비활성화됩니다."
     }
 }

@@ -976,7 +976,7 @@ export class PadlockEditorScreen extends Screen {
             className: "up-popup",
             options: [
                 { value: CURRENT_SOURCE, label: tx("current_config_description") },
-                ...(modStorage.padlock.profiles ?? []).map((profile) => ({ value: profile.name, label: profile.name }))
+                ...this.profileOptions()
             ],
             value: this.syncSource,
             onChange: (value) => {
@@ -1104,6 +1104,13 @@ export class PadlockEditorScreen extends Screen {
             render();
         });
         refresh();
+    }
+
+    private profileOptions(): { value: string; label: string; group: string; disabled?: boolean }[] {
+        const group = t("settings.profiles.name");
+        const profiles = modStorage.padlock.profiles ?? [];
+        if (profiles.length === 0) return [{ value: "\0none", label: tx("sync_no_profiles"), group, disabled: true }];
+        return profiles.map((profile) => ({ value: profile.name, label: profile.name, group }));
     }
 
     private syncButtonLabel(): string {

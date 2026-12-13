@@ -64,7 +64,6 @@
             "strict_allow_lock": "鑰匙持有者可以請求開啟或鎖定",
             "strict_allow_lock_description": "每個請求都需要你同意。鎖定後，只有該鑰匙持有者或你的主人能解除。",
             "strict_remote_undo": "復原 /rdress 更改",
-            "block_anti_garble": "禁止反口塞",
             "locked_strict": "嚴格模式開著喔。祝你好運。"
         },
         "profiles": {
@@ -191,6 +190,7 @@
             "log_description": "誰上鎖、改過或打開過它，以及每一次作弊嘗試。",
             "sync_source": "要套用的設定",
             "sync_source_description": "把這些設定或一個設定檔複製到其他鎖上。",
+            "sync_no_profiles": "沒有已儲存的設定檔",
             "sync_zones": "鎖",
             "sync_hint": "點清單裡或角色身上的鎖。",
             "select_all": "全選",
@@ -290,6 +290,8 @@
         "relock_slot_taken": "有別的物品擋著，請先拿掉",
         "relock_settings": "設定已還原。需要的話請重新設定密碼。",
         "strict_mod_missing": "$name 戴著你的鎖處於永久嚴格模式，但對方的模組關掉了。懲罰時間到 :D",
+        "strict_removed": "$name 的嚴格模式在你不在時被解除了。",
+        "strict_mod_off": "$name 處於嚴格模式，但對方的模組關掉了。",
         "relock_all": "全部重新上鎖（$count）",
         "relock_items": "物品",
         "relock_all_sent": "已送出 $count 個上鎖請求，請稍等幾秒。",
@@ -444,16 +446,31 @@
         "escape": "傻傻的 $name 以為逃得出這把鎖：+$minutes 分鐘",
         "combination_unlock": "$name 解鎖了 $wearer 的 $items，自由的感覺如何？"
     },
+    "anti_garble": {
+        "title": "反口塞",
+        "block": "禁止反口塞",
+        "request_off": "$name 想要禁止你的反口塞。",
+        "changed_off": "$name 禁止了你的反口塞。",
+        "changed_on": "$name 允許了你的反口塞。",
+        "description": "被 d-lock 的口塞堵住時，其他人只能看到含糊的話。"
+    },
     "anti_deaf": {
         "title": "反耳聾",
         "block": "禁止反耳聾",
         "role": "誰可以更改",
         "consent_hint": "需要對方同意。",
         "request_off": "$name 想要禁止你的反耳聾。",
-        "request_on": "$name 想要重新允許你的反耳聾。",
         "changed_off": "$name 禁止了你的反耳聾。",
         "changed_on": "$name 允許了你的反耳聾。",
         "done": "完成。",
         "description": "被 d-lock 耳機致聾時生效，BCX 規則「Hearing whitelist」除外。"
+    },
+    "block_bcx": {
+        "title": "封鎖 BCX",
+        "block": "封鎖 BCX",
+        "request_off": "$name 想要封鎖你的 BCX 設定。",
+        "changed_off": "$name 封鎖了你的 BCX 設定。",
+        "changed_on": "$name 允許了你的 BCX 設定。",
+        "description": "BCX 全域設定、模組和資料清除變為灰色。"
     }
 }

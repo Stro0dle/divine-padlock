@@ -1,5 +1,4 @@
-/** Others allow or refuse the wearer's anti deafen: the owner directly, anyone the role lets in with her consent. */
-import { antiDeafPermission } from "@/core/antiDeaf";
+import { antiDeafPermission, setBlock, type BlockKind } from "@/core/antiDeaf";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { onPacket, onRequest, request, sendPacket } from "@/sdk/messaging";
@@ -9,25 +8,32 @@ import { modStorage, saveStorage } from "@/storage";
 import { playerSettingsLocked } from "./ownerSettings";
 import { relationshipWithPlayer } from "./relations";
 
-const REQUEST = "antiDeaf";
-const ANSWER_PACKET = "antiDeafAnswer";
+export type AntiKind = BlockKind;
+
+const KINDS = {
+    garble: { request: "antiGarble", answer: "antiGarbleAnswer", flag: "antiGarbleOff", role: "antiGarbleRole", texts: "anti_garble" },
+    deaf: { request: "antiDeaf", answer: "antiDeafAnswer", flag: "antiDeafOff", role: "antiDeafRole", texts: "anti_deaf" },
+    bcx: { request: "blockBcx", answer: "blockBcxAnswer", flag: "bcxOff", role: "bcxRole", texts: "block_bcx" }
+} as const;
+
 /** The popup closes earlier, so a late accept never lands after the requester gave up. */
 const ANSWER_MS = 90_000;
 const POPUP_MS = ANSWER_MS - 10_000;
 
 type Answer = { result: "ok" | "pending" | "refused" };
 
-function apply(off: boolean, name: string): void {
-    if (off) modStorage.padlock.antiDeafOff = true;
-    else delete modStorage.padlock.antiDeafOff;
+const isOff = (kind: AntiKind) => modStorage.padlock[KINDS[kind].flag] === true;
+const permissionOf = (kind: AntiKind, member: number) => antiDeafPermission(modStorage.padlock[KINDS[kind].role], relationshipWithPlayer(member));
+
+function apply(kind: AntiKind, off: boolean, member: number, name: string): void {
+    setBlock(modStorage.padlock, kind, off, { member, name });
     saveStorage();
-    toasts.info({ message: t(off ? "anti_deaf.changed_off" : "anti_deaf.changed_on", { name }), duration: 5000 });
+    toasts.info({ message: t(`${KINDS[kind].texts}.${off ? "changed_off" : "changed_on"}`, { name }), duration: 5000 });
 }
 
-/** Senders with a request on screen. */
-const asking = new Set<number>();
+const asking = new Set<string>();
 
-function askConsent(from: Character, off: boolean): Promise<boolean> {
+function askConsent(kind: AntiKind, from: Character): Promise<boolean> {
     return new Promise((resolve) => {
         let answered = false;
         const finish = (accepted: boolean) => {
@@ -40,8 +46,8 @@ function askConsent(from: Character, off: boolean): Promise<boolean> {
             if (!answered) closeModal();
         }, POPUP_MS);
         showModal({
-            title: t("anti_deaf.title"),
-            body: [t(off ? "anti_deaf.request_off" : "anti_deaf.request_on", { name: `${nickname(from)} (${from.MemberNumber})` })],
+            title: t(`${KINDS[kind].texts}.title`),
+            body: [t(`${KINDS[kind].texts}.request_off`, { name: `${nickname(from)} (${from.MemberNumber})` })],
             buttons: [
                 { text: t("collar_lock.refuse"), variant: "secondary", onClick: () => finish(false) },
                 { text: t("collar_lock.accept"), onClick: () => finish(true) }
@@ -51,56 +57,56 @@ function askConsent(from: Character, off: boolean): Promise<boolean> {
     });
 }
 
-function registerRequests(): void {
-    onRequest<{ off?: unknown }>(REQUEST, null, (data, sender): Answer => {
+function registerRequests(kind: AntiKind): void {
+    onRequest<{ off?: unknown }>(KINDS[kind].request, null, (data, sender): Answer => {
         const off = data?.off;
         const member = sender.memberNumber;
-        if (typeof off !== "boolean" || off === (modStorage.padlock.antiDeafOff === true)) return { result: "refused" };
-        const permission = antiDeafPermission(modStorage.padlock.antiDeafRole, relationshipWithPlayer(member));
-        if (permission === "direct") {
-            apply(off, sender.name);
+        if (typeof off !== "boolean" || off === isOff(kind)) return { result: "refused" };
+        const permission = permissionOf(kind, member);
+        // Lifting a block needs no consent.
+        if (permission === "direct" || (!off && permission === "consent" && !playerSettingsLocked())) {
+            apply(kind, off, member, sender.name);
             return { result: "ok" };
         }
         const other = sender.character;
-        if (permission === "denied" || playerSettingsLocked() || !other || asking.has(member)) return { result: "refused" };
-        asking.add(member);
-        void askConsent(other, off).finally(() => asking.delete(member)).then((accepted) => {
-            const allowed = accepted && !playerSettingsLocked() &&
-                antiDeafPermission(modStorage.padlock.antiDeafRole, relationshipWithPlayer(member)) !== "denied";
-            if (allowed) apply(off, nickname(other));
-            sendPacket(ANSWER_PACKET, { off, accepted: allowed }, member);
+        const key = `${kind}:${member}`;
+        if (permission === "denied" || playerSettingsLocked() || !other || asking.has(key)) return { result: "refused" };
+        asking.add(key);
+        void askConsent(kind, other).finally(() => asking.delete(key)).then((accepted) => {
+            const allowed = accepted && !playerSettingsLocked() && permissionOf(kind, member) !== "denied";
+            if (allowed) apply(kind, off, member, nickname(other));
+            sendPacket(KINDS[kind].answer, { off, accepted: allowed }, member);
         });
         return { result: "pending" };
     });
 }
 
-/** Requests sent by the player, waiting for the wearer. */
-const waiting = new Map<number, { off: boolean; deadline: number; resolve: (accepted: boolean) => void }>();
+const waiting = new Map<string, { off: boolean; deadline: number; resolve: (accepted: boolean) => void }>();
 
-function waitForAnswer(member: number, off: boolean): Promise<boolean> {
-    waiting.get(member)?.resolve(false);
+function waitForAnswer(key: string, off: boolean): Promise<boolean> {
+    waiting.get(key)?.resolve(false);
     return new Promise((resolve) => {
         const deadline = Date.now() + ANSWER_MS;
-        waiting.set(member, { off, deadline, resolve });
+        waiting.set(key, { off, deadline, resolve });
         setTimeout(() => {
-            if (waiting.get(member)?.deadline !== deadline) return;
-            waiting.delete(member);
+            if (waiting.get(key)?.deadline !== deadline) return;
+            waiting.delete(key);
             resolve(false);
         }, ANSWER_MS);
     });
 }
 
-/** `off`: refuse the anti deafen. */
-export async function sendAntiDeaf(target: number, off: boolean): Promise<boolean> {
+export async function sendAntiSwitch(kind: AntiKind, target: number, off: boolean): Promise<boolean> {
     const other = findCharacter(target);
     if (!other) return false;
     const name = nickname(other);
-    const answer = waitForAnswer(target, off);
-    const response = await request<{ result?: unknown }>(REQUEST, { target, data: { off }, timeoutMs: 8000 });
+    const key = `${kind}:${target}`;
+    const answer = waitForAnswer(key, off);
+    const response = await request<{ result?: unknown }>(KINDS[kind].request, { target, data: { off }, timeoutMs: 8000 });
     const result = response.ok ? response.data?.result : undefined;
     if (result !== "pending") {
-        waiting.get(target)?.resolve(false);
-        waiting.delete(target);
+        waiting.get(key)?.resolve(false);
+        waiting.delete(key);
     }
     if (result === "ok") return true;
     if (result !== "pending") {
@@ -116,13 +122,16 @@ export async function sendAntiDeaf(target: number, off: boolean): Promise<boolea
     return true;
 }
 
-export function registerAntiDeaf(): void {
-    registerRequests();
-    onPacket<{ off?: unknown; accepted?: unknown }>(ANSWER_PACKET, null, (data, sender) => {
-        const member = sender?.MemberNumber;
-        const entry = typeof member === "number" ? waiting.get(member) : undefined;
-        if (!entry || data?.off !== entry.off) return;
-        waiting.delete(member!);
-        entry.resolve(data.accepted === true && Date.now() <= entry.deadline);
-    });
+export function registerAntiSwitches(): void {
+    for (const kind of Object.keys(KINDS) as AntiKind[]) {
+        registerRequests(kind);
+        onPacket<{ off?: unknown; accepted?: unknown }>(KINDS[kind].answer, null, (data, sender) => {
+            const member = sender?.MemberNumber;
+            const key = `${kind}:${member}`;
+            const entry = typeof member === "number" ? waiting.get(key) : undefined;
+            if (!entry || data?.off !== entry.off) return;
+            waiting.delete(key);
+            entry.resolve(data.accepted === true && Date.now() <= entry.deadline);
+        });
+    }
 }

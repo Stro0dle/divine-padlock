@@ -154,7 +154,7 @@ export interface SegmentedOptions<T> extends Box {
 }
 
 export interface SelectOptions extends Box {
-    options: { value: string; label: string }[]
+    options: { value: string; label: string; group?: string; disabled?: boolean }[]
     value: string
     onChange?: (value: string) => void
 }
@@ -575,10 +575,23 @@ export abstract class Screen {
 
     protected select(options: SelectOptions): HTMLSelectElement {
         const element = el("select", "up-input");
+        const groups = new Map<string, HTMLOptGroupElement>();
         for (const option of options.options) {
             const node = el("option", "", option.label);
             node.value = option.value;
-            element.append(node);
+            node.disabled = !!option.disabled;
+            if (option.group === undefined) {
+                element.append(node);
+                continue;
+            }
+            let group = groups.get(option.group);
+            if (!group) {
+                group = el("optgroup");
+                group.label = option.group;
+                groups.set(option.group, group);
+                element.append(group);
+            }
+            group.append(node);
         }
         element.value = options.value;
         element.addEventListener("change", () => options.onChange?.(element.value));

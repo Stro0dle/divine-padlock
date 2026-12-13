@@ -82,7 +82,7 @@ function registerMessengerGuards(): void {
         return next(args);
     });
 
-    let checkedAt = 0;
+    let checkedAt = -Infinity;
     let hidden = false;
     hook("DrawProcess", HookPriority.OBSERVE, (args, next) => {
         const result = next(args);

@@ -64,7 +64,6 @@
             "strict_allow_lock": "I keyholder possono chiedere di attivarla o bloccarla",
             "strict_allow_lock_description": "Accetti ogni richiesta. Una volta bloccata, solo quel keyholder o il tuo proprietario possono sbloccarla.",
             "strict_remote_undo": "Annulla modifiche /rdress",
-            "block_anti_garble": "Blocca anti garble",
             "locked_strict": "La modalità rigida è attiva. Buona fortuna."
         },
         "profiles": {
@@ -191,6 +190,7 @@
             "log_description": "Chi l'ha messo, cambiato o aperto, e ogni tentativo di barare.",
             "sync_source": "Impostazioni da applicare",
             "sync_source_description": "Copia queste impostazioni o un profilo su altri lucchetti.",
+            "sync_no_profiles": "Nessun profilo salvato",
             "sync_zones": "Lucchetti",
             "sync_hint": "Clicca un lucchetto nella lista o sul personaggio.",
             "select_all": "Seleziona tutto",
@@ -290,6 +290,8 @@
         "relock_slot_taken": "C'è un altro oggetto di mezzo, toglilo prima",
         "relock_settings": "Impostazioni ripristinate. Reimposta la combinazione se serve.",
         "strict_mod_missing": "$name è in modalità rigida permanente con i tuoi lucchetti, ma il suo addon è spento. È ora di una punizione :D",
+        "strict_removed": "La modalità rigida di $name è stata tolta senza di te.",
+        "strict_mod_off": "$name è in modalità rigida, ma il suo addon è spento.",
         "relock_all": "Riblocca tutto ($count)",
         "relock_items": "Oggetti",
         "relock_all_sent": "$count richieste di blocco inviate. Aspetta qualche secondo.",
@@ -444,16 +446,31 @@
         "escape": "Che ingenuità: $name pensa di poter sfuggire al lucchetto, +$minutes min in regalo",
         "combination_unlock": "$name sblocca $items di $wearer, che effetto fa la libertà?"
     },
+    "anti_garble": {
+        "title": "Anti garble",
+        "block": "Blocca anti garble",
+        "request_off": "$name vuole bloccare il tuo anti garble.",
+        "changed_off": "$name ha bloccato il tuo anti garble.",
+        "changed_on": "$name ha consentito il tuo anti garble.",
+        "description": "Finché un bavaglio con d-lock ti distorce, gli altri leggono solo le parole distorte."
+    },
     "anti_deaf": {
         "title": "Anti sordità",
         "block": "Blocca anti sordità",
         "role": "Chi può cambiarlo",
         "consent_hint": "Deve accettare.",
         "request_off": "$name vuole bloccare la tua anti sordità.",
-        "request_on": "$name vuole consentire di nuovo la tua anti sordità.",
         "changed_off": "$name ha bloccato la tua anti sordità.",
         "changed_on": "$name ha consentito la tua anti sordità.",
         "done": "Fatto.",
         "description": "Mentre cuffie con d-lock assordano, tranne la regola BCX \"Hearing whitelist\"."
+    },
+    "block_bcx": {
+        "title": "Blocca BCX",
+        "block": "Blocca BCX",
+        "request_off": "$name vuole bloccare le tue impostazioni BCX.",
+        "changed_off": "$name ha bloccato le tue impostazioni BCX.",
+        "changed_on": "$name ha consentito le tue impostazioni BCX.",
+        "description": "Impostazioni globali, moduli e cancellazione dati di BCX sono disattivati."
     }
 }

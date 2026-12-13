@@ -38,6 +38,9 @@ describe("settings lock", () => {
         expect(isOwnerSettingValue("remoteUndo", "yes")).toBe(false);
         expect(isOwnerSettingValue("antiDeafRole", PutRole.LOVER)).toBe(true);
         expect(isOwnerSettingValue("antiDeafRole", true)).toBe(false);
+        expect(isOwnerSettingValue("antiGarbleRole", PutRole.FRIEND)).toBe(true);
+        expect(isOwnerSettingValue("bcxRole", PutRole.LOVER)).toBe(true);
+        expect(isOwnerSettingValue("bcxRole", true)).toBe(false);
         expect(sanitizeSettingsLock({ settingsLockedBy: OWNER, settingsLockedByName: "Mistress" })).toEqual({ settingsLockedBy: OWNER, settingsLockedByName: "Mistress" });
         expect(sanitizeSettingsLock({ settingsLockedBy: "200" })).toEqual({});
     });

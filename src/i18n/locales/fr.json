@@ -64,7 +64,6 @@
             "strict_allow_lock": "Les détenteurs de clé peuvent demander à l'activer ou le verrouiller",
             "strict_allow_lock_description": "Tu acceptes chaque demande. Une fois verrouillé, seuls ce détenteur ou ton propriétaire peuvent le déverrouiller.",
             "strict_remote_undo": "Annuler les changements /rdress",
-            "block_anti_garble": "Bloquer l'anti garble",
             "locked_strict": "Le mode strict est actif. Bonne chance."
         },
         "profiles": {
@@ -191,6 +190,7 @@
             "log_description": "Qui l'a posé, modifié ou ouvert, et chaque tentative de triche.",
             "sync_source": "Réglages à appliquer",
             "sync_source_description": "Copie ces réglages ou un profil vers d'autres cadenas.",
+            "sync_no_profiles": "Aucun profil enregistré",
             "sync_zones": "Cadenas",
             "sync_hint": "Clique sur un cadenas dans la liste ou sur le personnage.",
             "select_all": "Tout sélectionner",
@@ -290,6 +290,8 @@
         "relock_slot_taken": "Un autre objet gêne, retire-le d'abord",
         "relock_settings": "Réglages restaurés. Remets la combinaison si besoin.",
         "strict_mod_missing": "$name est en mode strict permanent avec tes cadenas, mais son addon est désactivé. C'est l'heure de la punition :D",
+        "strict_removed": "Le mode strict de $name a été levé sans toi.",
+        "strict_mod_off": "$name est en mode strict, mais son addon est désactivé.",
         "relock_all": "Tout reverrouiller ($count)",
         "relock_items": "Objets",
         "relock_all_sent": "$count demandes de verrouillage envoyées. Attends quelques secondes.",
@@ -444,16 +446,31 @@
         "escape": "$name croit pouvoir échapper au cadenas, c'est mignon : +$minutes min en plus",
         "combination_unlock": "$name déverrouille $items de $wearer, alors, ça fait quoi la liberté ?"
     },
+    "anti_garble": {
+        "title": "Anti garble",
+        "block": "Bloquer l'anti garble",
+        "request_off": "$name veut bloquer ton anti garble.",
+        "changed_off": "$name a bloqué ton anti garble.",
+        "changed_on": "$name a autorisé ton anti garble.",
+        "description": "Quand un bâillon d-locké déforme ta voix, les autres ne lisent que les mots déformés."
+    },
     "anti_deaf": {
         "title": "Anti deafen",
         "block": "Bloquer l'anti deafen",
         "role": "Qui peut le changer",
         "consent_hint": "Cette personne doit accepter.",
         "request_off": "$name veut bloquer ton anti deafen.",
-        "request_on": "$name veut réautoriser ton anti deafen.",
         "changed_off": "$name a bloqué ton anti deafen.",
         "changed_on": "$name a autorisé ton anti deafen.",
         "done": "C'est fait.",
         "description": "Quand des écouteurs d-lockés rendent sourd, sauf la règle BCX « Hearing whitelist »."
+    },
+    "block_bcx": {
+        "title": "Bloquer BCX",
+        "block": "Bloquer BCX",
+        "request_off": "$name veut bloquer tes réglages BCX.",
+        "changed_off": "$name a bloqué tes réglages BCX.",
+        "changed_on": "$name a autorisé tes réglages BCX.",
+        "description": "Les réglages globaux, les modules et la remise à zéro de BCX sont grisés."
     }
 }

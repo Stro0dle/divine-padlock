@@ -8,6 +8,7 @@ import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, saveStorage, storageOf } from "@/storage";
 import { trustedNow } from "./clock";
 import { logPadlockEvent } from "./eventLog";
+import { noteOwnAction } from "./receipts";
 import { holdsKeyTo, memberHoldsKeyTo, playerLockGroups } from "./registry";
 import { markPermanentStrict, unmarkPermanentStrict } from "./strictMark";
 
@@ -286,6 +287,7 @@ export function strictOptions(target: Character, groups: readonly AssetGroupItem
 export async function sendStrictRequest(target: number, action: StrictAction): Promise<boolean> {
     const other = findCharacter(target);
     const answer = waitForAnswer(target, action);
+    noteOwnAction(target);
     const response = await request<{ result?: unknown }>(STRICT_REQUEST, {
         target,
         data: { action },

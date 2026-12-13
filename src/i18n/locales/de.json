@@ -64,7 +64,6 @@
             "strict_allow_lock": "Schlüsselhalter können Einschalten oder Sperren anfragen",
             "strict_allow_lock_description": "Du nimmst jede Anfrage selbst an. Einmal gesperrt, können nur dieser Schlüsselhalter oder dein Besitzer ihn entsperren.",
             "strict_remote_undo": "/rdress-Änderungen rückgängig machen",
-            "block_anti_garble": "Anti-Garble sperren",
             "locked_strict": "Strenger Modus ist an. Viel Glück."
         },
         "profiles": {
@@ -191,6 +190,7 @@
             "log_description": "Wer es angelegt, geändert oder geöffnet hat, und jeder Schummelversuch.",
             "sync_source": "Anzuwendende Einstellungen",
             "sync_source_description": "Diese Einstellungen oder ein Profil auf andere Schlösser kopieren.",
+            "sync_no_profiles": "Kein Profil gespeichert",
             "sync_zones": "Schlösser",
             "sync_hint": "Klick ein Schloss in der Liste oder am Charakter an.",
             "select_all": "Alle auswählen",
@@ -290,6 +290,8 @@
         "relock_slot_taken": "Ein anderes Item ist im Weg, nimm es zuerst ab",
         "relock_settings": "Einstellungen wiederhergestellt. Setz die Kombination bei Bedarf neu.",
         "strict_mod_missing": "$name ist mit deinen Schlössern im dauerhaften strengen Modus, aber das Addon ist aus. Zeit für eine Strafe :D",
+        "strict_removed": "Der strenge Modus von $name wurde ohne dich aufgehoben.",
+        "strict_mod_off": "$name ist im strengen Modus, aber das Addon ist aus.",
         "relock_all": "Alle neu sperren ($count)",
         "relock_items": "Gegenstände",
         "relock_all_sent": "$count Sperranfragen gesendet. Warte ein paar Sekunden.",
@@ -444,16 +446,31 @@
         "escape": "Dummerchen $name glaubt, dem Schloss entkommen zu können: +$minutes Min. obendrauf",
         "combination_unlock": "$name entsperrt $items von $wearer, wie fühlt sich die Freiheit an?"
     },
+    "anti_garble": {
+        "title": "Anti-Garble",
+        "block": "Anti-Garble sperren",
+        "request_off": "$name will dein Anti-Garble sperren.",
+        "changed_off": "$name hat dein Anti-Garble gesperrt.",
+        "changed_on": "$name hat dein Anti-Garble erlaubt.",
+        "description": "Solange ein d-gesperrter Knebel dich verzerrt, lesen andere nur die verzerrten Worte."
+    },
     "anti_deaf": {
         "title": "Anti-Taubheit",
         "block": "Anti-Taubheit sperren",
         "role": "Wer es ändern darf",
         "consent_hint": "Die Person muss zustimmen.",
         "request_off": "$name will deine Anti-Taubheit sperren.",
-        "request_on": "$name will deine Anti-Taubheit wieder erlauben.",
         "changed_off": "$name hat deine Anti-Taubheit gesperrt.",
         "changed_on": "$name hat deine Anti-Taubheit erlaubt.",
         "done": "Erledigt.",
         "description": "Solange d-gesperrte Kopfhörer taub machen, außer der BCX-Regel \"Hearing whitelist\"."
+    },
+    "block_bcx": {
+        "title": "BCX sperren",
+        "block": "BCX sperren",
+        "request_off": "$name möchte deine BCX-Einstellungen sperren.",
+        "changed_off": "$name hat deine BCX-Einstellungen gesperrt.",
+        "changed_on": "$name hat deine BCX-Einstellungen erlaubt.",
+        "description": "Globale BCX-Einstellungen, Module und Datenlöschung sind ausgegraut."
     }
 }

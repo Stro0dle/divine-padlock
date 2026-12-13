@@ -64,7 +64,6 @@
             "strict_allow_lock": "Posiadacze klucza mogą poprosić o włączenie lub blokadę",
             "strict_allow_lock_description": "Akceptujesz każdą prośbę. Po zablokowaniu odblokować może tylko ten posiadacz klucza albo twój właściciel.",
             "strict_remote_undo": "Cofanie zmian /rdress",
-            "block_anti_garble": "Blokuj anti garble",
             "locked_strict": "Tryb surowy jest włączony. Powodzenia."
         },
         "profiles": {
@@ -191,6 +190,7 @@
             "log_description": "Kto ją założył, zmienił lub otworzył, i każda próba oszustwa.",
             "sync_source": "Ustawienia do zastosowania",
             "sync_source_description": "Skopiuj te ustawienia albo profil na inne kłódki.",
+            "sync_no_profiles": "Brak zapisanych profili",
             "sync_zones": "Kłódki",
             "sync_hint": "Kliknij kłódkę na liście albo na postaci.",
             "select_all": "Zaznacz wszystko",
@@ -290,6 +290,8 @@
         "relock_slot_taken": "Inny przedmiot przeszkadza, najpierw go zdejmij",
         "relock_settings": "Ustawienia przywrócone. W razie potrzeby ustaw kombinację ponownie.",
         "strict_mod_missing": "$name jest w stałym trybie surowym z twoimi kłódkami, ale dodatek jest wyłączony. Czas na karę :D",
+        "strict_removed": "Tryb surowy $name został zdjęty bez ciebie.",
+        "strict_mod_off": "$name jest w trybie surowym, ale dodatek jest wyłączony.",
         "relock_all": "Zablokuj wszystko ponownie ($count)",
         "relock_items": "Przedmioty",
         "relock_all_sent": "Wysłano $count próśb o blokadę. Poczekaj kilka sekund.",
@@ -444,16 +446,31 @@
         "escape": "Głuptas $name myśli, że wymknie się kłódce: +$minutes min kary",
         "combination_unlock": "$name odblokowuje $items ($wearer), jak smakuje wolność?"
     },
+    "anti_garble": {
+        "title": "Anti garble",
+        "block": "Blokuj anti garble",
+        "request_off": "$name chce zablokować twój anti garble.",
+        "changed_off": "$name zablokował(a) twój anti garble.",
+        "changed_on": "$name zezwolił(a) na twój anti garble.",
+        "description": "Gdy knebel z d-lockiem zniekształca twoją mowę, inni czytają tylko zniekształcone słowa."
+    },
     "anti_deaf": {
         "title": "Anty głuchota",
         "block": "Blokuj anty głuchotę",
         "role": "Kto może to zmienić",
         "consent_hint": "Ta osoba musi się zgodzić.",
         "request_off": "$name chce zablokować twoją anty głuchotę.",
-        "request_on": "$name chce znów zezwolić na twoją anty głuchotę.",
         "changed_off": "$name zablokował(a) twoją anty głuchotę.",
         "changed_on": "$name zezwolił(a) na twoją anty głuchotę.",
         "done": "Gotowe.",
         "description": "Gdy słuchawki z d-lockiem ogłuszają, poza regułą BCX \"Hearing whitelist\"."
+    },
+    "block_bcx": {
+        "title": "Zablokuj BCX",
+        "block": "Zablokuj BCX",
+        "request_off": "$name chce zablokować twoje ustawienia BCX.",
+        "changed_off": "$name zablokował(a) twoje ustawienia BCX.",
+        "changed_on": "$name zezwolił(a) na twoje ustawienia BCX.",
+        "description": "Globalne ustawienia, moduły i czyszczenie danych BCX są wyszarzone."
     }
 }
