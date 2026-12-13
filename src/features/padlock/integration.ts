@@ -197,8 +197,9 @@ function registerMenuHooks(): void {
         return next(args);
     });
 
+    const previewPath = `Assets/Female3DCG/ItemMisc/Preview/${PADLOCK_ASSET_NAME}.png`;
     hook("DrawImageResize", HookPriority.ADD_BEHAVIOR, (args, next) => {
-        if (args[0] === `Assets/Female3DCG/ItemMisc/Preview/${PADLOCK_ASSET_NAME}.png`) args[0] = PADLOCK_IMAGE;
+        if (args[0] === previewPath) args[0] = PADLOCK_IMAGE;
         return next(args);
     });
 
