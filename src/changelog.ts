@@ -12,6 +12,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.27.0",
+        changes: [
+            "New \"Block BCX\" option: BCX global settings, modules and data reset are greyed out.",
+            "A block turned on by someone else can't be lifted by the wearer.",
+            "Turning a block on asks the wearer; lifting it doesn't.",
+            "Keyholders are told when strict mode is lifted without them, or when the addon is off in strict mode.",
+            "Fixes: no greyed BCX unlock button on padlocks you have no key to; better FPS; /dlock padlocks no longer left as plain Exclusive Padlocks."
+        ]
+    },
+    {
         version: "1.26.0",
         changes: [
             "New /help dlock: every Divine Padlock command.",
