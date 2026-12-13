@@ -91,7 +91,14 @@ export class StrictRemoteScreen extends Screen {
     /** Rebuilt when their snapshot changes; gone, or out of the room: back to the profile. */
     private watch(): { target: Character; storage: NonNullable<ReturnType<typeof storageOf>> } | null {
         const shown = this.signature();
+        let seen: unknown = this.target ? storageOf(this.target) : undefined;
+        let owned = this.target?.IsOwnedByCharacter(Player);
         this.onRefresh(() => {
+            const storage = this.target ? storageOf(this.target) : undefined;
+            const nowOwned = this.target?.IsOwnedByCharacter(Player);
+            if (storage && storage === seen && nowOwned === owned) return;
+            seen = storage;
+            owned = nowOwned;
             const now = this.signature();
             if (!now) this.exit();
             else if (now !== shown) {

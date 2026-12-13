@@ -134,7 +134,10 @@ describe("IMs and BCX beep rules", () => {
     });
 
     it("leaves the messenger without the rule", () => {
+        const now = performance.now();
+        vi.spyOn(performance, "now").mockReturnValue(now + 1_000);
         hooks.get("DrawProcess")!([], vi.fn());
         expect(im.classList.add).not.toHaveBeenCalled();
+        vi.restoreAllMocks();
     });
 });

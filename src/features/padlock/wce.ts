@@ -82,9 +82,18 @@ function registerMessengerGuards(): void {
         return next(args);
     });
 
+    let checkedAt = 0;
+    let hidden = false;
     hook("DrawProcess", HookPriority.OBSERVE, (args, next) => {
         const result = next(args);
-        if (imViewBlocked()) document.getElementById(IM_ROOT)?.classList.add("bce-hidden");
+        const root = document.getElementById(IM_ROOT);
+        if (!root) return result;
+        const now = performance.now();
+        if (now - checkedAt > 250) {
+            checkedAt = now;
+            hidden = imViewBlocked();
+        }
+        if (hidden) root.classList.add("bce-hidden");
         return result;
     });
 }

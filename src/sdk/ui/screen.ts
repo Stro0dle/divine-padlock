@@ -309,14 +309,18 @@ export abstract class Screen {
     }
 
     /** Painted on BC's canvas under the shell; later canvas draws show on top. */
+    private static backdrop: CanvasGradient | null = null;
+
     private static paintBackdrop(): void {
         if (typeof MainCanvas === "undefined" || !MainCanvas) return;
         const ctx = MainCanvas;
         ctx.save();
-        const light = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
-        light.addColorStop(0, "#ddd0b4");
-        light.addColorStop(1, "#d1c2a2");
-        ctx.fillStyle = light;
+        if (!Screen.backdrop) {
+            Screen.backdrop = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
+            Screen.backdrop.addColorStop(0, "#ddd0b4");
+            Screen.backdrop.addColorStop(1, "#d1c2a2");
+        }
+        ctx.fillStyle = Screen.backdrop;
         ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
         ctx.restore();
     }
@@ -476,7 +480,8 @@ export abstract class Screen {
         let checked = read ? safely(read, false) : (options.checked as boolean);
         const render = () => {
             if (read) checked = safely(read, checked);
-            element.setAttribute("aria-checked", String(checked));
+            const value = String(checked);
+            if (element.getAttribute("aria-checked") !== value) element.setAttribute("aria-checked", value);
         };
         const flip = () => {
             if (isDisabledElement(element)) return;
