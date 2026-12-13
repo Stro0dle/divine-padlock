@@ -474,6 +474,6 @@
         "request_on": "$name veut autoriser à nouveau tes réglages BCX.",
         "changed_off": "$name a bloqué tes réglages BCX.",
         "changed_on": "$name a autorisé tes réglages BCX.",
-        "description": "Sous d-lock, les réglages globaux, les modules et la remise à zéro de BCX sont grisés."
+        "description": "Les réglages globaux, les modules et la remise à zéro de BCX sont grisés."
     }
 }

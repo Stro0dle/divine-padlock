@@ -474,6 +474,6 @@
         "request_on": "$name chce znów zezwolić na twoje ustawienia BCX.",
         "changed_off": "$name zablokował(a) twoje ustawienia BCX.",
         "changed_on": "$name zezwolił(a) na twoje ustawienia BCX.",
-        "description": "Pod d-lockiem globalne ustawienia, moduły i czyszczenie danych BCX są wyszarzone."
+        "description": "Globalne ustawienia, moduły i czyszczenie danych BCX są wyszarzone."
     }
 }

@@ -474,6 +474,6 @@
         "request_on": "$name muốn cho phép lại cài đặt BCX của bạn.",
         "changed_off": "$name đã chặn cài đặt BCX của bạn.",
         "changed_on": "$name đã cho phép cài đặt BCX của bạn.",
-        "description": "Khi bị d-lock, cài đặt chung, mô-đun và xóa dữ liệu BCX bị làm mờ."
+        "description": "Cài đặt chung, mô-đun và xóa dữ liệu BCX bị làm mờ."
     }
 }

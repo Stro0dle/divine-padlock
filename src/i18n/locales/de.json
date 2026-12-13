@@ -474,6 +474,6 @@
         "request_on": "$name möchte deine BCX-Einstellungen wieder erlauben.",
         "changed_off": "$name hat deine BCX-Einstellungen gesperrt.",
         "changed_on": "$name hat deine BCX-Einstellungen erlaubt.",
-        "description": "Mit D-Lock sind globale BCX-Einstellungen, Module und Datenlöschung ausgegraut."
+        "description": "Globale BCX-Einstellungen, Module und Datenlöschung sind ausgegraut."
     }
 }

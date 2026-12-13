@@ -474,6 +474,6 @@
         "request_on": "$name vuole consentire di nuovo le tue impostazioni BCX.",
         "changed_off": "$name ha bloccato le tue impostazioni BCX.",
         "changed_on": "$name ha consentito le tue impostazioni BCX.",
-        "description": "Con il d-lock, impostazioni globali, moduli e cancellazione dati di BCX sono disattivati."
+        "description": "Impostazioni globali, moduli e cancellazione dati di BCX sono disattivati."
     }
 }

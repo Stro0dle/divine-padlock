@@ -474,6 +474,6 @@
         "request_on": "$name님이 당신의 BCX 설정을 다시 허용하려고 합니다.",
         "changed_off": "$name님이 당신의 BCX 설정을 차단했습니다.",
         "changed_on": "$name님이 당신의 BCX 설정을 허용했습니다.",
-        "description": "d-lock 중에는 BCX 전역 설정, 모듈, 데이터 초기화가 비활성화됩니다."
+        "description": "BCX 전역 설정, 모듈, 데이터 초기화가 비활성화됩니다."
     }
 }

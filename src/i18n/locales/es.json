@@ -474,6 +474,6 @@
         "request_on": "$name quiere permitir de nuevo tus ajustes de BCX.",
         "changed_off": "$name bloqueó tus ajustes de BCX.",
         "changed_on": "$name permitió tus ajustes de BCX.",
-        "description": "Con d-lock, los ajustes globales, los módulos y el borrado de datos de BCX quedan en gris."
+        "description": "Los ajustes globales, los módulos y el borrado de datos de BCX quedan en gris."
     }
 }

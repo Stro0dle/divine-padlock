@@ -20,7 +20,7 @@ import { PadlockEditorScreen } from "./PadlockEditorScreen";
 import { playerRemoteLocked } from "@/features/remoteControl/ownerLock";
 import { playerCollarLocked, proposeCollarLock } from "@/features/padlock/collarLock";
 import { playerSettingsLocked } from "@/features/padlock/ownerSettings";
-import { deafenedUnderPadlock, gaggedUnderPadlock, hasProtectedPadlock } from "@/features/padlock/antiCheat";
+import { deafenedUnderPadlock, gaggedUnderPadlock } from "@/features/padlock/antiCheat";
 import { BLOCK_FLAGS, blockedByOther, DEFAULT_ANTI_DEAF_ROLE, setBlock, type BlockKind } from "@/core/antiDeaf";
 
 /** Settings that weaken the padlocks are frozen while at least one padlock is worn. */
@@ -190,7 +190,7 @@ export class MainScreen extends Screen {
 
         this.restriction(page, "garble", "anti_garble", "antiGarbleRole", gaggedUnderPadlock);
         this.restriction(page, "deaf", "anti_deaf", "antiDeafRole", deafenedUnderPadlock);
-        this.restriction(page, "bcx", "block_bcx", "bcxRole", () => hasProtectedPadlock(Player));
+        this.restriction(page, "bcx", "block_bcx", "bcxRole", () => false);
     }
 
     /** Can't be lifted while it binds, once the owner locked the settings, or when someone else turned it on. */

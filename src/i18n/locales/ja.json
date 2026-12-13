@@ -474,6 +474,6 @@
         "request_on": "$nameがあなたのBCX設定を再び許可しようとしています。",
         "changed_off": "$nameがあなたのBCX設定をブロックしました。",
         "changed_on": "$nameがあなたのBCX設定を許可しました。",
-        "description": "d-lock中はBCXのグローバル設定、モジュール、データ消去がグレーアウトされます。"
+        "description": "BCXのグローバル設定、モジュール、データ消去がグレーアウトされます。"
     }
 }

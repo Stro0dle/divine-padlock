@@ -474,6 +474,6 @@
         "request_on": "$name quer permitir de novo suas configurações do BCX.",
         "changed_off": "$name bloqueou suas configurações do BCX.",
         "changed_on": "$name permitiu suas configurações do BCX.",
-        "description": "Com d-lock, configurações globais, módulos e limpeza de dados do BCX ficam desativados."
+        "description": "Configurações globais, módulos e limpeza de dados do BCX ficam desativados."
     }
 }

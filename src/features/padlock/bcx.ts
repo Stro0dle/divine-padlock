@@ -1,6 +1,5 @@
 import { modStorage } from "@/storage";
 import { createScopeFlag, hook, HookPriority } from "@/utils/hooks";
-import { hasProtectedPadlock } from "./antiCheat";
 
 type Zone = [number, number, number, number];
 
@@ -14,23 +13,18 @@ const CHECKBOXES = ["Show BCX icons above characters in chatroom", "Show your BC
 
 const drawing = createScopeFlag();
 let blocked = false;
-let checkedAt = 0;
 let frame: Zone[] = [];
 let zones: Zone[] = [];
 
 export function bcxBlocked(): boolean {
-    return modStorage.padlock.bcxOff === true && hasProtectedPadlock(Player);
+    return modStorage.padlock.bcxOff === true;
 }
 
 const same = (args: readonly unknown[], zone: Zone) => zone.every((value, index) => args[index] === value);
 
 export function registerBcxBlock(): void {
     hook("InformationSheetRun", HookPriority.TOP, (args, next) => {
-        const now = performance.now();
-        if (now - checkedAt > 250) {
-            checkedAt = now;
-            blocked = InformationSheetSelection?.IsPlayer() === true && bcxBlocked();
-        }
+        blocked = InformationSheetSelection?.IsPlayer() === true && bcxBlocked();
         if (!blocked) {
             zones = [];
             return next(args);

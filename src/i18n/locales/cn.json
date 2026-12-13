@@ -474,6 +474,6 @@
         "request_on": "$name 想要重新允许你的 BCX 设置。",
         "changed_off": "$name 屏蔽了你的 BCX 设置。",
         "changed_on": "$name 允许了你的 BCX 设置。",
-        "description": "d-lock 期间，BCX 全局设置、模块和数据清除变为灰色。"
+        "description": "BCX 全局设置、模块和数据清除变为灰色。"
     }
 }

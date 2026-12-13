@@ -474,6 +474,6 @@
         "request_on": "$name wants to allow your BCX settings again.",
         "changed_off": "$name blocked your BCX settings.",
         "changed_on": "$name allowed your BCX settings.",
-        "description": "While d-locked, BCX global settings, modules and data reset are greyed out."
+        "description": "BCX global settings, modules and data reset are greyed out."
     }
 }
