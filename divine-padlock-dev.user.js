@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Divine Padlock (Dev)
 // @namespace    https://github.com/Stro0dle/ultimate-padlock
-// @version      1.0.3
+// @version      1.0.5
 // @description  Test build of Divine Padlock. Disable the normal script while using it.
 // @author       Stro0dle
 // @match        https://*.bondageprojects.elementfx.com/R*/*
@@ -19,13 +19,26 @@
 
 (() => {
   'use strict';
+  const isLoaded = () => !!window.bcModSdk?.getModsInfo?.().some((mod) => mod.name === 'Divine Padlock');
   const load = (attempt) => {
+    if (isLoaded() || attempt > 20) return;
     const script = document.createElement('script');
     script.crossOrigin = 'anonymous';
     script.src = `https://stro0dle.github.io/divine-padlock/dev/bundle.js?${Date.now()}`;
+    let settled = false;
+    const retry = (reason, delay) => {
+      if (settled || isLoaded()) return;
+      settled = true;
+      console.warn(`[Divine Padlock] load attempt ${attempt} ${reason}, retrying`);
+      clearTimeout(stuck);
+      setTimeout(() => load(attempt + 1), delay);
+    };
+    // A stuck download fires nothing, and a cut-off one fires onload without registering the mod.
+    const stuck = setTimeout(() => retry('timed out', 0), 20000);
+    script.onload = () => retry('ran without registering', 1000);
     script.onerror = () => {
       script.remove();
-      if (attempt < 5) setTimeout(() => load(attempt + 1), attempt * 3000);
+      retry('failed to download', Math.min(attempt * 3000, 15000));
     };
     document.head.appendChild(script);
   };
