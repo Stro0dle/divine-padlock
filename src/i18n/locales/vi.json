@@ -6,7 +6,8 @@
         "profile_saved": "Đã lưu vào hồ sơ",
         "combination_reset": "Đã xóa mã khóa",
         "timer_reset": "Đã xóa hẹn giờ",
-        "profile_applied": "Đã áp dụng hồ sơ"
+        "profile_applied": "Đã áp dụng hồ sơ",
+        "profiles_full": "Bạn đã có $max hồ sơ"
     },
     "dialogs": {
         "confirm_config_deleting": "Bạn chắc muốn xóa hồ sơ này chứ? Xóa rồi là không hoàn tác được đâu",
@@ -48,6 +49,9 @@
             "name": "Ổ khóa",
             "access_title": "Ai được khóa mình",
             "enabled_description": "Cho người khác khóa bạn.",
+            "keyholder_title": "Với tư cách người giữ chìa",
+            "auto_relock": "Tự động khóa lại",
+            "auto_relock_description": "Ổ khóa bạn đã gắn, khi addon của người đeo không phản hồi hoặc một món đồ bị tháo ra.",
             "strict_title": "Chế độ nghiêm ngặt",
             "strict_enable": "Bật chế độ nghiêm ngặt",
             "strict_disable": "Tắt chế độ nghiêm ngặt",
@@ -72,7 +76,10 @@
             "description": "Cài đặt ổ khóa đã lưu. Áp dụng từ trang Đồng bộ của ổ khóa.",
             "edit": "Sửa",
             "member_count_one": "1 số thành viên",
-            "member_count": "$count số thành viên"
+            "member_count": "$count số thành viên",
+            "new_profile": "Hồ sơ mới",
+            "rename": "Đổi tên",
+            "duplicate": "Nhân bản"
         },
         "remote_control": {
             "name": "Tủ đồ từ xa",
@@ -295,7 +302,8 @@
         "relock_all": "Khóa lại tất cả ($count)",
         "relock_items": "Vật phẩm",
         "relock_all_sent": "Đã gửi $count yêu cầu khóa. Chờ vài giây.",
-        "relock_nothing": "Không có gì để khóa lại."
+        "relock_nothing": "Không có gì để khóa lại.",
+        "auto_relocked": "$name: đã khóa lại $count món đồ."
     },
     "bc_status": {
         "locked_self": "Bị khóa bằng Divine Padlock, nhìn xem giờ bạn bất lực chưa kìa :3",
@@ -307,7 +315,9 @@
         "usage": "/dlock (số thành viên hoặc tên)",
         "not_found": "Mục tiêu không có trong phòng hoặc đang offline.",
         "not_allowed": "Bạn không có quyền dùng lệnh này.",
-        "nothing": "Không có vật phẩm nào để khóa. Hay trói họ lại trước đi?"
+        "nothing": "Không có vật phẩm nào để khóa. Hay trói họ lại trước đi?",
+        "swap": "Đổi khóa của bạn thành Divine Padlock ($count)",
+        "swap_description": "Ổ khóa chủ nhân, người yêu và Nữ chủ do bạn khóa. Người giữ chìa vẫn như cũ."
     },
     "strict_control": {
         "usage": "/strict (số thành viên) on | off | lock | unlock | permanent | unpermanent",
@@ -444,7 +454,8 @@
         "sole_key_given": "$name trao chìa khóa duy nhất cho $holder, giờ $name hoàn toàn nằm trong tay $holder :3",
         "wrong_combination": "$name hậu đậu nhập sai mã: phạt +$minutes phút",
         "escape": "$name ngây thơ tưởng thoát được ổ khóa: phạt +$minutes phút",
-        "combination_unlock": "$name mở khóa $items của $wearer, tự do thấy sao nào?"
+        "combination_unlock": "$name mở khóa $items của $wearer, tự do thấy sao nào?",
+        "dlock_swap": "$name đổi khóa của $target thành Divine Padlock ($count)"
     },
     "anti_garble": {
         "title": "Anti garble",

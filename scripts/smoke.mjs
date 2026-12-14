@@ -1,4 +1,3 @@
-/** Runs dist/bundle.js in a fake BC page to catch bundling errors that unit tests miss. */
 import fs from "node:fs";
 import vm from "node:vm";
 import chalk from "chalk";
@@ -13,7 +12,6 @@ const sandbox = {
     TextEncoder, TextDecoder, URL, URLSearchParams, crypto, atob, btoa, structuredClone,
     alert: (message) => errors.push(`alert: ${message}`),
     performance: { now: () => 0 },
-    // Bondage Club globals the bundle touches while loading.
     ImportBondageCollege: noop,
     GameVersion: "R134",
     GameKeyDown: noop,
@@ -28,7 +26,9 @@ sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 
 try {
-    vm.runInNewContext(code, sandbox, { filename: "bundle.js" });
+    const context = vm.createContext(sandbox);
+    vm.runInContext(code, context, { filename: "bundle.js" });
+    vm.runInContext(code, context, { filename: "bundle.js" });
     await new Promise((resolve) => setTimeout(resolve, 100));
 } catch (error) {
     errors.push(`uncaught ${error?.name ?? "error"}: ${String(error?.message ?? error).slice(0, 300)}`);

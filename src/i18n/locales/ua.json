@@ -6,7 +6,8 @@
         "profile_saved": "Збережено в профілі",
         "combination_reset": "Комбінацію видалено",
         "timer_reset": "Таймер скинуто",
-        "profile_applied": "Профіль застосовано"
+        "profile_applied": "Профіль застосовано",
+        "profiles_full": "У тебе вже $max профілів"
     },
     "dialogs": {
         "confirm_config_deleting": "Точно видалити цей профіль? Скасувати це вже не вийде.",
@@ -48,6 +49,9 @@
             "name": "Замки",
             "access_title": "Хто може мене замкнути",
             "enabled_description": "Дозволити іншим замикати тебе.",
+            "keyholder_title": "Як власник ключа",
+            "auto_relock": "Замикати знову автоматично",
+            "auto_relock_description": "Твої замки, коли аддон того, хто носить, не відповідає або предмет знято.",
             "strict_title": "Суворий режим",
             "strict_enable": "Увімкнути суворий режим",
             "strict_disable": "Вимкнути суворий режим",
@@ -72,7 +76,10 @@
             "description": "Збережені налаштування замків. Застосовуй їх на сторінці «Синхронізація» замка.",
             "edit": "Змінити",
             "member_count_one": "1 номер учасника",
-            "member_count": "Номерів учасників: $count"
+            "member_count": "Номерів учасників: $count",
+            "new_profile": "Новий профіль",
+            "rename": "Перейменувати",
+            "duplicate": "Дублювати"
         },
         "remote_control": {
             "name": "Віддалений гардероб",
@@ -295,7 +302,8 @@
         "relock_all": "Замкнути все знову ($count)",
         "relock_items": "Предмети",
         "relock_all_sent": "Надіслано запитів на замок: $count. Зачекай кілька секунд.",
-        "relock_nothing": "Нічого замикати."
+        "relock_nothing": "Нічого замикати.",
+        "auto_relocked": "$name: знову замкнено предметів: $count."
     },
     "bc_status": {
         "locked_self": "Замкнено на Divine Padlock, і ти нічого не можеш із цим вдіяти :3",
@@ -307,7 +315,9 @@
         "usage": "/dlock (номер або ім'я)",
         "not_found": "Гравця немає в кімнаті або він не в мережі.",
         "not_allowed": "У тебе немає прав на цю команду.",
-        "nothing": "Нічого замикати. Може, спершу зв'язати?"
+        "nothing": "Нічого замикати. Може, спершу зв'язати?",
+        "swap": "Замінити твої замки на Divine Padlock ($count)",
+        "swap_description": "Замки власника, коханих і Пані, повішені тобою. Ті самі хранителі ключа."
     },
     "strict_control": {
         "usage": "/strict (номер) on | off | lock | unlock | permanent | unpermanent",
@@ -444,7 +454,8 @@
         "sole_key_given": "$name віддає $holder єдиний ключ, тепер $name повністю у владі $holder :3",
         "wrong_combination": "Роззява $name вводить неправильну комбінацію: +$minutes хв зверху",
         "escape": "Дурнятко $name думає, що зможе втекти: +$minutes хв зверху",
-        "combination_unlock": "$name розблоковує $items ($wearer), ну як смакує свобода?"
+        "combination_unlock": "$name розблоковує $items ($wearer), ну як смакує свобода?",
+        "dlock_swap": "$name замінює замки на $target на Divine Padlock ($count)"
     },
     "anti_garble": {
         "title": "Анти-гарбл",

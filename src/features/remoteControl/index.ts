@@ -1,4 +1,3 @@
-/** `/rdress`: allowed players edit the wearer's appearance from any room, over BC beeps. */
 import { isEqual } from "lodash-es";
 import { MOD_KEY, MOD_NAME, MOD_VERSION } from "@/config";
 import { buildPublicSnapshot, sanitizeRemoteStorage } from "@/core/snapshot";
@@ -15,7 +14,6 @@ import { changedGroups, withGroupsFrom } from "@/core/items";
 const isBundleEntry = (entry: unknown): entry is ItemBundle =>
     typeof entry === "object" && entry !== null && typeof (entry as ItemBundle).Group === "string";
 
-/** Any difference counts, difficulty included: these slots are applied as sent. */
 function differingGroups(before: AppearanceBundle, after: AppearanceBundle): string[] {
     const slot = (items: AppearanceBundle, group: string) => items.find((item) => item.Group === group);
     const groups = new Set([...before, ...after].map((item) => item.Group));
@@ -40,7 +38,6 @@ const REQUEST = {
     update: "remoteControlUpdate"
 } as const;
 
-/** Each may submit one appearance update. */
 const activeControllers = new Set<number>();
 
 export function canControlPlayer(memberNumber: number): boolean {
@@ -61,7 +58,6 @@ function tooManyAttempts(memberNumber: number): boolean {
     return recent.length > CONNECT_LIMIT;
 }
 
-/** The name comes from the network: never set it as HTML. */
 function noteFrom(sender: RequestSender, text: string): HTMLElement {
     const note = document.createElement("span");
     const who = document.createElement("b");
@@ -88,11 +84,8 @@ type RejectReason = (typeof REJECT_REASONS)[number];
 interface ConnectResponse {
     rejectReason?: RejectReason | string
     bundle?: ServerAccountDataSynced
-    /** The wearer's public mod data: the controller needs it to offer the Divine Padlock. */
     storage?: unknown
-    /** Takes padlock changes with the outfit. */
     padlocks?: boolean
-    /** Also takes syncs and answers log requests. */
     padlockSync?: boolean
 }
 
@@ -100,7 +93,7 @@ function rejectMessage(reason: string): string {
     return (REJECT_REASONS as readonly string[]).includes(reason) ? t(`remote.reject.${reason}`) : reason;
 }
 
-/** `CharacterLoadOnline` needs a non-empty ID; `Player.OnlineID` no longer exists since R134. */
+// CharacterLoadOnline needs a non-empty ID; Player.OnlineID is gone since R134.
 function safeCharacterId(memberNumber: number, preferred?: unknown): string {
     if (typeof preferred === "string" && preferred.trim() !== "") return preferred;
     const roomCharacter = ChatRoomCharacter?.find((c) => c.MemberNumber === memberNumber);
@@ -116,7 +109,6 @@ function buildPlayerBundle(controller: number): ServerAccountDataSynced {
         ActivePose: Player.ActivePose,
         ArousalSettings: Player.ArousalSettings,
         AssetFamily: Player.AssetFamily,
-        // Only reveal whether the controller themselves is black/whitelisted.
         BlackList: Player.BlackList.includes(controller) ? [controller] : [],
         WhiteList: Player.WhiteList.includes(controller) ? [controller] : [],
         BlockItems: permissions.BlockItems,
@@ -161,7 +153,6 @@ function registerRequestHandlers(): void {
         }
         activeControllers.delete(controller);
         const before = beforeRemoteChange();
-        // Only the slots the controller changed: changes made by others meanwhile stay.
         const groups = Array.isArray(data.groups) ? data.groups.filter((group): group is string => typeof group === "string") : null;
         const bundle = groups ? withGroupsFrom(ServerAppearanceBundle(Player.Appearance), data.bundle.filter(isBundleEntry), groups) : data.bundle;
         loadRemoteBundle(bundle, controller);
@@ -180,7 +171,6 @@ function registerRequestHandlers(): void {
                 announce(restraints ? "remote:restraints" : "remote", (times) => text + repeated(times));
             }
         }
-        // After the outfit: padlocks put on in this session exist by now.
         const padlocksChanged = await applyRemotePadlockChanges(data.padlocks, data.padlockSyncs, controller, name);
         if (!change && !padlocksChanged) return { wasChanged: false, unchanged: true };
         return { wasChanged: true };
@@ -205,7 +195,6 @@ function chooseMode(name: string): Promise<RemoteMode | null> {
     });
 }
 
-/** Accepting sends the outfit; cancelling sends nothing. */
 function openWardrobe(character: Character): void {
     CharacterAppearanceLoadCharacter(character, (accepted) => {
         void (async () => {
@@ -246,7 +235,6 @@ async function submitRemoteChanges(target: Character): Promise<void> {
             transport: "beep",
             data: { bundle, groups: differingGroups(remoteControlState.opened, bundle), mode: remoteControlState.restraints ? "items" : "wardrobe", padlocks: padlocks?.changes, padlockSyncs: padlocks?.syncs },
             target: target.MemberNumber!,
-            // Combinations are checked with a slow hash.
             timeoutMs: padlocks ? 30_000 : undefined
         });
         applied = response.ok && response.data?.wasChanged === true;
@@ -258,7 +246,6 @@ async function submitRemoteChanges(target: Character): Promise<void> {
         stopInteracting();
         remoteControlState.sendingUpdate = false;
         if (CurrentCharacter) DialogLeave();
-        // Nothing applied: no sync will come, so drop what was only changed here.
         if (!applied) showAsOpened(target, opened);
     }
     if (unchanged) return;
@@ -266,7 +253,6 @@ async function submitRemoteChanges(target: Character): Promise<void> {
     else toasts.error({ message: t("remote.not_applied"), duration: 5000 });
 }
 
-/** A target in the room shows the outfit it had when the session opened. */
 function showAsOpened(target: Character, opened: AppearanceBundle): void {
     if (!ChatRoomCharacter?.some((c) => c === target)) return;
     serverSync.run(() => ServerAppearanceLoadFromBundle(target, target.AssetFamily, opened, target.MemberNumber));
@@ -282,11 +268,9 @@ function registerDialogHooks(): void {
     });
 
     hook("DialogLeave", HookPriority.ADD_BEHAVIOR, (args, next) => {
-        // Opening the padlock settings really leaves the dialog: it comes back on return.
         if (!remoteControlState.interacting || remoteControlState.inspecting) return next(args);
         if (!remoteControlState.restraints) return DialogLeaveFocusItem();
-        // In a room BC leaves the dialog after each action (lock, unlock, swap, extended item, struggle):
-        // back to the refreshed item list instead, the session stays open.
+        // In a room BC leaves the dialog after each action.
         for (let i = 0; i < 3 && (DialogFocusItem || DialogTightenLoosenItem); i++) DialogLeaveFocusItem(false);
         if (StruggleMinigameIsRunning()) StruggleMinigameStop();
         DialogChangeMode("items");
@@ -294,12 +278,10 @@ function registerDialogHooks(): void {
 
     hook("DialogMenuBack", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const target = CurrentCharacter;
-        // Inside an extended item screen, "back" only closes that screen.
         if (!remoteControlState.interacting || !target || DialogFocusItem) return next(args);
         if (!remoteControlState.sendingUpdate) void submitRemoteChanges(target);
     });
 
-    // The wearer's mod announces the change: BC's own action lines never go out, before any other mod sees them.
     hook("ChatRoomPublishAction", HookPriority.TOP, (args, next) => {
         if (remoteControlState.interacting) return false;
         return next(args);
@@ -310,7 +292,6 @@ function registerDialogHooks(): void {
         if (args[1]) DialogLeave();
     });
 
-    // In the same room BC would apply each change itself: everything goes through the wearer's mod instead.
     hook("ServerSend", HookPriority.TOP, (args, next) => {
         if (!remoteControlState.interacting) return next(args);
         const [command, data] = args as [string, Record<string, unknown> | undefined];
@@ -323,7 +304,6 @@ function registerDialogHooks(): void {
         return next(args);
     });
 
-    // The canvases' opacity only matters while building: reset it then, not every frame.
     hook("CharacterAppearanceBuildCanvas", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [C] = args;
         if (remoteControlState.interacting && C && C === remoteControlState.target) makeOpaque(C);
@@ -331,7 +311,6 @@ function registerDialogHooks(): void {
     });
 }
 
-/** A remote character can be left translucent. */
 function makeOpaque(C: Character): void {
     for (const canvas of [C.Canvas, C.CanvasBlink]) {
         const ctx = canvas?.getContext("2d");

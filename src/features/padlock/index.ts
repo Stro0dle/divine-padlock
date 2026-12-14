@@ -26,7 +26,6 @@ import { wearerLockState } from "./relations";
 
 let loaded = false;
 
-/** Drops padlocks that can no longer exist and re-validates the saved items. */
 function reconcileSavedPadlocks(): { storageChanged: boolean; appearanceChanged: boolean } {
     let storageChanged = pruneOrphanedSync();
     let appearanceChanged = false;
@@ -57,7 +56,6 @@ function reconcileSavedPadlocks(): { storageChanged: boolean; appearanceChanged:
     return { storageChanged, appearanceChanged };
 }
 
-/** False if a step failed. */
 export async function loadPadlockFeature(): Promise<boolean> {
     if (loaded) return true;
     if (!(await registerPadlockAsset())) return false;
@@ -90,7 +88,6 @@ export async function loadPadlockFeature(): Promise<boolean> {
     ]) ok = runStep(step) && ok;
 
     ok = runStep(function firstCheck() { checkPadlocks(Player, true); }) && ok;
-    // Before the watchdog overwrites the saved outfit.
     ok = runStep(restoreLockedOutfit) && ok;
     return runStep(startWatchdog) && ok;
 }

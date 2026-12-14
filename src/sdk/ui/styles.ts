@@ -1,4 +1,4 @@
-/** No backdrop-filter over BC's canvas (repaints every frame); real blur only on modal and toasts. */
+// No backdrop-filter over BC's canvas: it repaints every frame.
 
 const STYLE_ID = "up-sdk-styles";
 
@@ -65,7 +65,6 @@ const CSS = `
 .up-shell::after { inset: 0.8em; --len: 2.7em; opacity: 0.55; }
 .up-shell__header { display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: 0 0.3em; }
 .up-shell--nav { padding: 0; position: relative; }
-/* Above the page's .up-el widgets (z-index 10). */
 .up-shell--nav .up-shell__header { position: absolute; top: 0.9em; right: 1.1em; z-index: 20; padding: 0; }
 .up-shell--nav .up-shell__body { margin-top: 0; }
 .up-brand { display: flex; align-items: center; gap: 0.85em; min-width: 0; }
@@ -85,7 +84,6 @@ const CSS = `
     background: var(--up-sidebar); border-right: 1px solid var(--up-hairline);
 }
 .up-sidebar .up-brand { padding: 0 0.5em; }
-/* Narrow sidebar: wrap long names instead of cutting them. */
 .up-sidebar .up-brand__title { white-space: normal; overflow-wrap: anywhere; line-height: 1.1; }
 .up-sidebar .up-brand__mark { width: 2.8em; height: 2.8em; }
 
@@ -118,7 +116,6 @@ const CSS = `
 .up-main:not(.up-main--fill) > * { flex-shrink: 0; width: 100%; max-width: 62em; margin-inline: auto; }
 .up-footer {
     display: flex; align-items: center; justify-content: flex-end; gap: 0.7em;
-    /* Aligns with .up-main, which keeps 0.4em on the right for its scrollbar. */
     width: 100%; max-width: 62em; margin-left: max(0px, calc((100% - 62.4em) / 2));
     padding: 0.7em 0 0; border-top: 1px solid var(--up-hairline);
 }
@@ -308,7 +305,6 @@ select.up-popup:hover:not(:disabled) { border-color: var(--up-accent-fill); }
 .up-members__remove:hover { background: var(--up-danger); color: #fff; }
 .up-members__empty { color: var(--up-dim); font-size: 0.85em; padding: 0.2em; }
 
-/* Fills the height: the list scrolls in its card, Apply stays visible. */
 .up-main--fill { overflow: hidden; }
 .up-sync { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 21em; gap: 1.2em; }
 .up-sync__side { display: flex; flex-direction: column; gap: 1em; min-height: 0; }

@@ -6,7 +6,8 @@
         "profile_saved": "Enregistré dans tes profils",
         "combination_reset": "Combinaison supprimée",
         "timer_reset": "Minuteur effacé",
-        "profile_applied": "Profil appliqué"
+        "profile_applied": "Profil appliqué",
+        "profiles_full": "Tu as déjà $max profils"
     },
     "dialogs": {
         "confirm_config_deleting": "Tu veux vraiment supprimer ce profil ? Impossible de revenir en arrière après",
@@ -48,6 +49,9 @@
             "name": "Cadenas",
             "access_title": "Qui peut me cadenasser",
             "enabled_description": "Laisser les autres te cadenasser.",
+            "keyholder_title": "En tant que détenteur de clé",
+            "auto_relock": "Reverrouiller automatiquement",
+            "auto_relock_description": "Cadenas que tu as posés, quand l'addon du porteur ne répond plus ou qu'un objet est retiré.",
             "strict_title": "Mode strict",
             "strict_enable": "Activer le mode strict",
             "strict_disable": "Désactiver le mode strict",
@@ -72,7 +76,10 @@
             "description": "Réglages de cadenas enregistrés. Applique-les depuis la page Synchro d'un cadenas.",
             "edit": "Modifier",
             "member_count_one": "1 numéro de membre",
-            "member_count": "$count numéros de membre"
+            "member_count": "$count numéros de membre",
+            "new_profile": "Nouveau profil",
+            "rename": "Renommer",
+            "duplicate": "Dupliquer"
         },
         "remote_control": {
             "name": "Garde-robe à distance",
@@ -295,7 +302,8 @@
         "relock_all": "Tout reverrouiller ($count)",
         "relock_items": "Objets",
         "relock_all_sent": "$count demandes de verrouillage envoyées. Attends quelques secondes.",
-        "relock_nothing": "Rien à reverrouiller."
+        "relock_nothing": "Rien à reverrouiller.",
+        "auto_relocked": "$name : $count objets reverrouillés."
     },
     "bc_status": {
         "locked_self": "Verrouillé par un Divine Padlock, regarde-toi, sans défense maintenant :3",
@@ -307,7 +315,9 @@
         "usage": "/dlock (numéro ou nom)",
         "not_found": "La cible n'est pas dans la salle ou est hors ligne.",
         "not_allowed": "Tu n'as pas la permission d'utiliser cette commande.",
-        "nothing": "Aucun objet à verrouiller. Commence peut-être par l'attacher ?"
+        "nothing": "Aucun objet à verrouiller. Commence peut-être par l'attacher ?",
+        "swap": "Changer tes cadenas en Divine Padlocks ($count)",
+        "swap_description": "Cadenas du propriétaire, des amants et de Maîtresse posés par toi. Mêmes détenteurs de clé."
     },
     "strict_control": {
         "usage": "/strict (numéro) on | off | lock | unlock | permanent | unpermanent",
@@ -444,7 +454,8 @@
         "sole_key_given": "$name donne la seule clé à $holder, $name est maintenant totalement à la merci de $holder :3",
         "wrong_combination": "$name se trompe de combinaison, quelle tête en l'air : +$minutes min en plus",
         "escape": "$name croit pouvoir échapper au cadenas, c'est mignon : +$minutes min en plus",
-        "combination_unlock": "$name déverrouille $items de $wearer, alors, ça fait quoi la liberté ?"
+        "combination_unlock": "$name déverrouille $items de $wearer, alors, ça fait quoi la liberté ?",
+        "dlock_swap": "$name change $count cadenas de $target en Divine Padlocks"
     },
     "anti_garble": {
         "title": "Anti garble",

@@ -6,7 +6,8 @@
         "profile_saved": "已儲存到你的設定檔",
         "combination_reset": "密碼已移除",
         "timer_reset": "計時器已清除",
-        "profile_applied": "已套用設定檔"
+        "profile_applied": "已套用設定檔",
+        "profiles_full": "你已經有 $max 個設定檔了"
     },
     "dialogs": {
         "confirm_config_deleting": "確定要刪除這個設定檔嗎？刪除後就無法復原了",
@@ -48,6 +49,9 @@
             "name": "鎖",
             "access_title": "誰可以鎖我",
             "enabled_description": "允許別人幫你上鎖。",
+            "keyholder_title": "作為鑰匙持有者",
+            "auto_relock": "自動重新上鎖",
+            "auto_relock_description": "你上的鎖：佩戴者的模組沒有回應或物品被取下時。",
             "strict_title": "嚴格模式",
             "strict_enable": "開啟嚴格模式",
             "strict_disable": "關閉嚴格模式",
@@ -72,7 +76,10 @@
             "description": "已儲存的鎖設定，在鎖的同步頁套用。",
             "edit": "編輯",
             "member_count_one": "1 個會員編號",
-            "member_count": "$count 個會員編號"
+            "member_count": "$count 個會員編號",
+            "new_profile": "新增設定檔",
+            "rename": "重新命名",
+            "duplicate": "複製"
         },
         "remote_control": {
             "name": "遠端衣櫃",
@@ -295,7 +302,8 @@
         "relock_all": "全部重新上鎖（$count）",
         "relock_items": "物品",
         "relock_all_sent": "已送出 $count 個上鎖請求，請稍等幾秒。",
-        "relock_nothing": "沒有需要重新上鎖的物品。"
+        "relock_nothing": "沒有需要重新上鎖的物品。",
+        "auto_relocked": "$name：已重新鎖上 $count 件物品。"
     },
     "bc_status": {
         "locked_self": "被 Divine Padlock 鎖住了，看看你現在多無助 :3",
@@ -307,7 +315,9 @@
         "usage": "/dlock (會員號或名字)",
         "not_found": "目標不在房間裡或已離線。",
         "not_allowed": "你沒有權限執行這個指令。",
-        "nothing": "沒有可以上鎖的物品。要不要先把人綁起來？"
+        "nothing": "沒有可以上鎖的物品。要不要先把人綁起來？",
+        "swap": "把你的鎖換成 Divine Padlock（$count）",
+        "swap_description": "你上的主人鎖、戀人鎖和女主人鎖。鑰匙持有人不變。"
     },
     "strict_control": {
         "usage": "/strict (會員號) on | off | lock | unlock | permanent | unpermanent",
@@ -444,7 +454,8 @@
         "sole_key_given": "$name 把唯一的鑰匙交給了 $holder，現在 $name 完全任憑 $holder 擺布了 :3",
         "wrong_combination": "笨笨的 $name 輸入了錯誤的密碼：+$minutes 分鐘",
         "escape": "傻傻的 $name 以為逃得出這把鎖：+$minutes 分鐘",
-        "combination_unlock": "$name 解鎖了 $wearer 的 $items，自由的感覺如何？"
+        "combination_unlock": "$name 解鎖了 $wearer 的 $items，自由的感覺如何？",
+        "dlock_swap": "$name 把 $target 的鎖換成了 Divine Padlock（$count）"
     },
     "anti_garble": {
         "title": "反口塞",

@@ -35,7 +35,6 @@ describe("wearerStrictBlock", () => {
 
     it("is bound by the current owner only", () => {
         expect(wearerStrictBlock(own({ strictBy: OWNER }), ctx())).toBe("forced");
-        // Owner gone: the 7-day rule applies again.
         expect(wearerStrictBlock(own({ strictBy: OWNER }), ctx({ isOwner: () => false }))).toBeNull();
     });
 

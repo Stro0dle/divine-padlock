@@ -18,7 +18,6 @@ function sourceFiles(dir: string): string[] {
     });
 }
 
-/** Translation keys referenced with a literal string in the sources (`t("x")`, and editor helpers). */
 function usedKeys(): string[] {
     const prefixes: Record<string, string> = { t: "", tx: "settings.padlock_editor.", t2: "settings.padlock_editor." };
     const keys = new Set<string>();

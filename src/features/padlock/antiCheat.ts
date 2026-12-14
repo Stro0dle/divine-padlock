@@ -1,4 +1,3 @@
-/** Hooks act only in external contexts and on padlocks the current player has no key to. */
 import { BLOCKED_CHEAT_COMMANDS, MOD_KEY, STRICT_MARK_KEY, WARDROBE_GUARD_IGNORED_GROUPS } from "@/config";
 import { guardAccountUpdate } from "@/core/accountGuard";
 import { remoteControlState } from "@/features/remoteControl/state";
@@ -65,7 +64,6 @@ function stripsProtectedLockInBundle(target: Character, bundle: readonly BundleE
     });
 }
 
-/** `penalize`: false for guards that only guess from a recent click. */
 function block(label: string, target: Character, penalize = true): void {
     notifyBypassAttempt(label, target);
     if (!target.IsPlayer()) return;
@@ -73,7 +71,6 @@ function block(label: string, target: Character, penalize = true): void {
     if (penalize) penalizeCheatAttempt(label);
 }
 
-/** Since R134 the packet identifies its target by CharacterID. */
 function characterFromUpdatePacket(payload: Record<string, unknown>): Character | null {
     if (typeof payload.ID !== "string" || payload.ID === "") return null;
     if (payload.ID === Player.CharacterID) return Player;
@@ -109,7 +106,6 @@ function registerUnlockAndRemoveGuards(): void {
         return next(args);
     });
 
-    // Cheat-mod release buttons (BCC, UltraBC).
     for (const fn of ["CharacterRelease", "CharacterReleaseTotal", "CharacterReleaseFromLock", "CharacterReleaseNoLock"]) {
         hookOptional(fn, HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
             const target = args[0] as Character | undefined;
@@ -206,7 +202,6 @@ function registerUpdateGuards(): void {
         return next(args);
     });
 
-    // Runs last: what reaches the socket from here was checked above.
     hook("ServerSend", APPROVE_PRIORITY, (args, next) => {
         const [command, data] = args as [unknown, unknown];
         if (typeof command === "string" && typeof data === "object" && data !== null) approved.set(data, command);
@@ -217,10 +212,8 @@ function registerUpdateGuards(): void {
 const APPROVE_PRIORITY = -100 as HookPriority;
 const SOCKET_GUARDED = new Set(["AccountUpdate", "AccountOwnership", "ChatRoomCharacterUpdate", "ChatRoomCharacterItemUpdate"]);
 const SOCKET_MARK = Symbol("divinePadlockSocket");
-/** Payloads that went through ServerSend, with their message. */
 const approved = new WeakMap<object, string>();
 
-/** Keeps the save and the strict mark; an edited save is a cheat when something is at stake. */
 function guardAccount(data: unknown): void {
     const { saveEdited, markDropped } = guardAccountUpdate(data, {
         key: MOD_KEY,
@@ -234,7 +227,6 @@ function guardAccount(data: unknown): void {
     if (playerLockGroups().length > 0 || modStorage.padlock.strict === true) block("save edit", Player);
 }
 
-/** Packets that take a protected padlock off. */
 function blockedPacket(command: string, data: unknown, via: string): boolean {
     if (typeof data !== "object" || data === null) return false;
     const payload = data as Record<string, unknown>;
@@ -346,7 +338,6 @@ function registerOwnerGuards(): void {
     });
 }
 
-/** The save edited in memory waits for the next sync: put back at once. */
 function watchConsoleTampering(): void {
     keepDifficulty();
     pulse(() => {
@@ -361,9 +352,7 @@ function playerCanLeave(): boolean {
     return CurrentScreen !== "Cell" && Player.CanWalk();
 }
 
-/** A tie with the player counts as self. */
 function targetsOther(target: string): boolean {
-    // A member number may name someone outside the room (/rdress, /strict).
     if (/^\d+$/.test(target)) return Number(target) !== Player.MemberNumber;
     const character = findRoomCharacter(target);
     return !!character && !character.IsPlayer();
@@ -378,7 +367,6 @@ function registerCommandGuard(): void {
             outfitLocked: outfitLockedFor(Player, Player),
             hidesInfo: worn.some((settings) => settings?.opaque || settings?.hideTimer),
             strict: modStorage.padlock.strict === true,
-            // Nothing is blocked while no padlock is worn, even in strict mode.
             wearsPadlock: playerLockGroups().length > 0,
             canLeave: playerCanLeave,
             targetsOther
@@ -395,24 +383,20 @@ function registerCommandGuard(): void {
 const GAG_GROUPS: readonly Group[] = ["ItemMouth", "ItemMouth2", "ItemMouth3", "ItemHead", "ItemHood", "ItemNeck", "ItemDevices"];
 const DEAF_EFFECTS: readonly EffectName[] = ["DeafLight", "DeafNormal", "DeafHeavy", "DeafTotal"];
 
-/** Our padlocks on the player that she holds no key to. */
 function keylessPlayerGroups(): Group[] {
     return protectedGroups(Player).filter((group) => !hasKeyToPadlock(group, Player, Player));
 }
 
-/** Gagged by an item under one of our padlocks, with no key. */
 export function gaggedUnderPadlock(): boolean {
     if (SpeechTransformGagGarbleIntensity(Player) <= 0) return false;
     const groups = keylessPlayerGroups().filter((group) => GAG_GROUPS.includes(group));
     return groups.length > 0 && SpeechGetGagLevel(Player, groups) > 0;
 }
 
-/** Anti garble refused in the wearer's settings. */
 export function gagIsLocked(): boolean {
     return modStorage.padlock.antiGarbleOff === true && gaggedUnderPadlock();
 }
 
-/** Deafened by an item under one of our padlocks, with no key. */
 export function deafenedUnderPadlock(): boolean {
     if (Player.GetDeafLevel() <= 0) return false;
     return keylessPlayerGroups().some((group) => {
@@ -421,7 +405,6 @@ export function deafenedUnderPadlock(): boolean {
     });
 }
 
-/** Anti deafen refused. */
 export function deafIsLocked(): boolean {
     return modStorage.padlock.antiDeafOff === true && deafenedUnderPadlock();
 }
@@ -429,13 +412,11 @@ export function deafIsLocked(): boolean {
 interface ImmersionCheckbox { label: string; check: () => boolean; disabled?: (disableButtons: boolean) => boolean }
 declare const PreferenceSubscreenImmersionCheckboxes: ImmersionCheckbox[] | undefined;
 
-/** BC's "Show ungarbled contents" box: off and greyed while deafened under a d-lock. */
 function lockUngarbledSetting(): void {
     if (typeof PreferenceSubscreenImmersionCheckboxes === "undefined") return;
     const entry = PreferenceSubscreenImmersionCheckboxes?.find((box) => box.label === "ShowUngarbledMessages");
     if (!entry) return;
     let { check, disabled } = entry;
-    // WCE sets its own `disabled` later: kept behind ours.
     Object.defineProperties(entry, {
         check: {
             configurable: true,
@@ -450,10 +431,8 @@ function lockUngarbledSetting(): void {
     });
 }
 
-/** Anti garble / anti deafen: drops the original text. */
 function registerSenseGuards(): void {
     lockUngarbledSetting();
-    // Gagged: no `Original` sent.
     hook("ServerSend", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         const [command, data] = args as [string, { Type?: string; Dictionary?: unknown[] } | undefined];
         if (command !== "ChatRoomChat" || (data?.Type !== "Chat" && data?.Type !== "Whisper") || !Array.isArray(data.Dictionary)) {
@@ -469,7 +448,6 @@ function registerSenseGuards(): void {
         return next(args);
     });
 
-    // Deafened: no `OriginalMsg` shown. Runs before BC's display (500).
     ChatRoomRegisterMessageHandler({
         Description: "Divine Padlock: no anti deafen",
         Priority: 450,
@@ -485,7 +463,6 @@ function registerSenseGuards(): void {
 
 export function registerAntiCheat(): void {
     installTrustedClickTracker();
-    // Official safewords must always work.
     for (const fn of ["ChatRoomSafewordRevert", "ChatRoomSafewordRelease"]) {
         hookOptional(fn, HookPriority.TOP, (args, next) => safewordAction.run(() => next(args)));
     }

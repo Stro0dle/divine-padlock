@@ -1,4 +1,3 @@
-/** Add an entry at the top for every release. */
 import { MOD_NAME, MOD_VERSION } from "@/config";
 import { t } from "@/i18n";
 import { modStorage, saveStorage, saveWasUnreadable } from "@/storage";
@@ -449,7 +448,6 @@ export function showChangelog(): void {
     });
 }
 
-/** Once the chat exists. */
 function postWhenChatReady(text: string, onClick?: () => void): void {
     const timer = setInterval(() => {
         if (!document.getElementById("InputChat")) return;
@@ -469,12 +467,11 @@ export function announceSaveResetIfNeeded(): void {
     if (saveWasUnreadable()) postWhenChatReady(t("changelog.save_reset", { name: MOD_NAME }));
 }
 
-/** Waits for the chat to exist before posting the notice. */
 export function announceUpdateIfNeeded(): void {
     if (modStorage.version === MOD_VERSION) return;
     const previous = modStorage.version;
     modStorage.version = MOD_VERSION;
     saveStorage();
-    if (!previous) return; // fresh install
+    if (!previous) return;
     postWhenChatReady(t("changelog.updated", { name: MOD_NAME, version: MOD_VERSION }), showChangelog);
 }

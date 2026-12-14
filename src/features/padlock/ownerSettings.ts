@@ -1,4 +1,3 @@
-/** The owner changes the wearer's settings and can lock them. Checked on the wearer's side. */
 import { canSetOwnerSetting, isOwnerSetting, isOwnerSettingValue, settingsLockBinds, type OwnerSetting } from "@/core/ownerSettings";
 import { PutRole } from "@/core/roles";
 import { DEFAULT_ANTI_DEAF_ROLE, setBlock, type Blocker } from "@/core/antiDeaf";
@@ -16,7 +15,6 @@ type SettingsRequest = { key: OwnerSetting; value: OwnerSettingValue } | { lock:
 
 const isOwner = (member: number) => Player.IsOwnedByMemberNumber(member);
 
-/** The wearer can't change the owner's settings. */
 export function playerSettingsLocked(): boolean {
     return settingsLockBinds(modStorage.padlock, isOwner);
 }

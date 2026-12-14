@@ -6,7 +6,8 @@
         "profile_saved": "Guardado en tus perfiles",
         "combination_reset": "Combinación eliminada",
         "timer_reset": "Temporizador borrado",
-        "profile_applied": "Perfil aplicado"
+        "profile_applied": "Perfil aplicado",
+        "profiles_full": "Ya tienes $max perfiles"
     },
     "dialogs": {
         "confirm_config_deleting": "¿Seguro que quieres borrar este perfil? No se puede deshacer",
@@ -48,6 +49,9 @@
             "name": "Candados",
             "access_title": "Quién puede ponerme candados",
             "enabled_description": "Deja que otros te pongan candados.",
+            "keyholder_title": "Como portador de llaves",
+            "auto_relock": "Volver a bloquear automáticamente",
+            "auto_relock_description": "Candados que pusiste, cuando el addon de quien los lleva deja de responder o se quita un objeto.",
             "strict_title": "Modo estricto",
             "strict_enable": "Activar modo estricto",
             "strict_disable": "Desactivar modo estricto",
@@ -72,7 +76,10 @@
             "description": "Ajustes de candado guardados. Aplícalos desde la página Sincronizar de un candado.",
             "edit": "Editar",
             "member_count_one": "1 número de miembro",
-            "member_count": "$count números de miembro"
+            "member_count": "$count números de miembro",
+            "new_profile": "Nuevo perfil",
+            "rename": "Renombrar",
+            "duplicate": "Duplicar"
         },
         "remote_control": {
             "name": "Armario remoto",
@@ -295,7 +302,8 @@
         "relock_all": "Volver a bloquear todo ($count)",
         "relock_items": "Objetos",
         "relock_all_sent": "$count solicitudes de bloqueo enviadas. Espera unos segundos.",
-        "relock_nothing": "Nada que volver a bloquear."
+        "relock_nothing": "Nada que volver a bloquear.",
+        "auto_relocked": "$name: $count objetos bloqueados de nuevo."
     },
     "bc_status": {
         "locked_self": "Cerrado con un Divine Padlock, mírate, ya no puedes hacer nada :3",
@@ -307,7 +315,9 @@
         "usage": "/dlock (número o nombre)",
         "not_found": "El objetivo no está en la sala o está desconectado.",
         "not_allowed": "No tienes permiso para usar este comando.",
-        "nothing": "No hay ningún objeto que cerrar. ¿Primero unas cuerdas, quizás?"
+        "nothing": "No hay ningún objeto que cerrar. ¿Primero unas cuerdas, quizás?",
+        "swap": "Cambiar tus candados por Divine Padlocks ($count)",
+        "swap_description": "Candados de dueño, de amantes y de Ama puestos por ti. Mismos portadores de llave."
     },
     "strict_control": {
         "usage": "/strict (número) on | off | lock | unlock | permanent | unpermanent",
@@ -444,7 +454,8 @@
         "sole_key_given": "$name le da a $holder la única llave, ahora $name está totalmente a merced de $holder :3",
         "wrong_combination": "¡Qué torpeza! $name introduce una combinación incorrecta: +$minutes min de regalo",
         "escape": "Pobre $name, cree que puede escapar del candado: +$minutes min de regalo",
-        "combination_unlock": "$name desbloquea $items de $wearer, ¿qué tal sienta la libertad?"
+        "combination_unlock": "$name desbloquea $items de $wearer, ¿qué tal sienta la libertad?",
+        "dlock_swap": "$name cambia $count candados de $target por Divine Padlocks"
     },
     "anti_garble": {
         "title": "Anti garble",

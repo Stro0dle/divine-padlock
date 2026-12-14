@@ -16,7 +16,6 @@ export function pickProperties(props: unknown, keys: readonly string[] = COMPARE
     return result;
 }
 
-/** Harmless differences (undefined values, `Effect` order/duplicates) must not trigger a restore loop. */
 export function normalizeProperties(props: unknown): Props {
     const result: Props = {};
     if (!isPlainObject(props)) return result;
@@ -59,7 +58,6 @@ export function craftsEqual(a: unknown, b: unknown): boolean {
     return isEqual(toComparableCraft(a), toComparableCraft(b));
 }
 
-/** `undefined`, `"Default"` and `["Default", ...]` are the same colour. */
 function normalizeColor(color: unknown): unknown {
     if (color === undefined || color === null || color === "Default") return undefined;
     if (Array.isArray(color)) {
@@ -73,7 +71,6 @@ export function colorsEqual(a: unknown, b: unknown): boolean {
     return isEqual(normalizeColor(a), normalizeColor(b));
 }
 
-/** A worn item as `ServerAppearanceBundle` gives it. */
 export interface WornSlot {
     Group: string
     Name: string
@@ -82,7 +79,6 @@ export interface WornSlot {
     Craft?: unknown
 }
 
-/** Empty lists and objects are the same as nothing. */
 function meaningfulProperties(props: unknown): Props {
     const result = normalizeProperties(props);
     for (const [key, value] of Object.entries(result)) {
@@ -97,13 +93,11 @@ export function sameWornItem(a: WornSlot | undefined, b: WornSlot | undefined): 
         isEqual(meaningfulProperties(a.Property), meaningfulProperties(b.Property));
 }
 
-/** `current` with only `groups` taken from `incoming`. */
 export function withGroupsFrom<T extends { Group: string }>(current: readonly T[], incoming: readonly T[], groups: readonly string[]): T[] {
     const taken = new Set(groups);
     return [...current.filter((item) => !taken.has(item.Group)), ...incoming.filter((item) => taken.has(item.Group))];
 }
 
-/** Groups whose item really differs. */
 export function changedGroups(before: readonly WornSlot[], after: readonly WornSlot[]): string[] {
     const slot = (items: readonly WornSlot[], group: string) => items.find((item) => item.Group === group);
     const groups = new Set([...before, ...after].map((item) => item.Group));

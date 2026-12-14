@@ -16,7 +16,6 @@ const KINDS = {
     bcx: { request: "blockBcx", answer: "blockBcxAnswer", flag: "bcxOff", role: "bcxRole", texts: "block_bcx" }
 } as const;
 
-/** The popup closes earlier, so a late accept never lands after the requester gave up. */
 const ANSWER_MS = 90_000;
 const POPUP_MS = ANSWER_MS - 10_000;
 
@@ -63,7 +62,6 @@ function registerRequests(kind: AntiKind): void {
         const member = sender.memberNumber;
         if (typeof off !== "boolean" || off === isOff(kind)) return { result: "refused" };
         const permission = permissionOf(kind, member);
-        // Lifting a block needs no consent.
         if (permission === "direct" || (!off && permission === "consent" && !playerSettingsLocked())) {
             apply(kind, off, member, sender.name);
             return { result: "ok" };

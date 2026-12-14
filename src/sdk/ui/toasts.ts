@@ -5,7 +5,6 @@ export type ToastKind = "info" | "success" | "warning" | "error";
 export interface ToastOptions {
     title?: string
     message: string
-    /** Milliseconds. */
     duration?: number
 }
 
@@ -68,7 +67,6 @@ export const toasts = {
     success: (options: ToastOptions) => void show("success", options, options.duration ?? DEFAULT_DURATION),
     warning: (options: ToastOptions) => void show("warning", options, options.duration ?? DEFAULT_DURATION),
     error: (options: ToastOptions) => void show("error", options, options.duration ?? DEFAULT_DURATION),
-    /** Stays until {@link toasts.dismiss} (or a click). Returns its id. */
     spinner: (options: Omit<ToastOptions, "duration">): string => show("spinner", options, null),
     dismiss
 };

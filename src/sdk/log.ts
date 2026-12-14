@@ -15,7 +15,6 @@ export const logger = {
     }
 };
 
-/** Logs instead of throwing, so one failing start-up step does not stop the others. */
 export function runStep(step: () => void): boolean {
     try {
         step();

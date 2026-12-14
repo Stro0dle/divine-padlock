@@ -4,6 +4,7 @@ import { strictMinimumEndsAt, type StrictState } from "@/core/strict";
 import { PADLOCK_IMAGE } from "@/features/padlock/asset";
 import { sendStrictRequest, strictOptions, type StrictAction, type StrictOptionLabel } from "@/features/padlock/strict";
 import { proposeCollarLock } from "@/features/padlock/collarLock";
+import { swapLocks, swappableLocks } from "@/features/padlock/dlock";
 import { readOwnerSetting, sendOwnerSetting } from "@/features/padlock/ownerSettings";
 import type { OwnerSetting } from "@/core/ownerSettings";
 import { sendRemoteLockRequest } from "@/features/remoteControl/ownerLock";
@@ -23,7 +24,6 @@ const tx = (key: string, params?: Record<string, string | number>) => t(`setting
 const tr = (key: string) => t(`settings.remote_control.${key}`);
 const onOff = (on: boolean) => t(on ? "common.on" : "common.off");
 
-/** Away members: the name kept by the wearer's mod, else their owner's or a friend's name. */
 function memberLabel(member: number, target: Character, kept?: string): string {
     const character = findCharacter(member);
     const name = character ? nickname(character)
@@ -36,7 +36,6 @@ function strictValue(state: StrictState): string {
     return state.strictPermanent ? t("settings.padlock.strict_permanent_short") : t("common.on");
 }
 
-/** Another player's strict mode and /rdress; rebuilt when their snapshot changes. */
 export class StrictRemoteScreen extends Screen {
     public constructor(private readonly member: number, private readonly back: () => void) {
         super();
@@ -85,10 +84,8 @@ export class StrictRemoteScreen extends Screen {
         });
     }
 
-    /** Kept when rebuilt. */
     private page = 0;
 
-    /** Rebuilt when their snapshot changes; gone, or out of the room: back to the profile. */
     private watch(): { target: Character; storage: NonNullable<ReturnType<typeof storageOf>> } | null {
         const shown = this.signature();
         let seen: unknown = this.target ? storageOf(this.target) : undefined;
@@ -116,7 +113,6 @@ export class StrictRemoteScreen extends Screen {
         return (label, text) => this.row({ parent: status, label }).append(el("span", "up-form-row__value", text));
     }
 
-    /** Every action is shown; those not allowed stay disabled. One request at a time. */
     private actions(page: HTMLElement, description: string, buttons: [string, (() => Promise<boolean>) | null][]): void {
         const section = this.section({ parent: page, description });
         let sent = false;
@@ -194,7 +190,6 @@ export class StrictRemoteScreen extends Screen {
             value: state.connectMinimumRole ?? RemoteRole.FRIEND,
             isDisabled: () => !isOwner,
             onChange: (role) => {
-                // Refused or unanswered: back to what the wearer has.
                 void sendRemoteLockRequest(this.member, "role", role).then((ok) => {
                     if (!ok) {
                         this.unload();
@@ -212,7 +207,6 @@ export class StrictRemoteScreen extends Screen {
         ]);
     }
 
-    /** The owner changes them all; whoever locked strict mode, only the /rdress undo. */
     private loadSettingsPage(page: HTMLElement): void {
         const watched = this.watch();
         if (!watched) return;
@@ -224,7 +218,6 @@ export class StrictRemoteScreen extends Screen {
         this.pageHead(page, t("owner_settings.title"), t("owner_settings.description"));
         this.values(page)(tx("strict_locker"), lockedBy !== undefined ? memberLabel(lockedBy, target, storage.padlock.settingsLockedByName) : "—");
 
-        // Refused or unanswered: back to what the wearer has.
         const send = (key: OwnerSetting, value: boolean | PutRole) => {
             void sendOwnerSetting(this.member, { key, value }).then((ok) => {
                 if (!ok) {
@@ -254,6 +247,15 @@ export class StrictRemoteScreen extends Screen {
         });
         toggle(padlocks, "allowStrictLock", t("settings.padlock.strict_allow_lock"), isOwner);
         toggle(padlocks, "remoteUndo", t("settings.padlock.strict_remote_undo"), isOwner || isLocker);
+        const swappable = swappableLocks(target).length;
+        this.actions(page, t("dlock.swap_description"), [
+            [t("dlock.swap", { count: swappable }), swappable > 0 ? async () => {
+                if (swapLocks(target) === 0) return false;
+                this.unload();
+                this.load();
+                return true;
+            } : null]
+        ]);
         const remote = this.section({ parent: page, title: tr("name") });
         toggle(remote, "notifyOthers", t("settings.remote_control.notify_others"), isOwner);
 
@@ -267,7 +269,6 @@ export class StrictRemoteScreen extends Screen {
             checked: !!storage.padlock.antiGarbleOff,
             disabled: () => garblePermission === "denied",
             onChange: (checked) => {
-                // The owner goes through the owner settings, which older wearers also answer.
                 if (isOwner) return send("antiGarble", !checked);
                 void sendAntiSwitch("garble", this.member, checked).then((ok) => {
                     if (!ok) {

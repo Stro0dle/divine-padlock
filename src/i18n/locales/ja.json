@@ -6,7 +6,8 @@
         "profile_saved": "プロファイルに保存",
         "combination_reset": "パスコードを削除",
         "timer_reset": "タイマーをクリア",
-        "profile_applied": "プロファイルを適用"
+        "profile_applied": "プロファイルを適用",
+        "profiles_full": "プロファイルはもう $max 件ある"
     },
     "dialogs": {
         "confirm_config_deleting": "このプロファイルを削除する？削除したら元に戻せないよ",
@@ -48,6 +49,9 @@
             "name": "南京錠",
             "access_title": "ロックできる人",
             "enabled_description": "他の人がロックできるようにする。",
+            "keyholder_title": "キーホルダーとして",
+            "auto_relock": "自動で再ロック",
+            "auto_relock_description": "自分がかけた南京錠：着用者のアドオンが応答しないか、アイテムが外されたとき。",
             "strict_title": "厳格モード",
             "strict_enable": "厳格モードをオンにする",
             "strict_disable": "厳格モードをオフにする",
@@ -72,7 +76,10 @@
             "description": "保存した南京錠の設定。南京錠の同期ページから適用できる。",
             "edit": "編集",
             "member_count_one": "メンバー番号 1件",
-            "member_count": "メンバー番号 $count件"
+            "member_count": "メンバー番号 $count件",
+            "new_profile": "新しいプロファイル",
+            "rename": "名前を変更",
+            "duplicate": "複製"
         },
         "remote_control": {
             "name": "リモートワードローブ",
@@ -295,7 +302,8 @@
         "relock_all": "すべて再ロック（$count）",
         "relock_items": "アイテム",
         "relock_all_sent": "$count 件のロック要求を送信。数秒待ってね。",
-        "relock_nothing": "再ロックするものはありません。"
+        "relock_nothing": "再ロックするものはありません。",
+        "auto_relocked": "$name：$count 個のアイテムを再ロックしました。"
     },
     "bc_status": {
         "locked_self": "Divine Padlock でロック中。もう手も足も出ないね :3",
@@ -307,7 +315,9 @@
         "usage": "/dlock (会員番号か名前)",
         "not_found": "相手が部屋にいないか、オフライン。",
         "not_allowed": "このコマンドを実行する権限がない。",
-        "nothing": "ロックできるアイテムがない。先に縛ってみたら？"
+        "nothing": "ロックできるアイテムがない。先に縛ってみたら？",
+        "swap": "自分のロックを Divine Padlock に変える（$count）",
+        "swap_description": "自分がかけたオーナー南京錠・恋人の南京錠・女王様の錠。鍵を持つ人は同じ。"
     },
     "strict_control": {
         "usage": "/strict (会員番号) on | off | lock | unlock | permanent | unpermanent",
@@ -444,7 +454,8 @@
         "sole_key_given": "$name が $holder に唯一の鍵を渡す。これで $name は $holder の思うがまま :3",
         "wrong_combination": "ドジな $name が間違った番号を入力：+$minutes 分",
         "escape": "おバカな $name は逃げられると思ったみたい：+$minutes 分",
-        "combination_unlock": "$name が $wearer の $items のロックを外す。自由の味はどう？"
+        "combination_unlock": "$name が $wearer の $items のロックを外す。自由の味はどう？",
+        "dlock_swap": "$name が $target のロックを Divine Padlock に変えた（$count）"
     },
     "anti_garble": {
         "title": "アンチガーブル",

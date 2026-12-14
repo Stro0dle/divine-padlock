@@ -1,4 +1,3 @@
-/** Dismissing resolves as cancel. */
 import { closeModal, showModal } from "./modal";
 import { uiTexts } from "./texts";
 
@@ -30,7 +29,6 @@ export interface PromptOptions extends DialogTexts {
     maxLength?: number
 }
 
-/** Resolves the trimmed text, or `null` when cancelled. */
 export function promptDialog(message: string, options: PromptOptions = {}): Promise<string | null> {
     const { title, ok, cancel } = { ...defaults(), ...options };
     return new Promise((resolve) => {
@@ -44,7 +42,7 @@ export function promptDialog(message: string, options: PromptOptions = {}): Prom
             if (event.key !== "Enter") return;
             event.preventDefault();
             submit();
-            closeModal(); // its "dismiss" resolution comes second and is ignored
+            closeModal();
         });
         const label = document.createElement("p");
         label.textContent = message;

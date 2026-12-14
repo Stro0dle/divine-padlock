@@ -1,4 +1,3 @@
-/** Injected by esbuild (`scripts/build.mjs`). */
 declare const IS_DEV: boolean;
 
 declare module "*.png" {
@@ -7,11 +6,9 @@ declare module "*.png" {
 }
 
 interface Character {
-    /** Public snapshot received from this character. */
     UltimatePadlock?: import("../core/types").ModStorage
 }
 
 interface ItemProperties {
-    /** Divine Padlock marker; our hooks keep it through bundles. */
     UltimatePadlock?: boolean
 }

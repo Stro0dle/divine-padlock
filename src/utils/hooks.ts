@@ -9,7 +9,6 @@ function resolveGlobal(path: string): unknown {
     return path.split(".").reduce<unknown>((obj, key) => (obj as Record<string, unknown> | undefined)?.[key], globalThis);
 }
 
-/** Hooks only if the function exists in the running BC version. */
 export function hookOptional(functionName: string, priority: HookPriority, callback: LooseHook): boolean {
     if (typeof resolveGlobal(functionName) !== "function") {
         if (IS_DEV) logger.warn(`Optional hook skipped, ${functionName} does not exist`);
@@ -24,7 +23,6 @@ export function hookOptional(functionName: string, priority: HookPriority, callb
     }
 }
 
-/** Re-entrant "inside X" flag; stays raised until a returned promise settles. */
 export interface ScopeFlag {
     readonly active: boolean
     run<T>(fn: () => T): T

@@ -1,4 +1,3 @@
-/** Strict mode: BC's safeword runs untouched, then everything worn and the pose are put back. */
 import { t } from "@/i18n";
 import { toasts } from "@/sdk/ui/toasts";
 import { modStorage } from "@/storage";
@@ -26,7 +25,6 @@ export function registerStrictSafeword(): void {
             try {
                 return next(args);
             } finally {
-                // Let the safeword finish (room leave, screen change); dress back even if it failed.
                 setTimeout(() => putBack(before), 500);
             }
         });

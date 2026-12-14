@@ -1,4 +1,3 @@
-/** The owner turns /rdress on for the wearer, chooses who can connect and locks it; checked on the wearer's side. */
 import { canApplyRemoteLock, REMOTE_LOCK_ACTIONS, remoteLockBinds, type RemoteLockAction } from "@/core/remoteLock";
 import { isRemoteRole, type RemoteRole } from "@/core/roles";
 import { t } from "@/i18n";
@@ -12,7 +11,6 @@ const REQUEST = "remoteLockControl";
 const isOwner = (member: number) => Player.IsOwnedByMemberNumber(member);
 const isAction = (value: unknown): value is RemoteLockAction => REMOTE_LOCK_ACTIONS.includes(value as RemoteLockAction);
 
-/** The wearer can't turn /rdress off nor change who can connect. */
 export function playerRemoteLocked(): boolean {
     return remoteLockBinds(modStorage.remoteControl, isOwner);
 }

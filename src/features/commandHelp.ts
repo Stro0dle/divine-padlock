@@ -1,4 +1,3 @@
-/** /help dlock: every command of the mod. */
 import { MOD_NAME } from "@/config";
 import { hook, HookPriority } from "@/sdk/mod";
 import { sendLocal } from "@/sdk/messaging";

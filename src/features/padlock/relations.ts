@@ -1,8 +1,6 @@
-/** Bridges BC characters to the pure permission model in `core/roles.ts`. */
 import { BaseLock, type BaseLockChangeContext, type Relationship, type WearerLockState } from "@/core/roles";
 import { afcLoverNumbers } from "@/core/afcLovers";
 
-/** The wearer's own AFC list decides, never the actor's. */
 function isAfcLoverOf(wearer: Character, member: number | undefined): boolean {
     return typeof member === "number" && afcLoverNumbers(wearer.OnlineSharedSettings).includes(member);
 }
@@ -19,7 +17,6 @@ export function relationshipBetween(actor: Character, wearer: Character): Relati
     };
 }
 
-/** Works for absent members: uses the player's own lists. */
 export function relationshipWithPlayer(memberNumber: number): Relationship {
     return {
         isSelf: memberNumber === Player.MemberNumber,
@@ -31,7 +28,6 @@ export function relationshipWithPlayer(memberNumber: number): Relationship {
     };
 }
 
-/** Merges both BC sources of truth. */
 export function loverMemberNumbers(character: Character): number[] {
     const numbers = new Set<number>();
     try {
@@ -40,7 +36,6 @@ export function loverMemberNumbers(character: Character): number[] {
             if (Number.isInteger(parsed)) numbers.add(parsed);
         }
     } catch {
-        // Partial character objects may not support it.
     }
     for (const lover of character.Lovership ?? []) {
         const parsed = Number(lover?.MemberNumber);
@@ -56,7 +51,6 @@ export function wearerLockState(wearer: Character): WearerLockState {
     };
 }
 
-/** Written on the BC base lock so BC's own checks agree with Divine Padlock. */
 export function effectiveLockMemberNumber(wearer: Character, owner: number, baseLock: BaseLock): number {
     if (baseLock === BaseLock.LOVERS) {
         const lovers = loverMemberNumbers(wearer);
@@ -79,7 +73,6 @@ export function baseLockChangeContext(actor: Character, wearer: Character, padlo
     };
 }
 
-/** Same as `baseLockChangeContext` on the player, for a member who may be absent. */
 export function baseLockContextWithPlayer(member: number, padlockOwner: number): BaseLockChangeContext {
     return {
         ...wearerLockState(Player),
@@ -90,7 +83,6 @@ export function baseLockContextWithPlayer(member: number, padlockOwner: number):
     };
 }
 
-/** BC's lover / owner rules; only meaningful when the wearer is the player. `actor` may be an absent member's number. */
 export function isBaseLockAllowedByPlayerRules(actor: Character | number, baseLock: BaseLock): boolean {
     const member = typeof actor === "number" ? actor : actor.MemberNumber;
     const ownsPlayer = typeof actor === "number" ? Player.IsOwnedByMemberNumber(actor) : Player.IsOwnedByCharacter(actor);

@@ -1,4 +1,3 @@
-/** Extended lovers from the AFC mod, as listed in its shared settings. */
 export function afcLoverNumbers(shared: unknown): number[] {
     const lovers = (shared as { AFC?: { lovers?: unknown } } | null | undefined)?.AFC?.lovers;
     if (!Array.isArray(lovers)) return [];

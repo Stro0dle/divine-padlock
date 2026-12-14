@@ -90,7 +90,6 @@ const server = http.createServer((req, res) => {
     let filePath = path.join(DIST_DIR, safeUrl === "/" ? "index.html" : safeUrl);
 
     filePath = path.normalize(filePath);
-    // Never serve files outside dist/ (path traversal).
     if (!filePath.startsWith(DIST_DIR + path.sep) && filePath !== DIST_DIR) return send404(res);
 
     fs.stat(filePath, (err, stats) => {

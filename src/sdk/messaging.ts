@@ -1,4 +1,3 @@
-/** Packets are caught by a BC pre-handler (never logged) and handled one at a time per sender. */
 import { hook, HookPriority, modInfo } from "./mod";
 import { randomId } from "./async";
 import { logger } from "./log";
@@ -9,9 +8,7 @@ export type { RequestResult } from "./protocol";
 
 export interface RequestSender {
     memberNumber: number
-    /** Room nickname, or the beep's account name. */
     name: string
-    /** Only when the sender is in the current room. */
     character?: Character
 }
 
@@ -23,13 +20,11 @@ interface Registration<H> {
     handler: H
 }
 
-/** bc-stubs types `ServerSend` through socket.io helpers; this resolves its event map. */
 const serverSend = ServerSend as unknown as <E extends keyof ClientToServerEvents>(
     event: E, ...args: Parameters<ClientToServerEvents[E]>
 ) => void;
 
 const DEFAULT_REQUEST_TIMEOUT = 6000;
-/** Negative = before BC processes the message. */
 const MESSAGE_HANDLER_PRIORITY = -500;
 
 const packetHandlers = new Map<string, Registration<PacketHandler<any>>[]>();
@@ -50,7 +45,6 @@ async function parse<T extends object>(schema: Schema<T> | null, data: unknown, 
     return validatePayload(schema, data, label);
 }
 
-/** With a schema, invalid payloads are dropped. */
 export function onPacket<T extends object>(name: string, schema: Schema<T> | null, handler: PacketHandler<T>): () => void {
     const list = packetHandlers.get(name) ?? [];
     packetHandlers.set(name, list);
@@ -84,10 +78,8 @@ async function dispatchPacket(name: string, data: unknown, sender: Character): P
 export interface RequestOptions<T extends object> {
     target: number
     data?: unknown
-    /** "beep" reaches players outside the room. */
     transport?: "packet" | "beep"
     timeoutMs?: number
-    /** An invalid response resolves `{ ok: false, reason: "invalid" }`. */
     schema?: Schema<T>
 }
 
@@ -105,7 +97,6 @@ export async function request<T extends object>(name: string, options: RequestOp
     return validated ? { ok: true, data: validated } : { ok: false, reason: "invalid" };
 }
 
-/** The handler's awaited result is sent back; `undefined` lets the requester time out. */
 export function onRequest<T extends object>(name: string, schema: Schema<T> | null, handler: RequestHandler<T>): () => void {
     requestHandlers.set(name, { schema, handler });
     return () => {
@@ -131,7 +122,6 @@ function sendBeep(target: number, message: string): void {
     serverSend("AccountBeep", { MemberNumber: target, BeepType: "Leash", IsSecret: true, Message: message } as ServerAccountBeepRequest);
 }
 
-/** "* text" action to the room, or to one member. */
 export function sendAction(text: string, target?: number): void {
     if (!text || !ServerPlayerIsInChatRoom()) return;
     serverSend("ChatRoomChat", {
@@ -142,12 +132,10 @@ export function sendAction(text: string, target?: number): void {
     } as ServerChatRoomMessage);
 }
 
-/** "her", "his", "their". */
 export function possessive(character: Character): string {
     return CharacterPronoun(character, "Possessive", false).toLowerCase();
 }
 
-/** Note in the player's own chat log. Strings are plain text, never HTML. */
 export function sendLocal(content: string | Node): void {
     if (!ServerPlayerIsInChatRoom()) return;
     const div = document.createElement("div");
@@ -170,7 +158,7 @@ export function startMessaging(): void {
         Callback: (data, sender) => {
             const packet = decodePacket(key, data);
             if (!packet) return false;
-            // Our own packets are echoed back by the server: swallow them.
+            // The server echoes our own packets back.
             if (!sender.IsPlayer() && typeof sender.MemberNumber === "number") {
                 void queue.run(sender.MemberNumber, () => dispatchPacket(packet.name, packet.data, sender));
             }
@@ -183,7 +171,6 @@ export function startMessaging(): void {
         if (beep?.BeepType !== "Leash" || typeof beep.MemberNumber !== "number") return next(args);
         const body = decodeBeep(key, beep.Message);
         if (!body) return next(args);
-        // Ours: never shown to the player nor treated as a leash.
         const from = beep.MemberNumber;
         if (body.kind === "response") {
             pending.settle(body.envelope.id, from, body.envelope.data);

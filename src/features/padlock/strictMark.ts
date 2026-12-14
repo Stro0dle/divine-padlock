@@ -1,4 +1,3 @@
-/** Kept in OnlineSharedSettings (BC shares unknown keys), so it shows even when the wearer's mod is off. */
 import { STRICT_MARK_KEY as MARK_KEY } from "@/config";
 import { modStorage } from "@/storage";
 
@@ -16,7 +15,6 @@ export function markPermanentStrict(): void {
     ServerAccountUpdate.QueueData({ OnlineSharedSettings: Player.OnlineSharedSettings });
 }
 
-/** Only when a full-collar owner lifts it. */
 export function unmarkPermanentStrict(): void {
     if (!hasPermanentStrictMark(Player)) return;
     delete (Player.OnlineSharedSettings as unknown as Record<string, unknown>)[MARK_KEY];

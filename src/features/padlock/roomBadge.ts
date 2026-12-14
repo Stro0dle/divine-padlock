@@ -1,4 +1,3 @@
-/** Room badge, pre-rendered with its shadow so each frame costs one `drawImage`. */
 import { MOD_NAME, MOD_VERSION } from "@/config";
 import { modStorage, storageOf } from "@/storage";
 import { hookOptional, HookPriority } from "@/utils/hooks";
@@ -11,9 +10,7 @@ const BADGE_PADDING = 6;
 let badge: HTMLCanvasElement | HTMLImageElement | null = null;
 let badgeLoading = false;
 
-/** Drawn once the whole room is, so other mods' overlays can't cover it. */
 let pendingTooltip: (() => void) | null = null;
-/** Without the room hook, drawn right away. */
 let tooltipDeferred = false;
 
 function renderBadge(image: HTMLImageElement): HTMLCanvasElement | HTMLImageElement {
@@ -48,7 +45,6 @@ function getBadge(): HTMLCanvasElement | HTMLImageElement | null {
     return null;
 }
 
-/** The mod's parchment and gold. */
 const TOOLTIP = {
     fill: "#e8ddc5",
     border: "#bfa267",
@@ -58,7 +54,6 @@ const TOOLTIP = {
     displayFont: `"Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif`
 };
 
-/** A rounded box with a small arrow on its bottom edge (`down`) or top edge, at `tipX`. */
 function bubblePath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, tipX: number, arrow: number, down: boolean): void {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
@@ -79,7 +74,6 @@ function bubblePath(ctx: CanvasRenderingContext2D, x: number, y: number, w: numb
     ctx.closePath();
 }
 
-/** Above the badge, or below it when there is no room. */
 function drawTooltip(name: string, version: string, iconX: number, iconY: number, iconSize: number, zoom: number): void {
     const ctx = MainCanvas;
     const k = Math.max(0.8, zoom);
@@ -174,7 +168,6 @@ export function registerRoomBadge(): void {
     if (!hookOptional("ChatRoomCharacterViewDrawOverlay", HookPriority.OBSERVE, onOverlay)) {
         hookOptional("ChatRoomDrawCharacterStatusIcons", HookPriority.OBSERVE, onOverlay);
     }
-    // Outermost hook: what it draws after `next` comes after every other mod's drawing.
     tooltipDeferred = hookOptional("ChatRoomRun", HookPriority.TOP, (args, next) => {
         pendingTooltip = null;
         const result = next(args);

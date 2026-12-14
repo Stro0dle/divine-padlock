@@ -5,7 +5,6 @@ import { CombinationResultMessage, PutPadlockMessage, UpdatePadlockMessage } fro
 beforeAll(() => {
     const globals = globalThis as Record<string, unknown>;
     globals.IS_DEV = false;
-    // Minimal BC stand-in: only item groups are valid padlock targets.
     globals.AssetGroupGet = (_family: string, name: string) =>
         name.startsWith("Item") ? { Name: name, IsItem: () => true } : name === "Hat" ? { Name: name, IsItem: () => false } : null;
 });

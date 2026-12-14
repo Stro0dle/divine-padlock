@@ -1,4 +1,3 @@
-/** "inspect": a worn padlock, from the item menu. "profile": a saved profile. */
 import { PADLOCK_IMAGE } from "@/features/padlock/asset";
 import { cloneDeep } from "lodash-es";
 import { faCheck, faClockRotateLeft, faKey, faLayerGroup, faLock, faNoteSticky, faShieldHalved, faUsers, faXmark } from "@fortawesome/free-solid-svg-icons";
@@ -24,11 +23,12 @@ import { requestCombinationCheck, sendPadlockSync, sendPadlockUpdate, sendRemove
 import { canSetKeyHolderRoleOn, canUseBaseLockOn, getPadlockSettings, hasKeyToPadlock, hasSoleKey, isGroupSyncedWithConfig, isSelfPlaced, isUltimatePadlock, selfSetupEndsAt } from "@/features/padlock/registry";
 import { t } from "@/i18n";
 import { assetDisplayName, findCharacter, itemDisplayName, nickname } from "@/sdk/characters";
-import { confirmDialog, promptDialog } from "@/sdk/ui/dialogs";
+import { confirmDialog } from "@/sdk/ui/dialogs";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@/sdk/ui/layout";
 import { checkIcon, el, Screen, TINT, type NavItem } from "@/sdk/ui/screen";
 import { toasts } from "@/sdk/ui/toasts";
-import { modStorage, saveStorage, storageOf } from "@/storage";
+import { modStorage, storageOf } from "@/storage";
+import { askProfileName, playerProfiles, storeProfile } from "@/ui/profiles";
 import { renderMemberNumbersEditor, type MemberNumbersEditor } from "@/ui/components/memberNumbersEditor";
 import { baseLockLabel, formatDateTime, roleLabel } from "@/ui/labels";
 import { SyncSelection, zoneClassNames, type SyncZone, type ZoneStatus } from "@/ui/syncSelection";
@@ -40,13 +40,11 @@ export type PadlockEditorArgs =
     | { mode: "inspect"; group: AssetItemGroup; target: Character }
     | { mode: "profile"; profile: PadlockProfile };
 
-/** The item snapshot is not edited here. */
 type EditableSettings = PadlockConfig & { owner: number };
 
 const tx = (key: string, params?: Record<string, string | number>) => t(`settings.padlock_editor.${key}`, params);
 const combinationTypeLabel = (type: CombinationType) => (type === "password" ? tx("password_placeholder") : tx("pin_placeholder"));
 
-/** "Off", "15 min", "1 h", "1 day"... */
 function penaltyLabel(minutes: number): string {
     if (minutes <= 0) return tx("penalty_off");
     if (minutes % 1440 === 0) return tx("penalty_days", { count: minutes / 1440 });
@@ -56,10 +54,8 @@ function penaltyLabel(minutes: number): string {
 
 interface CanvasRect { x: number; y: number; width: number; height: number }
 
-/** Fallback when the sync page's layout cannot be measured. */
 const DEFAULT_STAGE: CanvasRect = { x: 1430, y: 140, width: 510, height: 830 };
 
-/** In canvas units; null without a canvas. */
 function canvasRectOf(element: HTMLElement): CanvasRect | null {
     const canvas = typeof MainCanvas !== "undefined" ? MainCanvas?.canvas?.getBoundingClientRect() : undefined;
     if (!canvas || canvas.width === 0 || canvas.height === 0) return null;
@@ -70,15 +66,12 @@ function canvasRectOf(element: HTMLElement): CanvasRect | null {
     return { x: (box.left - canvas.left) * sx, y: (box.top - canvas.top) * sy, width: box.width * sx, height: box.height * sy };
 }
 
-/** Fits a character (500 x 1000 units at zoom 1) inside `stage`. */
 function previewIn(stage: CanvasRect): { x: number; y: number; zoom: number } {
     const zoom = Math.min(0.8, (stage.height - 20) / 1000, (stage.width - 10) / 500);
     return { x: stage.x + (stage.width - 500 * zoom) / 2, y: stage.y + 10, zoom };
 }
-/** Source select value for "this padlock's own settings". */
 const CURRENT_SOURCE = "";
 
-/** Off-screen character for the sync zones; reused between openings. */
 let previewCharacter: Character | null = null;
 
 function chip(text: string, tone?: "ok" | "info" | "warn" | "danger" | "accent", glyph?: SVGElement): HTMLElement {
@@ -108,7 +101,6 @@ export class PadlockEditorScreen extends Screen {
     private readonly settings: EditableSettings;
 
     private readonly unlock = { value: "", correct: false };
-    /** `cleared`: Reset was pressed, so an empty field removes the combination. */
     private readonly lock: { type: CombinationType; value: string; changed: boolean; cleared: boolean };
 
     private pinInputs: HTMLInputElement[] = [];
@@ -116,7 +108,6 @@ export class PadlockEditorScreen extends Screen {
 
     private readonly selection = new SyncSelection<Group>();
     private syncSource: string = CURRENT_SOURCE;
-    /** Measured from the sync page's right column. */
     private preview = previewIn(DEFAULT_STAGE);
 
     constructor(args: PadlockEditorArgs) {
@@ -171,7 +162,6 @@ export class PadlockEditorScreen extends Screen {
         return this.mode === "inspect" && this.group !== null;
     }
 
-    /** Wearer uses strict mode (passwords only, cheat protections always on). */
     private get strictTarget(): boolean {
         return this.isInspect && storageOf(this.target)?.padlock.strict === true;
     }
@@ -180,23 +170,19 @@ export class PadlockEditorScreen extends Screen {
         return this.isInspect && this.target.IsPlayer() && !!this.settings.opaque;
     }
 
-    /** Wearer without a key, end date hidden by a keyholder. */
     private get timerHidden(): boolean {
         return this.isInspect && this.target.IsPlayer() && !!this.settings.hideTimer &&
             !!this.settings.unlockTime && !hasKeyToPadlock(this.group!, Player, Player);
     }
 
-    /** Wearer's self-placed padlock whose setup window is over. */
     private get selfLocked(): boolean {
         return this.isInspect && this.target.IsPlayer() && isSelfPlaced(Player, this.group!) && selfSetupEndsAt(Player, this.group!) === null;
     }
 
-    /** Only whoever placed it can open it. */
     private get soleKey(): boolean {
         return this.isInspect && hasSoleKey(this.target, this.group!);
     }
 
-    /** Only the placer (never the wearer) sets a single key; the wearer's owner can remove it. */
     private get canSetSoleKey(): boolean {
         if (!this.isInspect) return true;
         if (!this.canEdit() || this.target.IsPlayer()) return false;
@@ -204,16 +190,13 @@ export class PadlockEditorScreen extends Screen {
     }
 
     private get acceptsCombination(): boolean {
-        // The wearer cannot open a padlock they put on themselves, not even with its combination.
         return this.isInspect && !this.draft && !!this.settings.combination?.type && !this.selfLocked && !this.soleKey;
     }
 
-    /** Put on during /rdress, not sent yet: the settings go with the changes. */
     private get draft(): boolean {
         return this.isInspect && isPadlockDraft(this.target, this.group!);
     }
 
-    /** /rdress target: changes wait and go with the outfit, from any room. */
     private get remote(): boolean {
         return this.isInspect && isRemoteTarget(this.target);
     }
@@ -224,7 +207,6 @@ export class PadlockEditorScreen extends Screen {
 
     private canEdit(): boolean {
         if (!this.isInspect || this.draft) return true;
-        // Room packets do not reach another room; /rdress sends its own way.
         if (!this.remote && !this.inRoom) return false;
         return this.unlock.correct || hasKeyToPadlock(this.group!, Player, this.target);
     }
@@ -297,8 +279,9 @@ export class PadlockEditorScreen extends Screen {
             toasts.error({ message: tx("strict_password_hint", { min: LIMITS.strictPasswordMinLength }), duration: 5000 });
             return;
         }
-        if (!this.isInspect) this.saveProfile();
-        else if (this.remote) queuePadlockUpdate(this.target, this.group!, this.settings, this.buildUpdate());
+        if (!this.isInspect) {
+            if (!this.saveProfile()) return;
+        } else if (this.remote) queuePadlockUpdate(this.target, this.group!, this.settings, this.buildUpdate());
         else if (this.target.IsPlayer()) await this.applyOwnUpdate();
         else sendPadlockUpdate(this.target, this.group!, this.buildUpdate());
         this.exit();
@@ -311,7 +294,7 @@ export class PadlockEditorScreen extends Screen {
         if (changed.length > 0) announceConfigChange(Player);
     }
 
-    private saveProfile(): void {
+    private saveProfile(): boolean {
         this.memberNumbersEditor?.commitPending();
         const { owner: _owner, combination: _combination, ...config } = this.settings;
         const profile: PadlockProfile = {
@@ -319,31 +302,17 @@ export class PadlockEditorScreen extends Screen {
             name: this.profileName!,
             combination: this.lock.value ? { type: this.lock.type, value: this.lock.value } : undefined
         };
-        const profiles = (modStorage.padlock.profiles ??= []);
-        const index = profiles.findIndex((p) => p.name === this.profileName);
-        if (index === -1) profiles.push(profile);
-        else profiles[index] = profile;
-        saveStorage();
+        if (!storeProfile(profile)) return false;
         toasts.success({ message: t("toasts.profile_saved"), duration: 3000 });
+        return true;
     }
 
     private async exportProfile(): Promise<void> {
-        const name = await promptDialog(t("dialogs.name_of_profile"), { maxLength: LIMITS.profileNameMaxLength });
+        const name = await askProfileName();
         if (!name) return;
-        const profileName = name.slice(0, LIMITS.profileNameMaxLength);
-        const profiles = (modStorage.padlock.profiles ??= []);
-        const index = profiles.findIndex((p) => p.name === profileName);
-        if (index !== -1 && !(await confirmDialog(t("dialogs.confirm_profile_overwriting")))) return;
-        if (index === -1 && profiles.length >= LIMITS.profilesMax) return;
-        // Combinations of worn padlocks are hashed: they cannot be exported.
         const { owner: _owner, combination: _combination, ...config } = cloneDeep(this.settings);
-        // A wearer who may not see the end date does not get it through a profile either.
         if (this.timerHidden) delete config.unlockTime;
-        const profile: PadlockProfile = { ...config, name: profileName };
-        if (index === -1) profiles.push(profile);
-        else profiles[index] = profile;
-        saveStorage();
-        toasts.success({ message: t("toasts.profile_saved"), duration: 3000 });
+        if (storeProfile({ ...config, name })) toasts.success({ message: t("toasts.profile_saved"), duration: 3000 });
     }
 
     private async removeWithCombination(): Promise<void> {
@@ -428,7 +397,6 @@ export class PadlockEditorScreen extends Screen {
         return t("common.on");
     }
 
-    /** One digit per box; the last one entered tries the PIN. */
     private onPinInput(input: HTMLInputElement): void {
         if (input.value === "") return;
         if (!/^\d$/.test(input.value[0])) return void (input.value = "");
@@ -523,7 +491,6 @@ export class PadlockEditorScreen extends Screen {
             onInput: () => {
                 if (this.lock.type === "pin") combination.value = combination.value.replace(/\D/g, "");
                 this.lock.value = combination.value;
-                // A worn padlock keeps its combination when the field is left empty; only Reset removes it.
                 this.lock.changed = combination.value !== "" || this.lock.cleared || !this.isInspect;
             }
         });
@@ -680,7 +647,6 @@ export class PadlockEditorScreen extends Screen {
             parent: page, title: tx("member_numbers"), description: tx("member_numbers_description")
         });
         const container = this.container({ parent: membersSection });
-        // The base lock above decides whether member numbers are allowed.
         mountMembers = () => {
             this.memberNumbersEditor = renderMemberNumbersEditor(container, {
                 getNumbers: () => this.settings.memberNumbers ?? [],
@@ -692,7 +658,6 @@ export class PadlockEditorScreen extends Screen {
             });
         };
         mountMembers();
-        // A single key replaces roles and member numbers.
         const others = [roleSection, membersSection].map((body) => body.parentElement!);
         this.onRefresh(() => {
             const display = this.settings.soleKey ? "none" : "";
@@ -772,7 +737,6 @@ export class PadlockEditorScreen extends Screen {
             isDisabled: () => !this.canEdit()
         });
         const customSlot = this.row({ parent: penalty, label: tx("penalty_custom_label") });
-        // row() returns the control slot: hide the whole row, label included.
         const customRow = customSlot.parentElement!;
         customRow.style.display = custom ? "" : "none";
         const customInput = this.input({
@@ -829,7 +793,6 @@ export class PadlockEditorScreen extends Screen {
                 list.append(el("div", "up-empty", events === null ? tx("log_unavailable") : tx("log_empty")));
                 return;
             }
-            // Newest first.
             const newest = [...events].reverse();
             const pages = Math.ceil(newest.length / PER_PAGE);
             current = Math.min(current, pages - 1);
@@ -863,7 +826,6 @@ export class PadlockEditorScreen extends Screen {
         });
     }
 
-    /** Text nodes only: the log comes from another player. */
     private renderEvent(event: PadlockEvent): HTMLElement {
         const row = el("div", "up-event-log__row");
         const parts = [tx(`log_kinds.${event.kind}`)];
@@ -879,7 +841,6 @@ export class PadlockEditorScreen extends Screen {
             const fields = (event.detail ?? "").split(",").filter(isConfigField);
             if (fields.length > 0) parts.push(fields.map((field) => tx(FIELD_LABELS[field])).join(", "));
         } else if (event.detail) {
-            // `detail` is the technical asset name: show the display name.
             parts.push(assetDisplayName(event.group, event.detail, this.target.AssetFamily));
         }
         row.append(el("span", "up-event-log__time", formatDateTime(event.t)), el("span", "", parts.join(" · ")));
@@ -891,10 +852,9 @@ export class PadlockEditorScreen extends Screen {
 
     private get syncProfile(): PadlockProfile | null {
         if (this.syncSource === CURRENT_SOURCE) return null;
-        return modStorage.padlock.profiles?.find((p) => p.name === this.syncSource) ?? null;
+        return playerProfiles().find((p) => p.name === this.syncSource) ?? null;
     }
 
-    /** Without secrets. */
     private syncConfig(): PadlockConfig {
         const profile = this.syncProfile;
         if (profile) {
@@ -949,7 +909,6 @@ export class PadlockEditorScreen extends Screen {
         } else if (!profile && this.lock.changed) {
             update.combinationToLock = { type: this.lock.type, value: this.lock.value };
         }
-        // "This padlock's settings" keeps this padlock's existing combination.
         const inheritFrom = !profile ? this.group! : undefined;
         const groups = this.selection.values();
         if (this.target.IsPlayer()) {
@@ -968,7 +927,7 @@ export class PadlockEditorScreen extends Screen {
         this.pageHead(page, tx("tabs.syncing"), tx("sync_source_description"));
         const layout = this.container({ parent: page, className: "up-sync" });
         const left = this.container({ parent: layout, className: "up-sync__side" });
-        const stageColumn = this.container({ parent: layout }); // the character is drawn on the canvas behind this column
+        const stageColumn = this.container({ parent: layout });
 
         const source = this.section({ parent: left });
         this.select({
@@ -1078,7 +1037,6 @@ export class PadlockEditorScreen extends Screen {
                 row.setAttribute("aria-pressed", String(selected));
                 const [label, tone] = statusLabel[zone.status];
                 const status = statusChip.get(zone.group)!;
-                // Copying this padlock's own settings onto itself changes nothing worth a status.
                 status.textContent = current && this.syncSource === CURRENT_SOURCE && zone.status !== "limited" ? "" : label;
                 status.className = `up-chip up-chip--${tone}`;
                 for (const overlay of overlays.get(zone.group) ?? []) {
@@ -1108,7 +1066,7 @@ export class PadlockEditorScreen extends Screen {
 
     private profileOptions(): { value: string; label: string; group: string; disabled?: boolean }[] {
         const group = t("settings.profiles.name");
-        const profiles = modStorage.padlock.profiles ?? [];
+        const profiles = playerProfiles();
         if (profiles.length === 0) return [{ value: "\0none", label: tx("sync_no_profiles"), group, disabled: true }];
         return profiles.map((profile) => ({ value: profile.name, label: profile.name, group }));
     }
@@ -1135,7 +1093,6 @@ export class PadlockEditorScreen extends Screen {
 
         const items: (NavItem & { footer: boolean })[] = [];
         if (this.opaque) {
-            // Nothing else is reachable: no settings, log, sync or "save as profile".
             this.nav({ items: [{ label: tx("tabs.general"), icon: icon(faLock), tint: TINT.bronze, load: (page) => this.loadOpaquePage(page) }] });
             return;
         }
@@ -1153,7 +1110,6 @@ export class PadlockEditorScreen extends Screen {
             { label: tx("tabs.note"), icon: icon(faNoteSticky), tint: TINT.yellow, footer: true, load: (page) => this.loadNotePage(page) },
             { label: tx("tabs.advanced"), icon: icon(faShieldHalved), tint: TINT.red, footer: true, load: (page) => this.loadProtectionPage(page) }
         );
-        // During /rdress both go through it; an older wearer's mod only answers through the room.
         const remoteSync = this.isInspect && hasRemoteSync(this.target);
         if (this.isInspect && (this.inRoom || remoteSync)) {
             items.push({ label: tx("tabs.log"), icon: icon(faClockRotateLeft), tint: TINT.gray, footer: false, load: (page) => this.loadLogPage(page) });
