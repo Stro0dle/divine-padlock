@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Divine Padlock
 // @namespace    https://github.com/Stro0dle/ultimate-padlock
-// @version      1.0.5
+// @version      1.0.6
 // @description  A keyholder-only padlock that puts itself back when removed, for Bondage Club.
 // @author       Stro0dle
 // @match        https://*.bondageprojects.elementfx.com/R*/*
@@ -19,26 +19,13 @@
 
 (() => {
   'use strict';
-  const isLoaded = () => !!window.bcModSdk?.getModsInfo?.().some((mod) => mod.name === 'Divine Padlock');
   const load = (attempt) => {
-    if (isLoaded() || attempt > 20) return;
     const script = document.createElement('script');
     script.crossOrigin = 'anonymous';
     script.src = `https://stro0dle.github.io/divine-padlock/bundle.js?${Date.now()}`;
-    let settled = false;
-    const retry = (reason, delay) => {
-      if (settled || isLoaded()) return;
-      settled = true;
-      console.warn(`[Divine Padlock] load attempt ${attempt} ${reason}, retrying`);
-      clearTimeout(stuck);
-      setTimeout(() => load(attempt + 1), delay);
-    };
-    // A stuck download fires nothing, and a cut-off one fires onload without registering the mod.
-    const stuck = setTimeout(() => retry('timed out', 0), 20000);
-    script.onload = () => retry('ran without registering', 1000);
     script.onerror = () => {
       script.remove();
-      retry('failed to download', Math.min(attempt * 3000, 15000));
+      if (attempt < 20) setTimeout(() => load(attempt + 1), Math.min(attempt * 3000, 15000));
     };
     document.head.appendChild(script);
   };

@@ -2,6 +2,7 @@ import { build } from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
 import chalk from "chalk";
+import crypto from "node:crypto";
 
 const args = process.argv.slice(2);
 const isDev = args.includes("--dev");
@@ -26,7 +27,7 @@ try {
         sourcemap: true,
         minify: !isDev,
         keepNames: true,
-        outfile: "./dist/bundle.js",
+        outfile: "./dist/main.js",
         loader: {
             ".ts": "ts",
             ".css": "text",
@@ -54,6 +55,40 @@ if (typeof window.ImportBondageCollege !== "function") {
 } catch {
     process.exit(1);
 }
+
+const hash = crypto.createHash("sha1").update(fs.readFileSync("dist/main.js")).digest("hex").slice(0, 10);
+const fallbackBase = `https://stro0dle.github.io/divine-padlock/${channel === "dev" ? "dev/" : ""}`;
+fs.writeFileSync("dist/bundle.js", `// ${name} v${version} loader
+(() => {
+  "use strict";
+  if (window.DivinePadlockLoader) return;
+  window.DivinePadlockLoader = true;
+  const base = document.currentScript?.src || ${JSON.stringify(fallbackBase)};
+  const isLoaded = () => !!window.bcModSdk?.getModsInfo?.().some((mod) => mod.name === "Divine Padlock");
+  const load = (attempt) => {
+    if (isLoaded() || attempt > 20) return;
+    const script = document.createElement("script");
+    script.crossOrigin = "anonymous";
+    script.src = new URL(\`main.js?h=${hash}\${attempt > 1 ? \`&r=\${Date.now()}\` : ""}\`, base).href;
+    let settled = false;
+    const retry = (reason, delay) => {
+      if (settled || isLoaded()) return;
+      settled = true;
+      clearTimeout(stuck);
+      console.warn(\`[Divine Padlock] load attempt \${attempt} \${reason}, retrying\`);
+      setTimeout(() => load(attempt + 1), delay);
+    };
+    const stuck = setTimeout(() => retry("timed out", 0), 20000);
+    script.onload = () => retry("ran without registering", 1000);
+    script.onerror = () => {
+      script.remove();
+      retry("failed to download", Math.min(attempt * 3000, 15000));
+    };
+    document.head.appendChild(script);
+  };
+  load(1);
+})();
+`);
 
 console.log(chalk.green("Build completed:\n"));
 for (const file of fs.readdirSync("dist", { recursive: true, withFileTypes: true })) {
