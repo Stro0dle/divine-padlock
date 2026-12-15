@@ -1,4 +1,3 @@
-/** WCE-style cheats (lockpick hints, auto struggle, layering while bound, IM bypass) stopped in strict mode while d-locked. */
 import { MOD_NAME } from "@/config";
 import { t } from "@/i18n";
 import { callOriginal } from "@/sdk/mod";
@@ -37,7 +36,6 @@ export function imViewBlocked(): boolean {
     return blocked() && (bcxEnforced("speech_restrict_beep_receive") || (bcxEnforced("alt_hide_friends") && Player.GetBlindLevel() >= 3));
 }
 
-/** Struggle steps only come from real key presses or clicks; WCE's timer has none. */
 function fromPlayerInput(): boolean {
     return (globalThis as { event?: Event }).event?.isTrusted === true;
 }

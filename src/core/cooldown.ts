@@ -1,4 +1,3 @@
-/** Pauses restoring when another mod keeps fighting over the same item (restore loop). */
 import { TIMING } from "@/config";
 
 export class TriggerCooldown {
@@ -17,7 +16,6 @@ export class TriggerCooldown {
         return this.now() < this.activeUntil;
     }
 
-    /** `true` when this restore trips the cooldown. Checked every `maxTriggers + 1` restores. */
     recordTrigger(): boolean {
         const now = this.now();
         if (this.count === 0) this.firstTriggerAt = now;
@@ -31,7 +29,6 @@ export class TriggerCooldown {
         return false;
     }
 
-    /** Ms. */
     get remaining(): number {
         return Math.max(0, this.activeUntil - this.now());
     }

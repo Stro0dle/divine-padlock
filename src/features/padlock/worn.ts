@@ -5,7 +5,6 @@ export interface WornState {
 
 const copy = <T>(value: T): T => (value === undefined ? value : (JSON.parse(JSON.stringify(value)) as T));
 
-/** Assets stay shared references; everything that can change is copied. */
 export function wornState(): WornState {
     return {
         appearance: Player.Appearance.map((item) => ({
@@ -23,7 +22,6 @@ export function putWornBack(state: WornState): void {
     Player.ActivePoseMapping = state.pose;
 }
 
-/** Clothes, body and cosmetics: what the wardrobe changes, not the item zones. */
 const isClothing = (item: Item) => item.Asset.Group.Category === "Appearance";
 
 const clothingKey = (appearance: readonly Item[]) => JSON.stringify(appearance.filter(isClothing)
@@ -38,7 +36,6 @@ export function clothingBundle(): ItemBundle[] {
     return ServerAppearanceBundle(Player.Appearance.filter(isClothing));
 }
 
-/** Empty slots only. */
 export function putMissingClothesBack(saved: readonly ItemBundle[]): boolean {
     let changed = false;
     for (const bundle of saved) {
@@ -51,7 +48,6 @@ export function putMissingClothesBack(saved: readonly ItemBundle[]): boolean {
     return changed;
 }
 
-/** Clothes as they were; items and pose as they are now. */
 export function putClothesBack(state: WornState): void {
     Player.Appearance = [...Player.Appearance.filter((item) => !isClothing(item)), ...state.appearance.filter(isClothing)];
 }

@@ -1,4 +1,3 @@
-/** Add an entry at the top for every release. */
 import { MOD_NAME, MOD_VERSION } from "@/config";
 import { t } from "@/i18n";
 import { modStorage, saveStorage, saveWasUnreadable } from "@/storage";
@@ -11,6 +10,15 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+    {
+        version: "1.28.0",
+        changes: [
+            "Profiles: new, rename and duplicate buttons.",
+            "Keyholders: your padlocks go back on by themselves when the wearer's addon stops responding or an item comes off. The alert messages are gone.",
+            "Keyholders can turn the Owner, Lovers and Mistress Padlocks they placed into Divine Padlocks, with the same keyholders.",
+            "Sturdier loading: the mod tries again until it is loaded, and loads faster after the first time."
+        ]
+    },
     {
         version: "1.27.0",
         changes: [
@@ -449,7 +457,6 @@ export function showChangelog(): void {
     });
 }
 
-/** Once the chat exists. */
 function postWhenChatReady(text: string, onClick?: () => void): void {
     const timer = setInterval(() => {
         if (!document.getElementById("InputChat")) return;
@@ -469,12 +476,11 @@ export function announceSaveResetIfNeeded(): void {
     if (saveWasUnreadable()) postWhenChatReady(t("changelog.save_reset", { name: MOD_NAME }));
 }
 
-/** Waits for the chat to exist before posting the notice. */
 export function announceUpdateIfNeeded(): void {
     if (modStorage.version === MOD_VERSION) return;
     const previous = modStorage.version;
     modStorage.version = MOD_VERSION;
     saveStorage();
-    if (!previous) return; // fresh install
+    if (!previous) return;
     postWhenChatReady(t("changelog.updated", { name: MOD_NAME, version: MOD_VERSION }), showChangelog);
 }

@@ -2,7 +2,6 @@ import { nickname } from "@/sdk/characters";
 import { sendAction } from "@/sdk/messaging";
 import { t } from "@/i18n";
 
-/** Repeats of one key within this window become a single summary line. */
 const WINDOW_MS = 10_000;
 
 type Render = (times: number, minutes: number) => string;
@@ -28,7 +27,6 @@ function close(key: string): void {
     setTimeout(() => close(key), WINDOW_MS);
 }
 
-/** The first line goes out at once; repeats are summed and sent at most once per window. */
 export function announce(key: string, render: Render, minutes = 0): void {
     const burst = bursts.get(key);
     if (burst) {
@@ -49,7 +47,6 @@ export function announceConfigChange(by: Character): void {
     else announceConfigChangeBy(by.MemberNumber!, nickname(by));
 }
 
-/** For a member who may be in another room. */
 export function announceConfigChangeBy(member: number, name: string): void {
     const text = t("room.config_other", { name, wearer: nickname(Player) });
     announce(`config:${member}`, () => text);

@@ -31,7 +31,7 @@ function assetSystemReady(): boolean {
 
 const BOOT_TIMEOUT_MS = 60_000;
 
-/** BC's text files lack this asset, so set its display name (again after each text reload). */
+// BC's text files lack this asset: set its name again after each text reload.
 function applyPadlockDescription(): void {
     const asset = AssetGet("Female3DCG", "ItemMisc", PADLOCK_ASSET_NAME) as { Description: string } | null;
     try {

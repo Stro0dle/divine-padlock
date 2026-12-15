@@ -6,7 +6,8 @@
         "profile_saved": "已儲存到你的設定檔",
         "combination_reset": "密碼已移除",
         "timer_reset": "計時器已清除",
-        "profile_applied": "已套用設定檔"
+        "profile_applied": "已套用設定檔",
+        "profiles_full": "你已經有 $max 個設定檔了"
     },
     "dialogs": {
         "confirm_config_deleting": "確定要刪除這個設定檔嗎？刪除後就無法復原了",
@@ -72,7 +73,10 @@
             "description": "已儲存的鎖設定，在鎖的同步頁套用。",
             "edit": "編輯",
             "member_count_one": "1 個會員編號",
-            "member_count": "$count 個會員編號"
+            "member_count": "$count 個會員編號",
+            "new_profile": "新增設定檔",
+            "rename": "重新命名",
+            "duplicate": "複製"
         },
         "remote_control": {
             "name": "遠端衣櫃",
@@ -277,25 +281,11 @@
         "close": "關閉"
     },
     "ledger": {
-        "relock": "重新上鎖：$item",
-        "relock_not_here": "配戴者不在房間裡，大概是跑掉了吧 :3",
-        "relock_already_locked": "這件物品已經鎖上了。",
-        "relock_not_allowed": "你不能鎖這件物品。去問問鑰匙持有者吧。",
-        "unexplained": "不知道為什麼，$name 的 $items 上的鎖不見了，紀錄裡沒有解鎖。",
-        "no_log": "$name 的 $items 上的鎖不見了。那段紀錄我們也沒有 >.>",
         "disabled": "$name 戴著鎖的時候把鎖功能關掉了。有夠過分。",
-        "mod_missing": "$name 戴著你的鎖，但對方的模組沒有回應。",
-        "mod_stopped": "$name 的模組突然沒有回應了。別問我們為什麼。",
-        "relock_sent": "上鎖請求已送出，等幾秒喔。",
-        "relock_slot_taken": "有別的物品擋著，請先拿掉",
-        "relock_settings": "設定已還原。需要的話請重新設定密碼。",
         "strict_mod_missing": "$name 戴著你的鎖處於永久嚴格模式，但對方的模組關掉了。懲罰時間到 :D",
         "strict_removed": "$name 的嚴格模式在你不在時被解除了。",
         "strict_mod_off": "$name 處於嚴格模式，但對方的模組關掉了。",
-        "relock_all": "全部重新上鎖（$count）",
-        "relock_items": "物品",
-        "relock_all_sent": "已送出 $count 個上鎖請求，請稍等幾秒。",
-        "relock_nothing": "沒有需要重新上鎖的物品。"
+        "auto_relocked": "$name：已重新鎖上 $count 件物品。"
     },
     "bc_status": {
         "locked_self": "被 Divine Padlock 鎖住了，看看你現在多無助 :3",
@@ -307,7 +297,9 @@
         "usage": "/dlock (會員號或名字)",
         "not_found": "目標不在房間裡或已離線。",
         "not_allowed": "你沒有權限執行這個指令。",
-        "nothing": "沒有可以上鎖的物品。要不要先把人綁起來？"
+        "nothing": "沒有可以上鎖的物品。要不要先把人綁起來？",
+        "swap": "把你的鎖換成 Divine Padlock（$count）",
+        "swap_description": "你上的主人鎖、戀人鎖和女主人鎖。鑰匙持有人不變。"
     },
     "strict_control": {
         "usage": "/strict (會員號) on | off | lock | unlock | permanent | unpermanent",
@@ -444,7 +436,8 @@
         "sole_key_given": "$name 把唯一的鑰匙交給了 $holder，現在 $name 完全任憑 $holder 擺布了 :3",
         "wrong_combination": "笨笨的 $name 輸入了錯誤的密碼：+$minutes 分鐘",
         "escape": "傻傻的 $name 以為逃得出這把鎖：+$minutes 分鐘",
-        "combination_unlock": "$name 解鎖了 $wearer 的 $items，自由的感覺如何？"
+        "combination_unlock": "$name 解鎖了 $wearer 的 $items，自由的感覺如何？",
+        "dlock_swap": "$name 把 $target 的鎖換成了 Divine Padlock（$count）"
     },
     "anti_garble": {
         "title": "反口塞",

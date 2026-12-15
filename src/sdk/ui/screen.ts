@@ -1,7 +1,3 @@
-/**
- * DOM screens over BC's canvas. The shell's font size follows the canvas, so `em` layouts scale.
- * Everything a screen creates is recorded in a scope and released on unload (one scope per nav page).
- */
 import { faCheck, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { icon } from "./icons";
 import { logger } from "@/sdk/log";
@@ -15,9 +11,38 @@ export function currentScreen(): Screen | null {
     return current;
 }
 
+// BC can leave a screen without calling our Unload.
+const ORPHAN_MS = 4000;
+const ORPHAN_FRAMES = 30;
+let lastRun = 0;
+let framesSinceRun = 0;
+let watching = false;
+
+function watchHost(): void {
+    lastRun = performance.now();
+    framesSinceRun = 0;
+    if (watching) return;
+    watching = true;
+    const tick = () => {
+        if (!current) {
+            watching = false;
+            return;
+        }
+        if (++framesSinceRun > ORPHAN_FRAMES && performance.now() - lastRun > ORPHAN_MS) {
+            watching = false;
+            logger.warn("Screen left without unload, closing it");
+            switchTo(null);
+            return;
+        }
+        requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+}
+
 function switchTo(next: Screen | null): void {
     const previous = current;
     current = next;
+    if (next) watchHost();
     if (previous) {
         try {
             previous.unload();
@@ -34,13 +59,11 @@ function switchTo(next: Screen | null): void {
     }
 }
 
-/** Opens a screen; leaving it with {@link Screen.exit} returns to the current one. */
 export function openScreen(screen: Screen | null): void {
     if (screen) screen.returnTo = current;
     switchTo(screen);
 }
 
-/** Closes every screen without running exit handlers. */
 export function closeScreens(): void {
     switchTo(null);
 }
@@ -71,7 +94,6 @@ class Scope {
     }
 }
 
-/** Creates an element; `text` is set as text, never parsed as HTML. */
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text?: string): HTMLElementTagNameMap[K] {
     const element = document.createElement(tag);
     if (className) element.className = className;
@@ -79,7 +101,6 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = ""
     return element;
 }
 
-/** A throw yields `fallback`: getters may run before data is ready. */
 function safely<T>(read: () => T, fallback: T): T {
     try {
         return read();
@@ -89,7 +110,6 @@ function safely<T>(read: () => T, fallback: T): T {
 }
 
 export interface Box extends Placement {
-    /** Flow inside this element instead of pinning on the canvas. */
     parent?: HTMLElement
     style?: Partial<CSSStyleDeclaration>
     className?: string
@@ -105,7 +125,6 @@ export interface ButtonOptions extends Box {
     icon?: string | SVGElement
     variant?: "primary" | "secondary" | "ghost" | "danger"
     tooltip?: Tooltip
-    /** Opens this URL in a new tab instead of calling `onClick`. */
     href?: string
     onClick?: () => void
     disabled?: () => boolean
@@ -125,9 +144,7 @@ export interface InputOptions extends Box {
     type?: string
     maxLength?: number
     inputMode?: HTMLInputElement["inputMode"]
-    /** On commit (blur / Enter). */
     onChange?: (value: string) => void
-    /** On every keystroke. */
     onInput?: (value: string) => void
     disabled?: () => boolean
 }
@@ -142,13 +159,10 @@ export interface ToggleOptions extends Box {
 
 export interface SegmentedOptions<T> extends Box {
     items: readonly { label: string; value: T }[]
-    /** A function is re-read every frame. */
     value: T | (() => T)
     onChange?: (value: T) => void
-    /** Re-evaluated every frame. */
     isDisabled?: (value: T) => boolean
     vertical?: boolean
-    /** Pop-up menu instead of a button row. */
     menu?: boolean
     label?: string
 }
@@ -162,7 +176,6 @@ export interface SelectOptions extends Box {
 export interface SectionOptions extends Box {
     title?: string
     description?: string
-    /** Nodes right of the heading. */
     aside?: Node[]
 }
 
@@ -174,7 +187,6 @@ export interface RowOptions extends Box {
 export interface NavItem {
     label: string
     icon?: SVGElement
-    /** Icon tile colour; the accent by default. */
     tint?: string
     load: (page: HTMLElement) => void
     run?: () => void
@@ -184,13 +196,11 @@ export interface NavItem {
 export interface NavOptions {
     items: NavItem[]
     initial?: number
-    /** Called after a page loaded. */
     onSelect?: (index: number) => void
     note?: string
 }
 
 export interface NavHandle {
-    /** Append footers here. */
     column: HTMLElement
     select(index: number): void
 }
@@ -201,7 +211,6 @@ function isDisabledElement(element: Element): boolean {
     return element.getAttribute(DISABLED_ATTR) === "true";
 }
 
-/** Icon tile colours (Apple system palette, dark). */
 export const TINT = {
     bronze: "#d1a94f",
     orange: "#ff9f0a",
@@ -213,12 +222,10 @@ export const TINT = {
     gray: "#8e8e93"
 } as const;
 
-/** Glyph colour that stays legible on a tile of colour `tint`. */
 function tileInk(tint: string): string {
     return tint === TINT.yellow ? "#3d3000" : tint === TINT.bronze ? "#2b1d06" : "#fff";
 }
 
-/** Size units (1 = 1% of the canvas' smaller side). */
 const SHELL_FONT_SIZE = 2.2;
 
 export abstract class Screen {
@@ -226,7 +233,6 @@ export abstract class Screen {
     protected get subtitle(): string {
         return "";
     }
-    /** Data URL shown before the title. */
     protected get brandImage(): string | null {
         return null;
     }
@@ -234,11 +240,9 @@ export abstract class Screen {
 
     protected body!: HTMLElement;
     private shellElement!: HTMLElement;
-    /** Moved into the side navigation when there is one. */
     private brandElement!: HTMLElement;
 
     private root = new Scope();
-    /** The page's scope while that page loads. */
     private scope = this.root;
     private pageScope: Scope | null = null;
     private pageRun: (() => void) | null = null;
@@ -247,7 +251,6 @@ export abstract class Screen {
     protected onRun?(): void;
     protected onClick?(): void;
     protected onUnload?(): void;
-    /** Escape / close button, before leaving. */
     protected onExit?(): void;
 
     public load(): void {
@@ -261,8 +264,11 @@ export abstract class Screen {
         this.onLoad?.();
     }
 
-    /** Called every frame. */
     public run(): void {
+        if (this === current) {
+            lastRun = performance.now();
+            framesSinceRun = 0;
+        }
         Screen.paintBackdrop();
         for (const refresh of this.root.refreshers) refresh();
         if (this.pageScope) for (const refresh of this.pageScope.refreshers) refresh();
@@ -278,7 +284,6 @@ export abstract class Screen {
         try {
             this.onUnload?.();
         } finally {
-            // Releasing the root also closes the open page (its disposer was registered there).
             this.root.dispose();
             this.scope = this.root;
             this.pageScope = null;
@@ -291,7 +296,6 @@ export abstract class Screen {
         if (current === this) switchTo(this.returnTo);
     }
 
-    /** Opens another screen; exiting it comes back here. */
     protected open(screen: Screen): void {
         openScreen(screen);
     }
@@ -308,7 +312,6 @@ export abstract class Screen {
         }
     }
 
-    /** Painted on BC's canvas under the shell; later canvas draws show on top. */
     private static backdrop: CanvasGradient | null = null;
 
     private static paintBackdrop(): void {
@@ -356,7 +359,6 @@ export abstract class Screen {
         shell.append(header, this.body);
     }
 
-    /** Removed with the current scope. */
     protected listen<K extends keyof WindowEventMap>(target: Window, type: K, listener: (event: WindowEventMap[K]) => void): void;
     protected listen(target: EventTarget, type: string, listener: (event: Event) => void): void;
     protected listen(target: EventTarget, type: string, listener: (event: any) => void): void {
@@ -364,12 +366,10 @@ export abstract class Screen {
         this.scope.disposers.push(() => target.removeEventListener(type, listener));
     }
 
-    /** Runs `dispose` when the current scope is released. */
     protected onDispose(dispose: () => void): void {
         this.scope.disposers.push(dispose);
     }
 
-    /** Runs `refresh` every frame while the current scope lives. */
     protected onRefresh(refresh: () => void): void {
         this.scope.refreshers.push(refresh);
     }
@@ -388,7 +388,6 @@ export abstract class Screen {
         this.scope.refreshers.push(refresh);
     }
 
-    /** Records `element` in the current scope; flow child or pinned on the canvas. */
     protected mount<E extends HTMLElement>(element: E, box: Box): E {
         element.classList.add("up-el");
         if (box.className) element.classList.add(...box.className.split(" ").filter(Boolean));
@@ -533,7 +532,6 @@ export abstract class Screen {
             });
         };
         render();
-        // Availability can depend on other settings: re-evaluated every frame.
         this.scope.refreshers.push(render);
         return this.mount(element, options);
     }
@@ -565,7 +563,6 @@ export abstract class Screen {
             });
             if (element.disabled !== allDisabled) element.disabled = allDisabled;
             const index = options.items.findIndex((item) => item.value === value);
-            // Don't fight the user while the menu is open.
             if (element.selectedIndex !== index && document.activeElement !== element) element.selectedIndex = index;
         };
         render();
@@ -602,7 +599,6 @@ export abstract class Screen {
         return this.mount(el("div"), options);
     }
 
-    /** Returns the group's body. */
     protected section(options: SectionOptions): HTMLElement {
         const element = el("section", "up-section");
         if (options.title || options.aside?.length) {
@@ -622,7 +618,6 @@ export abstract class Screen {
         return body;
     }
 
-    /** Returns the control slot on the right. */
     protected row(options: RowOptions): HTMLElement {
         const element = el("div", "up-form-row");
         const texts = el("div", "up-form-row__texts");
@@ -640,7 +635,6 @@ export abstract class Screen {
         if (text) head.append(el("p", "up-page-head__text", text));
     }
 
-    /** Each page has its own scope, released when leaving it. */
     protected nav(options: NavOptions): NavHandle {
         this.shellElement.classList.add("up-shell--nav");
         this.body.classList.add("up-shell__body--nav");
@@ -697,7 +691,6 @@ export abstract class Screen {
             active = { item, scope };
             this.pageScope = scope;
             page.scrollTop = 0;
-            // Only what the page creates while loading belongs to it.
             const previous = this.scope;
             this.scope = scope;
             try {

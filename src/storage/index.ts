@@ -1,4 +1,3 @@
-/** Own data: compressed in `Player.ExtensionSettings[MOD_KEY]`. Others: public snapshot on `Character.UltimatePadlock`. */
 import { MOD_KEY, MOD_VERSION, STRICT_MARK_KEY } from "@/config";
 import { sanitizeAttemptState } from "@/core/combination";
 import { sanitizeEventLog } from "@/core/eventLog";
@@ -27,21 +26,18 @@ export function onRemoteStorage(listener: RemoteStorageListener): void {
     remoteStorageListeners.push(listener);
 }
 
-/** Own storage for the player, received snapshot for others. */
 export function storageOf(target: Character | null | undefined): ModStorage | null {
     if (!target) return null;
     return target.IsPlayer() ? modStorage : target.UltimatePadlock ?? null;
 }
 
 let unreadableSave = false;
-/** The save as the mod last read or wrote it. */
 let savedValue: string | null = null;
 
 export function lastSavedValue(): string | null {
     return savedValue;
 }
 
-/** Puts back a save changed in memory by something else. Returns true if it had changed. */
 export function keepSavedValue(): boolean {
     const settings = Player.ExtensionSettings as Record<string, unknown> | undefined;
     if (savedValue === null || !settings || settings[MOD_KEY] === savedValue) return false;
@@ -49,7 +45,6 @@ export function keepSavedValue(): boolean {
     return true;
 }
 
-/** The save could not be read at load: everything was reset. */
 export function saveWasUnreadable(): boolean {
     return unreadableSave;
 }
@@ -73,12 +68,10 @@ function readSavedStorage(): ModStorage | null {
     try {
         localStorage.setItem(`${MOD_KEY}_unreadable_${Player.MemberNumber}`, raw);
     } catch {
-        // Storage blocked or full.
     }
     return null;
 }
 
-/** Permanent strict mode survives a lost or unreadable save: the shared mark brings it back. */
 function restorePermanentStrict(storage: ModStorage): void {
     const shared = Player.OnlineSharedSettings as unknown as Record<string, unknown> | undefined;
     if (shared?.[STRICT_MARK_KEY] !== "permanent" || storage.padlock.strictPermanent) return;
@@ -90,7 +83,6 @@ function restorePermanentStrict(storage: ModStorage): void {
     delete storage.padlock.strictLockedByName;
 }
 
-/** Repairs partial or old saves. */
 function withDefaults(storage: ModStorage | null): ModStorage {
     const defaults = createDefaultStorage(MOD_VERSION);
     if (!storage) return defaults;
@@ -132,13 +124,11 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     delete storage.remoteControl.lockedBy;
     delete storage.remoteControl.lockedByName;
     Object.assign(storage.remoteControl, remoteLock);
-    // Even an edited save cannot switch protection off while padlocked or in strict mode.
     if (Object.keys(padlock.locks ?? {}).length > 0) padlock.enabled = true;
     if (padlock.strict === true) padlock.enabled = true;
     return storage;
 }
 
-/** Skips re-broadcasting an unchanged snapshot. */
 let lastBroadcast: string | null = null;
 
 function sendSnapshot(target?: number): void {
@@ -154,7 +144,6 @@ function sendSnapshot(target?: number): void {
 
 const broadcast = debounce(() => sendSnapshot(), 250);
 
-/** Skips re-saving identical data. */
 let lastWritten: string | null = null;
 
 function writeStorage(): void {
@@ -178,7 +167,6 @@ export function saveStorage(): void {
     });
 }
 
-/** For data outside the snapshot (log, attempts, ledger): no broadcast, so keyholders never echo saves. */
 const debouncedPersist = debounce(writeStorage, 1000);
 export function schedulePersist(delayMs?: number): void {
     debouncedPersist.schedule(delayMs);
@@ -193,13 +181,11 @@ export function loadStorage(): void {
     const saved = readSavedStorage();
     modStorage = withDefaults(saved);
     if (!saved) restorePermanentStrict(modStorage);
-    // Drop ledger entries that expired while offline.
     modStorage.ledger = pruneLedger(modStorage.ledger ?? {}, undefined, Date.now());
 
     onPacket<{ storage?: unknown }>(SYNC_PACKET, null, (data, sender) => {
         const storage = sanitizeRemoteStorage(data?.storage);
         if (!storage || !sender || sender.IsPlayer()) return;
-        // First contact: reply with our snapshot.
         if (!sender.UltimatePadlock) sendSnapshot(sender.MemberNumber);
         sender.UltimatePadlock = storage;
         for (const listener of remoteStorageListeners) listener(sender);
@@ -208,7 +194,6 @@ export function loadStorage(): void {
     // ChatRoomSync is async since BC R134: broadcast once the room is loaded.
     hook("ChatRoomSync", HookPriority.OBSERVE, (args, next) => {
         const result = next(args);
-        // New room: resend even if unchanged.
         lastBroadcast = null;
         void Promise.resolve(result).then(() => broadcast.schedule(0), () => undefined);
         return result;

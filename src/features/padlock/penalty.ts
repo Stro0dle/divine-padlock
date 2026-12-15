@@ -1,4 +1,3 @@
-/** Cheats, failed escapes and wrong combinations extend running timers only, once per attempt. */
 import type { PadlockConfig } from "@/core/types";
 import { penalizedUnlockTime } from "@/core/timerRules";
 import { t } from "@/i18n";
@@ -11,11 +10,9 @@ import { logPadlockEvent } from "./eventLog";
 import { hasKeyToPadlock, playerLockGroups, playerLocks, storedTimerConfig } from "./registry";
 import { hook, HookPriority } from "@/utils/hooks";
 
-/** One click on a cheat button runs several guarded functions: they count as one attempt. */
 const ATTEMPT_WINDOW = 10_000;
 let lastPenalty = -Infinity;
 
-/** Once per stored config. Returns the largest minutes added. */
 function applyPenalty(groups: readonly AssetGroupItemName[], detail: string): number {
     const time = eventTime();
     const done = new Set<PadlockConfig>();
@@ -34,7 +31,6 @@ function applyPenalty(groups: readonly AssetGroupItemName[], detail: string): nu
     return added;
 }
 
-/** Returns the largest minutes added. */
 export function penalizeCheatAttempt(detail: string): number {
     const now = performance.now();
     if (now - lastPenalty < ATTEMPT_WINDOW) return 0;
@@ -45,7 +41,6 @@ export function penalizeCheatAttempt(detail: string): number {
     return added;
 }
 
-/** The combination limiter already bounds how often this runs. */
 export function penalizeWrongCombination(groups: readonly AssetGroupItemName[], by: number): number {
     const self = by === Player.MemberNumber;
     const added = applyPenalty(groups, self ? "wrong combination" : `wrong combination by ${by}`);
@@ -57,7 +52,6 @@ export function penalizeWrongCombination(groups: readonly AssetGroupItemName[], 
     return added;
 }
 
-/** Struggle or lock picking in progress on one of the wearer's padlocks. */
 let escape: { group: AssetGroupItemName; game: string } | null = null;
 
 function penalizeEscapeAttempt(group: AssetGroupItemName): void {
@@ -79,7 +73,6 @@ export function registerEscapePenalty(): void {
     hook("StruggleMinigameStop", HookPriority.OBSERVE, (args, next) => {
         const attempt = escape;
         escape = null;
-        // Starting the minigame is the attempt: cancelling it (Escape, back, leaving) still counts.
         if (attempt && StruggleProgressCurrentMinigame === attempt.game && playerLocks()[attempt.group]) {
             penalizeEscapeAttempt(attempt.group);
         }

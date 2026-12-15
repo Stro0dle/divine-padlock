@@ -1,10 +1,8 @@
-/** Validates padlock updates, local or from the network. BC state comes in via {@link UpdateContext}. */
 import { LIMITS } from "@/config";
 import { BaseLock, allowsMemberNumbers, isBaseLock, KeyHolderRole, minimumRoleForBaseLock, type SoleKeyPermission } from "./roles";
 import { CombinationType, isCombinationReset, isCombinationType, isValidCombination } from "./combination";
 import { isPenaltyMinutes } from "./timerRules";
 
-/** Only present fields are changed. */
 export interface PadlockUpdate {
     baseLock?: BaseLock
     minimumRole?: KeyHolderRole
@@ -14,43 +12,34 @@ export interface PadlockUpdate {
     preventCheatButtons?: boolean
     opaque?: boolean
     soleKey?: boolean
-    /** ISO date string, `""` removes the timer. */
     unlockTime?: string
     hideTimer?: boolean
     lockOutfit?: boolean
     onlineTimer?: boolean
     removeOnTimer?: boolean
-    /** 0 turns the penalty off. */
     penaltyMinutes?: number
-    /** `value: ""` removes it. */
     combinationToLock?: {
         type: CombinationType
         value: string
     }
-    /** Authorizes a sender who does not hold the key. */
     combinationToUnlock?: string
 }
 
 export type SanitizedUpdate = Omit<PadlockUpdate, "combinationToUnlock">;
 
 export interface UpdateContext {
-    /** Holds the key or proved the combination. */
     authorized: boolean
-    /** Passwords only, cheat protections forced on. */
     strict?: boolean
     current: {
         baseLock?: BaseLock
         minimumRole?: KeyHolderRole
         soleKey?: boolean
     }
-    /** Absent: denied. */
     soleKey?: SoleKeyPermission
     canSetRole(role: KeyHolderRole): boolean
-    /** Covers permissions, applicability and BC rules. */
     canUseBaseLock(baseLock: BaseLock): boolean
 }
 
-/** `soleKeyConsent`: the single key waits for the wearer's answer. */
 export type UpdateResult = { valid: false } | { valid: true; data: SanitizedUpdate; soleKeyConsent?: boolean };
 
 export function isStrictCombination(type: CombinationType, value: string): boolean {
@@ -68,7 +57,6 @@ export function sanitizeMemberNumbers(values: unknown, max: number = LIMITS.memb
     return [...unique];
 }
 
-/** Accepts "123, 456 789"; reports invalid tokens. */
 export function parseMemberNumbersInput(raw: string): { numbers: number[]; invalid: string[] } {
     const numbers: number[] = [];
     const invalid: string[] = [];
@@ -79,7 +67,6 @@ export function parseMemberNumbersInput(raw: string): { numbers: number[]; inval
     return { numbers: sanitizeMemberNumbers(numbers), invalid };
 }
 
-/** `""` (no timer) or a parsable date. */
 export function isValidUnlockTime(value: unknown): value is string {
     if (typeof value !== "string") return false;
     const trimmed = value.trim();
@@ -91,7 +78,6 @@ export function sanitizeNote(note: string): string {
     return note.slice(0, LIMITS.noteMaxLength);
 }
 
-/** Unauthorized: rejected whole. Otherwise keeps valid, permitted fields and re-applies base-lock constraints. */
 export function sanitizePadlockUpdate(update: PadlockUpdate, ctx: UpdateContext): UpdateResult {
     if (!ctx.authorized) return { valid: false };
     const data: SanitizedUpdate = {};
@@ -128,7 +114,6 @@ export function sanitizePadlockUpdate(update: PadlockUpdate, ctx: UpdateContext)
     if (typeof update.removeOnTimer === "boolean") data.removeOnTimer = update.removeOnTimer;
     if (isPenaltyMinutes(update.penaltyMinutes)) data.penaltyMinutes = update.penaltyMinutes;
 
-    // Kept when already on (synced configs replace every field); turning it on needs permission.
     let soleKeyConsent = false;
     if (typeof update.soleKey === "boolean") {
         if (!update.soleKey || ctx.current.soleKey || ctx.soleKey === "allowed") data.soleKey = update.soleKey;

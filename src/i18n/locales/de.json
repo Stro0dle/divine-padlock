@@ -6,7 +6,8 @@
         "profile_saved": "In deinen Profilen gespeichert",
         "combination_reset": "Kombination entfernt",
         "timer_reset": "Timer gelöscht",
-        "profile_applied": "Profil angewendet"
+        "profile_applied": "Profil angewendet",
+        "profiles_full": "Du hast schon $max Profile"
     },
     "dialogs": {
         "confirm_config_deleting": "Willst du dieses Profil wirklich löschen? Danach gibt es kein Zurück",
@@ -72,7 +73,10 @@
             "description": "Gespeicherte Schloss-Einstellungen. Anwenden über die Sync-Seite eines Schlosses.",
             "edit": "Bearbeiten",
             "member_count_one": "1 Mitgliedsnummer",
-            "member_count": "$count Mitgliedsnummern"
+            "member_count": "$count Mitgliedsnummern",
+            "new_profile": "Neues Profil",
+            "rename": "Umbenennen",
+            "duplicate": "Duplizieren"
         },
         "remote_control": {
             "name": "Fernkleiderschrank",
@@ -277,25 +281,11 @@
         "close": "Schließen"
     },
     "ledger": {
-        "relock": "Wieder abschließen: $item",
-        "relock_not_here": "Der Träger ist nicht im Raum. Wahrscheinlich weggelaufen :3",
-        "relock_already_locked": "Dieses Item ist schon abgeschlossen.",
-        "relock_not_allowed": "Du kannst dieses Item nicht abschließen. Frag die Schlüsselhalter um Erlaubnis.",
-        "unexplained": "Aus irgendeinem Grund ist das Schloss von $name an $items weg, ohne Öffnung im Log.",
-        "no_log": "Das Schloss von $name an $items ist weg. Dafür haben wir kein Log >.>",
         "disabled": "$name hat die Schlösser ausgeschaltet, obwohl welche angelegt waren. So fies.",
-        "mod_missing": "$name trug deine Schlösser, aber die Mod antwortet nicht.",
-        "mod_stopped": "Die Mod von $name antwortet plötzlich nicht mehr. Frag uns nicht, warum.",
-        "relock_sent": "Anfrage zum Abschließen gesendet. Warte ein paar Sekunden.",
-        "relock_slot_taken": "Ein anderes Item ist im Weg, nimm es zuerst ab",
-        "relock_settings": "Einstellungen wiederhergestellt. Setz die Kombination bei Bedarf neu.",
         "strict_mod_missing": "$name ist mit deinen Schlössern im dauerhaften strengen Modus, aber das Addon ist aus. Zeit für eine Strafe :D",
         "strict_removed": "Der strenge Modus von $name wurde ohne dich aufgehoben.",
         "strict_mod_off": "$name ist im strengen Modus, aber das Addon ist aus.",
-        "relock_all": "Alle neu sperren ($count)",
-        "relock_items": "Gegenstände",
-        "relock_all_sent": "$count Sperranfragen gesendet. Warte ein paar Sekunden.",
-        "relock_nothing": "Nichts neu zu sperren."
+        "auto_relocked": "$name: $count Items neu gesperrt."
     },
     "bc_status": {
         "locked_self": "Mit einem Divine Padlock verschlossen, schau nur, wie hilflos du jetzt bist :3",
@@ -307,7 +297,9 @@
         "usage": "/dlock (Mitgliedsnummer oder Name)",
         "not_found": "Ziel ist nicht im Raum oder offline.",
         "not_allowed": "Du hast keine Berechtigung für diesen Befehl.",
-        "nothing": "Kein Item zum Abschließen. Vielleicht erst mal fesseln?"
+        "nothing": "Kein Item zum Abschließen. Vielleicht erst mal fesseln?",
+        "swap": "Deine Schlösser in Divine Padlocks umwandeln ($count)",
+        "swap_description": "Besitzer-, Liebhaber- und Herrinnenschlösser von dir. Gleiche Schlüsselhalter."
     },
     "strict_control": {
         "usage": "/strict (Mitgliedsnummer) on | off | lock | unlock | permanent | unpermanent",
@@ -444,7 +436,8 @@
         "sole_key_given": "$name gibt $holder den einzigen Schlüssel, jetzt ist $name $holder völlig ausgeliefert :3",
         "wrong_combination": "Tollpatschig gibt $name eine falsche Kombination ein: +$minutes Min. obendrauf",
         "escape": "Dummerchen $name glaubt, dem Schloss entkommen zu können: +$minutes Min. obendrauf",
-        "combination_unlock": "$name entsperrt $items von $wearer, wie fühlt sich die Freiheit an?"
+        "combination_unlock": "$name entsperrt $items von $wearer, wie fühlt sich die Freiheit an?",
+        "dlock_swap": "$name wandelt $count Schlösser an $target in Divine Padlocks um"
     },
     "anti_garble": {
         "title": "Anti-Garble",

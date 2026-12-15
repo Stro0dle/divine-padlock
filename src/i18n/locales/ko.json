@@ -6,7 +6,8 @@
         "profile_saved": "프로필에 저장했어",
         "combination_reset": "암호 삭제됨",
         "timer_reset": "타이머 지워짐",
-        "profile_applied": "프로필 적용됨"
+        "profile_applied": "프로필 적용됨",
+        "profiles_full": "프로필이 이미 $max개 있어"
     },
     "dialogs": {
         "confirm_config_deleting": "이 프로필을 정말 삭제할래? 삭제하면 되돌릴 수 없어",
@@ -72,7 +73,10 @@
             "description": "저장된 자물쇠 설정. 자물쇠의 동기화 페이지에서 적용해.",
             "edit": "편집",
             "member_count_one": "회원 번호 1개",
-            "member_count": "회원 번호 $count개"
+            "member_count": "회원 번호 $count개",
+            "new_profile": "새 프로필",
+            "rename": "이름 바꾸기",
+            "duplicate": "복제"
         },
         "remote_control": {
             "name": "원격 옷장",
@@ -277,25 +281,11 @@
         "close": "닫기"
     },
     "ledger": {
-        "relock": "다시 잠그기: $item",
-        "relock_not_here": "착용자가 방에 없어. 아마 도망갔나 봐 :3",
-        "relock_already_locked": "이 아이템은 이미 잠겨 있어.",
-        "relock_not_allowed": "이 아이템은 잠글 수 없어. 열쇠 보유자에게 허락을 받아.",
-        "unexplained": "왠지 모르게 $name 님의 $items 자물쇠가 사라졌어. 기록에 해제 내역이 없어.",
-        "no_log": "$name 님의 $items 자물쇠가 사라졌어. 그건 우리도 기록이 없어 >.>",
         "disabled": "$name 님이 자물쇠를 찬 채로 자물쇠를 꺼 버렸어. 못됐어 진짜.",
-        "mod_missing": "$name 님이 네 자물쇠를 차고 있었는데, 모드가 응답하지 않아.",
-        "mod_stopped": "$name 님의 모드가 갑자기 응답하지 않아. 이유는 묻지 마.",
-        "relock_sent": "잠금 요청을 보냈어. 몇 초만 기다려.",
-        "relock_slot_taken": "다른 아이템이 걸리적거려. 먼저 빼",
-        "relock_settings": "설정 복구됨. 필요하면 암호를 다시 설정해.",
         "strict_mod_missing": "$name 님이 네 자물쇠를 찬 채로 영구 엄격 모드인데, 애드온이 꺼져 있어. 벌 받을 시간이야 :D",
         "strict_removed": "$name 님의 엄격 모드가 너 없이 해제됐어.",
         "strict_mod_off": "$name 님이 엄격 모드인데, 애드온이 꺼져 있어.",
-        "relock_all": "모두 다시 잠그기 ($count)",
-        "relock_items": "아이템",
-        "relock_all_sent": "잠금 요청 $count개 전송. 몇 초 기다려.",
-        "relock_nothing": "다시 잠글 게 없어."
+        "auto_relocked": "$name: 아이템 $count개를 다시 잠갔어."
     },
     "bc_status": {
         "locked_self": "Divine Padlock으로 잠겨 있어. 이제 꼼짝도 못 하네 :3",
@@ -307,7 +297,9 @@
         "usage": "/dlock (회원 번호 또는 이름)",
         "not_found": "대상이 방에 없거나 오프라인이야.",
         "not_allowed": "이 명령어를 실행할 권한이 없어.",
-        "nothing": "잠글 아이템이 없어. 먼저 묶어 보는 건 어때?"
+        "nothing": "잠글 아이템이 없어. 먼저 묶어 보는 건 어때?",
+        "swap": "내 자물쇠를 Divine Padlock으로 바꾸기 ($count)",
+        "swap_description": "내가 채운 주인·연인·여주인 자물쇠. 열쇠 보유자는 그대로."
     },
     "strict_control": {
         "usage": "/strict (회원 번호) on | off | lock | unlock | permanent | unpermanent",
@@ -444,7 +436,8 @@
         "sole_key_given": "$name 님이 $holder 님에게 하나뿐인 열쇠를 줌. 이제 $name 님은 완전히 $holder 님 손에 달렸어 :3",
         "wrong_combination": "덜렁대는 $name 님이 잘못된 조합을 입력: +$minutes분",
         "escape": "바보 같은 $name 님이 탈출할 수 있다고 착각: +$minutes분",
-        "combination_unlock": "$name 님이 $wearer 님의 $items 잠금을 해제. 자유의 맛은 어때?"
+        "combination_unlock": "$name 님이 $wearer 님의 $items 잠금을 해제. 자유의 맛은 어때?",
+        "dlock_swap": "$name 님이 $target 님의 자물쇠를 Divine Padlock으로 바꿈 ($count)"
     },
     "anti_garble": {
         "title": "안티 가블",

@@ -1,4 +1,3 @@
-/** "Owner can't be changed": one side proposes, the other accepts, in the same room. Blocks the wearer's break and the owner's release. */
 import { collarLockBinds } from "@/core/collarLock";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
@@ -12,7 +11,6 @@ import { playerCheatsBlocked } from "./registry";
 
 const REQUEST = "collarLock";
 const ANSWER_PACKET = "collarLockAnswer";
-/** The popup closes earlier, so a late accept never lands after the proposer gave up. */
 const ANSWER_MS = 90_000;
 const POPUP_MS = ANSWER_MS - 10_000;
 
@@ -22,7 +20,6 @@ const REFUSED: Answer = { result: "refused" };
 const isFullOwnerOfPlayer = (member: number) => Player.IsOwnedByMemberNumber(member) && Player.IsFullyOwned();
 const fullyOwnedByPlayer = (sub: Character | undefined): sub is Character => !!sub && sub.IsOwnedByCharacter(Player) && sub.IsFullyOwned();
 
-/** The player can't change owner. */
 export function playerCollarLocked(): boolean {
     return collarLockBinds(modStorage.padlock, isFullOwnerOfPlayer);
 }
@@ -33,7 +30,6 @@ export function breakRefusal(): string | null {
     return null;
 }
 
-/** As the owner: `member` can't be released. Away subs: the player's own list. */
 export function subCollarLocked(member: number): boolean {
     const sub = findCharacter(member);
     const shared = sub ? storageOf(sub)?.padlock : undefined;
@@ -51,7 +47,6 @@ function rememberSub(member: number, locked: boolean): void {
     schedulePersist();
 }
 
-/** Wearer side. */
 function setPlayerCollarLock(owner: Character | null): void {
     const padlock = modStorage.padlock;
     const by = owner?.MemberNumber ?? padlock.collarLockedTo;
@@ -70,7 +65,6 @@ function announce(owner: Character, on: boolean): void {
     sendAction(t(on ? "room.collar_lock_on" : "room.collar_lock_off", { wearer: nickname(Player), owner: nickname(owner) }));
 }
 
-/** Senders with a proposal on screen. */
 const asking = new Set<number>();
 
 function askConsent(from: Character, text: string): Promise<boolean> {
@@ -82,7 +76,6 @@ function askConsent(from: Character, text: string): Promise<boolean> {
             clearTimeout(timer);
             resolve(accepted);
         };
-        // Still unanswered: this popup is the open one.
         const timer = setTimeout(() => {
             if (!answered) closeModal();
         }, POPUP_MS);
@@ -98,7 +91,6 @@ function askConsent(from: Character, text: string): Promise<boolean> {
     });
 }
 
-/** Applied on the receiving side once accepted. */
 async function decide(other: Character, on: boolean, asWearer: boolean): Promise<boolean> {
     const member = other.MemberNumber!;
     asking.add(member);
@@ -116,7 +108,6 @@ async function decide(other: Character, on: boolean, asWearer: boolean): Promise
     return true;
 }
 
-/** Answered at once; the decision follows as a packet, so the popup never holds up that player's other messages. */
 function registerRequests(): void {
     onRequest<{ on?: unknown }>(REQUEST, null, (data, sender): Answer => {
         const on = data?.on;
@@ -130,7 +121,6 @@ function registerRequests(): void {
     });
 }
 
-/** Proposals sent by the player, waiting for the decision. */
 const proposals = new Map<number, { on: boolean; deadline: number; resolve: (accepted: boolean) => void }>();
 
 function registerAnswers(): void {
@@ -156,7 +146,6 @@ function waitForAnswer(member: number, on: boolean): Promise<boolean> {
     });
 }
 
-/** `target`: the player's full-collar owner, or a sub of the player with the full collar, in the room. */
 export async function proposeCollarLock(target: number, on: boolean): Promise<boolean> {
     const other = findCharacter(target);
     if (!other) return false;
@@ -188,7 +177,7 @@ function refuse(text: string): void {
     toasts.error({ message: t(text), duration: 5000 });
 }
 
-/** BC still sends a Break when the server already ended the ownership. */
+// BC still sends a Break when the server already ended the ownership.
 let serverCleared = false;
 
 function registerGuards(): void {
@@ -203,7 +192,6 @@ function registerGuards(): void {
         }
         return next(args);
     });
-    // `push` false: the server already ended it.
     hook("CharacterClearOwnership", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         const [character, push = true] = args;
         if (!character?.IsPlayer()) return next(args);
@@ -216,7 +204,6 @@ function registerGuards(): void {
             serverCleared = false;
         }
     });
-    // Changes reputation and the log before clearing.
     hookOptional("ManagementReleaseFromOwner", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         const refusal = breakRefusal();
         if (refusal) return refuse(refusal);
@@ -224,7 +211,6 @@ function registerGuards(): void {
     });
 }
 
-/** Lapses once that owner no longer holds the full collar. */
 function dropLapsedLock(): void {
     const owner = modStorage.padlock.collarLockedTo;
     if (owner !== undefined && !isFullOwnerOfPlayer(owner)) setPlayerCollarLock(null);

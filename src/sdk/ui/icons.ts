@@ -1,4 +1,3 @@
-/** Font Awesome Free icons (CC BY 4.0) as inline SVG; no FA CSS or font bundled. */
 import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
 
 const SVG_NS = "http://www.w3.org/2000/svg";

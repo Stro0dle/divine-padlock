@@ -6,7 +6,8 @@
         "profile_saved": "Salvato nei tuoi profili",
         "combination_reset": "Combinazione rimossa",
         "timer_reset": "Timer azzerato",
-        "profile_applied": "Profilo applicato"
+        "profile_applied": "Profilo applicato",
+        "profiles_full": "Hai già $max profili"
     },
     "dialogs": {
         "confirm_config_deleting": "Vuoi davvero eliminare questo profilo? Non potrai annullarlo",
@@ -72,7 +73,10 @@
             "description": "Impostazioni dei lucchetti salvate. Applicale dalla pagina Sync di un lucchetto.",
             "edit": "Modifica",
             "member_count_one": "1 numero membro",
-            "member_count": "$count numeri membro"
+            "member_count": "$count numeri membro",
+            "new_profile": "Nuovo profilo",
+            "rename": "Rinomina",
+            "duplicate": "Duplica"
         },
         "remote_control": {
             "name": "Guardaroba remoto",
@@ -277,25 +281,11 @@
         "close": "Chiudi"
     },
     "ledger": {
-        "relock": "Ribloccare: $item",
-        "relock_not_here": "Chi lo indossa non è nella stanza. Probabilmente è scappato :3",
-        "relock_already_locked": "Questo oggetto è già bloccato.",
-        "relock_not_allowed": "Non puoi bloccare questo oggetto. Chiedi il permesso ai keyholder.",
-        "unexplained": "Per qualche motivo il lucchetto di $name su $items è sparito, senza sblocco nel registro.",
-        "no_log": "Il lucchetto di $name su $items è sparito. Di questo non abbiamo il registro >.>",
         "disabled": "$name ha disattivato i lucchetti mentre ne indossava. Che carogna.",
-        "mod_missing": "$name indossava i tuoi lucchetti, ma la sua mod non risponde.",
-        "mod_stopped": "La mod di $name ha smesso di rispondere all'improvviso. Non chiederci perché.",
-        "relock_sent": "Richiesta di blocco inviata. Aspetta qualche secondo.",
-        "relock_slot_taken": "C'è un altro oggetto di mezzo, toglilo prima",
-        "relock_settings": "Impostazioni ripristinate. Reimposta la combinazione se serve.",
         "strict_mod_missing": "$name è in modalità rigida permanente con i tuoi lucchetti, ma il suo addon è spento. È ora di una punizione :D",
         "strict_removed": "La modalità rigida di $name è stata tolta senza di te.",
         "strict_mod_off": "$name è in modalità rigida, ma il suo addon è spento.",
-        "relock_all": "Riblocca tutto ($count)",
-        "relock_items": "Oggetti",
-        "relock_all_sent": "$count richieste di blocco inviate. Aspetta qualche secondo.",
-        "relock_nothing": "Niente da ribloccare."
+        "auto_relocked": "$name: $count oggetti ribloccati."
     },
     "bc_status": {
         "locked_self": "Chiuso da un Divine Padlock, guarda quanto sei inerme ora :3",
@@ -307,7 +297,9 @@
         "usage": "/dlock (numero o nome)",
         "not_found": "Il bersaglio non è nella stanza o è offline.",
         "not_allowed": "Non hai il permesso di usare questo comando.",
-        "nothing": "Non c'è nessun oggetto da chiudere. Magari prima un po' di corde?"
+        "nothing": "Non c'è nessun oggetto da chiudere. Magari prima un po' di corde?",
+        "swap": "Trasforma i tuoi lucchetti in Divine Padlock ($count)",
+        "swap_description": "Lucchetti del proprietario, degli amanti e della Padrona messi da te. Stessi portatori di chiave."
     },
     "strict_control": {
         "usage": "/strict (numero) on | off | lock | unlock | permanent | unpermanent",
@@ -444,7 +436,8 @@
         "sole_key_given": "$name dà a $holder l'unica chiave, ora $name è completamente alla mercé di $holder :3",
         "wrong_combination": "Che sbadataggine: $name inserisce una combinazione sbagliata, +$minutes min in regalo",
         "escape": "Che ingenuità: $name pensa di poter sfuggire al lucchetto, +$minutes min in regalo",
-        "combination_unlock": "$name sblocca $items di $wearer, che effetto fa la libertà?"
+        "combination_unlock": "$name sblocca $items di $wearer, che effetto fa la libertà?",
+        "dlock_swap": "$name trasforma $count lucchetti di $target in Divine Padlock"
     },
     "anti_garble": {
         "title": "Anti garble",

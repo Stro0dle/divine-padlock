@@ -1,4 +1,3 @@
-/** Friends or closer set the sole key directly; anyone else asks the wearer in a popup. */
 import { t } from "@/i18n";
 import { itemDisplayName, nickname } from "@/sdk/characters";
 import { onPacket, sendAction, sendPacket } from "@/sdk/messaging";
@@ -13,14 +12,11 @@ type Answer = SoleKeyAnswerMessage["answer"];
 
 const PACKET = "soleKeyAnswer";
 
-/** Senders with a request on screen. */
 const open = new Set<number>();
-/** Refused padlocks: the same sender is not asked again. */
 const refused = new Set<string>();
 
 const padlockId = (sender: number, group: Group) => `${sender}:${group}:${playerLocks()[group]?.placedAt ?? ""}`;
 
-/** Same padlock, still placed by the sender, sole key still off. */
 function stillAsked(sender: number, group: Group, id: string): boolean {
     const entry = playerLocks()[group];
     return !!entry && entry.owner === sender && padlockId(sender, group) === id && !getPadlockSettings(Player, group)?.soleKey;
@@ -71,7 +67,6 @@ async function accept(sender: Character, ids: Map<Group, string>): Promise<void>
     const member = sender.MemberNumber!;
     let done = false;
     for (const [group, id] of ids) {
-        // The padlock may have changed while the popup was open.
         if (!stillAsked(member, group, id)) continue;
         await applyPlayerUpdate(group, { soleKey: true }, member);
         done = true;
@@ -80,7 +75,6 @@ async function accept(sender: Character, ids: Map<Group, string>): Promise<void>
     if (done) sendAction(t("room.sole_key_given", { name: nickname(Player), holder: nickname(sender) }));
 }
 
-/** Requester side: toasts the wearer's answer. */
 export function registerSoleKeyPackets(): void {
     onPacket(PACKET, SoleKeyAnswerMessage, (data: SoleKeyAnswerMessage, wearer: Character) => {
         if (data.targetMemberNumber !== Player.MemberNumber || !wearer) return;

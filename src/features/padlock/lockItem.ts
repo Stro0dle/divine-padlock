@@ -19,7 +19,6 @@ function writeLockProperties(item: Item, baseLock: BaseLock, lockMemberNumber: n
     property.Effect = [...new Set([...(property.Effect ?? []), "Lock" as EffectName])];
 }
 
-/** Falls back to (and saves) the exclusive padlock if BC rejects the base lock. */
 export function ensureValidatedLock(item: Item, group: Group, owner: number, requested?: BaseLock): BaseLock {
     let baseLock = resolveSafeBaseLock(requested, wearerLockState(Player));
     writeLockProperties(item, baseLock, effectiveLockMemberNumber(Player, owner, baseLock));
@@ -37,7 +36,6 @@ export function ensureValidatedLock(item: Item, group: Group, owner: number, req
     return baseLock;
 }
 
-/** Returns whether the item or the storage changed. */
 export function applyEffectiveBaseLock(group: Group): boolean {
     const item = InventoryGet(Player, group);
     const settings = getPadlockSettings(Player, group);
@@ -54,7 +52,6 @@ export function applyEffectiveBaseLock(group: Group): boolean {
     }
     if (item.Property?.LockedBy !== baseLock || item.Property?.LockMemberNumber !== lockMemberNumber) {
         const validated = ensureValidatedLock(item, group, settings.owner, baseLock);
-        // Read again: falling back may have replaced the entry.
         const entry = playerLocks()[group];
         if (entry) {
             entry.baseLock = validated;
@@ -65,7 +62,6 @@ export function applyEffectiveBaseLock(group: Group): boolean {
     return changed;
 }
 
-/** `null` if the asset no longer exists. */
 export function buildRestoredItem(group: Group, saved: SavedItem): Item | null {
     const item = ServerBundledItemToAppearanceItem(Player.AssetFamily, {
         Name: saved.name,
@@ -79,7 +75,6 @@ export function buildRestoredItem(group: Group, saved: SavedItem): Item | null {
     return item;
 }
 
-/** Also removes compared properties the source lacks. */
 export function copyRestoredProperties(target: Item, source: Item): void {
     target.Property ??= {};
     const sourceProps = (source.Property ?? {}) as Record<string, unknown>;

@@ -97,7 +97,6 @@ describe("findPossibleRemoval", () => {
         expect(find({ t: 5_000, kind: "unlocked_key", by: ME }, { config: { soleKey: true } })).toBeNull();
         expect(find({ t: 5_000, kind: "unlocked_key", by: ME }, { opened: [1, 4_000] })).not.toBeNull();
         expect(find({ t: 5_000_000, kind: "unlocked_key", by: ME }, { opened: [4_000] })).toBeNull();
-        // Acting on the wearer is not opening this padlock.
         expect(find({ t: 5_000, kind: "unlocked_key", by: ME }, { touched: [4_000] })).toBeNull();
         expect(find({ t: 5_000, kind: "unlocked_combination", by: ME }, { config: { combination: { type: "pin" } } })).toBeNull();
     });

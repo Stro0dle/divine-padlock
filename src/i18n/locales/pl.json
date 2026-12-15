@@ -6,7 +6,8 @@
         "profile_saved": "Zapisano w twoich profilach",
         "combination_reset": "Kombinacja usunięta",
         "timer_reset": "Timer wyczyszczony",
-        "profile_applied": "Profil zastosowany"
+        "profile_applied": "Profil zastosowany",
+        "profiles_full": "Masz już $max profili"
     },
     "dialogs": {
         "confirm_config_deleting": "Na pewno chcesz usunąć ten profil? Potem nie da się tego cofnąć",
@@ -72,7 +73,10 @@
             "description": "Zapisane ustawienia kłódek. Zastosuj je na stronie Synchronizacja kłódki.",
             "edit": "Edytuj",
             "member_count_one": "1 numer członkowski",
-            "member_count": "Numery członkowskie: $count"
+            "member_count": "Numery członkowskie: $count",
+            "new_profile": "Nowy profil",
+            "rename": "Zmień nazwę",
+            "duplicate": "Duplikuj"
         },
         "remote_control": {
             "name": "Zdalna garderoba",
@@ -277,25 +281,11 @@
         "close": "Zamknij"
     },
     "ledger": {
-        "relock": "Zamknij ponownie: $item",
-        "relock_not_here": "Osoby noszącej nie ma w pokoju. Pewnie uciekła :3",
-        "relock_already_locked": "Ten przedmiot jest już zamknięty.",
-        "relock_not_allowed": "Nie możesz zamknąć tego przedmiotu. Poproś posiadaczy klucza o zgodę.",
-        "unexplained": "Z jakiegoś powodu kłódka $name na $items zniknęła, a w dzienniku nie ma otwarcia.",
-        "no_log": "Kłódka $name na $items zniknęła. Nie mamy na to dziennika >.>",
         "disabled": "$name wyłącza kłódki, mając je na sobie. Co za wredota.",
-        "mod_missing": "$name nosi twoje kłódki, ale mod nie odpowiada.",
-        "mod_stopped": "Mod $name nagle przestał odpowiadać. Nie pytaj nas czemu.",
-        "relock_sent": "Wysłano prośbę o zamknięcie. Poczekaj kilka sekund.",
-        "relock_slot_taken": "Inny przedmiot przeszkadza, najpierw go zdejmij",
-        "relock_settings": "Ustawienia przywrócone. W razie potrzeby ustaw kombinację ponownie.",
         "strict_mod_missing": "$name jest w stałym trybie surowym z twoimi kłódkami, ale dodatek jest wyłączony. Czas na karę :D",
         "strict_removed": "Tryb surowy $name został zdjęty bez ciebie.",
         "strict_mod_off": "$name jest w trybie surowym, ale dodatek jest wyłączony.",
-        "relock_all": "Zablokuj wszystko ponownie ($count)",
-        "relock_items": "Przedmioty",
-        "relock_all_sent": "Wysłano $count próśb o blokadę. Poczekaj kilka sekund.",
-        "relock_nothing": "Nie ma czego blokować."
+        "auto_relocked": "$name: ponownie zablokowano $count przedmiotów."
     },
     "bc_status": {
         "locked_self": "Zamknięte na Divine Padlock, zobacz, teraz nic nie możesz zrobić :3",
@@ -307,7 +297,9 @@
         "usage": "/dlock (numer lub imię)",
         "not_found": "Celu nie ma w pokoju albo jest offline.",
         "not_allowed": "Nie masz uprawnień do tej komendy.",
-        "nothing": "Nie ma żadnego przedmiotu do zamknięcia. Może najpierw jakieś więzy?"
+        "nothing": "Nie ma żadnego przedmiotu do zamknięcia. Może najpierw jakieś więzy?",
+        "swap": "Zamień swoje zamki na Divine Padlocki ($count)",
+        "swap_description": "Kłódki właściciela, kochanków i Pani założone przez ciebie. Ci sami posiadacze klucza."
     },
     "strict_control": {
         "usage": "/strict (numer) on | off | lock | unlock | permanent | unpermanent",
@@ -444,7 +436,8 @@
         "sole_key_given": "$name daje $holder jedyny klucz, teraz $name jest całkowicie na łasce $holder :3",
         "wrong_combination": "Gapa $name wpisuje złą kombinację: +$minutes min kary",
         "escape": "Głuptas $name myśli, że wymknie się kłódce: +$minutes min kary",
-        "combination_unlock": "$name odblokowuje $items ($wearer), jak smakuje wolność?"
+        "combination_unlock": "$name odblokowuje $items ($wearer), jak smakuje wolność?",
+        "dlock_swap": "$name zamienia zamki na $target na Divine Padlocki ($count)"
     },
     "anti_garble": {
         "title": "Anti garble",

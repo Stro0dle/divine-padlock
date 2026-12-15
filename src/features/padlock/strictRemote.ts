@@ -1,4 +1,3 @@
-/** Profile button opening another player's strict mode page, hosted on its own BC screen. */
 import { MOD_NAME, STRICT_REMOTE_SCREEN_NAME } from "@/config";
 import { findCharacter } from "@/sdk/characters";
 import { closeScreens, currentScreen, openScreen } from "@/sdk/ui/screen";
@@ -9,7 +8,6 @@ import { returnFromInspectScreen } from "./inspect";
 
 let member: number | null = null;
 
-/** Back to the profile; it keeps its own return screen. */
 function backToProfile(): void {
     const target = findCharacter(member ?? undefined);
     if (target) {
@@ -43,19 +41,16 @@ export function registerStrictRemote(): void {
         callback: () => currentScreen() instanceof StrictRemoteScreen
     });
 
-    // The screen has no CSV text file.
     hook("TextLoad", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         if ((CurrentScreen as string) === STRICT_REMOTE_SCREEN_NAME) return undefined as never;
         return next(args);
     });
 
-    // Page-element profile (R134+).
     hookOptional("InformationSheetLoad", HookPriority.ADD_BEHAVIOR, async (args, next) => {
         await next(args);
         addMenuButton();
     });
 
-    // Canvas profile (older BC), next to LSCG's button at (90, 60).
     hookOptional("InformationSheetRun", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const result = next(args);
         if (sheetTarget() && !sheetIsDom()) {
@@ -78,7 +73,6 @@ const CANVAS_BUTTON = [160, 60, 60] as const;
 
 const sheetIsDom = () => !!document.getElementById("information-sheet-screen");
 
-/** The profile shown, if it is another player with the mod. */
 function sheetTarget(): Character | null {
     const C = InformationSheetSelection as Character | null;
     return C && !C.IsPlayer() && typeof C.MemberNumber === "number" && C.UltimatePadlock ? C : null;

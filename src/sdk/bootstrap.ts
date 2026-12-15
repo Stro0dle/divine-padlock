@@ -1,6 +1,5 @@
-/** Works whether the mod is injected before or after login. */
 import { waitFor } from "./async";
-import { logger, setLogPrefix } from "./log";
+import { logger, runStep, setLogPrefix } from "./log";
 import { startMessaging } from "./messaging";
 import { hook, HookPriority, registerMod, type ModInfo } from "./mod";
 import { closeModal, isModalOpen } from "./ui/modal";
@@ -8,7 +7,6 @@ import { currentScreen } from "./ui/screen";
 import { ensureStyles } from "./ui/styles";
 
 export interface BootstrapOptions extends ModInfo {
-    /** Read after login, once the player's font is known. */
     fontFamily?: () => string
     onReady: () => void | Promise<void>
 }
@@ -23,7 +21,6 @@ function routeKeyboard(): void {
     hook("GameKeyDown", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const event = args[0];
         if (isModalOpen()) {
-            // Keys typed in the modal never reach here; stray ones must not drive BC.
             if (CommonKey.IsPressed(event, "Escape")) closeModal();
             return;
         }
@@ -44,7 +41,6 @@ async function whenLoggedIn(): Promise<void> {
     try {
         await ServerIsLoggedInAsync();
     } catch {
-        // Older / unusual hosts: fall back to polling.
     }
     await waitFor(() => typeof Player?.MemberNumber === "number" && !!Player.ExtensionSettings);
 }
@@ -52,12 +48,15 @@ async function whenLoggedIn(): Promise<void> {
 export function bootstrap(options: BootstrapOptions): void {
     const { fontFamily, onReady, ...info } = options;
     setLogPrefix(info.name);
-    registerMod(info);
-    routeKeyboard();
-    startMessaging();
+    if (!registerMod(info)) {
+        logger.warn("Already loaded, this copy is skipped");
+        return;
+    }
+    runStep(routeKeyboard);
+    runStep(startMessaging);
 
     void whenLoggedIn().then(async () => {
-        ensureStyles(fontFamily?.());
+        runStep(function styles() { ensureStyles(fontFamily?.()); });
         try {
             await onReady();
         } catch (error) {

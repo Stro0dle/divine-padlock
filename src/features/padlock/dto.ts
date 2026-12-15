@@ -6,7 +6,6 @@ import { COMBINATION_TYPES, type CombinationType } from "@/core/combination";
 import { BASE_LOCKS, KEY_HOLDER_ROLES, type BaseLock, type KeyHolderRole } from "@/core/roles";
 import { isValidUnlockTime, type PadlockUpdate } from "@/core/updates";
 
-/** Property-level custom validator receiving the whole object. */
 function ValidateWith<T extends object>(check: (object: T) => boolean, options?: ValidationOptions) {
     return (object: T, propertyName: string) => {
         registerDecorator({
@@ -32,7 +31,6 @@ class CombinationDto {
     @IsIn([...COMBINATION_TYPES])
     type!: CombinationType;
 
-    /** Empty string resets the combination. */
     @IsString()
     @MaxLength(LIMITS.passwordMaxLength)
     @Matches(/^[a-zA-Z0-9!@#$%^&*]*$/)
@@ -145,7 +143,6 @@ export class SyncPadlocksMessage extends TargetedMessage {
     @ValidateNested()
     settings!: PadlockUpdateDto;
 
-    /** Padlock whose combination is reused when `settings` sets none. */
     @IsOptional()
     @ValidateWith((dto: SyncPadlocksMessage) => isItemGroupName(dto.inheritCombinationFrom))
     inheritCombinationFrom?: AssetGroupItemName;
@@ -160,7 +157,6 @@ export class CombinationMessage extends TargetedMessage {
     combination!: string;
 }
 
-/** Answered with a {@link CombinationResultMessage}. */
 export class VerifyCombinationMessage extends CombinationMessage {
     @IsString()
     @MaxLength(40)

@@ -1,9 +1,7 @@
-/** Wearer-kept log shown to keyholders, to tell a legitimate removal from tampering. */
 import { LIMITS } from "@/config";
 import { BaseLock, KeyHolderRole } from "./roles";
 import type { PadlockConfig } from "./types";
 
-/** Legitimate ways a padlock disappears. */
 export const REMOVAL_KINDS = [
     "unlocked_key",
     "unlocked_combination",
@@ -12,7 +10,6 @@ export const REMOVAL_KINDS = [
 ] as const;
 export type RemovalKind = (typeof REMOVAL_KINDS)[number];
 
-/** Kept when the log is full. */
 export const STRICT_EVENT_KINDS = [
     "strict_enabled",
     "strict_disabled",
@@ -41,12 +38,10 @@ export const EVENT_KINDS = [
 export type PadlockEventKind = (typeof EVENT_KINDS)[number];
 
 export interface PadlockEvent {
-    /** Trusted ms timestamp. */
     t: number
     kind: PadlockEventKind
     group?: string
     by?: number
-    /** Blocked action, item name... */
     detail?: string
 }
 
@@ -56,10 +51,8 @@ const DETAIL_MAX_LENGTH = 80;
 
 export const isRemovalKind = (kind: unknown): kind is RemovalKind => typeof kind === "string" && REMOVAL_KIND_SET.has(kind);
 
-/** Evicted last when the log is full. */
 const KEPT_KINDS: ReadonlySet<string> = new Set<string>([...REMOVAL_KINDS, "locked", ...STRICT_EVENT_KINDS]);
 
-/** Evicts routine events first so a burst cannot push an unlock out. Returns a new array. */
 export function appendEvent(log: readonly PadlockEvent[] | undefined, event: PadlockEvent, max: number = LIMITS.eventLogMax): PadlockEvent[] {
     const next = [...(log ?? []), sanitizeEvent(event)].filter((e): e is PadlockEvent => e !== null);
     while (next.length > max) {
@@ -120,11 +113,9 @@ function couldHoldKey(event: PadlockEvent, check: RemovalCheck, config: PadlockC
     if (by === check.placedBy || config.memberNumbers?.includes(by)) return true;
     if (config.minimumRole === KeyHolderRole.OWNER) return by === check.owner;
     if (config.minimumRole === KeyHolderRole.LOVER) return by === check.owner || check.lovers.includes(by);
-    // Friends, whitelist and family live in the wearer's own lists.
     return true;
 }
 
-/** A wearer who edits her own save can write any event: keep only those the padlock as last seen allows. */
 export function removalIsPossible(event: PadlockEvent, check: RemovalCheck, configChanged: boolean): boolean {
     const config = configChanged ? undefined : check.config;
     switch (event.kind) {

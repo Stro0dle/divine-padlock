@@ -1,8 +1,6 @@
-/** Only module talking to bondage-club-mod-sdk (shared registry, so mods' hooks chain). */
 import bcModSdkImport, { type GetDotedPathType, type ModSDKGlobalAPI, type ModSDKModAPI, type PatchHook } from "bondage-club-mod-sdk";
 import { logger } from "./log";
 
-/** CJS interop: the bundled default import may be `{ default: api }`. */
 function resolveSdk(imported: unknown): ModSDKGlobalAPI {
     const candidate = imported as Partial<ModSDKGlobalAPI> & { default?: ModSDKGlobalAPI };
     if (typeof candidate?.registerMod === "function") return candidate as ModSDKGlobalAPI;
@@ -14,13 +12,11 @@ const bcModSdk = resolveSdk(bcModSdkImport);
 
 export interface ModInfo {
     name: string
-    /** Storage / network key; unique among mods. */
     key: string
     version: string
     repository?: string
 }
 
-/** Higher runs first. */
 export enum HookPriority {
     OBSERVE = 0,
     ADD_BEHAVIOR = 1,
@@ -32,8 +28,9 @@ export enum HookPriority {
 let info: ModInfo | null = null;
 let api: ModSDKModAPI | null = null;
 
-export function registerMod(modInfo: ModInfo): void {
+export function registerMod(modInfo: ModInfo): boolean {
     if (api) throw new Error(`${modInfo.name} is already registered`);
+    if (bcModSdk.getModsInfo().some((mod) => mod.name === modInfo.name)) return false;
     info = Object.freeze({ ...modInfo });
     api = bcModSdk.registerMod({
         name: modInfo.name,
@@ -41,6 +38,7 @@ export function registerMod(modInfo: ModInfo): void {
         version: modInfo.version,
         repository: modInfo.repository
     });
+    return true;
 }
 
 export function modInfo(): ModInfo {
@@ -53,7 +51,6 @@ function requireApi(): ModSDKModAPI {
     return api;
 }
 
-/** Dots reach into objects (`"ElementButton.CreateForAsset"`). Returns the unhook; a no-op on failure. */
 export function hook<TFunctionName extends string>(
     functionName: TFunctionName,
     priority: HookPriority,
@@ -67,7 +64,6 @@ export function hook<TFunctionName extends string>(
     }
 }
 
-/** Bypasses every mod's hooks. */
 export function callOriginal<TFunctionName extends string>(
     functionName: TFunctionName,
     args: [...Parameters<GetDotedPathType<typeof globalThis, TFunctionName>>],

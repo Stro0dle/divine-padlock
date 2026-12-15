@@ -1,5 +1,5 @@
 import { PADLOCK_IMAGE } from "@/features/padlock/asset";
-import { faBookmark, faGauge, faLock, faShieldHalved, faTowerBroadcast, faTrashCan } from "@fortawesome/free-solid-svg-icons";
+import { faBookmark, faCopy, faGauge, faLock, faPen, faShieldHalved, faTowerBroadcast, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { icon } from "@/sdk/ui/icons";
 import { MOD_NAME, MOD_REPOSITORY_URL, MOD_VERSION } from "@/config";
 import { showChangelog } from "@/changelog";
@@ -16,6 +16,7 @@ import { findCharacter, nickname } from "@/sdk/characters";
 import { modStorage, saveStorage } from "@/storage";
 import { baseLockLabel, formatDateTime, roleLabel } from "@/ui/labels";
 import { renderMemberNumbersEditor, type MemberNumbersEditor } from "@/ui/components/memberNumbersEditor";
+import { askProfileName, duplicateProfile, playerProfiles, profilesFull, renameProfile } from "@/ui/profiles";
 import { PadlockEditorScreen } from "./PadlockEditorScreen";
 import { playerRemoteLocked } from "@/features/remoteControl/ownerLock";
 import { playerCollarLocked, proposeCollarLock } from "@/features/padlock/collarLock";
@@ -23,7 +24,6 @@ import { playerSettingsLocked } from "@/features/padlock/ownerSettings";
 import { deafenedUnderPadlock, gaggedUnderPadlock } from "@/features/padlock/antiCheat";
 import { BLOCK_FLAGS, blockedByOther, DEFAULT_ANTI_DEAF_ROLE, setBlock, type BlockKind } from "@/core/antiDeaf";
 
-/** Settings that weaken the padlocks are frozen while at least one padlock is worn. */
 const wearsPadlocks = () => Object.keys(modStorage.padlock.locks ?? {}).length > 0;
 
 const tp = (key: string, params?: Record<string, string | number>) => t(`settings.padlock.${key}`, params);
@@ -52,7 +52,6 @@ function strictStatus(): string {
     }
 }
 
-/** Away members: the name kept when they acted. */
 function keptLabel(member: number | undefined, name?: string): string {
     return findCharacter(member) || !name ? memberLabel(member) : `${name} (${member})`;
 }
@@ -62,7 +61,6 @@ const settingsLockedBy = () => t("owner_settings.wearer_locked", { name: setting
 const remoteLockedByLabel = () => keptLabel(modStorage.remoteControl.lockedBy, modStorage.remoteControl.lockedByName);
 const remoteLockedBy = () => tp("strict_status_locked", { name: remoteLockedByLabel() });
 
-/** Kept across reopenings (e.g. back from the profile editor). */
 let lastPage = 0;
 
 export class MainScreen extends Screen {
@@ -134,7 +132,6 @@ export class MainScreen extends Screen {
             onChange: (value) => {
                 if (value === AUTO) delete modStorage.misc.language;
                 else modStorage.misc.language = value;
-                // Rebuild so every text switches language.
                 this.reloadPage();
                 saveStorage();
             }
@@ -193,7 +190,6 @@ export class MainScreen extends Screen {
         this.restriction(page, "bcx", "block_bcx", "bcxRole", () => false);
     }
 
-    /** Can't be lifted while it binds, once the owner locked the settings, or when someone else turned it on. */
     private restriction(page: HTMLElement, kind: BlockKind, texts: string, role: "antiGarbleRole" | "antiDeafRole" | "bcxRole", binds: () => boolean): void {
         const padlock = modStorage.padlock;
         const flag = BLOCK_FLAGS[kind];
@@ -249,7 +245,6 @@ export class MainScreen extends Screen {
         this.collarLockSection(page);
     }
 
-    /** Proposed to the full-collar owner, who must accept; lifting it too. */
     private collarLockSection(page: HTMLElement): void {
         const padlock = modStorage.padlock;
         const owner = Player.IsOwned() === "online" && Player.IsFullyOwned() ? Player.Ownership?.MemberNumber : undefined;
@@ -285,11 +280,9 @@ export class MainScreen extends Screen {
             else this.strictEnableButton(slot);
             this.strictOption(section, "allowStrictLock", tp("strict_allow_lock"), tp("strict_allow_lock_description"));
         }
-        // Frozen like the lock option, even once permanent.
         this.strictOption(section, "remoteUndoOff", tp("strict_remote_undo"), undefined, true);
     }
 
-    /** A wearer's option that only changes while strict mode is neither locked nor permanent. */
     private strictOption(section: HTMLElement, key: "allowStrictLock" | "remoteUndoOff", label: string, description?: string, inverted = false): void {
         this.toggle({
             parent: section,
@@ -318,7 +311,6 @@ export class MainScreen extends Screen {
         });
     }
 
-    /** Turn off, or make permanent. */
     private strictOnControls(section: HTMLElement, slot: HTMLElement): void {
         this.button({
             parent: slot,
@@ -362,11 +354,10 @@ export class MainScreen extends Screen {
 
     private loadProfiles(page: HTMLElement): void {
         this.pageHead(page, t("settings.profiles.name"), t("settings.profiles.description"));
-        const profiles = modStorage.padlock.profiles ?? [];
+        const profiles = playerProfiles();
         const list = this.section({ parent: page });
         if (profiles.length === 0) {
             this.text({ parent: list, text: t("settings.profiles.profiles_empty"), tone: "muted", align: "center", className: "up-placeholder" });
-            return;
         }
         for (const profile of profiles) {
             const slot = this.row({ parent: list, label: profile.name, description: this.profileSummary(profile) });
@@ -375,16 +366,37 @@ export class MainScreen extends Screen {
                 onClick: () => this.open(new PadlockEditorScreen({ mode: "profile", profile }))
             });
             this.button({
+                parent: slot, icon: icon(faPen), variant: "ghost",
+                tooltip: { text: t("settings.profiles.rename"), side: "left" },
+                onClick: async () => {
+                    if (await renameProfile(profile)) this.reloadPage();
+                }
+            });
+            this.button({
+                parent: slot, icon: icon(faCopy), variant: "ghost",
+                tooltip: { text: t("settings.profiles.duplicate"), side: "left" },
+                onClick: () => {
+                    if (duplicateProfile(profile)) this.reloadPage();
+                }
+            });
+            this.button({
                 parent: slot, icon: icon(faTrashCan), variant: "ghost", className: "up-button--destructive",
                 tooltip: { text: t("common.delete"), side: "left" },
                 onClick: async () => {
                     if (!(await confirmDialog(t("dialogs.confirm_config_deleting")))) return;
-                    modStorage.padlock.profiles = (modStorage.padlock.profiles ?? []).filter((p) => p !== profile);
+                    modStorage.padlock.profiles = playerProfiles().filter((p) => p.name !== profile.name);
                     saveStorage();
                     this.reloadPage();
                 }
             });
         }
+        this.link(this.section({ parent: page }), t("settings.profiles.new_profile"), {
+            onClick: async () => {
+                if (profilesFull()) return;
+                const name = await askProfileName();
+                if (name) this.open(new PadlockEditorScreen({ mode: "profile", profile: { name } }));
+            }
+        });
     }
 
     private loadRemoteControl(page: HTMLElement): void {
@@ -396,7 +408,6 @@ export class MainScreen extends Screen {
             label: t("settings.enabled"),
             description: playerRemoteLocked() ? remoteLockedBy() : t("settings.remote_control.enabled_description"),
             checked: () => !!modStorage.remoteControl.enabled,
-            // The owner's lock: only they can turn it off.
             disabled: playerRemoteLocked,
             onChange: (checked) => {
                 if (playerRemoteLocked()) return;
@@ -421,7 +432,6 @@ export class MainScreen extends Screen {
             label: t("settings.remote_control.minimum_role_to_connect_remotely"),
             items: REMOTE_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
             value: modStorage.remoteControl.connectMinimumRole ?? RemoteRole.FRIEND,
-            // The owner's lock also freezes who can connect.
             isDisabled: () => off() || playerRemoteLocked(),
             onChange: (value) => {
                 if (playerRemoteLocked()) return;
@@ -443,7 +453,6 @@ export class MainScreen extends Screen {
         });
     }
 
-    /** Leaves the mod settings entirely, back to BC's extension list. */
     public override exit(): void {
         this.remoteMembers?.commitPending();
         closeModal();

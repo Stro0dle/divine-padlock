@@ -1,4 +1,3 @@
-/** `synced`: already matches the source. `limited`: no key, or a role / base lock we may not set. */
 export type ZoneStatus = "available" | "synced" | "limited";
 
 export interface SyncZone<G> {
@@ -23,7 +22,6 @@ export class SyncSelection<G> {
         return [...this.selected];
     }
 
-    /** Limited zones are never selected. Returns whether it is now selected. */
     public toggle(zone: SyncZone<G>): boolean {
         if (this.selected.has(zone.group)) {
             this.selected.delete(zone.group);
@@ -42,7 +40,6 @@ export class SyncSelection<G> {
         this.selected.clear();
     }
 
-    /** Drops zones that are gone or no longer selectable. */
     public retain(zones: readonly SyncZone<G>[]): void {
         const allowed = new Set(zones.filter((zone) => isSelectable(zone.status)).map((zone) => zone.group));
         for (const group of this.selected) if (!allowed.has(group)) this.selected.delete(group);
@@ -53,7 +50,6 @@ export function zoneClassNames(status: ZoneStatus, selected: boolean, current: b
     const names = ["up-zone"];
     if (status === "limited") names.push("up-zone--limited");
     else if (status === "synced") names.push("up-zone--synced");
-    // Last, so no other state hides it.
     if (selected) names.push("up-zone--selected");
     if (current) names.push("up-zone--current");
     return names;

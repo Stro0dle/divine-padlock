@@ -1,4 +1,3 @@
-/** Keyholder-side record of keyed padlocks, to spot unexplained removals. Out of the wearer's reach. */
 import { LIMITS } from "@/config";
 import { isBaseLock, KEY_HOLDER_ROLES, type BaseLock } from "./roles";
 import { sanitizePublicConfig } from "./snapshot";
@@ -6,7 +5,6 @@ import type { PadlockConfig } from "./types";
 
 type Group = AssetGroupItemName;
 
-/** Lets a keyholder put a vanished item back. */
 export interface LedgerItemLook {
     color?: string | string[]
     craft?: Record<string, unknown>
@@ -14,13 +12,10 @@ export interface LedgerItemLook {
 }
 
 export interface LedgerPadlock {
-    /** Asset name. */
     item: string
     baseLock?: BaseLock
-    /** Trusted time. */
     seenAt: number
     look?: LedgerItemLook
-    /** Public settings only, never the combination. */
     config?: PadlockConfig
     placedBy?: number
     since?: number
@@ -37,7 +32,6 @@ export interface LedgerWearer {
     padlocks: Partial<Record<Group, LedgerPadlock>>
     touched?: number[]
     opened?: LedgerOpened
-    /** Until then, snapshots are taken as they are: the player just changed the settings. */
     rebaseUntil?: number
     strict?: LedgerStrict
 }
@@ -50,7 +44,6 @@ export interface ObserveOptions {
     otherOwner?: boolean
 }
 
-/** Keyed by the wearer's member number. */
 export type LedgerState = Record<string, LedgerWearer>;
 
 export interface ObservedPadlock {
@@ -73,7 +66,6 @@ const isGroupName = (v: unknown): v is Group => typeof v === "string" && /^Item\
 const isTime = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
 const isMember = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
 
-/** Throttles `seenAt` updates: each ledger change is a server save. */
 export const SEEN_REFRESH_MS = 15 * 60_000;
 export const LEDGER_EXPIRY_MS = 90 * 24 * 60 * 60_000;
 
@@ -130,7 +122,6 @@ export function observeWearer(
         for (const p of keyed) {
             const known = previous?.padlocks[p.group];
             const kept = known && samePadlock(known, p) ? known : undefined;
-            // Only the applier and the owner change a sole-key padlock: anything looser comes from the wearer's save.
             const guarded = !!kept && !rebased && !!kept.config?.soleKey && !otherOwner;
             const padlock: LedgerPadlock = {
                 item: p.item,
@@ -178,7 +169,6 @@ export function openWearer(state: LedgerState, memberNumber: number, groups: rea
 }
 
 const TOUCHED_MAX = 10;
-/** Under the clock margin, so one receipt still covers what follows. */
 const TOUCH_THROTTLE = 60_000;
 const REBASE_WINDOW = 60_000;
 
@@ -194,7 +184,6 @@ export function touchWearer(state: LedgerState, memberNumber: number, now: numbe
     return { ...state, [String(memberNumber)]: next };
 }
 
-/** JSON chars, bounds the keyholder's storage. */
 const LOOK_MAX_LENGTH = 6000;
 const isPlainObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -226,7 +215,6 @@ export function forgetPadlocks(state: LedgerState, memberNumber: number, groups:
     return next;
 }
 
-/** Keeps the `max` most recent wearers; with `now`, also drops expired ones. */
 export function pruneLedger(state: LedgerState, max: number = LIMITS.ledgerWearersMax, now?: number): LedgerState {
     if (now !== undefined && Object.values(state).some((w) => now - w.seenAt > LEDGER_EXPIRY_MS)) {
         state = Object.fromEntries(Object.entries(state).filter(([, w]) => now - w.seenAt <= LEDGER_EXPIRY_MS));

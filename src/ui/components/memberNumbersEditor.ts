@@ -6,14 +6,11 @@ import { nickname } from "@/sdk/characters";
 export interface MemberNumbersEditorOptions {
     getNumbers(): number[]
     setNumbers(numbers: number[]): void
-    /** No key, or base lock is not exclusive. */
     disabled: boolean
-    /** Placeholder when disabled. */
     disabledReason: string
 }
 
 export interface MemberNumbersEditor {
-    /** Adds numbers still typed in the input; call before saving. */
     commitPending(): void
 }
 
@@ -61,7 +58,7 @@ export function renderMemberNumbersEditor(container: HTMLElement, options: Membe
             render();
             input?.focus();
         };
-        // BC listens to the keyboard globally: keep keystrokes inside the input.
+        // BC listens to the keyboard globally.
         const isolate = (event: KeyboardEvent) => {
             event.stopPropagation();
             if (event.type === "keydown" && event.key === "Enter") {

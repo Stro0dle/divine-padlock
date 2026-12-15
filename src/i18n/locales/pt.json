@@ -6,7 +6,8 @@
         "profile_saved": "Salvo nos seus perfis",
         "combination_reset": "Combinação removida",
         "timer_reset": "Timer apagado",
-        "profile_applied": "Perfil aplicado"
+        "profile_applied": "Perfil aplicado",
+        "profiles_full": "Você já tem $max perfis"
     },
     "dialogs": {
         "confirm_config_deleting": "Tem certeza de que quer apagar este perfil? Depois não dá pra desfazer",
@@ -72,7 +73,10 @@
             "description": "Configurações de cadeado salvas. Aplique pela página Sincronizar de um cadeado.",
             "edit": "Editar",
             "member_count_one": "1 número de membro",
-            "member_count": "$count números de membro"
+            "member_count": "$count números de membro",
+            "new_profile": "Novo perfil",
+            "rename": "Renomear",
+            "duplicate": "Duplicar"
         },
         "remote_control": {
             "name": "Guarda-roupa remoto",
@@ -277,25 +281,11 @@
         "close": "Fechar"
     },
     "ledger": {
-        "relock": "Trancar de novo: $item",
-        "relock_not_here": "Quem usa não está na sala. Deve ter fugido :3",
-        "relock_already_locked": "Este item já está trancado.",
-        "relock_not_allowed": "Você não pode trancar este item. Peça permissão aos portadores da chave.",
-        "unexplained": "Por algum motivo, o cadeado de $name em $items sumiu, sem nenhum destrancamento no registro.",
-        "no_log": "O cadeado de $name em $items sumiu. Não temos o registro disso >.>",
         "disabled": "$name desligou os cadeados enquanto usava alguns. Que cara de pau.",
-        "mod_missing": "$name estava com seus cadeados, mas o mod dele não responde.",
-        "mod_stopped": "O mod de $name parou de responder do nada. Não pergunte por quê.",
-        "relock_sent": "Pedido de tranca enviado. Espere uns segundinhos.",
-        "relock_slot_taken": "Tem outro item no caminho, tire ele primeiro",
-        "relock_settings": "Configurações restauradas. Coloque a combinação de novo se precisar.",
         "strict_mod_missing": "$name está no modo estrito permanente com seus cadeados, mas o addon está desligado. Hora do castigo :D",
         "strict_removed": "O modo estrito de $name foi tirado sem você.",
         "strict_mod_off": "$name está no modo estrito, mas o addon está desligado.",
-        "relock_all": "Trancar tudo de novo ($count)",
-        "relock_items": "Itens",
-        "relock_all_sent": "$count pedidos de tranca enviados. Espera uns segundos.",
-        "relock_nothing": "Nada para trancar de novo."
+        "auto_relocked": "$name: $count itens trancados de novo."
     },
     "bc_status": {
         "locked_self": "Trancado por um Divine Padlock, olha só, agora você não pode fazer nada :3",
@@ -307,7 +297,9 @@
         "usage": "/dlock (número ou nome)",
         "not_found": "O alvo não está na sala ou está offline.",
         "not_allowed": "Você não tem permissão pra usar esse comando.",
-        "nothing": "Não tem nenhum item pra trancar. Que tal amarrar primeiro?"
+        "nothing": "Não tem nenhum item pra trancar. Que tal amarrar primeiro?",
+        "swap": "Trocar seus cadeados por Divine Padlocks ($count)",
+        "swap_description": "Cadeados de dono, de amantes e de Senhora postos por você. Mesmos portadores de chave."
     },
     "strict_control": {
         "usage": "/strict (número) on | off | lock | unlock | permanent | unpermanent",
@@ -444,7 +436,8 @@
         "sole_key_given": "$name dá a $holder a única chave, agora $name está totalmente à mercê de $holder :3",
         "wrong_combination": "$name vacila e digita uma combinação errada: +$minutes min de castigo",
         "escape": "Que bobeira, $name acha que pode escapar do cadeado: +$minutes min de castigo",
-        "combination_unlock": "$name destranca $items de $wearer, que tal a liberdade?"
+        "combination_unlock": "$name destranca $items de $wearer, que tal a liberdade?",
+        "dlock_swap": "$name troca $count cadeados de $target por Divine Padlocks"
     },
     "anti_garble": {
         "title": "Anti garble",

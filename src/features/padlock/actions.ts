@@ -20,7 +20,6 @@ type Group = AssetGroupItemName;
 
 export type CombinationCheck = "ok" | "wrong" | "blocked" | "none";
 
-/** Shared by every path that accepts a combination, so brute force cannot switch packets. */
 let limiter: { state: AttemptState; instance: AttemptLimiter } | null = null;
 
 function combinationLimiter(): AttemptLimiter {
@@ -31,15 +30,12 @@ function combinationLimiter(): AttemptLimiter {
     return limiter.instance;
 }
 
-/** Several padlocks count as one attempt, so a typo in a sync cannot lock the sender out. */
 export async function checkPlayerCombinations(sender: number, groups: readonly Group[], value: string): Promise<Map<Group, CombinationCheck>> {
     const results = new Map<Group, CombinationCheck>();
     const targets: { group: Group; stored: StoredCombination }[] = [];
     for (const group of new Set(groups)) {
         const stored = getPadlockSettings(Player, group)?.combination as StoredCombination | undefined;
-        // A self-locked wearer cannot use the combination.
         const selfLocked = sender === Player.MemberNumber && isSelfPlaced(Player, group) && selfSetupEndsAt(Player, group) === null;
-        // Sole-key padlocks open with the key only.
         if (stored?.hash && !selfLocked && !hasSoleKey(Player, group)) targets.push({ group, stored });
         else results.set(group, "none");
     }
@@ -50,12 +46,13 @@ export async function checkPlayerCombinations(sender: number, groups: readonly G
         for (const { group } of targets) results.set(group, limit.isBlocked(sender) ? "blocked" : "wrong");
         return results;
     }
-    const cache = new Map<string, boolean>();
-    for (const { group, stored } of targets) {
-        const cacheKey = `${stored.salt}:${stored.hash}`;
-        if (!cache.has(cacheKey)) cache.set(cacheKey, await verifyCombination(stored, value));
-        results.set(group, cache.get(cacheKey) ? "ok" : "wrong");
+    const pending = new Map<string, Promise<boolean>>();
+    for (const { stored } of targets) {
+        const key = `${stored.salt}:${stored.hash}`;
+        if (!pending.has(key)) pending.set(key, verifyCombination(stored, value));
     }
+    const matches = await Promise.all(targets.map(({ stored }) => pending.get(`${stored.salt}:${stored.hash}`)!));
+    targets.forEach(({ group }, index) => results.set(group, matches[index] ? "ok" : "wrong"));
     if ([...results.values()].includes("ok")) {
         limit.recordSuccess(sender);
     } else {
@@ -72,8 +69,6 @@ export async function checkPlayerCombination(sender: number, group: Group, value
     return (await checkPlayerCombinations(sender, [group], value)).get(group) ?? "none";
 }
 
-/** `combinationResults`: checks already done for this packet; checked here when absent. */
-/** `sender` is a member number when they are not in the room (/rdress from elsewhere). */
 export async function validatePlayerUpdate(
     sender: Character | number,
     update: PadlockUpdate,
@@ -109,7 +104,6 @@ export async function validatePlayerUpdate(
     return result;
 }
 
-/** Checks groups `sender` has no key to, as one attempt. */
 async function checkUpdateCombination(sender: Character | number, groups: readonly Group[], update: PadlockUpdate): Promise<Map<Group, CombinationCheck>> {
     const value = update.combinationToUnlock;
     const member = typeof sender === "number" ? sender : sender.MemberNumber;
@@ -119,10 +113,8 @@ async function checkUpdateCombination(sender: Character | number, groups: readon
     return locked.length > 0 ? checkPlayerCombinations(member, locked, value) : new Map();
 }
 
-/** Also un-syncs the group. */
 export async function applyPlayerUpdate(group: Group, update: SanitizedUpdate, by: number): Promise<ConfigField[]> {
     const before = cloneDeep(getPadlockSettings(Player, group));
-    // Out of the sync group first: a base lock fallback below then keeps this edit.
     const entry = detachFromSync(group);
     if (!entry || !before) return [];
 
@@ -190,7 +182,7 @@ function logConfigChange(group: Group, before: PadlockConfig, by: number | undef
     return changed;
 }
 
-export async function toSyncedConfig(update: SanitizedUpdate): Promise<PadlockConfig> {
+function toSyncedConfig(update: SanitizedUpdate, combination: StoredCombination | undefined): PadlockConfig {
     const config: PadlockConfig = {};
     if (update.baseLock !== undefined) config.baseLock = update.baseLock;
     if (update.minimumRole !== undefined) config.minimumRole = update.minimumRole;
@@ -206,14 +198,12 @@ export async function toSyncedConfig(update: SanitizedUpdate): Promise<PadlockCo
     if (update.onlineTimer) config.onlineTimer = true;
     if (update.removeOnTimer) config.removeOnTimer = true;
     if (update.penaltyMinutes) config.penaltyMinutes = update.penaltyMinutes;
-    if (update.combinationToLock && !isCombinationReset(update.combinationToLock.value)) {
-        config.combination = await createStoredCombination(update.combinationToLock.type, update.combinationToLock.value);
+    if (update.combinationToLock && !isCombinationReset(update.combinationToLock.value) && combination) {
+        config.combination = { ...combination };
     }
     return config;
 }
 
-/** No new combination: reuses `inheritFrom`'s if authorized there. `consent`: groups awaiting sole-key consent. */
-/** `sender` is a member number when they are not in the room (/rdress from elsewhere). */
 export async function syncPlayerPadlocks(
     sender: Character | number,
     groups: readonly Group[],
@@ -239,29 +229,27 @@ export async function syncPlayerPadlocks(
         if (bucket) bucket.groups.push(group);
         else buckets.push({ update: result.data, groups: [group] });
     }
-    let changed = false;
+    if (buckets.length === 0) return { consent, changed: false };
+
+    const lock = buckets.find((b) => b.update.combinationToLock)?.update.combinationToLock;
+    const combination = lock && !isCombinationReset(lock.value) ? await createStoredCombination(lock.type, lock.value) : undefined;
+    const before = new Map(buckets.flatMap((b) => b.groups).map((group) => [group, cloneDeep(getPadlockSettings(Player, group))]));
+    let pushAppearance = false;
     for (const bucket of buckets) {
-        const before = new Map(bucket.groups.map((group) => [group, cloneDeep(getPadlockSettings(Player, group))]));
-        const config = await toSyncedConfig(bucket.update);
+        const config = toSyncedConfig(bucket.update, combination);
         if (inherited && !config.combination) config.combination = inherited;
-        applySyncedConfig(bucket.groups, config, false);
-        for (const [group, settings] of before) {
-            if (settings && logConfigChange(group, settings, typeof sender === "number" ? sender : sender.MemberNumber).length > 0) changed = true;
+        for (const group of assignSyncedConfig(bucket.groups, config)) {
+            if (applyEffectiveBaseLock(group)) pushAppearance = true;
         }
     }
-    if (buckets.length > 0) saveStorage();
-    return { consent, changed };
-}
-
-export function applySyncedConfig(groups: readonly Group[], config: PadlockConfig, save = true): void {
-    const synced = assignSyncedConfig(groups, config);
-    if (synced.length === 0) return;
-    let pushAppearance = false;
-    for (const group of synced) {
-        if (applyEffectiveBaseLock(group)) pushAppearance = true;
-    }
     if (pushAppearance && ServerPlayerIsInChatRoom()) runInternal(() => ChatRoomCharacterUpdate(Player));
-    if (save) saveStorage();
+    const by = typeof sender === "number" ? sender : sender.MemberNumber;
+    let changed = false;
+    for (const [group, settings] of before) {
+        if (settings && logConfigChange(group, settings, by).length > 0) changed = true;
+    }
+    saveStorage();
+    return { consent, changed };
 }
 
 export function unlockPlayerPadlock(group: Group, reason: RemovalReason, announcement?: (itemName: string) => string): void {

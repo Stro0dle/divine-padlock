@@ -23,7 +23,6 @@ export function returnFromInspectScreen(): void {
     const group = remoteControlState.inspecting;
     const target = remoteControlState.target;
     remoteControlState.inspecting = null;
-    // During /rdress: back to the item menu where the padlock was.
     if (group && target && remoteControlState.interacting && ChatRoomData !== null) {
         void CommonSetScreen("Online", "ChatRoom").then(() => openRemoteItems(target, group));
         return;
@@ -34,7 +33,6 @@ export function returnFromInspectScreen(): void {
 
 let opening = false;
 
-/** Uses the focused group of the dialog character (the player when her own body is clicked). */
 export async function inspectPadlock(): Promise<void> {
     const target = CharacterGetCurrent();
     const focusGroup = target?.FocusGroup;
@@ -44,7 +42,6 @@ export async function inspectPadlock(): Promise<void> {
     const remote = remoteControlState.interacting && target === remoteControlState.target;
     try {
         let found = !!getPadlockSettings(target, group);
-        // Put on during this /rdress: the wearer knows it only once the changes are sent, its settings go with them.
         if (!found && remote) {
             if (!openPadlockDraft(target, group)) {
                 sendLocal(t("remote.inspect_after_send"));
@@ -53,7 +50,6 @@ export async function inspectPadlock(): Promise<void> {
             found = true;
         }
         if (!found && !target.IsPlayer() && target.UltimatePadlock) {
-            // We just locked it ourselves: remind the wearer in case the first packet was lost.
             const item = InventoryGet(target, group);
             if (item && isUltimatePadlock(item, target) && item.Property?.LockMemberNumber === Player.MemberNumber) {
                 sendPutPadlock(target, group);
@@ -95,22 +91,18 @@ export function registerInspectScreen(): void {
     screen[`${INSPECT_SCREEN_NAME}Run`] = () => currentScreen()?.run();
     screen[`${INSPECT_SCREEN_NAME}Click`] = () => currentScreen()?.click();
     screen[`${INSPECT_SCREEN_NAME}Resize`] = () => currentScreen()?.relayout();
-    // Leaving by any BC route must not leave our widgets behind.
     screen[`${INSPECT_SCREEN_NAME}Unload`] = () => closeScreens();
 
-    // Stay "in the room" for other players while inspecting.
     ServerPlayerChatRoom.register({
         screen: INSPECT_SCREEN_NAME as ScreenName,
         callback: () => currentScreen() instanceof PadlockEditorScreen
     });
 
-    // The screen has no CSV text file.
     hook("TextLoad", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         if ((CurrentScreen as string) === INSPECT_SCREEN_NAME) return undefined as never;
         return next(args);
     });
 
-    // Clicking our padlock in the item menu opens the inspect screen.
     hook("DialogExtendItem", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [, sourceItem] = args;
         if (opensInspectScreen(sourceItem, CharacterGetCurrent())) {
@@ -120,7 +112,7 @@ export function registerInspectScreen(): void {
         return next(args);
     });
 
-    // Fallback for BC's base-lock screen; since R134 `...DrawHook` is captured by reference, so hook `...Draw`.
+    // Since R134 `...DrawHook` is captured by reference, so hook `...Draw`.
     for (const lock of BASE_LOCKS) {
         hookOptional(`InventoryItemMisc${lock}Draw`, HookPriority.ADD_BEHAVIOR, (args, next) => {
             const C = CharacterGetCurrent();

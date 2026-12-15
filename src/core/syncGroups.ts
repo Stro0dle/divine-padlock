@@ -1,4 +1,3 @@
-/** Immutable ops on synced configs. A group belongs to at most one config. */
 import { cloneDeep, isEqual } from "lodash-es";
 import { BaseLock, KeyHolderRole } from "./roles";
 import type { PadlockConfig, SyncedConfig } from "./types";
@@ -10,7 +9,6 @@ function splitConfig(entry: SyncedConfig): PadlockConfig {
     return config;
 }
 
-/** Removes `groups` from every synced config and drops configs left empty. */
 export function withoutGroups(list: readonly SyncedConfig[] | undefined, groups: readonly Group[]): SyncedConfig[] {
     if (!list) return [];
     const removed = new Set(groups);
@@ -22,7 +20,6 @@ export function withoutGroups(list: readonly SyncedConfig[] | undefined, groups:
     return result;
 }
 
-/** Moves `groups` to `config`, merging into an identical existing config if any. */
 export function withGroupsAssigned(
     list: readonly SyncedConfig[] | undefined,
     groups: readonly Group[],
@@ -41,7 +38,6 @@ export function withGroupsAssigned(
     return result;
 }
 
-/** Without `groupNames`. */
 export function findSyncedConfig(list: readonly SyncedConfig[] | undefined, group: Group): PadlockConfig | null {
     const entry = list?.find((c) => c.groupNames?.includes(group));
     return entry ? splitConfig(entry) : null;
@@ -64,13 +60,11 @@ export function pruneSyncedConfigs(
     return { list: result, changed };
 }
 
-/** Strips the combination hash/salt. */
 export function publicConfig<T extends PadlockConfig>(config: T): T {
     if (!config.combination) return config;
     return { ...config, combination: { type: config.combination.type } };
 }
 
-/** Fills defaults so behaviourally identical configs compare equal. Secrets removed. */
 export function comparableConfig(config: PadlockConfig): PadlockConfig {
     const comparable: PadlockConfig = {
         baseLock: config.baseLock ?? BaseLock.EXCLUSIVE,

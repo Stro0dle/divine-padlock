@@ -6,7 +6,8 @@
         "profile_saved": "Đã lưu vào hồ sơ",
         "combination_reset": "Đã xóa mã khóa",
         "timer_reset": "Đã xóa hẹn giờ",
-        "profile_applied": "Đã áp dụng hồ sơ"
+        "profile_applied": "Đã áp dụng hồ sơ",
+        "profiles_full": "Bạn đã có $max hồ sơ"
     },
     "dialogs": {
         "confirm_config_deleting": "Bạn chắc muốn xóa hồ sơ này chứ? Xóa rồi là không hoàn tác được đâu",
@@ -72,7 +73,10 @@
             "description": "Cài đặt ổ khóa đã lưu. Áp dụng từ trang Đồng bộ của ổ khóa.",
             "edit": "Sửa",
             "member_count_one": "1 số thành viên",
-            "member_count": "$count số thành viên"
+            "member_count": "$count số thành viên",
+            "new_profile": "Hồ sơ mới",
+            "rename": "Đổi tên",
+            "duplicate": "Nhân bản"
         },
         "remote_control": {
             "name": "Tủ đồ từ xa",
@@ -277,25 +281,11 @@
         "close": "Đóng"
     },
     "ledger": {
-        "relock": "Khóa lại: $item",
-        "relock_not_here": "Người đeo không có trong phòng. Chắc chạy trốn rồi :3",
-        "relock_already_locked": "Món đồ này đã bị khóa rồi.",
-        "relock_not_allowed": "Bạn không khóa được món đồ này. Hãy xin phép người giữ chìa.",
-        "unexplained": "Không hiểu sao ổ khóa của $name trên $items đã biến mất, nhật ký không có lần mở khóa nào.",
-        "no_log": "Ổ khóa của $name trên $items đã biến mất. Bọn mình không có nhật ký vụ đó >.>",
         "disabled": "$name đã tắt ổ khóa khi đang đeo. Đồ tồi.",
-        "mod_missing": "$name đã đeo ổ khóa của bạn, nhưng mod của họ không phản hồi.",
-        "mod_stopped": "Mod của $name tự dưng ngừng phản hồi. Đừng hỏi bọn mình tại sao.",
-        "relock_sent": "Đã gửi yêu cầu khóa. Đợi vài giây nhé.",
-        "relock_slot_taken": "Có món khác đang chắn chỗ, tháo nó ra trước",
-        "relock_settings": "Đã khôi phục cài đặt. Đặt lại mã khóa nếu cần.",
         "strict_mod_missing": "$name đang ở chế độ nghiêm ngặt vĩnh viễn với ổ khóa của bạn, nhưng addon của họ đang tắt. Tới giờ phạt rồi :D",
         "strict_removed": "Chế độ nghiêm ngặt của $name đã bị gỡ mà không có bạn.",
         "strict_mod_off": "$name đang ở chế độ nghiêm ngặt, nhưng addon của họ đang tắt.",
-        "relock_all": "Khóa lại tất cả ($count)",
-        "relock_items": "Vật phẩm",
-        "relock_all_sent": "Đã gửi $count yêu cầu khóa. Chờ vài giây.",
-        "relock_nothing": "Không có gì để khóa lại."
+        "auto_relocked": "$name: đã khóa lại $count món đồ."
     },
     "bc_status": {
         "locked_self": "Bị khóa bằng Divine Padlock, nhìn xem giờ bạn bất lực chưa kìa :3",
@@ -307,7 +297,9 @@
         "usage": "/dlock (số thành viên hoặc tên)",
         "not_found": "Mục tiêu không có trong phòng hoặc đang offline.",
         "not_allowed": "Bạn không có quyền dùng lệnh này.",
-        "nothing": "Không có vật phẩm nào để khóa. Hay trói họ lại trước đi?"
+        "nothing": "Không có vật phẩm nào để khóa. Hay trói họ lại trước đi?",
+        "swap": "Đổi khóa của bạn thành Divine Padlock ($count)",
+        "swap_description": "Ổ khóa chủ nhân, người yêu và Nữ chủ do bạn khóa. Người giữ chìa vẫn như cũ."
     },
     "strict_control": {
         "usage": "/strict (số thành viên) on | off | lock | unlock | permanent | unpermanent",
@@ -444,7 +436,8 @@
         "sole_key_given": "$name trao chìa khóa duy nhất cho $holder, giờ $name hoàn toàn nằm trong tay $holder :3",
         "wrong_combination": "$name hậu đậu nhập sai mã: phạt +$minutes phút",
         "escape": "$name ngây thơ tưởng thoát được ổ khóa: phạt +$minutes phút",
-        "combination_unlock": "$name mở khóa $items của $wearer, tự do thấy sao nào?"
+        "combination_unlock": "$name mở khóa $items của $wearer, tự do thấy sao nào?",
+        "dlock_swap": "$name đổi khóa của $target thành Divine Padlock ($count)"
     },
     "anti_garble": {
         "title": "Anti garble",

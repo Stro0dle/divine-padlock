@@ -1,7 +1,3 @@
-/**
- * The salted hash never leaves the wearer's storage; others verify by asking the wearer, who rate-limits.
- * The wearer can still brute-force offline: PBKDF2 protects long passwords, a 6-digit PIN only slows down.
- */
 import { LIMITS } from "@/config";
 
 export type CombinationType = "pin" | "password";
@@ -11,11 +7,9 @@ export interface StoredCombination {
     type: CombinationType
     hash: string
     salt: string
-    /** Absent on legacy single-round SHA-256 hashes. */
     iterations?: number
 }
 
-/** What other players see. */
 export interface PublicCombination {
     type: CombinationType
 }
@@ -27,7 +21,6 @@ export function isCombinationType(value: unknown): value is CombinationType {
     return value === "pin" || value === "password";
 }
 
-/** A blank combination means "remove it". */
 export function isCombinationReset(value: string): boolean {
     return value.trim() === "";
 }
@@ -48,7 +41,6 @@ export function generateSalt(): string {
     return toHex(crypto.getRandomValues(new Uint8Array(16)));
 }
 
-/** PBKDF2-SHA-256. `iterations = 0` is the legacy single SHA-256 round, kept to read old padlocks. */
 export async function hashCombination(value: string, salt: string, iterations: number = LIMITS.combinationHashIterations): Promise<string> {
     const encoder = new TextEncoder();
     if (iterations <= 0) {
@@ -72,7 +64,6 @@ export async function createStoredCombination(
     return { type, salt, iterations, hash: await hashCombination(value, salt, iterations) };
 }
 
-/** Constant-time-ish: does not leak how many leading characters matched. */
 function safeEqual(a: string, b: string): boolean {
     if (a.length !== b.length) return false;
     let diff = 0;
@@ -87,11 +78,8 @@ export async function verifyCombination(stored: Partial<StoredCombination> | und
     return safeEqual(await hashCombination(value, stored.salt, iterations), stored.hash);
 }
 
-/** Persisted so a page reload does not reset it. */
 export interface AttemptRecord {
-    /** Wrong-attempt times inside the window. */
     failures: number[]
-    /** Consecutive lockouts; each doubles the next one. */
     strikes: number
     blockedUntil: number
     lastFailure: number
@@ -102,13 +90,10 @@ export type AttemptState = Record<string, AttemptRecord>;
 export interface AttemptLimiterOptions {
     maxFailures: number
     windowMs: number
-    /** Doubles with every strike up to `maxLockoutMs`. */
     lockoutMs: number
     maxLockoutMs: number
     strikeResetMs: number
-    /** Bounded: anyone in the room can create a record. */
     maxKeys: number
-    /** Trusted time; `null` blocks every attempt. */
     now: () => number | null
 }
 
@@ -140,7 +125,6 @@ export function sanitizeAttemptState(raw: unknown, maxKeys: number = LIMITS.atte
     return state;
 }
 
-/** Per-sender lockout after `maxFailures` within `windowMs`. `state` is persisted via `onChange`. */
 export class AttemptLimiter {
     private readonly options: AttemptLimiterOptions;
 
@@ -152,7 +136,6 @@ export class AttemptLimiter {
         this.options = { ...DEFAULT_LIMITER, ...options };
     }
 
-    /** Ms left; `Infinity` when time is unknown. */
     blockedFor(key: string | number): number {
         const now = this.options.now();
         if (now === null) return Number.POSITIVE_INFINITY;
@@ -191,7 +174,6 @@ export class AttemptLimiter {
         this.onChange();
     }
 
-    /** Drops expired records, then the oldest beyond `maxKeys`. */
     prune(): void {
         const now = this.options.now();
         if (now === null) return;
@@ -209,7 +191,6 @@ export class AttemptLimiter {
         }
     }
 
-    /** Returns `false` without calling `check` while blocked. */
     async attempt(key: string | number, check: () => Promise<boolean>): Promise<boolean> {
         if (this.isBlocked(key)) return false;
         const ok = await check();

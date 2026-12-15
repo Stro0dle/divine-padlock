@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Divine Padlock
 // @namespace    https://github.com/Stro0dle/ultimate-padlock
-// @version      1.0.3
+// @version      1.0.6
 // @description  A keyholder-only padlock that puts itself back when removed, for Bondage Club.
 // @author       Stro0dle
 // @match        https://*.bondageprojects.elementfx.com/R*/*
@@ -25,7 +25,7 @@
     script.src = `https://stro0dle.github.io/divine-padlock/bundle.js?${Date.now()}`;
     script.onerror = () => {
       script.remove();
-      if (attempt < 5) setTimeout(() => load(attempt + 1), attempt * 3000);
+      if (attempt < 20) setTimeout(() => load(attempt + 1), Math.min(attempt * 3000, 15000));
     };
     document.head.appendChild(script);
   };

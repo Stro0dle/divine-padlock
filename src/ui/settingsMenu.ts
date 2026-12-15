@@ -12,9 +12,7 @@ export function registerSettingsMenu(): void {
         run: () => currentScreen()?.run(),
         click: () => currentScreen()?.click(),
         resize: () => currentScreen()?.relayout(),
-        // Also called on disconnect / relog: the window must not stay over BC's screens.
         unload: () => closeScreens(),
-        // Escape is routed to our screens by the SDK; BC must not leave on its own.
         exit: () => false
     });
 }

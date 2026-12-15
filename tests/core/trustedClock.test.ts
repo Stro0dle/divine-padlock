@@ -35,10 +35,10 @@ describe("TrustedClock", () => {
         let monotonic = 0;
         const clock = new TrustedClock(() => monotonic);
         clock.sample(10_000);
-        expect(clock.clockDrift(10_500)).toBe(0); // first reference: local is 500 ms ahead
+        expect(clock.clockDrift(10_500)).toBe(0);
         monotonic = 1_000;
-        expect(clock.clockDrift(11_500)).toBe(0); // both advanced together
-        expect(clock.clockDrift(11_500 + 3_600_000)).toBe(3_600_000); // date pushed one hour ahead
+        expect(clock.clockDrift(11_500)).toBe(0);
+        expect(clock.clockDrift(11_500 + 3_600_000)).toBe(3_600_000);
         clock.resetDrift();
         expect(clock.clockDrift(0)).toBe(0);
     });

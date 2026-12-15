@@ -1,7 +1,4 @@
-/** Wire format of mod messages. Pure (no BC globals) for unit tests. */
-
 export const PACKET_TAG = "ModPacket";
-/** Reserved for the request / response layer. */
 export const REQUEST_PACKET = "__request";
 export const RESPONSE_PACKET = "__response";
 
@@ -38,7 +35,6 @@ export function encodePacket(modKey: string, packet: Packet, target?: number): H
     return message;
 }
 
-/** `null` when it is not one of ours. */
 export function decodePacket(modKey: string, message: unknown): Packet | null {
     if (!isRecord(message) || message.Type !== "Hidden" || message.Content !== modKey) return null;
     if (!Array.isArray(message.Dictionary)) return null;
@@ -76,7 +72,6 @@ export function encodeBeep(modKey: string, body: BeepBody): string {
     return JSON.stringify({ mod: modKey, kind: body.kind, ...body.envelope });
 }
 
-/** `null` when it is not one of ours. Never throws. */
 export function decodeBeep(modKey: string, message: unknown): BeepBody | null {
     if (typeof message !== "string" || !message.startsWith("{")) return null;
     let parsed: unknown;
@@ -100,7 +95,6 @@ export function decodeBeep(modKey: string, message: unknown): BeepBody | null {
 export type RequestResult<T> = { ok: true; data: T } | { ok: false; reason: "timeout" | "invalid" };
 
 interface Pending {
-    /** Only this member number may answer. */
     from: number
     resolve: (result: RequestResult<unknown>) => void
     timer: ReturnType<typeof setTimeout>
@@ -123,7 +117,6 @@ export class PendingRequests {
         });
     }
 
-    /** False for unknown ids or the wrong responder. */
     public settle(id: string, from: number, data: unknown): boolean {
         const entry = this.pending.get(id);
         if (!entry || entry.from !== from) return false;
@@ -134,7 +127,6 @@ export class PendingRequests {
     }
 }
 
-/** Serial tasks per key, so a slow handler is not overtaken by the same sender's next message. */
 export class KeyedQueue<K> {
     private readonly tails = new Map<K, Promise<void>>();
 

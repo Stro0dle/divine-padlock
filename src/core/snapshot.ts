@@ -1,7 +1,3 @@
-/**
- * Room snapshot omits profiles (plain-text combinations), combination secrets, attempts, log, ledger,
- * and item restore data (big outfits would overflow BC's hidden message size).
- */
 import { LIMITS } from "@/config";
 import { isPenaltyMinutes } from "./timerRules";
 import { isCombinationType } from "./combination";
@@ -40,6 +36,7 @@ export function buildPublicSnapshot(storage: ModStorage, version: string): ModSt
     const locks: Partial<Record<Group, PadlockEntry>> = {};
     for (const [group, entry] of Object.entries(storage.padlock.locks ?? {}) as [Group, PadlockEntry | undefined][]) {
         if (!entry?.item?.name) continue;
+        // Only the item name: full outfits overflow BC's hidden message size.
         locks[group] = { ...compactConfig(entry), item: { name: entry.item.name }, owner: entry.owner };
     }
     return {
@@ -72,7 +69,6 @@ export function buildPublicSnapshot(storage: ModStorage, version: string): ModSt
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isGroupName = (v: unknown): v is Group => typeof v === "string" && /^Item\w{1,40}$/.test(v);
 
-/** Never keeps combination secrets. */
 export function sanitizePublicConfig(raw: Record<string, unknown>): PadlockConfig {
     return sanitizeConfig(raw);
 }
@@ -97,7 +93,6 @@ function sanitizeConfig(raw: Record<string, unknown>): PadlockConfig {
     return config;
 }
 
-/** Drops unknown or malformed fields; `null` when not a storage object. */
 export function sanitizeRemoteStorage(raw: unknown): ModStorage | null {
     if (!isObject(raw) || !isObject(raw.padlock)) return null;
     const padlock = raw.padlock;

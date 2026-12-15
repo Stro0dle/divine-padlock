@@ -42,7 +42,6 @@ const { registerAntiCheat } = await import("@/features/padlock/antiCheat");
 const { notifyBypassAttempt } = await import("@/features/padlock/guards");
 const { modStorage } = await import("@/storage");
 
-/** A restrained player (cannot interact) with protected padlocks on ItemArms, ItemMouth and ItemEars, in a chat room. */
 const senses = { gag: 0, gagFrom: "ItemMouth", deaf: 0, deafFrom: "ItemEars" };
 const player = { IsPlayer: () => true, CanInteract: () => false, MemberNumber: 1, GetDeafLevel: () => senses.deaf };
 type MessageCallback = (data: any, sender: any, msg: string, metadata: any) => unknown;

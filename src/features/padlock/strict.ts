@@ -1,4 +1,3 @@
-/** Every strict request is checked on the wearer's side against `core/strict.ts`. */
 import { canMakeStrictPermanent, canUnlockStrict, keyholderCanLockStrict, keyholderCanTurnOnStrict, ownerCanLockStrict, ownerCanSetPermanent, ownerCanSetStrict, wearerStrictBlock, type StrictBlock, type StrictContext, type StrictState } from "@/core/strict";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
@@ -14,7 +13,6 @@ import { markPermanentStrict, unmarkPermanentStrict } from "./strictMark";
 
 const STRICT_REQUEST = "strictControl";
 const ANSWER_PACKET = "strictAnswer";
-/** The popup closes earlier, so a late accept never lands after the requester gave up. */
 const ANSWER_MS = 90_000;
 const POPUP_MS = ANSWER_MS - 10_000;
 
@@ -24,7 +22,6 @@ const isStrictAction = (value: unknown): value is StrictAction => STRICT_ACTIONS
 
 type StrictAnswer = { result: "ok" | "pending" | "refused" };
 
-/** A key to a padlock worn right now, a role key included (checked on the wearer's own data). */
 const holdsWornKey = (member: number) => playerLockGroups().some((group) => memberHoldsKeyTo(group, member));
 
 export function playerStrictState(): StrictState {
@@ -41,7 +38,6 @@ export function playerStrictContext(): StrictContext {
     };
 }
 
-/** What keeps the player from turning strict mode off, or `null`. */
 export function playerStrictBlock(): StrictBlock | null {
     return wearerStrictBlock(playerStrictState(), playerStrictContext());
 }
@@ -50,16 +46,13 @@ export function playerCanMakeStrictPermanent(): boolean {
     return canMakeStrictPermanent(playerStrictState());
 }
 
-/** `by`: the player or their owner. Also applies to worn padlocks. */
 function turnOn(by: number, name: string): boolean {
     const padlock = modStorage.padlock;
     const now = trustedNow();
-    // The 7-day minimum runs on server time: without it, strict mode cannot start.
     if (now === null) return false;
     if (!padlock.strict) {
         padlock.strict = true;
         padlock.strictSince = now;
-        // The mod cannot be switched off in strict mode.
         padlock.enabled = true;
         for (const config of [...Object.values(padlock.locks ?? {}), ...(padlock.synced ?? [])]) {
             if (!config) continue;
@@ -87,7 +80,6 @@ function turnOff(by: number): void {
     saveStorage();
 }
 
-/** Fails only while the server time is unknown. */
 export function enablePlayerStrict(): boolean {
     if (modStorage.padlock.strict) return true;
     return turnOn(Player.MemberNumber, CharacterNickname(Player));
@@ -99,7 +91,6 @@ export function disablePlayerStrict(): boolean {
     return true;
 }
 
-/** Only a full-collar owner can lift it. */
 export function makePlayerStrictPermanent(): boolean {
     if (!playerCanMakeStrictPermanent()) return false;
     makePermanent(Player.MemberNumber);
@@ -109,7 +100,6 @@ export function makePlayerStrictPermanent(): boolean {
 function makePermanent(by: number): void {
     const padlock = modStorage.padlock;
     padlock.strictPermanent = true;
-    // Nobody holds it any more: it holds itself.
     delete padlock.strictLockedBy;
     delete padlock.strictLockedByName;
     delete padlock.allowStrictLock;
@@ -118,7 +108,6 @@ function makePermanent(by: number): void {
     markPermanentStrict();
 }
 
-/** Strict mode stays on. */
 function liftPermanent(by: number): void {
     delete modStorage.padlock.strictPermanent;
     logPadlockEvent({ kind: "strict_unpermanent", by });
@@ -126,14 +115,12 @@ function liftPermanent(by: number): void {
     unmarkPermanentStrict();
 }
 
-/** A keyholder's request the wearer must accept first. */
 function needsConsent(action: StrictAction, member: number): boolean {
     const state = playerStrictState();
     if (playerStrictContext().isOwner(member) || !holdsWornKey(member)) return false;
     return (action === "on" && keyholderCanTurnOnStrict(state)) || (action === "lock" && keyholderCanLockStrict(state));
 }
 
-/** `consented`: a keyholder's request the wearer accepted. Returns whether it was allowed. */
 export function applyStrictRequest(action: StrictAction, member: number, name: string, consented = false): boolean {
     const state = playerStrictState();
     const ctx = playerStrictContext();
@@ -149,7 +136,6 @@ export function applyStrictRequest(action: StrictAction, member: number, name: s
             if (state.strict) turnOff(member);
             return true;
         case "lock": {
-            // The owner locks it whatever the wearer chose; a keyholder only if she allows it and accepts.
             if (isOwner) {
                 if (!ownerCanLockStrict(state)) return false;
                 modStorage.padlock.strictLockedBy = member;
@@ -183,7 +169,6 @@ export function applyStrictRequest(action: StrictAction, member: number, name: s
     }
 }
 
-/** Senders with a request on screen. */
 const asking = new Set<number>();
 
 function askConsent(who: string, action: "on" | "lock"): Promise<boolean> {
@@ -232,7 +217,6 @@ function registerWearerRequest(): void {
     });
 }
 
-/** Requests sent by the player, waiting for the wearer. */
 const waiting = new Map<number, { action: StrictAction; deadline: number; resolve: (accepted: boolean) => void }>();
 
 function waitForAnswer(member: number, action: StrictAction): Promise<boolean> {
@@ -261,7 +245,6 @@ function registerAnswers(): void {
 export type StrictOptionLabel = "strict_turn_on" | "strict_turn_off" | "strict_unlock" | "strict_owner_lock" | "strict_lock"
     | "strict_make_permanent" | "strict_lift_permanent";
 
-/** What the player may ask of `target`; `groups`: the padlocks a keyholder key counts for. */
 export function strictOptions(target: Character, groups: readonly AssetGroupItemName[]): [StrictOptionLabel, StrictAction][] {
     const state = storageOf(target)?.padlock;
     if (!state || target.IsPlayer()) return [];
@@ -276,7 +259,6 @@ export function strictOptions(target: Character, groups: readonly AssetGroupItem
     if (state.strictLockedBy !== undefined && !state.strictPermanent && (state.strictLockedBy === Player.MemberNumber || isOwner)) {
         options.push(["strict_unlock", "unlock"]);
     } else if (isOwner && ownerCanLockStrict(state) && state.strictBy !== Player.MemberNumber) {
-        // Turned on by the wearer: the owner can still keep them from turning it off.
         options.push(["strict_owner_lock", "lock"]);
     } else if (keyholder && keyholderCanLockStrict(state)) {
         options.push(["strict_lock", "lock"]);

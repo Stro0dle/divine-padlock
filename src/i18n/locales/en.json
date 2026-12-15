@@ -6,7 +6,8 @@
         "profile_saved": "Saved to your profiles",
         "combination_reset": "Combination removed",
         "timer_reset": "Timer cleared",
-        "profile_applied": "Profile applied"
+        "profile_applied": "Profile applied",
+        "profiles_full": "You already have $max profiles"
     },
     "dialogs": {
         "confirm_config_deleting": "Are you sure you want to delete this profile? You can't undo it after deleting",
@@ -72,7 +73,10 @@
             "description": "Saved padlock settings. Apply them from a padlock's Sync page.",
             "edit": "Edit",
             "member_count_one": "1 member number",
-            "member_count": "$count member numbers"
+            "member_count": "$count member numbers",
+            "new_profile": "New profile",
+            "rename": "Rename",
+            "duplicate": "Duplicate"
         },
         "remote_control": {
             "name": "Remote wardrobe",
@@ -277,25 +281,11 @@
         "close": "Close"
     },
     "ledger": {
-        "relock": "Re-lock: $item",
-        "relock_not_here": "The wearer isn't in the room. They ran away probably :3",
-        "relock_already_locked": "This item is already locked.",
-        "relock_not_allowed": "You can't lock this item. Ask the keyholders for permission.",
-        "unexplained": "For some reason $name's padlock on $items is gone, with no unlock in the log.",
-        "no_log": "$name's padlock on $items is gone. We don't have the log for that >.>",
         "disabled": "$name turned padlocks off while wearing some. What a jerk.",
-        "mod_missing": "$name wore your padlocks, but their mod doesn't answer.",
-        "mod_stopped": "$name's mod suddenly stopped answering. Don't ask us why it happens.",
-        "relock_sent": "Lock request sent. Wait a few secs.",
-        "relock_slot_taken": "Another item is in the way, remove it first",
-        "relock_settings": "Settings restored. Set the combination again if needed.",
         "strict_mod_missing": "$name is in permanent strict mode with your padlocks, but their addon is off. Punishment time :D",
         "strict_removed": "$name's strict mode was lifted without you.",
         "strict_mod_off": "$name is in strict mode, but their addon is off.",
-        "relock_all": "Re-lock all ($count)",
-        "relock_items": "Items",
-        "relock_all_sent": "$count lock requests sent. Wait a few secs.",
-        "relock_nothing": "Nothing to re-lock."
+        "auto_relocked": "$name: $count items re-locked."
     },
     "bc_status": {
         "locked_self": "It's locked by a Divine Padlock, look how helpless you're now :3",
@@ -307,7 +297,9 @@
         "usage": "/dlock (member number or name)",
         "not_found": "Target is not in the room or offline.",
         "not_allowed": "You don't have permission to execute the command.",
-        "nothing": "There is no item to lock. Maybe tie them up first?"
+        "nothing": "There is no item to lock. Maybe tie them up first?",
+        "swap": "Turn your locks into Divine Padlocks ($count)",
+        "swap_description": "Owner, Lovers and Mistress Padlocks placed by you. Same keyholders."
     },
     "strict_control": {
         "usage": "/strict (member number) on | off | lock | unlock | permanent | unpermanent",
@@ -444,7 +436,8 @@
         "sole_key_given": "$name gives $holder the only key, $name is totally at mercy of $holder now :3",
         "wrong_combination": "Foolish $name enters a wrong combination: +$minutes min for them",
         "escape": "Silly $name thinks they can escape from the lock: +$minutes min for them",
-        "combination_unlock": "$name unlocks $wearer's $items, how's the freedom feels?"
+        "combination_unlock": "$name unlocks $wearer's $items, how's the freedom feels?",
+        "dlock_swap": "$name turns $count locks on $target into Divine Padlocks"
     },
     "anti_garble": {
         "title": "Anti garble",

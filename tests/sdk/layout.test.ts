@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { computeBox, defaultFontSize, sizeUnit } from "@/sdk/ui/layout";
 
-// Canvas drawn at half scale (1000×500), offset by (100, 50) in a 1200×700 window.
 const canvas = { left: 100, top: 50, width: 1000, height: 500 };
 const viewport = { width: 1200, height: 700 };
 
@@ -14,8 +13,6 @@ describe("computeBox", () => {
 
     it("measures right / bottom anchors from the canvas edges", () => {
         const css = computeBox({ x: 80, y: 50, anchor: "bottom-right" }, canvas, viewport, true);
-        // right: window 1200 - canvas right edge 1100 + 80/2 = 140
-        // bottom: window 700 - canvas bottom edge 550 + 50/2 = 175
         expect(css).toMatchObject({ right: "140px", bottom: "175px" });
         expect(css.left).toBeUndefined();
         expect(css.top).toBeUndefined();

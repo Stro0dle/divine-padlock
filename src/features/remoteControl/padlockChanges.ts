@@ -20,35 +20,24 @@ import { remoteControlState } from "./state";
 
 type Group = AssetGroupItemName;
 
-/** Sent to the wearer with the /rdress changes, per padlock. */
 export interface RemotePadlockChange {
     update?: PadlockUpdate
-    /** Combination that opens it. */
     remove?: string
 }
 
-/** One "Sync" press: the same settings on several padlocks. */
 export interface RemotePadlockSync {
     groups: Group[]
     update: PadlockUpdate
-    /** Keeps this padlock's combination. */
     inheritFrom?: Group
 }
 
 interface Pending {
-    /** Put on during this session: the wearer does not know it yet. */
     draft?: boolean
-    /** Shown when the padlock is opened again. */
     settings?: PadlockSettings
     change: RemotePadlockChange
 }
 
-/**
- * /rdress: padlock changes wait for the outfit and go with it in the same beep,
- * so they reach another room and apply once the new padlocks exist.
- */
 const pending = new Map<Group, Pending>();
-/** A group is either in `pending` or in one sync, so the order they apply in does not matter. */
 let syncs: RemotePadlockSync[] = [];
 
 const VERIFY_REQUEST = "remoteControlVerify";
@@ -60,7 +49,6 @@ export function isRemoteTarget(target: Character): boolean {
     return remoteControlState.interacting && remoteControlState.padlockChanges && target === remoteControlState.target;
 }
 
-/** Sync and log also go through /rdress (wearer on a recent version). */
 export function hasRemoteSync(target: Character): boolean {
     return isRemoteTarget(target) && remoteControlState.padlockSync;
 }
@@ -79,7 +67,6 @@ export function pendingPadlockSettings(target: Character, group: Group): Padlock
     return isRemoteTarget(target) ? pending.get(group)?.settings ?? null : null;
 }
 
-/** Default settings for a padlock put on during this session; false if it is not ours. */
 export function openPadlockDraft(target: Character, group: Group): boolean {
     const storage = target.UltimatePadlock;
     const item = InventoryGet(target, group);
@@ -125,7 +112,6 @@ export function queuePadlockUpdate(target: Character, group: Group, edited: Padl
 }
 
 export function queuePadlockSync(target: Character, groups: Group[], update: PadlockUpdate, config: PadlockConfig, inheritFrom?: Group): void {
-    // A combination set here but not sent yet would be dropped with that padlock's own pending change.
     const pendingLock = inheritFrom ? pending.get(inheritFrom)?.change.update?.combinationToLock : undefined;
     if (!update.combinationToLock && pendingLock) update = { ...update, combinationToLock: pendingLock };
     const inherited = inheritFrom ? (pendingPadlockSettings(target, inheritFrom) ?? getPadlockSettings(target, inheritFrom))?.combination : undefined;
@@ -140,18 +126,15 @@ export function queuePadlockSync(target: Character, groups: Group[], update: Pad
         if (lock?.value) shown.combination = { type: lock.type };
         else if (inherited) shown.combination = cloneDeep(inherited);
         else delete shown.combination;
-        // The sync replaces this padlock's own pending settings; a draft stays a draft.
         pending.set(group, { draft: current?.draft, settings: shown, change: {} });
         if (current?.draft && locks) locks[group] = shown;
     }
     syncs.push({ groups: [...groups], update: cloneDeep(update), inheritFrom });
 }
 
-/** The view loses the padlock now; the wearer checks the combination when the changes arrive. */
 export function queuePadlockRemoval(target: Character, group: Group, combination: string): void {
     pending.set(group, { change: { remove: combination } });
     leaveSyncs(group);
-    // Opened with its combination, not a cheat button.
     runInternal(() => InventoryUnlock(target, group));
     CharacterRefresh(target, false);
 }
@@ -161,7 +144,6 @@ export interface RemotePadlockChanges {
     syncs?: RemotePadlockSync[]
 }
 
-/** Empties the queue; `undefined` when there is nothing to send. */
 export function takePadlockChanges(target: Character | null): RemotePadlockChanges | undefined {
     const locks = target?.UltimatePadlock?.padlock.locks;
     const changes: Partial<Record<Group, RemotePadlockChange>> = {};
@@ -169,7 +151,6 @@ export function takePadlockChanges(target: Character | null): RemotePadlockChang
     syncs = [];
     let any = false;
     for (const [group, { draft, settings, change }] of pending) {
-        // Drafts were only shown here: the wearer's own data replaces them.
         if (draft && locks && locks[group] === settings) delete locks[group];
         if (change.update || change.remove) {
             changes[group] = change;
@@ -181,7 +162,6 @@ export function takePadlockChanges(target: Character | null): RemotePadlockChang
     return { changes: any ? changes : undefined, syncs: queuedSyncs.length > 0 ? queuedSyncs : undefined };
 }
 
-/** Through the /rdress beep: works from another room. */
 export async function verifyRemoteCombination(target: Character, group: Group, combination: string): Promise<CombinationCheck | "error"> {
     if (typeof target.MemberNumber !== "number") return "error";
     const response = await request<{ result?: unknown }>(VERIFY_REQUEST, { target: target.MemberNumber, transport: "beep", data: { group, combination } });
@@ -189,14 +169,12 @@ export async function verifyRemoteCombination(target: Character, group: Group, c
     return result === "ok" || result === "wrong" || result === "blocked" || result === "none" ? result : "error";
 }
 
-/** Through the /rdress beep: works from another room. `null` on no answer or refusal. */
 export async function fetchRemoteEventLog(target: Character): Promise<PadlockEvent[] | null> {
     if (typeof target.MemberNumber !== "number") return null;
     const response = await request<{ log?: unknown }>(LOG_REQUEST, { target: target.MemberNumber, transport: "beep", data: {} });
     return response.ok ? sanitizeEventLog(response.data?.log) : null;
 }
 
-/** Wearer side: only a member connected through /rdress may check combinations or read the log this way. */
 export function registerPadlockChangeRequests(isController: (member: number) => boolean): void {
     onRequest<{ group?: unknown; combination?: unknown }>(VERIFY_REQUEST, null, async (data, sender) => {
         const group = data?.group;
@@ -226,7 +204,6 @@ function readSync(raw: unknown): { groups: Group[]; update: unknown; inheritFrom
     return { groups: own, update, inheritFrom: inheritFrom as Group | undefined };
 }
 
-/** Wearer side, after the outfit is loaded. Checked like the room packets. */
 export async function applyRemotePadlockChanges(raw: unknown, rawSyncs: unknown, controller: number, name: string): Promise<boolean> {
     const by = findCharacter(controller);
     let changed = false;
@@ -248,7 +225,6 @@ export async function applyRemotePadlockChanges(raw: unknown, rawSyncs: unknown,
         const result = await validatePlayerUpdate(by ?? controller, dto, group);
         if (!result.valid) continue;
         const fields = await applyPlayerUpdate(group, result.data, controller);
-        // The consent answer travels through the room.
         if (result.soleKeyConsent && by) askSoleKeyConsent(by, [group]);
         if (fields.length > 0) changed = configured = true;
     }

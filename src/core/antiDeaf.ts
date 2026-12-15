@@ -1,11 +1,9 @@
-/** Who may allow or refuse the wearer's anti deafen. Checked on the wearer's side. */
 import { meetsRole, PutRole, type Relationship } from "./roles";
 
 export type AntiDeafPermission = "direct" | "consent" | "denied";
 
 export const DEFAULT_ANTI_DEAF_ROLE = PutRole.OWNER;
 
-/** The owner needs no consent; anyone else the role lets in needs the wearer's. */
 export function antiDeafPermission(role: PutRole | undefined, rel: Relationship): AntiDeafPermission {
     if (rel.isSelf) return "denied";
     if (rel.isOwner) return "direct";
@@ -24,7 +22,6 @@ const isBlocker = (value: unknown): value is Blocker => {
         typeof entry.name === "string" && entry.name.length <= 50;
 };
 
-/** Only kept for blocks still on. */
 export function sanitizeBlockedBy(raw: unknown, on: (kind: BlockKind) => boolean): BlockedBy | undefined {
     if (typeof raw !== "object" || raw === null) return undefined;
     const result: BlockedBy = {};
@@ -37,7 +34,6 @@ export function sanitizeBlockedBy(raw: unknown, on: (kind: BlockKind) => boolean
 
 type BlockState = { [K in (typeof BLOCK_FLAGS)[BlockKind]]?: boolean } & { blockedBy?: BlockedBy };
 
-/** `by` unset: the wearer's own choice, which they can lift. */
 export function setBlock(state: BlockState, kind: BlockKind, on: boolean, by?: Blocker): void {
     const blockedBy = { ...state.blockedBy };
     if (on) state[BLOCK_FLAGS[kind]] = true;
@@ -48,7 +44,6 @@ export function setBlock(state: BlockState, kind: BlockKind, on: boolean, by?: B
     else delete state.blockedBy;
 }
 
-/** Turned on by someone else: only others can lift it. */
 export function blockedByOther(state: BlockState, kind: BlockKind, self: number): Blocker | undefined {
     const entry = state.blockedBy?.[kind];
     return state[BLOCK_FLAGS[kind]] === true && entry && entry.member !== self ? entry : undefined;

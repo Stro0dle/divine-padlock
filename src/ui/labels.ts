@@ -1,7 +1,6 @@
 import { BaseLock } from "@/core/roles";
 import { t } from "@/i18n";
 
-/** Put, key holder and remote roles share their string values. */
 export function roleLabel(role: string): string {
     return t(`common.minimum_roles.${role}`);
 }
