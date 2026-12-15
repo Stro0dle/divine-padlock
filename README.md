@@ -30,14 +30,15 @@ Use only one of the three.
 - **Strict mode**: cheat protections always on, long passwords only, and the safeword frees nothing. It lasts at least 7 days and while padlocked. The wearer can make it permanent; their owner can turn it on, off or lock it.
 - **Every cheat blocking feature so far**:
   + Cheat buttons and commands that help you getting out of restraints (UBC, BCC, safeword, maid service, witch from magic school)
-  + Blocks anti garble, anti deafen (WCE, LCE)
+  + Blocks anti garble, anti deafen (WCE, LCE, toggle)
   + Blocks changing/removing owner/slave collar with console command
   + Blocks using commands to change clothes/restraints while being bound & locked with d-lock, also restore outfit last worn if you somehow lose them upon login
   + Blocks using commands to show hint for locks
   + Blocks using commands to change advanced option for items you normally cant
-  + Blocks using commands to change restraint tightness  while being bound & locked with d-lock
+  + Blocks using commands to change restraint tightness while being bound & locked with d-lock
   + Blocks using cheats to access layering while being bound with d-lock
   + Blocks using cheats to leave the room while legs are bound/not possible with BCX rule
+  + Blocks using bcx reset module while hands are bound (toggle)
 - **Hidden settings**: keyholders can hide the settings from the wearer, who still sees who placed the padlock.
 - **Protection**: alert keyholders if their slaves turn off the addon, and a button to relock their restraints.
 - **Profiles and sync**: save a setup and apply it to several padlocks at once.
