@@ -188,17 +188,6 @@ export class MainScreen extends Screen {
         this.restriction(page, "garble", "anti_garble", "antiGarbleRole", gaggedUnderPadlock);
         this.restriction(page, "deaf", "anti_deaf", "antiDeafRole", deafenedUnderPadlock);
         this.restriction(page, "bcx", "block_bcx", "bcxRole", () => false);
-
-        this.toggle({
-            parent: this.section({ parent: page, title: t("settings.padlock.keyholder_title") }),
-            label: t("settings.padlock.auto_relock"),
-            description: t("settings.padlock.auto_relock_description"),
-            checked: () => !!modStorage.misc.autoRelock,
-            onChange: (checked) => {
-                modStorage.misc.autoRelock = checked;
-                saveStorage();
-            }
-        });
     }
 
     private restriction(page: HTMLElement, kind: BlockKind, texts: string, role: "antiGarbleRole" | "antiDeafRole" | "bcxRole", binds: () => boolean): void {

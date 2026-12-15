@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.28.0",
+        changes: [
+            "Profiles: new, rename and duplicate buttons.",
+            "Keyholders: your padlocks go back on by themselves when the wearer's addon stops responding or an item comes off. The alert messages are gone.",
+            "Keyholders can turn the Owner, Lovers and Mistress Padlocks they placed into Divine Padlocks, with the same keyholders.",
+            "Sturdier loading: the mod tries again until it is loaded, and loads faster after the first time."
+        ]
+    },
+    {
         version: "1.27.0",
         changes: [
             "New \"Block BCX\" option: BCX global settings, modules and data reset are greyed out.",

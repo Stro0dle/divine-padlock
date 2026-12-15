@@ -82,7 +82,6 @@ export interface ModStorage {
     }
     misc: {
         showRoomIndicator?: boolean
-        autoRelock?: boolean
         language?: string
         counted?: Record<string, string>
     }
