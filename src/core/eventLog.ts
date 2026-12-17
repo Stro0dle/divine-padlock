@@ -88,7 +88,6 @@ export interface RemovalCheck {
     baseLock?: BaseLock
     config?: PadlockConfig
     placedBy?: number
-    since: number
     touched?: readonly number[]
     opened?: readonly number[]
 }
@@ -116,13 +115,11 @@ function couldHoldKey(event: PadlockEvent, check: RemovalCheck, config: PadlockC
     return true;
 }
 
-export function removalIsPossible(event: PadlockEvent, check: RemovalCheck, configChanged: boolean): boolean {
-    const config = configChanged ? undefined : check.config;
+export function removalIsPossible(event: PadlockEvent, check: RemovalCheck): boolean {
+    const config = check.config;
     switch (event.kind) {
         case "released_invalid":
-            return !check.assetExists ||
-                (check.baseLock === BaseLock.LOVERS && check.lovers.length === 0) ||
-                (check.baseLock === BaseLock.OWNER && check.owner === undefined);
+            return !check.assetExists;
         case "unlocked_key":
             return couldHoldKey(event, check, config);
         case "unlocked_combination":
@@ -139,12 +136,9 @@ export function removalIsPossible(event: PadlockEvent, check: RemovalCheck, conf
 }
 
 export function findPossibleRemoval(log: readonly PadlockEvent[], group: string, since: number, check: RemovalCheck): PadlockEvent | null {
-    const configChanged = log.some((event) => event.t >= check.since - CLOCK_MARGIN &&
-        ((event.kind === "config_changed" && event.group === group) || event.kind === "remote_changed") &&
-        couldHoldKey(event, check, check.config));
     for (let i = log.length - 1; i >= 0; i--) {
         const event = log[i];
-        if (event.t >= since && event.group === group && removalIsPossible(event, check, configChanged)) return event;
+        if (event.t >= since && event.group === group && removalIsPossible(event, check)) return event;
     }
     return null;
 }

@@ -1,6 +1,6 @@
 import { PADLOCK_ASSET_NAME, TIMING } from "@/config";
 import { CLOCK_MARGIN, findPossibleRemoval, isRemovalKind, sanitizeEventLog, type PadlockEvent } from "@/core/eventLog";
-import { observeWearer, sanitizeLook, type LedgerItemLook, type LedgerPadlock, type LedgerStrict, type LedgerUpdate } from "@/core/ledger";
+import { markLost, observeWearer, sanitizeLook, type LedgerItemLook, type LedgerPadlock, type LedgerStrict, type LedgerUpdate } from "@/core/ledger";
 import type { ModStorage } from "@/core/types";
 import { sanitizePublicConfig } from "@/core/snapshot";
 import { BaseLock } from "@/core/roles";
@@ -12,6 +12,7 @@ import { modStorage, onRemoteStorage, schedulePersist } from "@/storage";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { eventTime } from "./clock";
 import { playerEventLog } from "./eventLog";
+import { usedKeyAround } from "@/core/keyUses";
 import { canPutPadlockOn, getPadlockSettings, holdsKeyTo, memberHoldsKeyTo, playerLockGroups } from "./registry";
 import { loverMemberNumbers, relationshipBetween, relationshipWithPlayer } from "./relations";
 import { noteOpened } from "./receipts";
@@ -23,6 +24,7 @@ import { waitFor } from "@/sdk/async";
 type Group = AssetGroupItemName;
 
 const LOG_REQUEST = "padlockLog";
+const KEY_USE_REQUEST = "padlockKeyUse";
 const PING_REQUEST = "padlockPing";
 
 const SNAPSHOT_GRACE = 60_000;
@@ -59,6 +61,10 @@ function registerWearerRequests(): void {
         if (mayReadLog(sender.character)) return { log: [...playerEventLog()] };
         const removals = removalEvents(data?.groups, data?.since);
         return removals ? { log: removals } : undefined;
+    });
+    onRequest<{ wearer?: unknown; group?: unknown; t?: unknown }>(KEY_USE_REQUEST, null, (data) => {
+        if (typeof data?.wearer !== "number" || !isItemGroupName(data.group) || typeof data.t !== "number") return undefined;
+        return { used: usedKeyAround(modStorage.keyUses, data.wearer, data.group, data.t) };
     });
     onRequest<object>(PING_REQUEST, null, () => ({ enabled: modStorage.padlock.enabled === true, padlocks: playerLockGroups().length }));
 }
@@ -209,7 +215,7 @@ function addonSilent(wearer: Character): void {
     const memberNumber = wearer.MemberNumber!;
     silent.add(memberNumber);
     const padlocks = placedPadlocks(memberNumber);
-    autoRelock(memberNumber, padlocks);
+    autoRelock(memberNumber, [...padlocks, ...lostPadlocks(memberNumber)]);
     strictModAlert(wearer, padlocks.length);
 }
 
@@ -229,7 +235,7 @@ async function checkMissing(wearer: Character, vanished: { group: Group; padlock
     const owner = wearer.Ownership?.MemberNumber;
     const lovers = loverMemberNumbers(wearer);
     const now = eventTime();
-    const unexplained = missing.filter(({ group, padlock }) => !log || !findPossibleRemoval(log, group, padlock.seenAt - CLOCK_MARGIN, {
+    const removals = missing.map(({ group, padlock }) => log && findPossibleRemoval(log, group, padlock.seenAt - CLOCK_MARGIN, {
         wearer: memberNumber,
         me: Player.MemberNumber!,
         now,
@@ -239,11 +245,27 @@ async function checkMissing(wearer: Character, vanished: { group: Group; padlock
         baseLock: padlock.baseLock,
         config: padlock.config,
         placedBy: padlock.placedBy,
-        since: padlock.since ?? 0,
         touched: receipts.touched,
         opened: receipts.opened[group]
     }));
-    autoRelock(memberNumber, unexplained);
+    const confirmed = await Promise.all(missing.map(({ group }, i) => removals[i] ? confirmRemoval(memberNumber, group, removals[i]) : false));
+    const lost = missing.filter((_, i) => !confirmed[i]);
+    if (lost.length === 0) return;
+    modStorage.ledger = markLost(ledger(), memberNumber, CharacterNickname(wearer), lost, eventTime());
+    schedulePersist();
+    autoRelock(memberNumber, lost);
+}
+
+async function confirmRemoval(wearer: number, group: Group, event: PadlockEvent): Promise<boolean> {
+    const by = event.by;
+    if (event.kind !== "unlocked_key" || by === undefined || by === Player.MemberNumber || by === wearer) return true;
+    const result = await request<{ used?: unknown }>(KEY_USE_REQUEST, {
+        target: by,
+        transport: findCharacter(by) ? "packet" : "beep",
+        data: { wearer, group, t: event.t },
+        timeoutMs: PING_TIMEOUT
+    });
+    return result.ok && result.data?.used === true;
 }
 
 function strictWatch(wearer: Character, storage: ModStorage): LedgerStrict | undefined {
@@ -298,7 +320,8 @@ function observe(wearer: Character): void {
     if (!known && keyed.length === 0 && !strict) return;
     const { state, missing, touched, opened } = observeWearer(ledger(), memberNumber, CharacterNickname(wearer), present, keyed, eventTime(), {
         strict,
-        otherOwner: typeof wearer.Ownership?.MemberNumber === "number" && !wearer.IsOwnedByCharacter(Player)
+        otherOwner: typeof wearer.Ownership?.MemberNumber === "number" && !wearer.IsOwnedByCharacter(Player),
+        me: Player.MemberNumber
     });
     modStorage.ledger = state;
     schedulePersist();
@@ -314,7 +337,13 @@ function placedPadlocks(memberNumber: number): { group: Group; padlock: LedgerPa
     return ledgerPadlocks(memberNumber).filter(({ padlock }) => padlock.placedBy === Player.MemberNumber);
 }
 
-const watched = (memberNumber: number): boolean => placedPadlocks(memberNumber).length > 0 || !!ledger()[String(memberNumber)]?.strict;
+function lostPadlocks(memberNumber: number): { group: Group; padlock: LedgerPadlock }[] {
+    const lost = ledger()[String(memberNumber)]?.lost ?? {};
+    return Object.entries(lost).map(([group, padlock]) => ({ group: group as Group, padlock: padlock! }));
+}
+
+const watched = (memberNumber: number): boolean =>
+    placedPadlocks(memberNumber).length > 0 || lostPadlocks(memberNumber).length > 0 || !!ledger()[String(memberNumber)]?.strict;
 
 const strippedSince = new Map<string, number>();
 const strippedReported = new Set<string>();
@@ -365,6 +394,7 @@ function checkRoom(): void {
         if (typeof memberNumber !== "number" || wearer.IsPlayer() || !watched(memberNumber)) continue;
         if (wearer.UltimatePadlock) checkWorn(wearer);
         else if (silent.has(memberNumber)) autoRelock(memberNumber, placedPadlocks(memberNumber));
+        autoRelock(memberNumber, lostPadlocks(memberNumber));
     }
 }
 

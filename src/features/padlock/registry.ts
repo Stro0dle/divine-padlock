@@ -81,7 +81,7 @@ function holdsKeyAs(group: Group, member: number, wearer: Character, relationshi
     const settings = getPadlockSettings(wearer, group);
     if (!settings) return false;
     if (member === wearer.MemberNumber && settings.owner === member) return selfSetupEndsAt(wearer, group) !== null;
-    if (settings.soleKey && settings.owner !== wearer.MemberNumber) return member === settings.owner || relationship().isOwner;
+    if (settings.soleKey && settings.owner !== wearer.MemberNumber) return member === settings.owner || (member !== wearer.MemberNumber && relationship().isOwner);
     if (member === settings.owner || settings.memberNumbers?.includes(member)) return true;
     return hasKeyByRole(settings.minimumRole, relationship());
 }

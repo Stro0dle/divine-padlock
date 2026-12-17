@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { guardAccountUpdate, type AccountGuard } from "@/core/accountGuard";
 
-const guard: AccountGuard = { key: "MOD", saved: "ours", markKey: "Mark", permanent: false };
+const guard: AccountGuard = { key: "MOD", saved: "ours", backupKey: "Copy", backup: null, markKey: "Mark", permanent: false };
 
 describe("guardAccountUpdate", () => {
     it("lets the mod's own save and other keys through", () => {
         const data = { "ExtensionSettings.MOD": "ours", "ExtensionSettings.OTHER": "x", Money: 5 };
-        expect(guardAccountUpdate(data, guard)).toEqual({ saveEdited: false, markDropped: false });
+        expect(guardAccountUpdate(data, guard)).toEqual({ saveEdited: false, backupDropped: false, markDropped: false });
         expect(data).toEqual({ "ExtensionSettings.MOD": "ours", "ExtensionSettings.OTHER": "x", Money: 5 });
     });
 
@@ -28,6 +28,18 @@ describe("guardAccountUpdate", () => {
         const data = { "ExtensionSettings.MOD": "anything" };
         expect(guardAccountUpdate(data, { ...guard, saved: null }).saveEdited).toBe(false);
         expect(data["ExtensionSettings.MOD"]).toBe("anything");
+    });
+
+    it("keeps the backup in OnlineSettings", () => {
+        const withBackup = { ...guard, backup: "copy" };
+        const whole: Record<string, unknown> = { OnlineSettings: { A: 1 } };
+        expect(guardAccountUpdate(whole, withBackup)).toEqual({ saveEdited: false, backupDropped: true, markDropped: false });
+        expect(whole.OnlineSettings).toEqual({ A: 1, Copy: "copy" });
+        const dotted: Record<string, unknown> = { "OnlineSettings.Copy": "edited" };
+        expect(guardAccountUpdate(dotted, withBackup).backupDropped).toBe(true);
+        expect(dotted).toEqual({ "OnlineSettings.Copy": "copy" });
+        const kept = { OnlineSettings: { Copy: "copy" } };
+        expect(guardAccountUpdate(kept, withBackup).backupDropped).toBe(false);
     });
 
     it("keeps the permanent strict mark", () => {
@@ -58,7 +70,7 @@ describe("guardAccountUpdate", () => {
     });
 
     it("ignores non-object payloads", () => {
-        expect(guardAccountUpdate("x", guard)).toEqual({ saveEdited: false, markDropped: false });
-        expect(guardAccountUpdate(null, guard)).toEqual({ saveEdited: false, markDropped: false });
+        expect(guardAccountUpdate("x", guard)).toEqual({ saveEdited: false, backupDropped: false, markDropped: false });
+        expect(guardAccountUpdate(null, guard)).toEqual({ saveEdited: false, backupDropped: false, markDropped: false });
     });
 });

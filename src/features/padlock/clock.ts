@@ -1,9 +1,11 @@
 import { TrustedClock } from "@/core/trustedClock";
 import { hook, HookPriority } from "@/utils/hooks";
+import { fromServer, trackServerEvents } from "@/sdk/serverEvents";
 import { logPadlockEvent, setEventClock } from "./eventLog";
 import { playerLockGroups } from "./registry";
 
-const clock = new TrustedClock(() => performance.now());
+const monotonic = performance.now.bind(performance);
+const clock = new TrustedClock(() => monotonic(), Date.now.bind(Date));
 
 const DRIFT_THRESHOLD = 5 * 60_000;
 
@@ -30,11 +32,12 @@ let started = false;
 export function startTrustedClock(): void {
     if (started) return;
     started = true;
-    if (typeof CurrentTime === "number" && CurrentTime > 0) clock.sample(CurrentTime);
+    trackServerEvents();
+    if (typeof CurrentTime === "number" && CurrentTime > 0) clock.sample(CurrentTime, false);
     setEventClock(eventTime);
 
     hook("ServerInfo", HookPriority.OBSERVE, (args, next) => {
-        if (clock.sample(args[0]?.Time)) checkClockDrift();
+        if (fromServer(args[0]) && clock.sample(args[0]?.Time)) checkClockDrift();
         return next(args);
     });
 }

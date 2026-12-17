@@ -1,4 +1,3 @@
-import { BaseLock } from "@/core/roles";
 import { runStep } from "@/sdk/log";
 import { modStorage, scheduleSave } from "@/storage";
 import { registerAntiCheat } from "./antiCheat";
@@ -22,24 +21,21 @@ import { registerCollarLock } from "./collarLock";
 import { registerOwnerSettings } from "./ownerSettings";
 import { registerAntiSwitches } from "./antiDeaf";
 import { getPadlockSettings, getSavedItemData, playerLockGroups, pruneOrphanedSync, removePadlockEntry } from "./registry";
-import { wearerLockState } from "./relations";
+import { unmark } from "./marker";
 
 let loaded = false;
 
 function reconcileSavedPadlocks(): { storageChanged: boolean; appearanceChanged: boolean } {
     let storageChanged = pruneOrphanedSync();
     let appearanceChanged = false;
-    const wearer = wearerLockState(Player);
 
     for (const group of playerLockGroups()) {
         const settings = getPadlockSettings(Player, group);
         if (!settings) continue;
-        const orphanedBaseLock =
-            (settings.baseLock === BaseLock.LOVERS && !wearer.hasLovers) ||
-            (settings.baseLock === BaseLock.OWNER && !wearer.isOwned);
         const item = buildRestoredItem(group, settings.item);
-        if (orphanedBaseLock || !item) {
+        if (!item) {
             removePadlockEntry(group, { kind: "released_invalid" });
+            unmark(InventoryGet(Player, group));
             storageChanged = true;
             continue;
         }

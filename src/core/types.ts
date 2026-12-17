@@ -6,6 +6,7 @@ import type { StrictState } from "./strict";
 import type { CollarLockState } from "./collarLock";
 import type { SettingsLockState } from "./ownerSettings";
 import type { BlockedBy } from "./antiDeaf";
+import type { KeyUse } from "./keyUses";
 
 export interface SavedItem {
     name: string
@@ -72,6 +73,7 @@ export interface ModStorage {
         collarLockedSubs?: number[]
     }
     ledger?: LedgerState
+    keyUses?: KeyUse[]
     remoteControl: {
         enabled?: boolean
         notifyOthers?: boolean

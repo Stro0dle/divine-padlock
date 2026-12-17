@@ -1,7 +1,7 @@
-import { BLOCKED_CHEAT_COMMANDS, MOD_KEY, STRICT_MARK_KEY, WARDROBE_GUARD_IGNORED_GROUPS } from "@/config";
+import { BLOCKED_CHEAT_COMMANDS, SAVE_BACKUP_KEY, SAVE_KEY, STRICT_MARK_KEY, WARDROBE_GUARD_IGNORED_GROUPS } from "@/config";
 import { guardAccountUpdate } from "@/core/accountGuard";
 import { remoteControlState } from "@/features/remoteControl/state";
-import { keepSavedValue, lastSavedValue, modStorage, storageOf } from "@/storage";
+import { keepSavedValue, lastBackupValue, lastSavedValue, modStorage, repairSave, saveWasEdited, storageOf } from "@/storage";
 import { createScopeFlag, hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { pulse } from "@/utils/pulse";
 import { scheduleRestore } from "./enforcement";
@@ -9,10 +9,11 @@ import { announce, repeated } from "./announce";
 import { logPadlockEvent } from "./eventLog";
 import { penalizeCheatAttempt } from "./penalty";
 import { markPermanentStrict } from "./strictMark";
-import { hadRecentTrustedClick, installTrustedClickTracker, isExternalContext, notifyBypassAttempt, restoreCooldown, safewordAction } from "./guards";
+import { hadRecentTrustedClick, installTrustedClickTracker, isExternalContext, notifyBypassAttempt, safewordAction } from "./guards";
 import { getPadlockSettings, hasKeyToPadlock, outfitLockedFor, playerCheatsBlocked, playerLockGroups } from "./registry";
 import { breakRefusal } from "./collarLock";
 import { toasts } from "@/sdk/ui/toasts";
+import { trackServerEvents } from "@/sdk/serverEvents";
 import { blockedCommand } from "@/core/commands";
 import { t } from "@/i18n";
 import { findCharacter, findRoomCharacter, nickname } from "@/sdk/characters";
@@ -23,7 +24,6 @@ type BundleEntry = { Group?: string; Name?: string; Property?: ItemPropertiesMin
 function protectedGroups(target: Character): Group[] {
     const storage = storageOf(target);
     if (!storage?.padlock.enabled) return [];
-    if (target.IsPlayer() && restoreCooldown.active) return [];
     return Object.keys(storage.padlock.locks ?? {}) as Group[];
 }
 
@@ -195,7 +195,7 @@ function registerUpdateGuards(): void {
 
     hook("ServerSend", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         const [command, data] = args as [string, unknown];
-        if (command === "AccountUpdate") guardAccount(data);
+        if (command === "AccountUpdate") guardAccount(data, false);
         else if (command === "AccountDifficulty" && lowersDifficulty(data)) return restoreDifficulty();
         else if (command === "ChatRoomChat" && fakeCollarRelease(data)) return;
         else if (isExternalContext() && blockedPacket(command, data, "direct")) return;
@@ -204,7 +204,9 @@ function registerUpdateGuards(): void {
 
     hook("ServerSend", APPROVE_PRIORITY, (args, next) => {
         const [command, data] = args as [unknown, unknown];
-        if (typeof command === "string" && typeof data === "object" && data !== null) approved.set(data, command);
+        if (typeof command === "string" && SOCKET_GUARDED.has(command) && typeof data === "object" && data !== null) {
+            approved.set(data, { command, json: JSON.stringify(data) });
+        }
         return next(args);
     });
 }
@@ -212,16 +214,61 @@ function registerUpdateGuards(): void {
 const APPROVE_PRIORITY = -100 as HookPriority;
 const SOCKET_GUARDED = new Set(["AccountUpdate", "AccountOwnership", "ChatRoomCharacterUpdate", "ChatRoomCharacterItemUpdate"]);
 const SOCKET_MARK = Symbol("divinePadlockSocket");
-const approved = new WeakMap<object, string>();
+const approved = new WeakMap<object, { command: string; json: string }>();
+const cleared = new Map<string, number>();
 
-function guardAccount(data: unknown): void {
-    const { saveEdited, markDropped } = guardAccountUpdate(data, {
-        key: MOD_KEY,
+function approvedAs(message: string, data: object): boolean {
+    const approval = approved.get(data);
+    if (!approval) return false;
+    approved.delete(data);
+    if (approval.command !== message || JSON.stringify(data) !== approval.json) return false;
+    const frame = JSON.stringify([message, data]);
+    if (cleared.size > 50) cleared.clear();
+    cleared.set(frame, (cleared.get(frame) ?? 0) + 1);
+    return true;
+}
+
+function takeClearance(frame: string): boolean {
+    const count = cleared.get(frame);
+    if (!count) return false;
+    if (count > 1) cleared.set(frame, count - 1);
+    else cleared.delete(frame);
+    return true;
+}
+
+function forgedPadlockGroups(bundle: readonly BundleEntry[]): Group[] {
+    return protectedGroups(Player).filter((group) => {
+        const settings = getPadlockSettings(Player, group);
+        const worn = InventoryGet(Player, group);
+        if (!settings || !isGroupProtected(group, Player) || worn?.Asset?.Name !== settings.item.name || !worn.Property?.LockedBy) return false;
+        const entry = bundle.find((e) => e?.Group === group);
+        return !entry || entry.Name !== settings.item.name || !entry.Property?.LockedBy;
+    });
+}
+
+function keepPadlocksInAccount(data: unknown): boolean {
+    const payload = data as { Appearance?: unknown } | null;
+    if (typeof payload !== "object" || payload === null || !Array.isArray(payload.Appearance)) return false;
+    const bundle = payload.Appearance as BundleEntry[];
+    const groups = forgedPadlockGroups(bundle);
+    if (groups.length === 0) return false;
+    const worn = ServerAppearanceBundle(Player.Appearance.filter((item) => groups.includes(item.Asset.Group.Name as Group)));
+    payload.Appearance = [...bundle.filter((entry) => !groups.includes(entry?.Group as Group)), ...worn];
+    return true;
+}
+
+function guardAccount(data: unknown, direct: boolean): void {
+    if (keepPadlocksInAccount(data) && direct) block("account appearance bypass", Player);
+    const { saveEdited, backupDropped, markDropped } = guardAccountUpdate(data, {
+        key: SAVE_KEY,
         saved: lastSavedValue(),
+        backupKey: SAVE_BACKUP_KEY,
+        backup: lastBackupValue(),
         markKey: STRICT_MARK_KEY,
         permanent: modStorage.padlock.strictPermanent === true
     });
     if (markDropped) markPermanentStrict();
+    if (backupDropped && !saveEdited) keepSavedValue();
     if (!saveEdited) return;
     keepSavedValue();
     if (playerLockGroups().length > 0 || modStorage.padlock.strict === true) block("save edit", Player);
@@ -252,44 +299,102 @@ function blockedPacket(command: string, data: unknown, via: string): boolean {
     return false;
 }
 
-type Socket = { emit: ((...args: unknown[]) => unknown) & { [SOCKET_MARK]?: true } };
+type Guarded<T> = T & { [SOCKET_MARK]?: true };
+type Socket = { emit: Guarded<(...args: unknown[]) => unknown>; packet?: Guarded<(packet: unknown) => unknown> };
 
 let emitting = false;
+
+function refusesOutgoing(message: unknown, data: unknown): boolean {
+    if (message === "AccountDifficulty" && lowersDifficulty(data)) {
+        restoreDifficulty();
+        return true;
+    }
+    if (typeof message !== "string" || !SOCKET_GUARDED.has(message) || typeof data !== "object" || data === null) return false;
+    if (message === "AccountUpdate") guardAccount(data, true);
+    if (approvedAs(message, data) || message === "AccountUpdate") return false;
+    if (message === "AccountOwnership") return (data as { Action?: unknown }).Action === "Break" && !!breakRefusal();
+    return blockedPacket(message, data, "socket");
+}
+
+function sending<T>(send: () => T): T {
+    const was = emitting;
+    emitting = true;
+    try {
+        return send();
+    } finally {
+        emitting = was;
+    }
+}
 
 function guardEmit(holder: Socket | null | undefined): void {
     if (!holder || typeof holder.emit !== "function" || holder.emit[SOCKET_MARK]) return;
     const emit = holder.emit;
-    const guarded = function (this: unknown, message: unknown, ...args: unknown[]) {
+    const guarded: Socket["emit"] = function (this: unknown, message: unknown, ...args: unknown[]) {
         if (emitting) return emit.call(this, message, ...args);
-        const data = args[0];
-        if (message === "AccountDifficulty" && lowersDifficulty(data)) {
-            restoreDifficulty();
-            return this;
-        }
-        if (typeof message === "string" && SOCKET_GUARDED.has(message) &&
-            typeof data === "object" && data !== null && approved.get(data) !== message) {
-            if (message === "AccountUpdate") guardAccount(data);
-            else if (message === "AccountOwnership") {
-                if ((data as { Action?: unknown }).Action === "Break" && breakRefusal()) return this;
-            } else if (blockedPacket(message, data, "socket")) return this;
-        }
-        emitting = true;
-        try {
-            return emit.call(this, message, ...args);
-        } finally {
-            emitting = false;
-        }
-    } as Socket["emit"];
+        if (refusesOutgoing(message, args[0])) return this;
+        return sending(() => emit.call(this, message, ...args));
+    };
     guarded[SOCKET_MARK] = true;
     holder.emit = guarded;
 }
 
+const EVENT_PACKET = 2;
+
+function guardPacket(holder: Socket | null | undefined): void {
+    const packet = holder?.packet;
+    if (!holder || typeof packet !== "function" || packet[SOCKET_MARK]) return;
+    const guarded: NonNullable<Socket["packet"]> = function (this: unknown, sent: unknown) {
+        const event = sent as { type?: unknown; data?: unknown } | null;
+        if (!emitting && event?.type === EVENT_PACKET && Array.isArray(event.data) && refusesOutgoing(event.data[0], event.data[1])) return undefined;
+        return sending(() => packet.call(this, sent));
+    };
+    guarded[SOCKET_MARK] = true;
+    holder.packet = guarded;
+}
+
+const WIRE_EVENT = /^(4([25])(?:\d+-)?(?:\/[^,]*,)?\d*)([\s\S]*)$/;
+
+function checkedWire(text: string): string | null {
+    const match = WIRE_EVENT.exec(text);
+    if (!match) return text;
+    let event: unknown;
+    try {
+        event = JSON.parse(match[3]!);
+    } catch {
+        return text;
+    }
+    if (!Array.isArray(event) || typeof event[0] !== "string") return text;
+    if (match[2] === "5" && (SOCKET_GUARDED.has(event[0]) || event[0] === "AccountDifficulty")) return null;
+    const before = JSON.stringify(event);
+    if (takeClearance(before)) return text;
+    if (refusesOutgoing(event[0], event[1])) return null;
+    const after = JSON.stringify(event);
+    return after === before ? text : match[1] + after;
+}
+
+function guardWebSocket(): void {
+    const proto = (globalThis as { WebSocket?: { prototype: { send: Guarded<(data: unknown) => void> } } }).WebSocket?.prototype;
+    if (!proto || typeof proto.send !== "function" || proto.send[SOCKET_MARK]) return;
+    const send = proto.send;
+    const guarded: typeof proto.send = function (this: unknown, data: unknown) {
+        if (typeof data !== "string") return send.call(this, data);
+        const checked = checkedWire(data);
+        if (checked !== null) send.call(this, checked);
+    };
+    guarded[SOCKET_MARK] = true;
+    proto.send = guarded;
+}
+
 function guardSocket(): void {
+    guardWebSocket();
+    trackServerEvents();
     const socket = (globalThis as { ServerSocket?: Socket | null }).ServerSocket;
     if (!socket) return;
     guardEmit(socket);
+    guardPacket(socket);
     const shared = Object.getPrototypeOf(socket) as Socket | null;
     if (shared && Object.prototype.hasOwnProperty.call(shared, "emit")) guardEmit(shared);
+    if (shared && Object.prototype.hasOwnProperty.call(shared, "packet")) guardPacket(shared);
 }
 
 type Difficulty = { Level: DifficultyLevel; LastChange?: number };
@@ -339,10 +444,11 @@ function registerOwnerGuards(): void {
 }
 
 function watchConsoleTampering(): void {
+    if (saveWasEdited()) logPadlockEvent({ kind: "bypass_blocked", detail: "save edited while the addon was off" });
     keepDifficulty();
     pulse(() => {
         guardSocket();
-        keepSavedValue();
+        repairSave();
         keepDifficulty();
     }, 1_000);
 }

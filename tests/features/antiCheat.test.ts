@@ -1,12 +1,17 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 type Hook = (args: any[], next: (args: any[]) => any) => any;
 const hooks = new Map<string, Hook>();
+const approveHooks: Hook[] = [];
+const save = vi.hoisted(() => ({ value: null as string | null }));
 
 vi.mock("@/utils/hooks", () => ({
     HookPriority: { TOP: 0, OVERRIDE_BEHAVIOR: 1, ADD_BEHAVIOR: 2 },
     createScopeFlag: () => ({ active: false, run: <T>(fn: () => T) => fn() }),
-    hook: (name: string, _priority: number, callback: Hook) => hooks.set(name, callback),
+    hook: (name: string, priority: number, callback: Hook) => {
+        if (name === "ServerSend" && priority < 0) approveHooks.push(callback);
+        hooks.set(name, callback);
+    },
     hookOptional: (name: string, _priority: number, callback: Hook) => {
         hooks.set(name, callback);
         return true;
@@ -15,7 +20,12 @@ vi.mock("@/utils/hooks", () => ({
 vi.mock("@/features/remoteControl/state", () => ({ remoteControlState: { interacting: false } }));
 vi.mock("@/storage", () => ({
     modStorage: { padlock: { enabled: true, strict: true, antiGarbleOff: true, antiDeafOff: true } },
-    storageOf: () => ({ padlock: { enabled: true, locks: { ItemArms: {}, ItemMouth: {}, ItemEars: {} } } })
+    storageOf: () => ({ padlock: { enabled: true, locks: { ItemArms: {}, ItemMouth: {}, ItemEars: {} } } }),
+    saveWasEdited: () => false,
+    lastSavedValue: () => save.value,
+    lastBackupValue: () => null,
+    keepSavedValue: vi.fn(),
+    repairSave: vi.fn()
 }));
 vi.mock("@/features/padlock/enforcement", () => ({ scheduleRestore: vi.fn() }));
 vi.mock("@/features/padlock/eventLog", () => ({ logPadlockEvent: vi.fn() }));
@@ -31,7 +41,8 @@ vi.mock("@/features/padlock/registry", () => ({
     getPadlockSettings: () => ({ preventCheatButtons: true, item: { name: "LeatherCuffs" } }),
     hasKeyToPadlock: () => false,
     playerLockGroups: () => ["ItemArms"],
-    playerCheatsBlocked: () => false
+    playerCheatsBlocked: () => false,
+    storedTimerConfig: () => null
 }));
 vi.mock("@/features/padlock/collarLock", () => ({ breakRefusal: () => null }));
 vi.mock("@/sdk/ui/toasts", () => ({ toasts: { error: vi.fn() } }));
@@ -39,6 +50,7 @@ vi.mock("@/sdk/characters", () => ({ findCharacter: () => null, nickname: () => 
 vi.mock("@/sdk/messaging", () => ({ sendAction: vi.fn() }));
 
 const { registerAntiCheat } = await import("@/features/padlock/antiCheat");
+const { SAVE_KEY } = await import("@/config");
 const { notifyBypassAttempt } = await import("@/features/padlock/guards");
 const { modStorage } = await import("@/storage");
 
@@ -46,6 +58,21 @@ const senses = { gag: 0, gagFrom: "ItemMouth", deaf: 0, deafFrom: "ItemEars" };
 const player = { IsPlayer: () => true, CanInteract: () => false, MemberNumber: 1, GetDeafLevel: () => senses.deaf };
 type MessageCallback = (data: any, sender: any, msg: string, metadata: any) => unknown;
 const messageHandlers: { Priority: number; Callback: MessageCallback }[] = [];
+const wire: string[] = [];
+class FakeWebSocket {
+    send(data: unknown): void {
+        wire.push(String(data));
+    }
+}
+const socket = {
+    emit(message: string, data: unknown) {
+        new FakeWebSocket().send(`42${JSON.stringify([message, data])}`);
+        return this;
+    },
+    packet(sent: { type: number; data: unknown[] }) {
+        new FakeWebSocket().send(`4${sent.type}${JSON.stringify(sent.data)}`);
+    }
+};
 const ungarbledBox = { label: "ShowUngarbledMessages", check: () => true, disabled: (disable: boolean) => disable };
 
 beforeAll(() => {
@@ -57,7 +84,9 @@ beforeAll(() => {
         InventoryItemHasEffect: (item: { group: string }, effect: string) => item.group === senses.deafFrom && effect === "DeafHeavy",
         SpeechTransformGagGarbleIntensity: () => senses.gag,
         SpeechGetGagLevel: (_c: unknown, groups: string[]) => (groups.includes(senses.gagFrom) ? senses.gag : 0),
-        ChatRoomRegisterMessageHandler: (handler: { Priority: number; Callback: MessageCallback }) => messageHandlers.push(handler)
+        ChatRoomRegisterMessageHandler: (handler: { Priority: number; Callback: MessageCallback }) => messageHandlers.push(handler),
+        WebSocket: FakeWebSocket,
+        ServerSocket: socket
     });
     registerAntiCheat();
 });
@@ -82,6 +111,97 @@ describe("external wardrobe guard", () => {
         const { next } = wear("Cloth");
         expect(next).not.toHaveBeenCalled();
         expect(notifyBypassAttempt).toHaveBeenCalledWith("external wardrobe button", player);
+    });
+});
+
+describe("raw socket guard", () => {
+    beforeEach(() => {
+        wire.length = 0;
+        vi.mocked(notifyBypassAttempt).mockClear();
+    });
+
+    const update = (property: object) => `42["ChatRoomCharacterItemUpdate",${JSON.stringify({ Target: 1, Group: "ItemArms", Name: "LeatherCuffs", Property: property })}]`;
+
+    it("drops a packet sent straight to the WebSocket that takes the padlock off", () => {
+        new FakeWebSocket().send(update({}));
+        expect(wire).toEqual([]);
+        expect(notifyBypassAttempt).toHaveBeenCalledWith("socket item packet bypass", player);
+    });
+
+    it("drops it with trailing spaces or as a binary event", () => {
+        new FakeWebSocket().send(`${update({})} `);
+        new FakeWebSocket().send(update({ LockedBy: "ExclusivePadlock" }).replace(/^42/, "451-"));
+        expect(wire).toEqual([]);
+    });
+
+    it("lets an approved packet through once, unchanged", () => {
+        const send = ([message, data]: any[]) => socket.emit(message, data);
+        const stripped = () => ({ Target: 1, Group: "ItemArms", Name: "LeatherCuffs", Property: {} });
+        const data = stripped();
+        approveHooks[0]!(["ChatRoomCharacterItemUpdate", data], send);
+        expect(wire).toHaveLength(1);
+        socket.emit("ChatRoomCharacterItemUpdate", data);
+        expect(wire).toHaveLength(1);
+        const changed = { ...stripped(), Property: { LockedBy: "ExclusivePadlock" } };
+        approveHooks[0]!(["ChatRoomCharacterItemUpdate", changed], ([message, sent]: any[]) => {
+            sent.Property = {};
+            return socket.emit(message, sent);
+        });
+        expect(wire).toHaveLength(1);
+    });
+
+    it("lets other packets through unchanged", () => {
+        const kept = [update({ LockedBy: "ExclusivePadlock" }), '42["ChatRoomChat",{"Content":"hi"}]', "3", "not a packet"];
+        for (const text of kept) new FakeWebSocket().send(text);
+        expect(wire).toEqual(kept);
+    });
+});
+
+describe("account update guard", () => {
+    const cuffs = { Asset: { Name: "LeatherCuffs", Group: { Name: "ItemArms" } }, Property: { LockedBy: "ExclusivePadlock" } };
+    const body = { Group: "BodyUpper", Name: "Normal" };
+    const sent = () => JSON.parse(wire[0]!.slice(2))[1].Appearance as { Group: string }[];
+    let worn: typeof cuffs | null;
+    let inventoryGet: unknown;
+
+    beforeAll(() => { inventoryGet = (globalThis as { InventoryGet?: unknown }).InventoryGet; });
+    afterAll(() => Object.assign(globalThis, { InventoryGet: inventoryGet }));
+
+    beforeEach(() => {
+        wire.length = 0;
+        vi.mocked(notifyBypassAttempt).mockClear();
+        worn = cuffs;
+        Object.assign(globalThis, {
+            InventoryGet: (_c: unknown, group: string) => (group === "ItemArms" ? worn : null),
+            ServerAppearanceBundle: (items: typeof cuffs[]) => items.map((item) => ({ Group: item.Asset.Group.Name, Name: item.Asset.Name, Property: item.Property }))
+        });
+        Object.assign(player, { get Appearance() { return worn ? [worn] : []; } });
+    });
+
+    it("puts a d-locked item back into an AccountUpdate sent straight to the socket", () => {
+        socket.emit("AccountUpdate", { Appearance: [body] });
+        expect(sent().map((entry) => entry.Group)).toEqual(["BodyUpper", "ItemArms"]);
+        expect(notifyBypassAttempt).toHaveBeenCalledWith("account appearance bypass", player);
+    });
+
+    it("does the same when the update is written below emit, as BC Cleanse does", () => {
+        socket.packet({ type: 2, data: ["AccountUpdate", { Appearance: [body] }] });
+        expect(sent().map((entry) => entry.Group)).toEqual(["BodyUpper", "ItemArms"]);
+        expect(notifyBypassAttempt).toHaveBeenCalledWith("account appearance bypass", player);
+    });
+
+    it("keeps the save when an update written below emit drops it", () => {
+        save.value = "saved";
+        socket.packet({ type: 2, data: ["AccountUpdate", { ExtensionSettings: { Other: "x" } }] });
+        save.value = null;
+        expect(JSON.parse(wire[0]!.slice(2))[1].ExtensionSettings).toEqual({ Other: "x", [SAVE_KEY]: "saved" });
+    });
+
+    it("leaves it when the item is already off, as after a safeword", () => {
+        worn = null;
+        socket.emit("AccountUpdate", { Appearance: [body] });
+        expect(sent()).toEqual([body]);
+        expect(notifyBypassAttempt).not.toHaveBeenCalled();
     });
 });
 

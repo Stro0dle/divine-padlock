@@ -89,7 +89,7 @@ function acceptKeyholderChanges(controller: number, sent: readonly SentItem[]): 
 
 function acceptRemotePadlocks(controller: number): void {
     if (!modStorage.padlock.enabled) return;
-    const allowed = !restoreCooldown.active && canPutPadlock(modStorage.padlock.putMinimumRole, relationshipWithPlayer(controller));
+    const allowed = canPutPadlock(modStorage.padlock.putMinimumRole, relationshipWithPlayer(controller));
     const locks = playerLocks();
     let changed = false;
     for (const item of Player.Appearance) {
@@ -174,17 +174,36 @@ function restoreSlot(group: Group, settings: PadlockSettings, current: Item | nu
     return restored;
 }
 
+const RELOCK_ANNOUNCE_GAP = 5 * 60_000;
+const relockAnnounced = new Map<string, number>();
+
+let restoredWhileAway = false;
+let reapplyAfterPause = false;
+
+const isAway = (): boolean => document.hidden || InventoryGet(Player, "Emoticon")?.Property?.Expression === "Afk";
+
 function announceRestores(itemNames: string[]): void {
-    if (itemNames.length === 0) return;
-    const who = nickname(Player);
-    sendAction(t(itemNames.length === 1 ? "room.relocked_one" : "room.relocked_many", { name: who, items: itemNames.join(", ") }));
+    if (isAway()) {
+        restoredWhileAway = true;
+        return;
+    }
+    const now = Date.now();
+    const fresh = itemNames.filter((name) => now - (relockAnnounced.get(name) ?? 0) >= RELOCK_ANNOUNCE_GAP);
+    if (fresh.length === 0) return;
+    for (const name of fresh) relockAnnounced.set(name, now);
+    sendAction(t(fresh.length === 1 ? "room.relocked_one" : "room.relocked_many", { name: nickname(Player), items: fresh.join(", ") }));
 }
 
 function recordRestoreTrigger(): void {
     if (!restoreCooldown.recordTrigger()) return;
     const minutes = Math.round(TIMING.cooldownDuration / 60_000);
     sendAction(t("room.paused", { name: nickname(Player), minutes }));
-    setTimeout(() => checkPadlocks(Player, false), restoreCooldown.remaining);
+    reapplyAfterPause = true;
+}
+
+function reclaimable(group: Group, lockMember: number): boolean {
+    return Number.isInteger(lockMember) && lockMember !== Player.MemberNumber && !pendingRemotePadlocks.has(group) &&
+        canPutPadlock(modStorage.padlock.putMinimumRole, relationshipWithPlayer(lockMember));
 }
 
 function handleUnregisteredLocks(source: Character | null): { appearanceChanged: boolean; storageChanged: boolean } {
@@ -196,10 +215,15 @@ function handleUnregisteredLocks(source: Character | null): { appearanceChanged:
         const group = groupOf(item);
         if (locks[group]) continue;
         const lockMember = Number(item.Property?.LockMemberNumber);
+        if ((!source || source.IsPlayer()) && reclaimable(group, lockMember)) {
+            registerPadlock(group, lockMember);
+            storageChanged = true;
+            continue;
+        }
         const sourceNumber = source?.MemberNumber;
         const sourceMatches = typeof sourceNumber === "number" &&
             (source!.IsPlayer() || !Number.isInteger(lockMember) || lockMember === sourceNumber);
-        if (!source || !sourceMatches || restoreCooldown.active || !canPutPadlockOn(source, Player) ||
+        if (!source || !sourceMatches || !canPutPadlockOn(source, Player) ||
             (!source.IsPlayer() && !mayChangeLockedItem(Player, sourceNumber!, item))) {
             unmark(item);
             if (lockedBy(item) === BaseLock.EXCLUSIVE) runInternal(() => InventoryUnlock(Player, group));
@@ -236,49 +260,53 @@ export function checkPadlocks(source: Character | null, forceRestore = false, se
         const locks = playerLocks();
 
         for (const group of playerLockGroups()) {
-            const settings = getPadlockSettings(Player, group);
-            if (!settings) continue;
-            const current = InventoryGet(Player, group);
-            const baseLock = resolveSafeBaseLock(settings.baseLock, wearerLockState(Player));
-            if (settings.baseLock && baseLock !== settings.baseLock) {
-                const entry = detachFromSync(group);
-                if (entry) entry.baseLock = baseLock;
-                storageChanged = true;
-            }
+            try {
+                const settings = getPadlockSettings(Player, group);
+                if (!settings) continue;
+                const current = InventoryGet(Player, group);
+                const baseLock = resolveSafeBaseLock(settings.baseLock, wearerLockState(Player));
+                if (settings.baseLock && baseLock !== settings.baseLock) {
+                    const entry = detachFromSync(group);
+                    if (entry) entry.baseLock = baseLock;
+                    storageChanged = true;
+                }
 
-            const { intact, lockIntact, nameSame } = isSlotIntact(current, settings, baseLock);
-            if (intact) {
+                const { intact, lockIntact, nameSame } = isSlotIntact(current, settings, baseLock);
+                if (intact) {
+                    changedByOthers.delete(group);
+                    continue;
+                }
+
+                const keyholderChange = source !== null && runsUltimatePadlock(source) &&
+                    hasKeyToPadlock(group, source, Player) &&
+                    (lockIntact || (!forceRestore && (!opens || opens(group, settings.item.name, baseLock))));
+                if (keyholderChange) {
+                    if (lockIntact) locks[group]!.item = getSavedItemData(current!);
+                    else removePadlockEntry(group, { kind: "unlocked_key", by: source!.MemberNumber });
+                    changedByOthers.delete(group);
+                    storageChanged = true;
+                    continue;
+                }
+                if (selfChange && lockIntact && selfChangedSettings(group, current!, settings)) {
+                    locks[group]!.item = getSavedItemData(current!);
+                    storageChanged = true;
+                    continue;
+                }
+                if (restoreCooldown.active && !forceRestore) {
+                    if (!selfChange) changedByOthers.add(group);
+                    continue;
+                }
+
+                const restored = restoreSlot(group, settings, current, nameSame, baseLock);
+                if (!restored) continue;
                 changedByOthers.delete(group);
-                continue;
-            }
-
-            const keyholderChange = source !== null && runsUltimatePadlock(source) &&
-                hasKeyToPadlock(group, source, Player) &&
-                (lockIntact || (!forceRestore && (!opens || opens(group, settings.item.name, baseLock))));
-            if (keyholderChange) {
-                if (lockIntact) locks[group]!.item = getSavedItemData(current!);
-                else removePadlockEntry(group, { kind: "unlocked_key", by: source!.MemberNumber });
-                changedByOthers.delete(group);
+                restoredGroups.push(group);
+                if (!lockIntact) reappeared.push(restored.Craft?.Name || restored.Asset.Description);
+                appearanceChanged = true;
                 storageChanged = true;
-                continue;
+            } catch (error) {
+                logger.error(`Restore failed on ${group}:`, error);
             }
-            if (selfChange && lockIntact && selfChangedSettings(group, current!, settings)) {
-                locks[group]!.item = getSavedItemData(current!);
-                storageChanged = true;
-                continue;
-            }
-            if (restoreCooldown.active) {
-                if (!selfChange) changedByOthers.add(group);
-                continue;
-            }
-
-            const restored = restoreSlot(group, settings, current, nameSame, baseLock);
-            if (!restored) continue;
-            changedByOthers.delete(group);
-            restoredGroups.push(group);
-            if (!lockIntact) reappeared.push(restored.Craft?.Name || restored.Asset.Description);
-            appearanceChanged = true;
-            storageChanged = true;
         }
 
         if (restoredGroups.length > 0 && !forceRestore && ServerPlayerIsInChatRoom()) {
@@ -435,12 +463,12 @@ function watchTampering(): void {
         }
         const since = tamperedSince.get(group);
         if (since === undefined) tamperedSince.set(group, now);
-        else if (now - since >= TIMING.watchdogGracePeriod) {
+        else if (now - since >= (restoreCooldown.active ? TIMING.pausedRestoreDelay : TIMING.watchdogGracePeriod)) {
             tamperedSince.delete(group);
             restore = true;
         }
     }
-    if (restore) checkPadlocks(null, false);
+    if (restore) checkPadlocks(null, restoreCooldown.active);
 }
 
 let watchdogStarted = false;
@@ -448,11 +476,23 @@ let watchdogStarted = false;
 export function startWatchdog(): void {
     if (watchdogStarted) return;
     watchdogStarted = true;
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden || !restoredWhileAway || !ServerPlayerIsInChatRoom()) return;
+        restoredWhileAway = false;
+        checkPadlocks(null, true);
+        scheduleAppearancePush(500);
+    });
     pulse(() => {
         trackOnlineTime();
-        rememberLockedOutfit();
-        if (restoreCooldown.active || playerLockGroups().length === 0) return;
+        if (!restoreCooldown.active) rememberLockedOutfit();
+        if (playerLockGroups().length === 0) return;
         expireTimers();
-        if (modStorage.padlock.enabled) watchTampering();
+        if (!modStorage.padlock.enabled) return;
+        if (reapplyAfterPause && !restoreCooldown.active && !checking) {
+            reapplyAfterPause = false;
+            checkPadlocks(null, true);
+            restoreLockedOutfit();
+        }
+        watchTampering();
     }, TIMING.watchdogInterval);
 }

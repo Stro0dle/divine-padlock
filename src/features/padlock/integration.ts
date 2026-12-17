@@ -1,6 +1,6 @@
 import { PADLOCK_ASSET_NAME } from "@/config";
 import { onRemoteStorage, saveStorage } from "@/storage";
-import { hook, hookOptional, HookPriority } from "@/utils/hooks";
+import { createScopeFlag, hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { BaseLock } from "@/core/roles";
 import { sentOpens, type SentItem } from "@/core/sent";
 import { isPadlockAsset, PADLOCK_IMAGE } from "./asset";
@@ -11,6 +11,7 @@ import { canPutPadlockOn, getPadlockSettings, hasKeyToPadlock, isUltimatePadlock
 import { sendPutPadlock } from "./network";
 import { remoteControlState } from "@/features/remoteControl/state";
 import { findCharacter, nickname } from "@/sdk/characters";
+import { fromServer } from "@/sdk/serverEvents";
 import { t } from "@/i18n";
 import { toasts } from "@/sdk/ui/toasts";
 
@@ -277,20 +278,27 @@ function registerSyncHooks(): void {
         const outfit = onPlayer ? outfitBeforeChange(data.Source, data.Item.Group) : null;
         const result = serverSync.run(() => next(args));
         if (outfit && restoreOutfit(outfit)) return result;
-        if (onPlayer) onPlayerAppearanceChange(findCharacter(data.Source) ?? null, (group, name, lock) => sentOpens([data.Item], group, name, lock, data.Item.Group));
+        const source = fromServer(data) ? findCharacter(data.Source) ?? null : null;
+        if (onPlayer) onPlayerAppearanceChange(source, (group, name, lock) => sentOpens([data.Item], group, name, lock, data.Item.Group));
         return result;
     });
 
-    hook("ChatRoomSyncSingle", HookPriority.OBSERVE, (args, next) => {
-        const data = args[0];
+    const characterSync = createScopeFlag();
+    const onCharacterSync = (args: unknown[], next: (args: unknown[]) => unknown) => {
+        if (characterSync.active) return next(args);
+        const data = args[0] as { SourceMemberNumber?: number; Character?: { MemberNumber?: number; Appearance?: unknown } } | undefined;
         const onPlayer = data?.Character?.MemberNumber === Player.MemberNumber;
-        const outfit = onPlayer ? outfitBeforeChange(data.SourceMemberNumber) : null;
-        const result = serverSync.run(() => next(args));
+        const outfit = onPlayer ? outfitBeforeChange(data?.SourceMemberNumber) : null;
+        const result = characterSync.run(() => serverSync.run(() => next(args)));
         if (outfit && restoreOutfit(outfit)) return result;
         const sent = data?.Character?.Appearance as readonly SentItem[] | undefined;
-        if (onPlayer) onPlayerAppearanceChange(findCharacter(data.SourceMemberNumber) ?? null, Array.isArray(sent) ? (group, name, lock) => sentOpens(sent, group, name, lock) : undefined);
+        const source = fromServer(data) ? findCharacter(data?.SourceMemberNumber) ?? null : null;
+        if (onPlayer) onPlayerAppearanceChange(source, Array.isArray(sent) ? (group, name, lock) => sentOpens(sent, group, name, lock) : undefined);
         return result;
-    });
+    };
+    // R135 routes the server's ChatRoomSyncSingle event to ChatRoomSyncCharacter and never calls ChatRoomSyncSingle.
+    hookOptional("ChatRoomSyncCharacter", HookPriority.OBSERVE, onCharacterSync);
+    hookOptional("ChatRoomSyncSingle", HookPriority.OBSERVE, onCharacterSync);
 
     hook("ChatRoomCharacterItemUpdate", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const result = next(args);

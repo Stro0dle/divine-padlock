@@ -31,6 +31,24 @@ describe("TrustedClock", () => {
         expect(clock.now()).toBe(9_050);
     });
 
+    it("refuses a server time far ahead unless the computer clock moved too", () => {
+        let monotonic = 0;
+        let wall = 50_000;
+        const clock = new TrustedClock(() => monotonic, () => wall);
+        clock.sample(1_000_000);
+        expect(clock.sample(1_000_000 + 86_400_000)).toBe(false);
+        expect(clock.now()).toBe(1_000_000);
+        wall += 3_600_000;
+        expect(clock.sample(1_000_000 + 3_600_000)).toBe(true);
+        expect(clock.sample(500_000)).toBe(true);
+    });
+
+    it("accepts any server time after an unchecked seed", () => {
+        const clock = new TrustedClock(() => 0, () => 0);
+        clock.sample(1_000, false);
+        expect(clock.sample(1_000 + 86_400_000)).toBe(true);
+    });
+
     it("measures how far the computer clock moved", () => {
         let monotonic = 0;
         const clock = new TrustedClock(() => monotonic);
