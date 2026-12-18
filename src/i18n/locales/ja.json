@@ -338,6 +338,11 @@
         "blocked_break": "オーナーと合意済み：オーナーは変えられないよ。",
         "blocked_release": "二人で合意済み：解放できないよ。"
     },
+    "owner_absence": {
+        "title": "オーナー不在",
+        "until": "$date までにオーナーが見えなければ解除。",
+        "lifted": "オーナーを $days 日見ていない：戻るまで解除中。"
+    },
     "owner_settings": {
         "title": "設定",
         "description": "オーナーが変更できる。",

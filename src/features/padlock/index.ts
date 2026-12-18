@@ -18,6 +18,7 @@ import { registerLockAllCommand } from "./dlock";
 import { registerRoomBadge } from "./roomBadge";
 import { registerStrictSafeword } from "./safeword";
 import { registerCollarLock } from "./collarLock";
+import { registerOwnerAbsence } from "./ownerAbsence";
 import { registerOwnerSettings } from "./ownerSettings";
 import { registerAntiSwitches } from "./antiDeaf";
 import { getPadlockSettings, getSavedItemData, playerLockGroups, pruneOrphanedSync, removePadlockEntry } from "./registry";
@@ -78,6 +79,7 @@ export async function loadPadlockFeature(): Promise<boolean> {
         registerEscapePenalty,
         registerStrictSafeword,
         registerCollarLock,
+        registerOwnerAbsence,
         registerOwnerSettings,
         registerAntiSwitches,
         startKeyholderProtection

@@ -338,6 +338,11 @@
         "blocked_break": "Uzgodniłeś/aś to z właścicielem: nie możesz zmienić właściciela.",
         "blocked_release": "Uzgodniliście to: nie możesz tej osoby uwolnić."
     },
+    "owner_absence": {
+        "title": "Nieobecność właściciela",
+        "until": "Zniknie $date, jeśli właściciel się nie pojawi.",
+        "lifted": "Właściciela nie było od $days dni: zdjęte do jego powrotu."
+    },
     "owner_settings": {
         "title": "Ustawienia",
         "description": "Właściciel może je zmieniać.",

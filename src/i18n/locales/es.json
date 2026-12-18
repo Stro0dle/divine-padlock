@@ -338,6 +338,11 @@
         "blocked_break": "Lo acordaste con tu dueño: no puedes cambiar de dueño.",
         "blocked_release": "Lo acordasteis: no puedes liberar a esa persona."
     },
+    "owner_absence": {
+        "title": "Ausencia del dueño",
+        "until": "Se levanta el $date si no se ve al dueño antes.",
+        "lifted": "Dueño sin aparecer desde hace $days días: levantado hasta que vuelva."
+    },
     "owner_settings": {
         "title": "Ajustes",
         "description": "El dueño puede cambiarlos.",

@@ -7,6 +7,7 @@ import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, saveStorage, storageOf } from "@/storage";
 import { trustedNow } from "./clock";
 import { logPadlockEvent } from "./eventLog";
+import { ownerAbsent } from "./ownerAbsence";
 import { noteOwnAction } from "./receipts";
 import { holdsKeyTo, memberHoldsKeyTo, playerLockGroups } from "./registry";
 import { markPermanentStrict, unmarkPermanentStrict } from "./strictMark";
@@ -33,6 +34,7 @@ export function playerStrictContext(): StrictContext {
         self: Player.MemberNumber,
         now: trustedNow(),
         wearsPadlocks: playerLockGroups().length > 0,
+        ownerAbsent: ownerAbsent(),
         isOwner: (member) => Player.IsOwnedByMemberNumber(member),
         isFullOwner: (member) => Player.IsOwnedByMemberNumber(member) && Player.IsFullyOwned()
     };
@@ -87,7 +89,9 @@ export function enablePlayerStrict(): boolean {
 
 export function disablePlayerStrict(): boolean {
     if (!modStorage.padlock.strict || playerStrictBlock() !== null) return false;
+    const permanent = !!modStorage.padlock.strictPermanent;
     turnOff(Player.MemberNumber);
+    if (permanent) unmarkPermanentStrict();
     return true;
 }
 

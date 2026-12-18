@@ -33,6 +33,16 @@ describe("wearerStrictBlock", () => {
         expect(wearerStrictBlock(own(), ctx({ wearsPadlocks: true }))).toBe("worn");
     });
 
+    it("frees what the owner set once the owner is gone, but keeps the rest", () => {
+        const absent = ctx({ ownerAbsent: true });
+        expect(wearerStrictBlock(own({ strictPermanent: true }), absent)).toBeNull();
+        expect(wearerStrictBlock(own({ strictBy: OWNER }), absent)).toBeNull();
+        expect(wearerStrictBlock(own({ strictLockedBy: OWNER }), absent)).toBeNull();
+        expect(wearerStrictBlock(own({ strictLockedBy: KEYHOLDER }), absent)).toBe("locked");
+        expect(wearerStrictBlock(own({ strictPermanent: true }), ctx({ ownerAbsent: true, wearsPadlocks: true }))).toBe("worn");
+        expect(wearerStrictBlock(own({ strictPermanent: true }), ctx())).toBe("permanent");
+    });
+
     it("is bound by the current owner only", () => {
         expect(wearerStrictBlock(own({ strictBy: OWNER }), ctx())).toBe("forced");
         expect(wearerStrictBlock(own({ strictBy: OWNER }), ctx({ isOwner: () => false }))).toBeNull();

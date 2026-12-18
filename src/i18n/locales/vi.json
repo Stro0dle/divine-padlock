@@ -338,6 +338,11 @@
         "blocked_break": "Bạn đã đồng ý với chủ nhân: không thể đổi chủ nhân.",
         "blocked_release": "Hai người đã đồng ý: bạn không thể thả họ."
     },
+    "owner_absence": {
+        "title": "Chủ nhân vắng mặt",
+        "until": "Gỡ vào $date nếu chưa thấy chủ nhân.",
+        "lifted": "Không thấy chủ nhân $days ngày: đã gỡ cho đến khi họ quay lại."
+    },
     "owner_settings": {
         "title": "Cài đặt",
         "description": "Chủ nhân có thể đổi các cài đặt này.",

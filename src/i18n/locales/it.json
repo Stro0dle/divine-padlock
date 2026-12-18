@@ -338,6 +338,11 @@
         "blocked_break": "L'hai concordato con il tuo proprietario: non puoi cambiare proprietario.",
         "blocked_release": "L'avete concordato: non puoi liberare questa persona."
     },
+    "owner_absence": {
+        "title": "Assenza del proprietario",
+        "until": "Si toglie il $date se il proprietario non si vede prima.",
+        "lifted": "Proprietario assente da $days giorni: tolto finché non torna."
+    },
     "owner_settings": {
         "title": "Impostazioni",
         "description": "Il proprietario può cambiarle.",

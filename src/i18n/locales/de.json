@@ -338,6 +338,11 @@
         "blocked_break": "Du hast es mit deinem Besitzer vereinbart: Du kannst den Besitzer nicht wechseln.",
         "blocked_release": "Ihr habt es vereinbart: Freigeben geht nicht."
     },
+    "owner_absence": {
+        "title": "Abwesenheit des Besitzers",
+        "until": "Endet am $date, wenn der Besitzer bis dahin nicht gesehen wird.",
+        "lifted": "Besitzer seit $days Tagen nicht gesehen: aufgehoben bis zur Rückkehr."
+    },
     "owner_settings": {
         "title": "Einstellungen",
         "description": "Der Besitzer kann sie ändern.",

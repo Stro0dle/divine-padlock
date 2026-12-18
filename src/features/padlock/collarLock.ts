@@ -7,6 +7,7 @@ import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, onRemoteStorage, saveStorage, schedulePersist, storageOf } from "@/storage";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { logPadlockEvent } from "./eventLog";
+import { ownerAbsent } from "./ownerAbsence";
 import { playerCheatsBlocked } from "./registry";
 
 const REQUEST = "collarLock";
@@ -21,7 +22,7 @@ const isFullOwnerOfPlayer = (member: number) => Player.IsOwnedByMemberNumber(mem
 const fullyOwnedByPlayer = (sub: Character | undefined): sub is Character => !!sub && sub.IsOwnedByCharacter(Player) && sub.IsFullyOwned();
 
 export function playerCollarLocked(): boolean {
-    return collarLockBinds(modStorage.padlock, isFullOwnerOfPlayer);
+    return collarLockBinds(modStorage.padlock, isFullOwnerOfPlayer) && !ownerAbsent();
 }
 
 export function breakRefusal(): string | null {

@@ -6,6 +6,7 @@ import { buildPublicSnapshot, sanitizeRemoteStorage } from "@/core/snapshot";
 import { assignStrictState, sanitizeStrictState } from "@/core/strict";
 import { sanitizeRemoteLock } from "@/core/remoteLock";
 import { sanitizeCollarLock } from "@/core/collarLock";
+import { sanitizeOwnerAbsence } from "@/core/ownerAbsence";
 import { sanitizeSettingsLock } from "@/core/ownerSettings";
 import { sanitizeMemberNumbers } from "@/core/updates";
 import { createDefaultStorage, type ModStorage } from "@/core/types";
@@ -221,6 +222,10 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     delete padlock.settingsLockedBy;
     delete padlock.settingsLockedByName;
     Object.assign(padlock, settingsLock);
+    const absence = sanitizeOwnerAbsence(padlock as Record<string, unknown>);
+    delete padlock.ownerSeenAt;
+    delete padlock.ownerSeenBy;
+    Object.assign(padlock, absence);
     if (padlock.antiGarbleOff !== true) delete padlock.antiGarbleOff;
     if (padlock.antiDeafOff !== true) delete padlock.antiDeafOff;
     if (!isPutRole(padlock.antiDeafRole)) delete padlock.antiDeafRole;

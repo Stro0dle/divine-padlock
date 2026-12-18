@@ -4,6 +4,7 @@ import { icon } from "@/sdk/ui/icons";
 import { MOD_NAME, MOD_REPOSITORY_URL, MOD_VERSION } from "@/config";
 import { showChangelog } from "@/changelog";
 import { PUT_ROLES, PutRole, REMOTE_ROLES, RemoteRole } from "@/core/roles";
+import { ABSENCE_DAYS, absenceEndsAt } from "@/core/ownerAbsence";
 import { canChangeStrictLockOption, strictMinimumEndsAt } from "@/core/strict";
 import type { PadlockProfile } from "@/core/types";
 import { disablePlayerStrict, enablePlayerStrict, makePlayerStrictPermanent, playerCanMakeStrictPermanent, playerStrictBlock } from "@/features/padlock/strict";
@@ -20,6 +21,7 @@ import { askProfileName, duplicateProfile, playerProfiles, profilesFull, renameP
 import { PadlockEditorScreen } from "./PadlockEditorScreen";
 import { playerRemoteLocked } from "@/features/remoteControl/ownerLock";
 import { playerCollarLocked, proposeCollarLock } from "@/features/padlock/collarLock";
+import { ownerAbsent } from "@/features/padlock/ownerAbsence";
 import { playerSettingsLocked } from "@/features/padlock/ownerSettings";
 import { deafenedUnderPadlock, gaggedUnderPadlock } from "@/features/padlock/antiCheat";
 import { BLOCK_FLAGS, blockedByOther, DEFAULT_ANTI_DEAF_ROLE, setBlock, type BlockKind } from "@/core/antiDeaf";
@@ -28,6 +30,13 @@ const wearsPadlocks = () => Object.keys(modStorage.padlock.locks ?? {}).length >
 
 const tp = (key: string, params?: Record<string, string | number>) => t(`settings.padlock.${key}`, params);
 const tx = (key: string) => t(`settings.padlock_editor.${key}`);
+
+function absenceNote(): string {
+    const padlock = modStorage.padlock;
+    if (ownerAbsent()) return t("owner_absence.lifted", { days: ABSENCE_DAYS });
+    const end = absenceEndsAt(padlock);
+    return end === null ? "" : t("owner_absence.until", { date: formatDateTime(end) });
+}
 
 function memberLabel(member: number | undefined): string {
     const character = findCharacter(member);
@@ -239,6 +248,9 @@ export class MainScreen extends Screen {
             if (!padlock.strictPermanent) {
                 this.value(status, tx("strict_locker"), padlock.strictLockedBy !== undefined ? keptLabel(padlock.strictLockedBy, padlock.strictLockedByName) : "—");
             }
+            const block = playerStrictBlock();
+            const note = absenceNote();
+            if (note && (padlock.strictPermanent || block === "forced" || block === "locked" || ownerAbsent())) this.value(status, t("owner_absence.title"), note);
         }
 
         this.strictSection(page);
@@ -252,7 +264,8 @@ export class MainScreen extends Screen {
         const locked = playerCollarLocked();
         const lockedTo = padlock.collarLockedTo;
         const name = keptLabel(lockedTo, padlock.collarLockedToName);
-        const notes = [locked ? t("collar_lock.status_on", { name }) : "", ownerHere() ? "" : t("collar_lock.needs_owner")].filter(Boolean);
+        const notes = [lockedTo !== undefined ? t("collar_lock.status_on", { name }) : "", lockedTo !== undefined ? absenceNote() : "",
+            ownerHere() ? "" : t("collar_lock.needs_owner")].filter(Boolean);
 
         const section = this.section({ parent: page, title: t("collar_lock.title"), description: t("collar_lock.description") });
         const row = this.row({ parent: section, label: t("collar_lock.title"), description: notes.join(" ") || undefined });
@@ -275,7 +288,7 @@ export class MainScreen extends Screen {
         const padlock = modStorage.padlock;
         const section = this.section({ parent: page });
         const slot = this.row({ parent: section, label: tp("strict_title"), description: padlock.strict ? strictStatus() : undefined });
-        if (!padlock.strictPermanent) {
+        if (!padlock.strictPermanent || ownerAbsent()) {
             if (padlock.strict) this.strictOnControls(section, slot);
             else this.strictEnableButton(slot);
             this.strictOption(section, "allowStrictLock", tp("strict_allow_lock"), tp("strict_allow_lock_description"));

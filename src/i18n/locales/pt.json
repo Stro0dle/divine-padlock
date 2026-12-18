@@ -338,6 +338,11 @@
         "blocked_break": "Você combinou com seu dono: não pode trocar de dono.",
         "blocked_release": "Vocês combinaram: não dá para liberar essa pessoa."
     },
+    "owner_absence": {
+        "title": "Ausência do dono",
+        "until": "Sai em $date se o dono não aparecer até lá.",
+        "lifted": "Dono sumido há $days dias: removido até ele voltar."
+    },
     "owner_settings": {
         "title": "Ajustes",
         "description": "O dono pode mudar estes ajustes.",
