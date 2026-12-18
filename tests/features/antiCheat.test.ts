@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 type Hook = (args: any[], next: (args: any[]) => any) => any;
 const hooks = new Map<string, Hook>();
+const priorities = new Map<string, number>();
 const approveHooks: Hook[] = [];
 const save = vi.hoisted(() => ({ value: null as string | null }));
 
@@ -12,8 +13,9 @@ vi.mock("@/utils/hooks", () => ({
         if (name === "ServerSend" && priority < 0) approveHooks.push(callback);
         hooks.set(name, callback);
     },
-    hookOptional: (name: string, _priority: number, callback: Hook) => {
+    hookOptional: (name: string, priority: number, callback: Hook) => {
         hooks.set(name, callback);
+        priorities.set(name, priority);
         return true;
     }
 }));
@@ -263,6 +265,10 @@ describe("OOC while deaf", () => {
         modStorage.padlock.deafOocOff = true;
         expect(ignoresOoc(["deafen"])).toBe(true);
         expect(ignoresOoc(["gagGarble"])).toBe(false);
+    });
+
+    it("runs first, before MPA strips deafen from the effects", () => {
+        expect(priorities.get("SpeechTransformProcess")).toBe(0);
     });
 
     it("leaves OOC readable when off, when anti deafen is allowed, or when hearing", () => {

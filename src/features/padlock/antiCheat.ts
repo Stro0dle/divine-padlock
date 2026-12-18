@@ -541,7 +541,8 @@ function lockUngarbledSetting(): void {
 
 function registerSenseGuards(): void {
     lockUngarbledSetting();
-    hookOptional("SpeechTransformProcess", HookPriority.MODIFY_BEHAVIOR, (args, next) => {
+    // MPA removes "deafen" from the effects at priority 10 and garbles with the original ignoreOOC.
+    hookOptional("SpeechTransformProcess", HookPriority.TOP, (args, next) => {
         const effects = args[2] as readonly string[] | undefined;
         if (Array.isArray(effects) && effects.includes("deafen") && deafOocIsLocked()) (args as unknown[])[3] = true;
         return next(args);
