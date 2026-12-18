@@ -144,8 +144,8 @@
             "remove_member": "Quitar $number",
             "member_numbers_invalid": "Solo números.",
             "strict_password_hint": "Modo estricto: mínimo $min caracteres.",
-            "pin_invalid_hint": "PIN: $length dígitos.",
-            "password_invalid_hint": "Contraseña: solo letras, números y !@#$%^&*.",
+            "pin_invalid_hint": "PIN: de $min a $max dígitos.",
+            "password_invalid_hint": "Contraseña: solo letras, números, espacios y !@#$%^&*.",
             "pin_weak_hint": "Un PIN se puede adivinar. Una contraseña es más segura.",
             "strict_mode_active": "Modo estricto: siempre activo.",
             "log_unavailable": "Registro no disponible.",
@@ -212,7 +212,7 @@
             "zone_limited": "No permitido",
             "sync_nothing": "No hay candados que sincronizar, tontito~",
             "read_only": "Solo lectura: no tienes la llave :skull: pídesela al dueño del candado :3",
-            "unlock_with_pin_description": "Introduce los 6 dígitos.",
+            "unlock_with_pin_description": "Introduce el PIN.",
             "opaque_option": "Los ajustes están ocultos para ti.",
             "opaque_title": "Restricciones",
             "opaque_description": "Quien lo lleva solo puede ver qué candado es.",
@@ -462,6 +462,14 @@
         "changed_on": "$name permitió tu anti sordera.",
         "done": "Hecho.",
         "description": "Mientras unos auriculares con d-lock ensordecen, salvo la regla de BCX \"Hearing whitelist\"."
+    },
+    "deaf_ooc": {
+        "title": "OOC estando sorda",
+        "block": "Bloquear también el OOC",
+        "description": "El OOC entre paréntesis se distorsiona como el resto.",
+        "request_off": "$name quiere bloquear el OOC mientras estás sorda.",
+        "changed_off": "$name bloqueó el OOC mientras estás sorda.",
+        "changed_on": "$name permitió el OOC mientras estás sorda."
     },
     "block_bcx": {
         "title": "Bloquear BCX",

@@ -144,8 +144,8 @@
             "remove_member": "Retirer $number",
             "member_numbers_invalid": "Chiffres uniquement.",
             "strict_password_hint": "Mode strict : $min caractères minimum.",
-            "pin_invalid_hint": "PIN : $length chiffres.",
-            "password_invalid_hint": "Mot de passe : lettres, chiffres et !@#$%^&* uniquement.",
+            "pin_invalid_hint": "PIN : $min à $max chiffres.",
+            "password_invalid_hint": "Mot de passe : lettres, chiffres, espaces et !@#$%^&* uniquement.",
             "pin_weak_hint": "Un code PIN peut se deviner. Un mot de passe est plus sûr.",
             "strict_mode_active": "Mode strict : toujours actif.",
             "log_unavailable": "Journal indisponible.",
@@ -212,7 +212,7 @@
             "zone_limited": "Non autorisé",
             "sync_nothing": "Aucun cadenas à synchroniser, idiot~",
             "read_only": "Lecture seule : tu n'as pas la clé :skull: va la demander au propriétaire du cadenas :3",
-            "unlock_with_pin_description": "Entre les 6 chiffres.",
+            "unlock_with_pin_description": "Entre le code PIN.",
             "opaque_option": "Les réglages te sont cachés.",
             "opaque_title": "Restrictions",
             "opaque_description": "Le porteur voit seulement de quel cadenas il s'agit.",
@@ -462,6 +462,14 @@
         "changed_on": "$name a autorisé ton anti deafen.",
         "done": "C'est fait.",
         "description": "Quand des écouteurs d-lockés rendent sourd, sauf la règle BCX « Hearing whitelist »."
+    },
+    "deaf_ooc": {
+        "title": "OOC en étant sourde",
+        "block": "Bloquer aussi l'OOC",
+        "description": "L'OOC entre parenthèses est brouillé comme le reste.",
+        "request_off": "$name veut bloquer l'OOC quand tu es sourde.",
+        "changed_off": "$name a bloqué l'OOC quand tu es sourde.",
+        "changed_on": "$name a autorisé l'OOC quand tu es sourde."
     },
     "block_bcx": {
         "title": "Bloquer BCX",

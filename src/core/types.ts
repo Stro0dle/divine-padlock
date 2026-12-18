@@ -60,6 +60,7 @@ export interface ModStorage {
         antiGarbleOff?: boolean
         antiGarbleRole?: PutRole
         antiDeafOff?: boolean
+        deafOocOff?: boolean
         antiDeafRole?: PutRole
         bcxOff?: boolean
         bcxRole?: PutRole

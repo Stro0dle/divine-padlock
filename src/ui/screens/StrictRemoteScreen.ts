@@ -63,10 +63,10 @@ export class StrictRemoteScreen extends Screen {
         const storage = target ? storageOf(target) : undefined;
         if (!target || !storage) return "";
         const { strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, collarLockedTo } = storage.padlock;
-        const { enabled: padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, bcxOff, bcxRole } = storage.padlock;
+        const { enabled: padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, deafOocOff, bcxOff, bcxRole } = storage.padlock;
         const { enabled, lockedBy, connectMinimumRole, notifyOthers } = storage.remoteControl;
         return JSON.stringify([strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, collarLockedTo,
-            padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, bcxOff, bcxRole, enabled, lockedBy, connectMinimumRole, notifyOthers,
+            padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, deafOocOff, bcxOff, bcxRole, enabled, lockedBy, connectMinimumRole, notifyOthers,
             target.IsOwnedByCharacter(Player), target.IsFullyOwned()]);
     }
 
@@ -297,14 +297,29 @@ export class StrictRemoteScreen extends Screen {
             checked: !!storage.padlock.antiDeafOff,
             disabled: () => permission === "denied",
             onChange: (checked) => {
-                void sendAntiSwitch("deaf", this.member, checked).then((ok) => {
-                    if (!ok) {
-                        this.unload();
-                        this.load();
-                    }
+                void sendAntiSwitch("deaf", this.member, checked).then(() => {
+                    this.unload();
+                    this.load();
                 });
             }
         });
+        if (storage.padlock.antiDeafOff) {
+            this.toggle({
+                parent: deaf,
+                label: t("deaf_ooc.block"),
+                description: t("deaf_ooc.description"),
+                checked: !!storage.padlock.deafOocOff,
+                disabled: () => permission === "denied",
+                onChange: (checked) => {
+                    void sendAntiSwitch("deafOoc", this.member, checked).then((ok) => {
+                        if (!ok) {
+                            this.unload();
+                            this.load();
+                        }
+                    });
+                }
+            });
+        }
         this.segmented({
             parent: this.row({ parent: deaf, label: t("anti_deaf.role") }),
             menu: true,

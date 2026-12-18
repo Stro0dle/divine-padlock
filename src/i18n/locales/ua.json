@@ -144,8 +144,8 @@
             "remove_member": "Прибрати $number",
             "member_numbers_invalid": "Лише цифри.",
             "strict_password_hint": "Суворий режим: щонайменше $min символів.",
-            "pin_invalid_hint": "PIN: $length цифр.",
-            "password_invalid_hint": "Пароль: лише літери, цифри та !@#$%^&*.",
+            "pin_invalid_hint": "PIN: від $min до $max цифр.",
+            "password_invalid_hint": "Пароль: лише літери, цифри, пробіли та !@#$%^&*.",
             "pin_weak_hint": "PIN можна вгадати. Пароль надійніший.",
             "strict_mode_active": "Суворий режим: завжди ввімкнено.",
             "log_unavailable": "Журнал недоступний.",
@@ -212,7 +212,7 @@
             "zone_limited": "Не можна",
             "sync_nothing": "Нема чого синхронізувати, дурнятко~",
             "read_only": "Лише перегляд: у тебе немає ключа :skull: попроси його в того, хто повісив замок :3",
-            "unlock_with_pin_description": "Введи 6 цифр.",
+            "unlock_with_pin_description": "Введи PIN.",
             "opaque_option": "Налаштування від тебе приховано.",
             "opaque_title": "Обмеження",
             "opaque_description": "Носій бачить лише, який це замок.",
@@ -462,6 +462,14 @@
         "changed_on": "$name дозволив(ла) твою анти-глухоту.",
         "done": "Готово.",
         "description": "Поки навушники з d-lock глушать, окрім правила BCX \"Hearing whitelist\"."
+    },
+    "deaf_ooc": {
+        "title": "OOC при глухоті",
+        "block": "Блокувати й OOC",
+        "description": "OOC у дужках спотворюється, як і решта.",
+        "request_off": "$name хоче заблокувати OOC, поки ти оглушена.",
+        "changed_off": "$name заблокував OOC, поки ти оглушена.",
+        "changed_on": "$name дозволив OOC, поки ти оглушена."
     },
     "block_bcx": {
         "title": "Блокувати BCX",

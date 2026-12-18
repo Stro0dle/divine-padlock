@@ -144,8 +144,8 @@
             "remove_member": "Rimuovi $number",
             "member_numbers_invalid": "Solo cifre.",
             "strict_password_hint": "Modalità rigida: almeno $min caratteri.",
-            "pin_invalid_hint": "PIN: $length cifre.",
-            "password_invalid_hint": "Password: solo lettere, cifre e !@#$%^&*.",
+            "pin_invalid_hint": "PIN: da $min a $max cifre.",
+            "password_invalid_hint": "Password: solo lettere, cifre, spazi e !@#$%^&*.",
             "pin_weak_hint": "Un PIN si può indovinare. Una password è più sicura.",
             "strict_mode_active": "Modalità rigida: sempre attiva.",
             "log_unavailable": "Registro non disponibile.",
@@ -212,7 +212,7 @@
             "zone_limited": "Non consentito",
             "sync_nothing": "Nessun lucchetto da sincronizzare, sciocchino~",
             "read_only": "Sola lettura: non hai la chiave :skull: vai a chiederla al proprietario del lucchetto :3",
-            "unlock_with_pin_description": "Inserisci le 6 cifre.",
+            "unlock_with_pin_description": "Inserisci il PIN.",
             "opaque_option": "Le impostazioni ti sono nascoste.",
             "opaque_title": "Restrizioni",
             "opaque_description": "Chi lo indossa può vedere solo che lucchetto è.",
@@ -462,6 +462,14 @@
         "changed_on": "$name ha consentito la tua anti sordità.",
         "done": "Fatto.",
         "description": "Mentre cuffie con d-lock assordano, tranne la regola BCX \"Hearing whitelist\"."
+    },
+    "deaf_ooc": {
+        "title": "OOC da sorda",
+        "block": "Blocca anche l'OOC",
+        "description": "L'OOC tra parentesi viene distorto come il resto.",
+        "request_off": "$name vuole bloccare l'OOC mentre sei sorda.",
+        "changed_off": "$name ha bloccato l'OOC mentre sei sorda.",
+        "changed_on": "$name ha permesso l'OOC mentre sei sorda."
     },
     "block_bcx": {
         "title": "Blocca BCX",

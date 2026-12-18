@@ -144,8 +144,8 @@
             "remove_member": "$number entfernen",
             "member_numbers_invalid": "Nur Ziffern.",
             "strict_password_hint": "Strenger Modus: mindestens $min Zeichen.",
-            "pin_invalid_hint": "PIN: $length Ziffern.",
-            "password_invalid_hint": "Passwort: nur Buchstaben, Ziffern und !@#$%^&*.",
+            "pin_invalid_hint": "PIN: $min bis $max Ziffern.",
+            "password_invalid_hint": "Passwort: nur Buchstaben, Ziffern, Leerzeichen und !@#$%^&*.",
             "pin_weak_hint": "Eine PIN kann man erraten. Ein Passwort ist sicherer.",
             "strict_mode_active": "Strenger Modus: immer an.",
             "log_unavailable": "Log nicht verfügbar.",
@@ -212,7 +212,7 @@
             "zone_limited": "Nicht erlaubt",
             "sync_nothing": "Kein Schloss zum Synchronisieren, Dummerchen~",
             "read_only": "Nur lesen: du hast den Schlüssel nicht :skull: frag den Schlossbesitzer danach :3",
-            "unlock_with_pin_description": "Gib die 6 Ziffern ein.",
+            "unlock_with_pin_description": "Gib die PIN ein.",
             "opaque_option": "Die Einstellungen sind vor dir verborgen.",
             "opaque_title": "Einschränkungen",
             "opaque_description": "Der Träger kann nur sehen, welches Schloss es ist.",
@@ -462,6 +462,14 @@
         "changed_on": "$name hat deine Anti-Taubheit erlaubt.",
         "done": "Erledigt.",
         "description": "Solange d-gesperrte Kopfhörer taub machen, außer der BCX-Regel \"Hearing whitelist\"."
+    },
+    "deaf_ooc": {
+        "title": "OOC bei Taubheit",
+        "block": "OOC auch blockieren",
+        "description": "OOC in Klammern wird wie der Rest verzerrt.",
+        "request_off": "$name will OOC blockieren, während du taub bist.",
+        "changed_off": "$name hat OOC blockiert, während du taub bist.",
+        "changed_on": "$name hat OOC erlaubt, während du taub bist."
     },
     "block_bcx": {
         "title": "BCX sperren",

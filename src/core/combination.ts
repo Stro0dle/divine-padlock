@@ -14,8 +14,8 @@ export interface PublicCombination {
     type: CombinationType
 }
 
-const PIN_PATTERN = new RegExp(`^\\d{${LIMITS.pinLength}}$`);
-const PASSWORD_PATTERN = /^[a-zA-Z0-9!@#$%^&*]+$/;
+const PIN_PATTERN = new RegExp(`^\\d{${LIMITS.pinMinLength},${LIMITS.pinMaxLength}}$`);
+const PASSWORD_PATTERN = /^[a-zA-Z0-9!@#$%^&* ]+$/;
 
 export function isCombinationType(value: unknown): value is CombinationType {
     return value === "pin" || value === "password";

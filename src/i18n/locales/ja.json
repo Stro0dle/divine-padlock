@@ -144,8 +144,8 @@
             "remove_member": "$number を外す",
             "member_numbers_invalid": "数字のみ。",
             "strict_password_hint": "厳格モード：最低$min文字。",
-            "pin_invalid_hint": "PIN：$length桁の数字。",
-            "password_invalid_hint": "パスワード：英字、数字、!@#$%^&* のみ。",
+            "pin_invalid_hint": "PIN：$min〜$max桁の数字。",
+            "password_invalid_hint": "パスワード：英字、数字、スペース、!@#$%^&* のみ。",
             "pin_weak_hint": "PINは推測されるかも。パスワードの方が安全。",
             "strict_mode_active": "厳格モード：常にオン。",
             "log_unavailable": "ログを取得できない。",
@@ -212,7 +212,7 @@
             "zone_limited": "不可",
             "sync_nothing": "同期できる南京錠がないよ、おばかさん~",
             "read_only": "閲覧のみ：鍵を持ってないよ :skull: かけた人にもらってきてね :3",
-            "unlock_with_pin_description": "6桁の数字を入力。",
+            "unlock_with_pin_description": "PINを入力。",
             "opaque_option": "設定は見られないよ。",
             "opaque_title": "制限",
             "opaque_description": "着用者にはどの南京錠かだけ見える。",
@@ -462,6 +462,14 @@
         "changed_on": "$name があなたのアンチ難聴を許可しました。",
         "done": "完了。",
         "description": "d-lock されたヘッドホンで難聴の間。BCX のルール「Hearing whitelist」は除きます。"
+    },
+    "deaf_ooc": {
+        "title": "聴覚遮断中のOOC",
+        "block": "OOCもブロック",
+        "description": "括弧内のOOCも他と同じように聞き取れなくなる。",
+        "request_off": "$name が聴覚遮断中のOOCをブロックしたがってる。",
+        "changed_off": "$name が聴覚遮断中のOOCをブロックした。",
+        "changed_on": "$name が聴覚遮断中のOOCを許可した。"
     },
     "block_bcx": {
         "title": "BCXをブロック",

@@ -47,11 +47,13 @@ describe("sanitizePadlockUpdate", () => {
     });
 
     it("accepts valid combinations, resets, and drops invalid ones", () => {
-        expect(sanitizePadlockUpdate({ combinationToLock: { type: "pin", value: "123456" } }, ctx()))
-            .toEqual({ valid: true, data: { combinationToLock: { type: "pin", value: "123456" } } });
+        expect(sanitizePadlockUpdate({ combinationToLock: { type: "pin", value: "12345678" } }, ctx()))
+            .toEqual({ valid: true, data: { combinationToLock: { type: "pin", value: "12345678" } } });
+        expect(sanitizePadlockUpdate({ combinationToLock: { type: "password", value: "two words" } }, ctx()))
+            .toEqual({ valid: true, data: { combinationToLock: { type: "password", value: "two words" } } });
         expect(sanitizePadlockUpdate({ combinationToLock: { type: "pin", value: "  " } }, ctx()))
             .toEqual({ valid: true, data: { combinationToLock: { type: "pin", value: "" } } });
-        expect(sanitizePadlockUpdate({ combinationToLock: { type: "pin", value: "12" } }, ctx()))
+        expect(sanitizePadlockUpdate({ combinationToLock: { type: "pin", value: "123456" } }, ctx()))
             .toEqual({ valid: true, data: {} });
     });
 

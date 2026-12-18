@@ -103,7 +103,6 @@ export class PadlockEditorScreen extends Screen {
     private readonly unlock = { value: "", correct: false };
     private readonly lock: { type: CombinationType; value: string; changed: boolean; cleared: boolean };
 
-    private pinInputs: HTMLInputElement[] = [];
     private memberNumbersEditor: MemberNumbersEditor | null = null;
 
     private readonly selection = new SyncSelection<Group>();
@@ -227,22 +226,7 @@ export class PadlockEditorScreen extends Screen {
             toasts.success({ message: t("toasts.correct_combination"), duration: 3000 });
         } else {
             toasts.error({ message: result === "blocked" ? tx("too_many_attempts") : tx("wrong_combination"), duration: 3000 });
-            if (inputs.length > 1) {
-                setTimeout(() => inputs.forEach((input) => (input.value = "")), 500);
-                inputs[0].focus();
-            }
         }
-    }
-
-    private onPinKeyDown(event: KeyboardEvent): void {
-        if (this.pinInputs.length === 0 || !this.pinInputs.includes(event.target as HTMLInputElement)) return;
-        if (event.key !== "Backspace") return;
-        const filled = [...this.pinInputs].reverse().find((input) => input.value !== "");
-        if (filled) {
-            filled.value = "";
-            filled.focus();
-        }
-        event.preventDefault();
     }
 
     private buildUpdate(): PadlockUpdate {
@@ -271,7 +255,7 @@ export class PadlockEditorScreen extends Screen {
     private async save(): Promise<void> {
         if (!this.canEdit()) return;
         if (this.lock.changed && this.lock.value !== "" && !isValidCombination(this.lock.type, this.lock.value)) {
-            const message = this.lock.type === "pin" ? tx("pin_invalid_hint", { length: LIMITS.pinLength }) : tx("password_invalid_hint");
+            const message = this.lock.type === "pin" ? tx("pin_invalid_hint", { min: LIMITS.pinMinLength, max: LIMITS.pinMaxLength }) : tx("password_invalid_hint");
             toasts.error({ message, duration: 5000 });
             return;
         }
@@ -397,49 +381,25 @@ export class PadlockEditorScreen extends Screen {
         return t("common.on");
     }
 
-    private onPinInput(input: HTMLInputElement): void {
-        if (input.value === "") return;
-        if (!/^\d$/.test(input.value[0])) return void (input.value = "");
-        if (input.value.length > 1) input.value = input.value[0];
-        const empty = this.pinInputs.find((pin) => pin.value === "");
-        if (empty) empty.focus();
-        else void this.verifyCombination(this.pinInputs.map((pin) => pin.value).join(""), this.pinInputs);
-    }
-
     private unlockSection(parent: HTMLElement): void {
         const section = this.section({
             parent,
             title: tx("unlock_with_combination"),
             description: this.settings.combination!.type === "pin" ? tx("unlock_with_pin_description") : tx("unlock_with_combination_description")
         });
-        if (this.settings.combination!.type === "password") {
-            const input = this.input({
-                parent: section,
-                type: "password",
-                placeholder: tx("password_placeholder"),
-                value: this.unlock.value,
-                maxLength: LIMITS.passwordMaxLength,
-                onChange: (value) => void this.verifyCombination(value, [input as HTMLInputElement])
-            });
-        } else {
-            this.listen(window, "keydown", (event) => this.onPinKeyDown(event));
-            const row = this.container({ parent: section, className: "up-pin" });
-            this.pinInputs = [];
-            for (let i = 0; i < LIMITS.pinLength; i++) {
-                const input = this.input({
-                    parent: row,
-                    className: "up-input--pin",
-                    value: this.unlock.value[i] ?? "",
-                    maxLength: 1,
-                    inputMode: "numeric",
-                    onInput: () => this.onPinInput(input)
-                }) as HTMLInputElement;
-                this.pinInputs.push(input);
-            }
-            this.onDispose(() => {
-                this.pinInputs = [];
-            });
-        }
+        const pin = this.settings.combination!.type === "pin";
+        const input = this.input({
+            parent: section,
+            type: "password",
+            placeholder: tx(pin ? "pin_placeholder" : "password_placeholder"),
+            value: this.unlock.value,
+            maxLength: pin ? LIMITS.pinMaxLength : LIMITS.passwordMaxLength,
+            inputMode: pin ? "numeric" : "text",
+            onInput: () => {
+                if (pin) input.value = input.value.replace(/\D/g, "");
+            },
+            onChange: (value) => void this.verifyCombination(value, [input as HTMLInputElement])
+        });
         this.button({
             parent: section, text: tx("remove_padlock"), variant: "danger",
             disabled: () => !this.unlock.correct,
@@ -472,7 +432,7 @@ export class PadlockEditorScreen extends Screen {
             isDisabled: (value) => disabled() || (this.strictTarget && value === "pin"),
             onChange: (value) => {
                 this.lock.type = value;
-                combination.value = value === "pin" ? combination.value.replace(/\D/g, "").slice(0, LIMITS.pinLength) : combination.value;
+                combination.value = value === "pin" ? combination.value.replace(/\D/g, "").slice(0, LIMITS.pinMaxLength) : combination.value;
                 this.lock.value = combination.value;
                 this.lock.changed = combination.value !== "" || this.lock.cleared || !this.isInspect;
                 applyLimits();
@@ -506,9 +466,9 @@ export class PadlockEditorScreen extends Screen {
             }
         });
         const applyLimits = () => {
-            combination.maxLength = this.lock.type === "password" ? LIMITS.passwordMaxLength : LIMITS.pinLength;
+            combination.maxLength = this.lock.type === "password" ? LIMITS.passwordMaxLength : LIMITS.pinMaxLength;
             const minPassword = this.strictTarget ? LIMITS.strictPasswordMinLength : 1;
-            combination.setAttribute("minlength", String(this.lock.type === "password" ? minPassword : LIMITS.pinLength));
+            combination.setAttribute("minlength", String(this.lock.type === "password" ? minPassword : LIMITS.pinMinLength));
             combination.inputMode = this.lock.type === "pin" ? "numeric" : "text";
         };
         applyLimits();

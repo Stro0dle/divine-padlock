@@ -195,18 +195,17 @@ export class MainScreen extends Screen {
             modStorage.padlock.settingsLockedBy !== undefined ? settingsLockedByLabel() : "—");
 
         this.restriction(page, "garble", "anti_garble", "antiGarbleRole", gaggedUnderPadlock);
-        this.restriction(page, "deaf", "anti_deaf", "antiDeafRole", deafenedUnderPadlock);
+        const deaf = this.restriction(page, "deaf", "anti_deaf", "antiDeafRole", deafenedUnderPadlock);
+        if (modStorage.padlock.antiDeafOff) this.blockToggle(deaf, "deafOoc", "deaf_ooc", deafenedUnderPadlock);
         this.restriction(page, "bcx", "block_bcx", "bcxRole", () => false);
     }
 
-    private restriction(page: HTMLElement, kind: BlockKind, texts: string, role: "antiGarbleRole" | "antiDeafRole" | "bcxRole", binds: () => boolean): void {
+    private blockToggle(section: HTMLElement, kind: BlockKind, texts: string, binds: () => boolean): void {
         const padlock = modStorage.padlock;
         const flag = BLOCK_FLAGS[kind];
         const by = () => blockedByOther(padlock, kind, Player.MemberNumber ?? -1);
         const locked = () => playerSettingsLocked() || (!!padlock[flag] && (binds() || !!by()));
         const blocker = by();
-        const roleLocked = () => playerSettingsLocked() || !!padlock[flag];
-        const section = this.section({ parent: page, title: t(`${texts}.title`) });
         this.toggle({
             parent: section,
             label: t(`${texts}.block`),
@@ -218,8 +217,17 @@ export class MainScreen extends Screen {
                 if (locked()) return;
                 setBlock(padlock, kind, checked);
                 saveStorage();
+                if (kind === "deaf") this.reloadPage();
             }
         });
+    }
+
+    private restriction(page: HTMLElement, kind: BlockKind, texts: string, role: "antiGarbleRole" | "antiDeafRole" | "bcxRole", binds: () => boolean): HTMLElement {
+        const padlock = modStorage.padlock;
+        const flag = BLOCK_FLAGS[kind];
+        const roleLocked = () => playerSettingsLocked() || !!padlock[flag];
+        const section = this.section({ parent: page, title: t(`${texts}.title`) });
+        this.blockToggle(section, kind, texts, binds);
         this.segmented({
             parent: this.row({ parent: section, label: t("anti_deaf.role") }),
             menu: true,
@@ -233,6 +241,7 @@ export class MainScreen extends Screen {
                 saveStorage();
             }
         });
+        return section;
     }
 
     private loadStrict(page: HTMLElement): void {

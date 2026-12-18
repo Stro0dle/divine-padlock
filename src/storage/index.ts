@@ -228,6 +228,7 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     Object.assign(padlock, absence);
     if (padlock.antiGarbleOff !== true) delete padlock.antiGarbleOff;
     if (padlock.antiDeafOff !== true) delete padlock.antiDeafOff;
+    if (padlock.deafOocOff !== true) delete padlock.deafOocOff;
     if (!isPutRole(padlock.antiDeafRole)) delete padlock.antiDeafRole;
     if (!isPutRole(padlock.antiGarbleRole)) delete padlock.antiGarbleRole;
     if (padlock.bcxOff !== true) delete padlock.bcxOff;

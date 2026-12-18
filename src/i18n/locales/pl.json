@@ -144,8 +144,8 @@
             "remove_member": "Usuń $number",
             "member_numbers_invalid": "Tylko cyfry.",
             "strict_password_hint": "Tryb surowy: co najmniej $min znaków.",
-            "pin_invalid_hint": "PIN: $length cyfr.",
-            "password_invalid_hint": "Hasło: tylko litery, cyfry i !@#$%^&*.",
+            "pin_invalid_hint": "PIN: od $min do $max cyfr.",
+            "password_invalid_hint": "Hasło: tylko litery, cyfry, spacje i !@#$%^&*.",
             "pin_weak_hint": "PIN da się zgadnąć. Hasło jest bezpieczniejsze.",
             "strict_mode_active": "Tryb surowy: zawsze włączony.",
             "log_unavailable": "Dziennik niedostępny.",
@@ -212,7 +212,7 @@
             "zone_limited": "Niedozwolona",
             "sync_nothing": "Nie ma kłódek do synchronizacji, głuptasie~",
             "read_only": "Tylko odczyt: nie masz klucza :skull: idź poproś o niego właściciela kłódki :3",
-            "unlock_with_pin_description": "Wpisz 6 cyfr.",
+            "unlock_with_pin_description": "Wpisz PIN.",
             "opaque_option": "Ustawienia są przed tobą ukryte.",
             "opaque_title": "Ograniczenia",
             "opaque_description": "Osoba nosząca widzi tylko, jaka to kłódka.",
@@ -462,6 +462,14 @@
         "changed_on": "$name zezwolił(a) na twoją anty głuchotę.",
         "done": "Gotowe.",
         "description": "Gdy słuchawki z d-lockiem ogłuszają, poza regułą BCX \"Hearing whitelist\"."
+    },
+    "deaf_ooc": {
+        "title": "OOC przy głuchocie",
+        "block": "Blokuj też OOC",
+        "description": "OOC w nawiasach jest zniekształcane jak reszta.",
+        "request_off": "$name chce zablokować OOC, gdy jesteś głucha.",
+        "changed_off": "$name zablokował OOC, gdy jesteś głucha.",
+        "changed_on": "$name pozwolił na OOC, gdy jesteś głucha."
     },
     "block_bcx": {
         "title": "Zablokuj BCX",

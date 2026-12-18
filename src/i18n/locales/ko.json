@@ -144,8 +144,8 @@
             "remove_member": "$number 제거",
             "member_numbers_invalid": "숫자만.",
             "strict_password_hint": "엄격 모드: 최소 $min자.",
-            "pin_invalid_hint": "PIN: 숫자 $length자리.",
-            "password_invalid_hint": "비밀번호: 영문, 숫자, !@#$%^&*만.",
+            "pin_invalid_hint": "PIN: 숫자 $min~$max자리.",
+            "password_invalid_hint": "비밀번호: 영문, 숫자, 공백, !@#$%^&*만.",
             "pin_weak_hint": "PIN은 추측될 수 있어. 비밀번호가 더 안전해.",
             "strict_mode_active": "엄격 모드: 항상 켜짐.",
             "log_unavailable": "기록을 볼 수 없어.",
@@ -212,7 +212,7 @@
             "zone_limited": "허용 안 됨",
             "sync_nothing": "동기화할 자물쇠가 없잖아, 바보~",
             "read_only": "읽기 전용: 열쇠가 없어 :skull: 채운 사람한테 달라고 해 :3",
-            "unlock_with_pin_description": "6자리 숫자를 입력해.",
+            "unlock_with_pin_description": "PIN을 입력해.",
             "opaque_option": "설정은 너한테 안 보여.",
             "opaque_title": "제한",
             "opaque_description": "착용자는 어떤 자물쇠인지만 볼 수 있어.",
@@ -462,6 +462,14 @@
         "changed_on": "$name 님이 당신의 안티 청각 차단을 허용했어요.",
         "done": "완료.",
         "description": "d-lock 헤드폰으로 청각이 막힌 동안. BCX 규칙 \"Hearing whitelist\"는 제외예요."
+    },
+    "deaf_ooc": {
+        "title": "청각 차단 중 OOC",
+        "block": "OOC도 차단",
+        "description": "괄호 안의 OOC도 나머지처럼 왜곡돼.",
+        "request_off": "$name이(가) 청각 차단 중 OOC를 막고 싶어 해.",
+        "changed_off": "$name이(가) 청각 차단 중 OOC를 막았어.",
+        "changed_on": "$name이(가) 청각 차단 중 OOC를 허용했어."
     },
     "block_bcx": {
         "title": "BCX 차단",

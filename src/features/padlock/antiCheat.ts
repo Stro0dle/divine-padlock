@@ -515,6 +515,8 @@ export function deafIsLocked(): boolean {
     return modStorage.padlock.antiDeafOff === true && deafenedUnderPadlock();
 }
 
+const deafOocIsLocked = () => modStorage.padlock.deafOocOff === true && deafIsLocked();
+
 interface ImmersionCheckbox { label: string; check: () => boolean; disabled?: (disableButtons: boolean) => boolean }
 declare const PreferenceSubscreenImmersionCheckboxes: ImmersionCheckbox[] | undefined;
 
@@ -539,6 +541,11 @@ function lockUngarbledSetting(): void {
 
 function registerSenseGuards(): void {
     lockUngarbledSetting();
+    hookOptional("SpeechTransformProcess", HookPriority.MODIFY_BEHAVIOR, (args, next) => {
+        const effects = args[2] as readonly string[] | undefined;
+        if (Array.isArray(effects) && effects.includes("deafen") && deafOocIsLocked()) (args as unknown[])[3] = true;
+        return next(args);
+    });
     hook("ServerSend", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         const [command, data] = args as [string, { Type?: string; Dictionary?: unknown[] } | undefined];
         if (command !== "ChatRoomChat" || (data?.Type !== "Chat" && data?.Type !== "Whisper") || !Array.isArray(data.Dictionary)) {

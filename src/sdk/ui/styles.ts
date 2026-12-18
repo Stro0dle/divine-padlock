@@ -224,11 +224,6 @@ const CSS = `
 textarea.up-input { line-height: 1.5; }
 .up-input--valid { border-color: var(--up-ok) !important; box-shadow: 0 0 0 0.2em rgba(46, 139, 69, 0.2) !important; }
 .up-input--invalid { border-color: var(--up-danger) !important; box-shadow: 0 0 0 0.2em rgba(200, 64, 47, 0.2) !important; }
-.up-pin { display: flex; gap: 0.45em; }
-.up-input--pin {
-    width: 2em; height: 2.3em; padding: 0; text-align: center; font-size: 1.15em; font-weight: 500;
-    font-variant-numeric: tabular-nums; border-radius: 0.45em;
-}
 .up-field-label { margin: 0; font-size: 0.75em; font-weight: 500; color: var(--up-muted); text-transform: uppercase; letter-spacing: 0.03em; }
 
 .up-switch {

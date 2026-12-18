@@ -144,8 +144,8 @@
             "remove_member": "Xóa $number",
             "member_numbers_invalid": "Chỉ nhập chữ số.",
             "strict_password_hint": "Chế độ nghiêm ngặt: tối thiểu $min ký tự.",
-            "pin_invalid_hint": "PIN: $length chữ số.",
-            "password_invalid_hint": "Mật khẩu: chỉ chữ cái, chữ số và !@#$%^&*.",
+            "pin_invalid_hint": "PIN: từ $min đến $max chữ số.",
+            "password_invalid_hint": "Mật khẩu: chỉ chữ cái, chữ số, dấu cách và !@#$%^&*.",
             "pin_weak_hint": "PIN có thể bị đoán ra. Mật khẩu an toàn hơn.",
             "strict_mode_active": "Chế độ nghiêm ngặt: Luôn bật.",
             "log_unavailable": "Không có nhật ký.",
@@ -212,7 +212,7 @@
             "zone_limited": "Không được phép",
             "sync_nothing": "Chẳng có ổ khóa nào để đồng bộ cả, ngốc~",
             "read_only": "Chỉ xem: bạn không có chìa :skull: đi xin chủ ổ khóa đi :3",
-            "unlock_with_pin_description": "Nhập 6 chữ số.",
+            "unlock_with_pin_description": "Nhập PIN.",
             "opaque_option": "Cài đặt bị ẩn với bạn.",
             "opaque_title": "Hạn chế",
             "opaque_description": "Người đeo chỉ thấy được đây là ổ khóa nào.",
@@ -462,6 +462,14 @@
         "changed_on": "$name đã cho phép chống điếc của bạn.",
         "done": "Xong.",
         "description": "Khi tai nghe d-lock làm điếc, trừ luật BCX \"Hearing whitelist\"."
+    },
+    "deaf_ooc": {
+        "title": "OOC khi bị điếc",
+        "block": "Chặn cả OOC",
+        "description": "OOC trong ngoặc bị bóp méo như phần còn lại.",
+        "request_off": "$name muốn chặn OOC khi bạn bị điếc.",
+        "changed_off": "$name đã chặn OOC khi bạn bị điếc.",
+        "changed_on": "$name đã cho phép OOC khi bạn bị điếc."
     },
     "block_bcx": {
         "title": "Chặn BCX",

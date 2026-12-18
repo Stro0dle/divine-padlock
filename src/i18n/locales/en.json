@@ -144,8 +144,8 @@
             "remove_member": "Remove $number",
             "member_numbers_invalid": "Digits only.",
             "strict_password_hint": "Strict mode: $min characters minimum.",
-            "pin_invalid_hint": "PIN: $length digits.",
-            "password_invalid_hint": "Password: letters, digits and !@#$%^&* only.",
+            "pin_invalid_hint": "PIN: $min to $max digits.",
+            "password_invalid_hint": "Password: letters, digits, spaces and !@#$%^&* only.",
             "pin_weak_hint": "A PIN can be guessed. A password is safer.",
             "strict_mode_active": "Strict mode: Always on.",
             "log_unavailable": "Log unavailable.",
@@ -212,7 +212,7 @@
             "zone_limited": "Not allowed",
             "sync_nothing": "No padlock to sync silly~",
             "read_only": "Read only: you don't have the key :skull: go ask the lock owner for it :3",
-            "unlock_with_pin_description": "Enter the 6 digits.",
+            "unlock_with_pin_description": "Enter the PIN.",
             "opaque_option": "Settings are hidden from you.",
             "opaque_title": "Restrictions",
             "opaque_description": "The wearer can only sees which padlock it is.",
@@ -462,6 +462,14 @@
         "changed_on": "$name allowed your anti deafen.",
         "done": "Done.",
         "description": "While d-locked headphones deafen, except the BCX rule \"Hearing whitelist\"."
+    },
+    "deaf_ooc": {
+        "title": "OOC while deaf",
+        "block": "Block OOC too",
+        "description": "OOC in brackets is garbled like the rest.",
+        "request_off": "$name wants to block OOC while you're deafened.",
+        "changed_off": "$name blocked OOC while you're deafened.",
+        "changed_on": "$name allowed OOC while you're deafened."
     },
     "block_bcx": {
         "title": "Block BCX",

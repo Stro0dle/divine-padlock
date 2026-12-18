@@ -250,6 +250,36 @@ describe("anti garble guard", () => {
     });
 });
 
+describe("OOC while deaf", () => {
+    const ignoresOoc = (effects: string[]) => {
+        const args: unknown[] = [{}, "hi (ooc)", effects, false];
+        hooks.get("SpeechTransformProcess")!(args, (a: unknown[]) => a[3]);
+        return args[3];
+    };
+
+    it("garbles OOC too when turned on under d-locked headphones", () => {
+        senses.deaf = 2;
+        senses.deafFrom = "ItemEars";
+        modStorage.padlock.deafOocOff = true;
+        expect(ignoresOoc(["deafen"])).toBe(true);
+        expect(ignoresOoc(["gagGarble"])).toBe(false);
+    });
+
+    it("leaves OOC readable when off, when anti deafen is allowed, or when hearing", () => {
+        senses.deaf = 2;
+        senses.deafFrom = "ItemEars";
+        delete modStorage.padlock.deafOocOff;
+        expect(ignoresOoc(["deafen"])).toBe(false);
+        modStorage.padlock.deafOocOff = true;
+        delete modStorage.padlock.antiDeafOff;
+        expect(ignoresOoc(["deafen"])).toBe(false);
+        modStorage.padlock.antiDeafOff = true;
+        senses.deaf = 0;
+        expect(ignoresOoc(["deafen"])).toBe(false);
+        delete modStorage.padlock.deafOocOff;
+    });
+});
+
 describe("anti deafen guard", () => {
     const shown = (type: string) => {
         const metadata = { OriginalMsg: "hello" };
