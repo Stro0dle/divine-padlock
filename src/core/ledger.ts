@@ -18,7 +18,6 @@ export interface LedgerPadlock {
     look?: LedgerItemLook
     config?: PadlockConfig
     placedBy?: number
-    since?: number
 }
 
 export interface LedgerStrict {
@@ -30,6 +29,7 @@ export interface LedgerWearer {
     name: string
     seenAt: number
     padlocks: Partial<Record<Group, LedgerPadlock>>
+    lost?: Partial<Record<Group, LedgerPadlock>>
     touched?: number[]
     opened?: LedgerOpened
     rebaseUntil?: number
@@ -42,6 +42,7 @@ export interface ObserveOptions {
     max?: number
     strict?: LedgerStrict
     otherOwner?: boolean
+    me?: number
 }
 
 export type LedgerState = Record<string, LedgerWearer>;
@@ -99,7 +100,7 @@ export function observeWearer(
     present: readonly Group[],
     keyed: readonly ObservedPadlock[],
     now: number,
-    { max = LIMITS.ledgerWearersMax, strict, otherOwner = false }: ObserveOptions = {}
+    { max = LIMITS.ledgerWearersMax, strict, otherOwner = false, me }: ObserveOptions = {}
 ): LedgerUpdate {
     const key = String(memberNumber);
     const previous = state[key];
@@ -113,8 +114,14 @@ export function observeWearer(
 
     const touched = previous?.touched ?? [];
     const opened = previous?.opened ?? {};
+    const lost: LedgerWearer["lost"] = { ...previous?.lost };
+    for (const group of Object.keys(lost) as Group[]) {
+        const back = seen.get(group);
+        if (presentSet.has(group) && back && samePadlock(lost[group]!, back)) delete lost[group];
+    }
+    const hasLost = Object.keys(lost).length > 0;
     const next: LedgerState = { ...state };
-    if (keyed.length === 0 && !strict) {
+    if (keyed.length === 0 && !strict && !hasLost) {
         delete next[key];
     } else {
         const rebased = (previous?.rebaseUntil ?? 0) >= now;
@@ -122,12 +129,12 @@ export function observeWearer(
         for (const p of keyed) {
             const known = previous?.padlocks[p.group];
             const kept = known && samePadlock(known, p) ? known : undefined;
-            const guarded = !!kept && !rebased && !!kept.config?.soleKey && !otherOwner;
+            const mine = me !== undefined && kept?.placedBy === me;
+            const guarded = !!kept && !rebased && (mine || (!!kept.config?.soleKey && !otherOwner));
             const padlock: LedgerPadlock = {
                 item: p.item,
                 baseLock: guarded ? kept.baseLock : p.baseLock,
-                seenAt: refreshedSeenAt(kept?.seenAt, now),
-                since: kept && !rebased ? kept.since ?? now : now
+                seenAt: refreshedSeenAt(kept?.seenAt, now)
             };
             const look = sanitizeLook(p.look);
             if (look) padlock.look = look;
@@ -140,6 +147,7 @@ export function observeWearer(
         }
         const wearer: LedgerWearer = { name: name.slice(0, 60), seenAt: refreshedSeenAt(previous?.seenAt, now), padlocks };
         if (touched.length > 0) wearer.touched = touched;
+        if (hasLost) wearer.lost = lost;
         const unspent: LedgerOpened = {};
         for (const [group, times] of Object.entries(opened) as [Group, number[]][]) {
             const kept = padlocks[group] ? times.filter((t) => now - t <= OPENED_SETTLE) : times;
@@ -215,6 +223,15 @@ export function forgetPadlocks(state: LedgerState, memberNumber: number, groups:
     return next;
 }
 
+export function markLost(state: LedgerState, memberNumber: number, name: string, lost: readonly { group: Group; padlock: LedgerPadlock }[], now: number): LedgerState {
+    if (lost.length === 0) return state;
+    const key = String(memberNumber);
+    const wearer: LedgerWearer = state[key] ? { ...state[key] } : { name: name.slice(0, 60), seenAt: now, padlocks: {} };
+    wearer.lost = { ...wearer.lost };
+    for (const { group, padlock } of lost) wearer.lost[group] = padlock;
+    return { ...state, [key]: wearer };
+}
+
 export function pruneLedger(state: LedgerState, max: number = LIMITS.ledgerWearersMax, now?: number): LedgerState {
     if (now !== undefined && Object.values(state).some((w) => now - w.seenAt > LEDGER_EXPIRY_MS)) {
         state = Object.fromEntries(Object.entries(state).filter(([, w]) => now - w.seenAt <= LEDGER_EXPIRY_MS));
@@ -233,6 +250,22 @@ function sanitizeStrict(raw: unknown): LedgerStrict | undefined {
     return Object.keys(strict).length > 0 ? strict : undefined;
 }
 
+function sanitizePadlocks(raw: unknown): LedgerWearer["padlocks"] {
+    const padlocks: LedgerWearer["padlocks"] = {};
+    if (!isPlainObject(raw)) return padlocks;
+    for (const [group, entry] of Object.entries(raw)) {
+        if (!isGroupName(group) || !isPlainObject(entry)) continue;
+        if (typeof entry.item !== "string" || !isTime(entry.seenAt)) continue;
+        const padlock: LedgerPadlock = { item: entry.item.slice(0, 60), seenAt: entry.seenAt, baseLock: isBaseLock(entry.baseLock) ? entry.baseLock : undefined };
+        const look = sanitizeLook(entry.look);
+        if (look) padlock.look = look;
+        if (isPlainObject(entry.config)) padlock.config = sanitizePublicConfig(entry.config);
+        if (isMember(entry.placedBy)) padlock.placedBy = entry.placedBy;
+        padlocks[group] = padlock;
+    }
+    return padlocks;
+}
+
 export function sanitizeLedger(raw: unknown, max: number = LIMITS.ledgerWearersMax): LedgerState {
     const state: LedgerState = {};
     if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return state;
@@ -240,22 +273,13 @@ export function sanitizeLedger(raw: unknown, max: number = LIMITS.ledgerWearersM
         if (!/^\d{1,12}$/.test(key) || typeof value !== "object" || value === null) continue;
         const wearer = value as Record<string, unknown>;
         if (!isTime(wearer.seenAt) || typeof wearer.padlocks !== "object" || wearer.padlocks === null) continue;
-        const padlocks: LedgerWearer["padlocks"] = {};
-        for (const [group, entry] of Object.entries(wearer.padlocks as Record<string, unknown>)) {
-            if (!isGroupName(group) || typeof entry !== "object" || entry === null) continue;
-            const p = entry as Record<string, unknown>;
-            if (typeof p.item !== "string" || !isTime(p.seenAt)) continue;
-            const padlock: LedgerPadlock = { item: p.item.slice(0, 60), seenAt: p.seenAt, baseLock: isBaseLock(p.baseLock) ? p.baseLock : undefined };
-            const look = sanitizeLook(p.look);
-            if (look) padlock.look = look;
-            if (isPlainObject(p.config)) padlock.config = sanitizePublicConfig(p.config);
-            if (isMember(p.placedBy)) padlock.placedBy = p.placedBy;
-            if (isTime(p.since)) padlock.since = p.since;
-            padlocks[group] = padlock;
-        }
+        const padlocks = sanitizePadlocks(wearer.padlocks);
+        const lost = sanitizePadlocks(wearer.lost);
+        const hasLost = Object.keys(lost).length > 0;
         const strict = sanitizeStrict(wearer.strict);
-        if (Object.keys(padlocks).length === 0 && !strict) continue;
+        if (Object.keys(padlocks).length === 0 && !strict && !hasLost) continue;
         const entry: LedgerWearer = { name: typeof wearer.name === "string" ? wearer.name.slice(0, 60) : "", seenAt: wearer.seenAt, padlocks };
+        if (hasLost) entry.lost = lost;
         const touched = Array.isArray(wearer.touched) ? wearer.touched.filter(isTime).slice(-TOUCHED_MAX) : [];
         if (touched.length > 0) entry.touched = touched;
         if (isPlainObject(wearer.opened)) {

@@ -338,6 +338,11 @@
         "blocked_break": "Tu l'as accepté avec ton propriétaire : impossible de changer de propriétaire.",
         "blocked_release": "Vous l'avez accepté ensemble : impossible de libérer cette personne."
     },
+    "owner_absence": {
+        "title": "Absence du propriétaire",
+        "until": "Levé le $date si le propriétaire n'est pas revu d'ici là.",
+        "lifted": "Propriétaire absent depuis $days jours : levé jusqu'à son retour."
+    },
     "owner_settings": {
         "title": "Réglages",
         "description": "Le propriétaire peut les changer.",

@@ -338,6 +338,11 @@
         "blocked_break": "주인과 합의했어: 주인을 바꿀 수 없어.",
         "blocked_release": "둘이 합의했어: 풀어줄 수 없어."
     },
+    "owner_absence": {
+        "title": "주인 부재",
+        "until": "$date까지 주인이 안 보이면 풀려.",
+        "lifted": "주인을 $days일 동안 못 봤어: 돌아올 때까지 풀림."
+    },
     "owner_settings": {
         "title": "설정",
         "description": "주인이 바꿀 수 있어.",

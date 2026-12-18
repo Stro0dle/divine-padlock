@@ -338,6 +338,11 @@
         "blocked_break": "你已和主人约定：不能更换主人。",
         "blocked_release": "你们已约定：不能释放对方。"
     },
+    "owner_absence": {
+        "title": "主人缺席",
+        "until": "如果到 $date 还没见到主人，就会解除。",
+        "lifted": "已经 $days 天没见到主人：在主人回来前解除。"
+    },
     "owner_settings": {
         "title": "设置",
         "description": "主人可以更改这些设置。",

@@ -12,11 +12,11 @@ export function markPermanentStrict(): void {
     if (modStorage.padlock.strictPermanent !== true || !Player.OnlineSharedSettings) return;
     if (hasPermanentStrictMark(Player)) return;
     (Player.OnlineSharedSettings as unknown as Record<string, unknown>)[MARK_KEY] = MARK_VALUE;
-    ServerAccountUpdate.QueueData({ OnlineSharedSettings: Player.OnlineSharedSettings });
+    ServerAccountUpdate.QueueData({ OnlineSharedSettings: Player.OnlineSharedSettings }, true);
 }
 
 export function unmarkPermanentStrict(): void {
     if (!hasPermanentStrictMark(Player)) return;
     delete (Player.OnlineSharedSettings as unknown as Record<string, unknown>)[MARK_KEY];
-    ServerAccountUpdate.QueueData({ OnlineSharedSettings: Player.OnlineSharedSettings });
+    ServerAccountUpdate.QueueData({ OnlineSharedSettings: Player.OnlineSharedSettings }, true);
 }

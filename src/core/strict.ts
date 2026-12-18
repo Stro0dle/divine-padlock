@@ -16,6 +16,7 @@ export interface StrictContext {
     self: number
     now: number | null
     wearsPadlocks: boolean
+    ownerAbsent?: boolean
     isOwner(member: number): boolean
     isFullOwner(member: number): boolean
 }
@@ -38,9 +39,9 @@ function minimumElapsed(state: StrictState, ctx: StrictContext): boolean {
 
 export function wearerStrictBlock(state: StrictState, ctx: StrictContext): StrictBlock | null {
     if (!state.strict) return null;
-    if (state.strictPermanent) return "permanent";
-    if (isForcedByOwner(state, ctx)) return "forced";
-    if (state.strictLockedBy !== undefined) return "locked";
+    if (state.strictPermanent && !ctx.ownerAbsent) return "permanent";
+    if (isForcedByOwner(state, ctx) && !ctx.ownerAbsent) return "forced";
+    if (state.strictLockedBy !== undefined && !(ctx.ownerAbsent && ctx.isOwner(state.strictLockedBy))) return "locked";
     if (!minimumElapsed(state, ctx)) return "minimum";
     if (ctx.wearsPadlocks) return "worn";
     return null;

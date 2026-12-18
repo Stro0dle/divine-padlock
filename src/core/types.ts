@@ -4,8 +4,10 @@ import type { PadlockEvent } from "./eventLog";
 import type { LedgerState } from "./ledger";
 import type { StrictState } from "./strict";
 import type { CollarLockState } from "./collarLock";
+import type { OwnerAbsenceState } from "./ownerAbsence";
 import type { SettingsLockState } from "./ownerSettings";
 import type { BlockedBy } from "./antiDeaf";
+import type { KeyUse } from "./keyUses";
 
 export interface SavedItem {
     name: string
@@ -52,7 +54,7 @@ export interface PadlockProfile extends Omit<PadlockConfig, "combination"> {
 
 export interface ModStorage {
     version: string
-    padlock: StrictState & CollarLockState & SettingsLockState & {
+    padlock: StrictState & CollarLockState & SettingsLockState & OwnerAbsenceState & {
         enabled?: boolean
         putMinimumRole?: PutRole
         antiGarbleOff?: boolean
@@ -72,6 +74,7 @@ export interface ModStorage {
         collarLockedSubs?: number[]
     }
     ledger?: LedgerState
+    keyUses?: KeyUse[]
     remoteControl: {
         enabled?: boolean
         notifyOthers?: boolean

@@ -338,6 +338,11 @@
         "blocked_break": "你已和主人約定：不能更換主人。",
         "blocked_release": "你們已約定：不能釋放對方。"
     },
+    "owner_absence": {
+        "title": "主人缺席",
+        "until": "如果到 $date 還沒見到主人，就會解除。",
+        "lifted": "已經 $days 天沒見到主人：在主人回來前解除。"
+    },
     "owner_settings": {
         "title": "設定",
         "description": "主人可以更改這些設定。",

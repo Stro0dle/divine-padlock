@@ -1,12 +1,15 @@
 export interface AccountGuard {
     key: string
     saved: string | null
+    backupKey: string
+    backup: string | null
     markKey: string
     permanent: boolean
 }
 
 export interface AccountGuardResult {
     saveEdited: boolean
+    backupDropped: boolean
     markDropped: boolean
 }
 
@@ -15,10 +18,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function guardAccountUpdate(data: unknown, guard: AccountGuard): AccountGuardResult {
-    const result: AccountGuardResult = { saveEdited: false, markDropped: false };
+    const result: AccountGuardResult = { saveEdited: false, backupDropped: false, markDropped: false };
     if (!isRecord(data)) return result;
     if (guard.saved !== null) {
         result.saveEdited = keep(data, "ExtensionSettings", guard.key, guard.saved);
+    }
+    if (guard.backup !== null) {
+        if (keep(data, "ExtensionSettings", guard.backupKey, guard.backup)) result.backupDropped = true;
+        if (keep(data, "OnlineSettings", guard.backupKey, guard.backup)) result.backupDropped = true;
     }
     if (guard.permanent) {
         result.markDropped = keep(data, "OnlineSharedSettings", guard.markKey, "permanent");

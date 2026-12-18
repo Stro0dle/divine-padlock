@@ -18,12 +18,19 @@ export const STRICT_REMOTE_SCREEN_NAME = "UltimatePadlockStrictRemote";
 
 export const STRICT_MARK_KEY = "UltimatePadlockStrict";
 
+export const SAVE_KEY = "Vq7Ld";
+
+export const SAVE_BACKUP_KEY = "Vq7Lb";
+
+export const LEGACY_SAVE_KEYS = { save: MOD_KEY, backup: "UltimatePadlockBackup", local: MOD_KEY } as const;
+
 export const TIMING = {
     maxTriggerCount: 12,
     cooldownWindow: 20_000,
     cooldownDuration: 120_000,
     watchdogInterval: 1_000,
     watchdogGracePeriod: 1_500,
+    pausedRestoreDelay: 5_000,
     selfSyncSuppression: 2_500,
     trustedClickWindow: 500,
     bypassNoticeThrottle: 4_000,

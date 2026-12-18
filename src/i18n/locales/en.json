@@ -338,6 +338,11 @@
         "blocked_break": "You agreed with your owner: you can't change owner.",
         "blocked_release": "You agreed with them: you can't release them."
     },
+    "owner_absence": {
+        "title": "Owner absence",
+        "until": "Lifts on $date if the owner isn't seen by then.",
+        "lifted": "Owner not seen for $days days: lifted until they come back."
+    },
     "owner_settings": {
         "title": "Settings",
         "description": "The owner can change these.",

@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.29.0",
+        changes: [
+            "Owner absence: if the owner isn't seen for 30 days, \"Owner can't be changed\" and a strict mode set by the owner lift until they come back.",
+            "Padlocks removed while your addon couldn't check are put back, and retried until they are.",
+            "Losing a lover or owner turns Lovers/Owner padlocks into Exclusive ones instead of removing them.",
+            "Server time jumps are refused: changing the clock no longer speeds up timers.",
+            "Fix for BC R135: outfit protection works again when someone changes your whole outfit."
+        ]
+    },
+    {
         version: "1.28.0",
         changes: [
             "Profiles: new, rename and duplicate buttons.",

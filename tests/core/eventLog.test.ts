@@ -66,7 +66,7 @@ describe("findPossibleRemoval", () => {
     const OTHER = 99;
     const NOW = 10_000_000;
     const check = (extra: Partial<RemovalCheck> = {}): RemovalCheck => ({
-        wearer: WEARER, me: ME, now: NOW, lovers: [], assetExists: true, placedBy: ME, config: {}, since: 0, ...extra
+        wearer: WEARER, me: ME, now: NOW, lovers: [], assetExists: true, placedBy: ME, config: {}, ...extra
     });
     const find = (event: Omit<PadlockEvent, "group">, extra?: Partial<RemovalCheck>, before: PadlockEvent[] = []) =>
         findPossibleRemoval([...before, { group: "ItemArms", ...event }], "ItemArms", 0, check(extra));
@@ -77,9 +77,9 @@ describe("findPossibleRemoval", () => {
         expect(find({ t: 5, kind: "released_invalid" }, { baseLock: BaseLock.OWNER, owner: OWNER })).toBeNull();
     });
 
-    it("accepts a release once the base lock or the item lost its reason", () => {
-        expect(find({ t: 5, kind: "released_invalid" }, { baseLock: BaseLock.LOVERS })).not.toBeNull();
-        expect(find({ t: 5, kind: "released_invalid" }, { baseLock: BaseLock.OWNER })).not.toBeNull();
+    it("accepts a release only once the item no longer exists", () => {
+        expect(find({ t: 5, kind: "released_invalid" }, { baseLock: BaseLock.LOVERS })).toBeNull();
+        expect(find({ t: 5, kind: "released_invalid" }, { baseLock: BaseLock.OWNER })).toBeNull();
         expect(find({ t: 5, kind: "released_invalid" }, { assetExists: false })).not.toBeNull();
     });
 
@@ -124,20 +124,18 @@ describe("findPossibleRemoval", () => {
         expect(find({ t: 5, kind: "unlocked_timer" })).toBeNull();
     });
 
-    it("trusts the log's settings after a change by someone who could make it", () => {
-        const changed: PadlockEvent[] = [{ t: 1, kind: "config_changed", group: "ItemArms", by: OTHER }];
-        expect(find({ t: 5, kind: "unlocked_combination", by: WEARER }, {}, changed)).not.toBeNull();
-        expect(find({ t: 5, kind: "released_invalid" }, {}, changed)).toBeNull();
-    });
-
-    it("ignores setting changes the wearer forged", () => {
+    it("keeps the known settings whatever setting changes the log shows", () => {
         const forged = (by?: number, kind: PadlockEvent["kind"] = "config_changed"): PadlockEvent[] => [{ t: 1, kind, group: "ItemArms", by }];
         const timer = { t: 5, kind: "unlocked_timer" } as const;
         expect(find(timer, {}, forged(WEARER))).toBeNull();
         expect(find(timer, {}, forged(undefined))).toBeNull();
         expect(find(timer, {}, forged(ME))).toBeNull();
         expect(find(timer, {}, forged(WEARER, "remote_changed"))).toBeNull();
-        expect(find(timer, { config: { soleKey: true } }, forged(OTHER))).toBeNull();
-        expect(find(timer, { since: 1_000_000 }, forged(OTHER))).toBeNull();
+        expect(find(timer, {}, forged(OTHER))).toBeNull();
+        expect(find(timer, {}, forged(OWNER))).toBeNull();
+        expect(find({ t: 5, kind: "unlocked_combination", by: WEARER }, {}, forged(OTHER))).toBeNull();
+        const owner = { owner: OWNER, config: { minimumRole: KeyHolderRole.OWNER } };
+        expect(find({ t: 5, kind: "unlocked_key", by: OTHER }, owner, forged(OWNER))).toBeNull();
+        expect(find({ t: 5, kind: "unlocked_key", by: OTHER }, owner, forged(OWNER, "remote_changed"))).toBeNull();
     });
 });
