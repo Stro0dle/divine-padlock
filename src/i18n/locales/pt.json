@@ -298,8 +298,8 @@
         "not_found": "O alvo não está na sala ou está offline.",
         "not_allowed": "Você não tem permissão pra usar esse comando.",
         "nothing": "Não tem nenhum item pra trancar. Que tal amarrar primeiro?",
-        "swap": "Trocar seus cadeados por Divine Padlocks ($count)",
-        "swap_description": "Cadeados de dono, de amantes e de Senhora postos por você. Mesmos portadores de chave."
+        "swap": "Trocar os cadeados que você pôs em $name por Divine Padlocks ($count)",
+        "swap_description": "Cadeados de dono, de amantes e de Senhora. Mesmos portadores de chave."
     },
     "strict_control": {
         "usage": "/strict (número) on | off | lock | unlock | permanent | unpermanent",
@@ -349,10 +349,14 @@
         "lock_description": "Travados, essa pessoa não pode mais mudá-los.",
         "lock": "Travar os ajustes",
         "unlock": "Destravar os ajustes",
-        "changed": "$name mudou seus ajustes.",
+        "changed": "$name colocou \"$option\" em $value.",
         "locked": "$name travou seus ajustes.",
         "unlocked": "$name destravou seus ajustes.",
         "wearer_locked": "Travado pelo seu dono $name."
+    },
+    "cleanse": {
+        "uninstall": "BC Cleanse não é compatível com o Divine Padlock. Desinstale-o.",
+        "owner_beep": "Divine Padlock: $name instalou o BC Cleanse."
     },
     "anti_cheat": {
         "command_blocked": "Boa tentativa, mas $command está bloqueado pelo Divine Padlock :3",

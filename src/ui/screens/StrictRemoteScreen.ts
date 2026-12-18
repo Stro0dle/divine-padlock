@@ -249,7 +249,7 @@ export class StrictRemoteScreen extends Screen {
         toggle(padlocks, "remoteUndo", t("settings.padlock.strict_remote_undo"), isOwner || isLocker);
         const swappable = swappableLocks(target).length;
         this.actions(page, t("dlock.swap_description"), [
-            [t("dlock.swap", { count: swappable }), swappable > 0 ? async () => {
+            [t("dlock.swap", { count: swappable, name: nickname(target) }), swappable > 0 ? async () => {
                 if (swapLocks(target) === 0) return false;
                 this.unload();
                 this.load();

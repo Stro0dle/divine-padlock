@@ -78,6 +78,7 @@ function characterFromUpdatePacket(payload: Record<string, unknown>): Character 
 }
 
 const ownerRuleMessage = createScopeFlag();
+const bcExit = createScopeFlag();
 
 function consoleCheat(command: string): void {
     announce(`cheat:${command}`, (times) => t("room.cheat", { name: nickname(Player), command }) + repeated(times));
@@ -97,6 +98,8 @@ function removesOwnerCollar(target: Character, items: (Item | string | undefined
         return !!item?.Asset?.OwnerOnly;
     });
 }
+
+const addsToEmptyItemSlot = (group: string) => group.startsWith("Item") && !InventoryGet(Player, group as AssetGroupName);
 
 function registerUnlockAndRemoveGuards(): void {
     hook("InventoryUnlock", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
@@ -143,7 +146,7 @@ function registerUnlockAndRemoveGuards(): void {
                 return InventoryGet(target, group);
             }
             if (target.IsPlayer() && ServerPlayerIsInChatRoom() && !remoteControlState.interacting &&
-                !WARDROBE_GUARD_IGNORED_GROUPS.includes(group) &&
+                !WARDROBE_GUARD_IGNORED_GROUPS.includes(group) && !addsToEmptyItemSlot(group) &&
                 hadRecentTrustedClick() && !Player.CanInteract() && hasProtectedPadlock(Player)) {
                 block("external wardrobe button", Player, false);
                 return InventoryGet(Player, group);
@@ -162,8 +165,16 @@ function registerUnlockAndRemoveGuards(): void {
         return next(args);
     });
 
+    const strict = () => modStorage.padlock.strict === true;
+    hookOptional("DialogCanCallMaids", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => !strict() && next(args));
+    hookOptional("DialogCallMaids", HookPriority.TOP, (args, next) => (strict() ? undefined : bcExit.run(() => next(args))));
+    for (const fn of ["WheelFortuneIsolationCell", "ServerHandleLeashBeep", "ChatSearchResponse", "ChatRoomSync", "ChatRoomSyncRoomProperties"]) {
+        hookOptional(fn, HookPriority.TOP, (args, next) => bcExit.run(() => next(args)));
+    }
+
     hook("ChatRoomLeave", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         if (ServerPlayerIsInChatRoom() && hadRecentTrustedClick() && isExternalContext() &&
+            !bcExit.active && !ownerRuleMessage.active &&
             hasProtectedPadlock(Player) && !ChatRoomCanLeave()) {
             return block("force-leave button", Player, false);
         }

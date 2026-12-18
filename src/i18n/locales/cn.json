@@ -298,8 +298,8 @@
         "not_found": "目标不在房间里或已离线。",
         "not_allowed": "你没有权限执行这个指令。",
         "nothing": "没有可以上锁的物品。要不先把人绑起来？",
-        "swap": "把你的锁换成 Divine Padlock（$count）",
-        "swap_description": "你上的主人锁、恋人锁和女主人锁。钥匙持有人不变。"
+        "swap": "把你给 $name 上的锁换成 Divine Padlock（$count）",
+        "swap_description": "主人锁、恋人锁和女主人锁。钥匙持有人不变。"
     },
     "strict_control": {
         "usage": "/strict (会员号) on | off | lock | unlock | permanent | unpermanent",
@@ -349,10 +349,14 @@
         "lock_description": "锁定后，对方无法再自行更改。",
         "lock": "锁定设置",
         "unlock": "解锁设置",
-        "changed": "$name 更改了你的设置。",
+        "changed": "$name 把「$option」改成了 $value。",
         "locked": "$name 锁定了你的设置。",
         "unlocked": "$name 解锁了你的设置。",
         "wearer_locked": "已被你的主人 $name 锁定。"
+    },
+    "cleanse": {
+        "uninstall": "BC Cleanse 与 Divine Padlock 不兼容，请卸载它。",
+        "owner_beep": "Divine Padlock：$name 安装了 BC Cleanse。"
     },
     "anti_cheat": {
         "command_blocked": "想得美，$command 已被 Divine Padlock 阻止 :3",

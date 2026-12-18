@@ -298,8 +298,8 @@
         "not_found": "Target is not in the room or offline.",
         "not_allowed": "You don't have permission to execute the command.",
         "nothing": "There is no item to lock. Maybe tie them up first?",
-        "swap": "Turn your locks into Divine Padlocks ($count)",
-        "swap_description": "Owner, Lovers and Mistress Padlocks placed by you. Same keyholders."
+        "swap": "Turn the locks you put on $name into Divine Padlocks ($count)",
+        "swap_description": "Owner, Lovers and Mistress Padlocks. Same keyholders."
     },
     "strict_control": {
         "usage": "/strict (member number) on | off | lock | unlock | permanent | unpermanent",
@@ -349,10 +349,14 @@
         "lock_description": "Locked, they can't change them themselves anymore.",
         "lock": "Lock their settings",
         "unlock": "Unlock their settings",
-        "changed": "$name changed your settings.",
+        "changed": "$name set \"$option\" to $value.",
         "locked": "$name locked your settings.",
         "unlocked": "$name unlocked your settings.",
         "wearer_locked": "Locked by your owner $name."
+    },
+    "cleanse": {
+        "uninstall": "BC Cleanse doesn't work with Divine Padlock. Please uninstall it.",
+        "owner_beep": "Divine Padlock: $name has BC Cleanse installed."
     },
     "anti_cheat": {
         "command_blocked": "Nice try, but $command is blocked by Divine Padlock :3",

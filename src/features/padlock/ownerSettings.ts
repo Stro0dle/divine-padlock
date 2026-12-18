@@ -7,6 +7,7 @@ import { findCharacter, nickname } from "@/sdk/characters";
 import { onRequest, request } from "@/sdk/messaging";
 import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, saveStorage } from "@/storage";
+import { chatNotice } from "./chatNotice";
 
 const REQUEST = "ownerSettings";
 
@@ -69,6 +70,25 @@ function writeOwnerSetting(key: OwnerSetting, value: OwnerSettingValue, by: Bloc
     }
 }
 
+const OPTION_LABELS: Record<OwnerSetting, () => string> = {
+    padlocksEnabled: () => t("settings.padlock.name"),
+    putMinimumRole: () => t("settings.padlock.minimum_role_to_put_padlock"),
+    allowStrictLock: () => t("settings.padlock.strict_allow_lock"),
+    remoteUndo: () => t("settings.padlock.strict_remote_undo"),
+    notifyOthers: () => t("settings.remote_control.notify_others"),
+    antiGarble: () => t("anti_garble.block"),
+    antiGarbleRole: () => `${t("anti_garble.title")} · ${t("anti_deaf.role")}`,
+    antiDeafRole: () => `${t("anti_deaf.title")} · ${t("anti_deaf.role")}`,
+    bcxRole: () => `${t("block_bcx.title")} · ${t("anti_deaf.role")}`
+};
+
+const optionLabel = (key: OwnerSetting) => OPTION_LABELS[key]();
+
+function valueLabel(key: OwnerSetting, value: OwnerSettingValue): string {
+    if (typeof value !== "boolean") return t(`common.minimum_roles.${value}`);
+    return t(value !== (key === "antiGarble") ? "common.on" : "common.off");
+}
+
 function applyRequest(data: Record<string, unknown> | undefined, member: number, name: string): boolean {
     const padlock = modStorage.padlock;
     if (typeof data?.lock === "boolean") {
@@ -81,7 +101,7 @@ function applyRequest(data: Record<string, unknown> | undefined, member: number,
             delete padlock.settingsLockedByName;
         }
         saveStorage();
-        toasts.info({ message: t(data.lock ? "owner_settings.locked" : "owner_settings.unlocked", { name }), duration: 5000 });
+        chatNotice(t(data.lock ? "owner_settings.locked" : "owner_settings.unlocked", { name }));
         return true;
     }
     const key = data?.key;
@@ -95,7 +115,7 @@ function applyRequest(data: Record<string, unknown> | undefined, member: number,
     if (!canSetOwnerSetting(key, value, member, ctx)) return false;
     writeOwnerSetting(key, value as OwnerSettingValue, { member, name });
     saveStorage();
-    toasts.info({ message: t("owner_settings.changed", { name }), duration: 4000 });
+    chatNotice(t("owner_settings.changed", { name, option: optionLabel(key), value: valueLabel(key, value as OwnerSettingValue) }));
     return true;
 }
 

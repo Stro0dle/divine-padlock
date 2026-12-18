@@ -21,6 +21,7 @@ import { registerCollarLock } from "./collarLock";
 import { registerOwnerAbsence } from "./ownerAbsence";
 import { registerOwnerSettings } from "./ownerSettings";
 import { registerAntiSwitches } from "./antiDeaf";
+import { registerCleanseCheck } from "./cleanse";
 import { getPadlockSettings, getSavedItemData, playerLockGroups, pruneOrphanedSync, removePadlockEntry } from "./registry";
 import { unmark } from "./marker";
 
@@ -82,6 +83,7 @@ export async function loadPadlockFeature(): Promise<boolean> {
         registerOwnerAbsence,
         registerOwnerSettings,
         registerAntiSwitches,
+        registerCleanseCheck,
         startKeyholderProtection
     ]) ok = runStep(step) && ok;
 

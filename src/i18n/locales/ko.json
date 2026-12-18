@@ -298,8 +298,8 @@
         "not_found": "대상이 방에 없거나 오프라인이야.",
         "not_allowed": "이 명령어를 실행할 권한이 없어.",
         "nothing": "잠글 아이템이 없어. 먼저 묶어 보는 건 어때?",
-        "swap": "내 자물쇠를 Divine Padlock으로 바꾸기 ($count)",
-        "swap_description": "내가 채운 주인·연인·여주인 자물쇠. 열쇠 보유자는 그대로."
+        "swap": "$name에게 채운 내 자물쇠를 Divine Padlock으로 바꾸기 ($count)",
+        "swap_description": "주인·연인·여주인 자물쇠. 열쇠 보유자는 그대로."
     },
     "strict_control": {
         "usage": "/strict (회원 번호) on | off | lock | unlock | permanent | unpermanent",
@@ -349,10 +349,14 @@
         "lock_description": "잠기면 본인이 더 이상 바꿀 수 없어.",
         "lock": "설정 잠그기",
         "unlock": "설정 잠금 해제",
-        "changed": "$name 님이 네 설정을 바꿨어.",
+        "changed": "$name 님이 '$option'을(를) $value(으)로 바꿨어.",
         "locked": "$name 님이 네 설정을 잠갔어.",
         "unlocked": "$name 님이 네 설정 잠금을 풀었어.",
         "wearer_locked": "주인 $name 님이 잠금."
+    },
+    "cleanse": {
+        "uninstall": "BC Cleanse는 Divine Padlock과 호환되지 않습니다. 삭제해 주세요.",
+        "owner_beep": "Divine Padlock: $name 님이 BC Cleanse를 설치했습니다."
     },
     "anti_cheat": {
         "command_blocked": "시도는 좋았는데, $command 명령은 Divine Padlock이 막았어 :3",

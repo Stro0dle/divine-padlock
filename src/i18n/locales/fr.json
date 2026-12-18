@@ -298,8 +298,8 @@
         "not_found": "La cible n'est pas dans la salle ou est hors ligne.",
         "not_allowed": "Tu n'as pas la permission d'utiliser cette commande.",
         "nothing": "Aucun objet à verrouiller. Commence peut-être par l'attacher ?",
-        "swap": "Changer tes cadenas en Divine Padlocks ($count)",
-        "swap_description": "Cadenas du propriétaire, des amants et de Maîtresse posés par toi. Mêmes détenteurs de clé."
+        "swap": "Changer les cadenas que tu as mis à $name en Divine Padlocks ($count)",
+        "swap_description": "Cadenas du propriétaire, des amants et de Maîtresse. Mêmes détenteurs de clé."
     },
     "strict_control": {
         "usage": "/strict (numéro) on | off | lock | unlock | permanent | unpermanent",
@@ -349,10 +349,14 @@
         "lock_description": "Verrouillés, la personne ne peut plus les changer elle-même.",
         "lock": "Verrouiller ses réglages",
         "unlock": "Déverrouiller ses réglages",
-        "changed": "$name a changé tes réglages.",
+        "changed": "$name a mis « $option » sur $value.",
         "locked": "$name a verrouillé tes réglages.",
         "unlocked": "$name a déverrouillé tes réglages.",
         "wearer_locked": "Verrouillé par ton propriétaire $name."
+    },
+    "cleanse": {
+        "uninstall": "BC Cleanse n'est pas compatible avec Divine Padlock. Désinstalle-le.",
+        "owner_beep": "Divine Padlock : $name a installé BC Cleanse."
     },
     "anti_cheat": {
         "command_blocked": "Bien essayé, mais $command est bloqué par Divine Padlock :3",

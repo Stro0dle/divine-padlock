@@ -298,8 +298,8 @@
         "not_found": "Celu nie ma w pokoju albo jest offline.",
         "not_allowed": "Nie masz uprawnień do tej komendy.",
         "nothing": "Nie ma żadnego przedmiotu do zamknięcia. Może najpierw jakieś więzy?",
-        "swap": "Zamień swoje zamki na Divine Padlocki ($count)",
-        "swap_description": "Kłódki właściciela, kochanków i Pani założone przez ciebie. Ci sami posiadacze klucza."
+        "swap": "Zamień zamki założone przez ciebie na $name na Divine Padlocki ($count)",
+        "swap_description": "Kłódki właściciela, kochanków i Pani. Ci sami posiadacze klucza."
     },
     "strict_control": {
         "usage": "/strict (numer) on | off | lock | unlock | permanent | unpermanent",
@@ -349,10 +349,14 @@
         "lock_description": "Zablokowane, ta osoba nie może ich już sama zmienić.",
         "lock": "Zablokuj ustawienia",
         "unlock": "Odblokuj ustawienia",
-        "changed": "$name zmienił/a twoje ustawienia.",
+        "changed": "$name ustawił/a „$option” na $value.",
         "locked": "$name zablokował/a twoje ustawienia.",
         "unlocked": "$name odblokował/a twoje ustawienia.",
         "wearer_locked": "Zablokowane przez twojego właściciela $name."
+    },
+    "cleanse": {
+        "uninstall": "BC Cleanse nie działa z Divine Padlock. Odinstaluj go.",
+        "owner_beep": "Divine Padlock: $name ma zainstalowany BC Cleanse."
     },
     "anti_cheat": {
         "command_blocked": "Niezła próba, ale $command jest zablokowana przez Divine Padlock :3",

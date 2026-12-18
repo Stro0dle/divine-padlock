@@ -298,8 +298,8 @@
         "not_found": "Mục tiêu không có trong phòng hoặc đang offline.",
         "not_allowed": "Bạn không có quyền dùng lệnh này.",
         "nothing": "Không có vật phẩm nào để khóa. Hay trói họ lại trước đi?",
-        "swap": "Đổi khóa của bạn thành Divine Padlock ($count)",
-        "swap_description": "Ổ khóa chủ nhân, người yêu và Nữ chủ do bạn khóa. Người giữ chìa vẫn như cũ."
+        "swap": "Đổi khóa bạn đã khóa cho $name thành Divine Padlock ($count)",
+        "swap_description": "Ổ khóa chủ nhân, người yêu và Nữ chủ. Người giữ chìa vẫn như cũ."
     },
     "strict_control": {
         "usage": "/strict (số thành viên) on | off | lock | unlock | permanent | unpermanent",
@@ -349,10 +349,14 @@
         "lock_description": "Khi bị khóa, người đó không tự đổi được nữa.",
         "lock": "Khóa cài đặt",
         "unlock": "Mở khóa cài đặt",
-        "changed": "$name đã đổi cài đặt của bạn.",
+        "changed": "$name đã đặt \"$option\" thành $value.",
         "locked": "$name đã khóa cài đặt của bạn.",
         "unlocked": "$name đã mở khóa cài đặt của bạn.",
         "wearer_locked": "Bị chủ nhân $name khóa."
+    },
+    "cleanse": {
+        "uninstall": "BC Cleanse không tương thích với Divine Padlock. Hãy gỡ cài đặt nó.",
+        "owner_beep": "Divine Padlock: $name đã cài BC Cleanse."
     },
     "anti_cheat": {
         "command_blocked": "Thử hay đấy, nhưng $command đã bị Divine Padlock chặn rồi :3",

@@ -8,7 +8,13 @@ const save = vi.hoisted(() => ({ value: null as string | null }));
 
 vi.mock("@/utils/hooks", () => ({
     HookPriority: { TOP: 0, OVERRIDE_BEHAVIOR: 1, ADD_BEHAVIOR: 2 },
-    createScopeFlag: () => ({ active: false, run: <T>(fn: () => T) => fn() }),
+    createScopeFlag: () => {
+        let depth = 0;
+        return {
+            get active() { return depth > 0; },
+            run: <T>(fn: () => T) => { depth++; try { return fn(); } finally { depth--; } }
+        };
+    },
     hook: (name: string, priority: number, callback: Hook) => {
         if (name === "ServerSend" && priority < 0) approveHooks.push(callback);
         hooks.set(name, callback);
@@ -82,7 +88,8 @@ beforeAll(() => {
         PreferenceSubscreenImmersionCheckboxes: [ungarbledBox],
         Player: player,
         ServerPlayerIsInChatRoom: () => true,
-        InventoryGet: (_c: unknown, group: string) => ({ Asset: { Name: "Previous" }, group }),
+        ChatRoomCanLeave: () => false,
+        InventoryGet: (_c: unknown, group: string) => (group === "ItemMisc" ? null : { Asset: { Name: "Previous" }, group }),
         InventoryItemHasEffect: (item: { group: string }, effect: string) => item.group === senses.deafFrom && effect === "DeafHeavy",
         SpeechTransformGagGarbleIntensity: () => senses.gag,
         SpeechGetGagLevel: (_c: unknown, groups: string[]) => (groups.includes(senses.gagFrom) ? senses.gag : 0),
@@ -109,10 +116,72 @@ describe("external wardrobe guard", () => {
         expect(notifyBypassAttempt).not.toHaveBeenCalled();
     });
 
+    it("lets Echo activities add an item to an empty slot", () => {
+        const { next, result } = wear("ItemMisc");
+        expect(next).toHaveBeenCalledOnce();
+        expect(result).toBe("worn");
+        expect(notifyBypassAttempt).not.toHaveBeenCalled();
+    });
+
+    it("still blocks replacing an unprotected item while restrained", () => {
+        const { next } = wear("ItemDevices");
+        expect(next).not.toHaveBeenCalled();
+        expect(notifyBypassAttempt).toHaveBeenCalledWith("external wardrobe button", player);
+    });
+
     it("still blocks other wardrobe changes while restrained", () => {
         const { next } = wear("Cloth");
         expect(next).not.toHaveBeenCalled();
         expect(notifyBypassAttempt).toHaveBeenCalledWith("external wardrobe button", player);
+    });
+});
+
+describe("force-leave guard", () => {
+    beforeEach(() => vi.mocked(notifyBypassAttempt).mockClear());
+
+    const leave = () => {
+        const next = vi.fn();
+        hooks.get("ChatRoomLeave")!([], next);
+        return next;
+    };
+
+    it("blocks an addon button that leaves a room the wearer can't leave", () => {
+        expect(leave()).not.toHaveBeenCalled();
+        expect(notifyBypassAttempt).toHaveBeenCalledWith("force-leave button", player);
+    });
+
+    it.each(["ServerHandleLeashBeep", "WheelFortuneIsolationCell", "ChatSearchResponse", "ChatRoomSync", "ChatRoomSyncRoomProperties"])("lets BC leave through %s", (fn) => {
+        let next: ReturnType<typeof vi.fn> | undefined;
+        hooks.get(fn)!([], () => { next = leave(); });
+        expect(next).toHaveBeenCalledOnce();
+        expect(notifyBypassAttempt).not.toHaveBeenCalled();
+    });
+
+    it("in strict mode, the maids can't be called", () => {
+        const next = vi.fn(() => true);
+        expect(hooks.get("DialogCanCallMaids")!([], next)).toBe(false);
+        hooks.get("DialogCallMaids")!([], next);
+        expect(next).not.toHaveBeenCalled();
+    });
+
+    it("without strict mode, calling the maids leaves the room", () => {
+        modStorage.padlock.strict = false;
+        try {
+            expect(hooks.get("DialogCanCallMaids")!([], () => true)).toBe(true);
+            let next: ReturnType<typeof vi.fn> | undefined;
+            hooks.get("DialogCallMaids")!([], () => { next = leave(); });
+            expect(next).toHaveBeenCalledOnce();
+            expect(notifyBypassAttempt).not.toHaveBeenCalled();
+        } finally {
+            modStorage.padlock.strict = true;
+        }
+    });
+
+    it("lets an owner rule send the wearer to a cell", () => {
+        let next: ReturnType<typeof vi.fn> | undefined;
+        hooks.get("ChatRoomMessage")!([{ Type: "Hidden", Content: "OwnerRuleTimerCell5" }], () => { next = leave(); });
+        expect(next).toHaveBeenCalledOnce();
+        expect(notifyBypassAttempt).not.toHaveBeenCalled();
     });
 });
 

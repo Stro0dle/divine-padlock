@@ -298,8 +298,8 @@
         "not_found": "Il bersaglio non è nella stanza o è offline.",
         "not_allowed": "Non hai il permesso di usare questo comando.",
         "nothing": "Non c'è nessun oggetto da chiudere. Magari prima un po' di corde?",
-        "swap": "Trasforma i tuoi lucchetti in Divine Padlock ($count)",
-        "swap_description": "Lucchetti del proprietario, degli amanti e della Padrona messi da te. Stessi portatori di chiave."
+        "swap": "Trasforma i lucchetti che hai messo a $name in Divine Padlock ($count)",
+        "swap_description": "Lucchetti del proprietario, degli amanti e della Padrona. Stessi portatori di chiave."
     },
     "strict_control": {
         "usage": "/strict (numero) on | off | lock | unlock | permanent | unpermanent",
@@ -349,10 +349,14 @@
         "lock_description": "Bloccate, quella persona non può più cambiarle.",
         "lock": "Blocca le sue impostazioni",
         "unlock": "Sblocca le sue impostazioni",
-        "changed": "$name ha cambiato le tue impostazioni.",
+        "changed": "$name ha impostato «$option» su $value.",
         "locked": "$name ha bloccato le tue impostazioni.",
         "unlocked": "$name ha sbloccato le tue impostazioni.",
         "wearer_locked": "Bloccato dal tuo proprietario $name."
+    },
+    "cleanse": {
+        "uninstall": "BC Cleanse non è compatibile con Divine Padlock. Disinstallalo.",
+        "owner_beep": "Divine Padlock: $name ha installato BC Cleanse."
     },
     "anti_cheat": {
         "command_blocked": "Bel tentativo, ma $command è bloccato da Divine Padlock :3",

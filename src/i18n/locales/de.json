@@ -298,8 +298,8 @@
         "not_found": "Ziel ist nicht im Raum oder offline.",
         "not_allowed": "Du hast keine Berechtigung für diesen Befehl.",
         "nothing": "Kein Item zum Abschließen. Vielleicht erst mal fesseln?",
-        "swap": "Deine Schlösser in Divine Padlocks umwandeln ($count)",
-        "swap_description": "Besitzer-, Liebhaber- und Herrinnenschlösser von dir. Gleiche Schlüsselhalter."
+        "swap": "Deine Schlösser an $name in Divine Padlocks umwandeln ($count)",
+        "swap_description": "Besitzer-, Liebhaber- und Herrinnenschlösser. Gleiche Schlüsselhalter."
     },
     "strict_control": {
         "usage": "/strict (Mitgliedsnummer) on | off | lock | unlock | permanent | unpermanent",
@@ -349,10 +349,14 @@
         "lock_description": "Gesperrt, kann die Person sie nicht mehr selbst ändern.",
         "lock": "Einstellungen sperren",
         "unlock": "Einstellungen entsperren",
-        "changed": "$name hat deine Einstellungen geändert.",
+        "changed": "$name hat „$option“ auf $value gesetzt.",
         "locked": "$name hat deine Einstellungen gesperrt.",
         "unlocked": "$name hat deine Einstellungen entsperrt.",
         "wearer_locked": "Gesperrt von deinem Besitzer $name."
+    },
+    "cleanse": {
+        "uninstall": "BC Cleanse ist nicht mit Divine Padlock kompatibel. Bitte deinstalliere es.",
+        "owner_beep": "Divine Padlock: $name hat BC Cleanse installiert."
     },
     "anti_cheat": {
         "command_blocked": "Netter Versuch, aber $command wird von Divine Padlock blockiert :3",

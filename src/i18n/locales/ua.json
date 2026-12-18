@@ -298,8 +298,8 @@
         "not_found": "Гравця немає в кімнаті або він не в мережі.",
         "not_allowed": "У тебе немає прав на цю команду.",
         "nothing": "Нічого замикати. Може, спершу зв'язати?",
-        "swap": "Замінити твої замки на Divine Padlock ($count)",
-        "swap_description": "Замки власника, коханих і Пані, повішені тобою. Ті самі хранителі ключа."
+        "swap": "Замінити замки, повішені тобою на $name, на Divine Padlock ($count)",
+        "swap_description": "Замки власника, коханих і Пані. Ті самі хранителі ключа."
     },
     "strict_control": {
         "usage": "/strict (номер) on | off | lock | unlock | permanent | unpermanent",
@@ -349,10 +349,14 @@
         "lock_description": "Заблоковані: сам(а) їх більше не змінити.",
         "lock": "Заблокувати налаштування",
         "unlock": "Розблокувати налаштування",
-        "changed": "$name змінив(ла) твої налаштування.",
+        "changed": "$name встановив(ла) «$option»: $value.",
         "locked": "$name заблокував(ла) твої налаштування.",
         "unlocked": "$name розблокував(ла) твої налаштування.",
         "wearer_locked": "Заблоковано твоїм власником $name."
+    },
+    "cleanse": {
+        "uninstall": "BC Cleanse несумісний з Divine Padlock. Видаліть його.",
+        "owner_beep": "Divine Padlock: у $name встановлено BC Cleanse."
     },
     "anti_cheat": {
         "command_blocked": "Гарна спроба, але Divine Padlock блокує $command :3",

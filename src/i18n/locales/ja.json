@@ -298,8 +298,8 @@
         "not_found": "相手が部屋にいないか、オフライン。",
         "not_allowed": "このコマンドを実行する権限がない。",
         "nothing": "ロックできるアイテムがない。先に縛ってみたら？",
-        "swap": "自分のロックを Divine Padlock に変える（$count）",
-        "swap_description": "自分がかけたオーナー南京錠・恋人の南京錠・女王様の錠。鍵を持つ人は同じ。"
+        "swap": "$name にかけた自分のロックを Divine Padlock に変える（$count）",
+        "swap_description": "オーナー南京錠・恋人の南京錠・女王様の錠。鍵を持つ人は同じ。"
     },
     "strict_control": {
         "usage": "/strict (会員番号) on | off | lock | unlock | permanent | unpermanent",
@@ -349,10 +349,14 @@
         "lock_description": "ロック中は本人が変更できない。",
         "lock": "設定をロック",
         "unlock": "設定のロックを解除",
-        "changed": "$name があなたの設定を変更したよ。",
+        "changed": "$name が「$option」を $value にしたよ。",
         "locked": "$name があなたの設定をロックしたよ。",
         "unlocked": "$name があなたの設定のロックを解除したよ。",
         "wearer_locked": "オーナーの $name がロック中。"
+    },
+    "cleanse": {
+        "uninstall": "BC Cleanse は Divine Padlock と互換性がありません。アンインストールしてください。",
+        "owner_beep": "Divine Padlock：$name は BC Cleanse をインストールしています。"
     },
     "anti_cheat": {
         "command_blocked": "残念でした、$command は Divine Padlock がブロック中だよ :3",

@@ -4,6 +4,7 @@ import { findCharacter, nickname } from "@/sdk/characters";
 import { onPacket, onRequest, request, sendPacket } from "@/sdk/messaging";
 import { closeModal, showModal } from "@/sdk/ui/modal";
 import { toasts } from "@/sdk/ui/toasts";
+import { chatNotice } from "./chatNotice";
 import { modStorage, saveStorage } from "@/storage";
 import { playerSettingsLocked } from "./ownerSettings";
 import { relationshipWithPlayer } from "./relations";
@@ -28,7 +29,7 @@ const permissionOf = (kind: AntiKind, member: number) => antiDeafPermission(modS
 function apply(kind: AntiKind, off: boolean, member: number, name: string): void {
     setBlock(modStorage.padlock, kind, off, { member, name });
     saveStorage();
-    toasts.info({ message: t(`${KINDS[kind].texts}.${off ? "changed_off" : "changed_on"}`, { name }), duration: 5000 });
+    chatNotice(t(`${KINDS[kind].texts}.${off ? "changed_off" : "changed_on"}`, { name }));
 }
 
 const asking = new Set<string>();
