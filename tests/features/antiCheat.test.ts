@@ -6,7 +6,7 @@ const priorities = new Map<string, number>();
 const approveHooks: Hook[] = [];
 const save = vi.hoisted(() => ({ value: null as string | null }));
 
-vi.mock("@/utils/hooks", () => ({
+vi.mock("@/sdk/hooks", () => ({
     HookPriority: { TOP: 0, OVERRIDE_BEHAVIOR: 1, ADD_BEHAVIOR: 2 },
     createScopeFlag: () => {
         let depth = 0;
@@ -35,7 +35,7 @@ vi.mock("@/storage", () => ({
     keepSavedValue: vi.fn(),
     repairSave: vi.fn()
 }));
-vi.mock("@/features/padlock/enforcement", () => ({ scheduleRestore: vi.fn() }));
+vi.mock("@/features/padlock/enforcement/enforcement", () => ({ scheduleRestore: vi.fn() }));
 vi.mock("@/features/padlock/eventLog", () => ({ logPadlockEvent: vi.fn() }));
 vi.mock("@/features/padlock/guards", () => ({
     hadRecentTrustedClick: () => true,
@@ -52,12 +52,12 @@ vi.mock("@/features/padlock/registry", () => ({
     playerCheatsBlocked: () => false,
     storedTimerConfig: () => null
 }));
-vi.mock("@/features/padlock/collarLock", () => ({ breakRefusal: () => null }));
+vi.mock("@/features/padlock/strict/collarLock", () => ({ breakRefusal: () => null }));
 vi.mock("@/sdk/ui/toasts", () => ({ toasts: { error: vi.fn() } }));
 vi.mock("@/sdk/characters", () => ({ findCharacter: () => null, nickname: () => "Tester" }));
 vi.mock("@/sdk/messaging", () => ({ sendAction: vi.fn() }));
 
-const { registerAntiCheat } = await import("@/features/padlock/antiCheat");
+const { registerAntiCheat } = await import("@/features/padlock/antiCheat/antiCheat");
 const { SAVE_KEY } = await import("@/config");
 const { notifyBypassAttempt } = await import("@/features/padlock/guards");
 const { modStorage } = await import("@/storage");

@@ -3,7 +3,7 @@ import { PADLOCK_ASSET_NAME } from "@/config";
 import { t } from "@/i18n";
 import { waitFor } from "@/sdk/async";
 import { logger } from "@/sdk/log";
-import { hookOptional, HookPriority } from "@/utils/hooks";
+import { hookOptional, HookPriority } from "@/sdk/hooks";
 
 export const PADLOCK_IMAGE: string = padlockImage;
 

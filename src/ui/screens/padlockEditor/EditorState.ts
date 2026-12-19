@@ -5,10 +5,10 @@ import { isValidCombination, type CombinationType } from "@/core/combination";
 import { BaseLock, KeyHolderRole } from "@/core/roles";
 import { PADLOCK_FLAGS, type PadlockProfile } from "@/core/types";
 import { isStrictCombination, type PadlockUpdate } from "@/core/updates";
-import { applyPlayerUpdate, checkPlayerCombination, combinationUnlockMessage, unlockPlayerPadlock, validatePlayerUpdate, type CombinationCheck } from "@/features/padlock/actions";
+import { applyPlayerUpdate, checkPlayerCombination, combinationUnlockMessage, unlockPlayerPadlock, validatePlayerUpdate, type CombinationCheck } from "@/features/padlock/network/actions";
 import { announceConfigChange } from "@/features/padlock/announce";
 import { isPadlockDraft, isRemoteTarget, pendingPadlockSettings, queuePadlockRemoval, queuePadlockUpdate, verifyRemoteCombination } from "@/features/remoteControl/padlockChanges";
-import { requestCombinationCheck, sendPadlockUpdate, sendRemovePadlock } from "@/features/padlock/network";
+import { requestCombinationCheck, sendPadlockUpdate, sendRemovePadlock } from "@/features/padlock/network/network";
 import { getPadlockSettings, hasKeyToPadlock, hasSoleKey, isSelfPlaced, selfSetupEndsAt } from "@/features/padlock/registry";
 import { t } from "@/i18n";
 import { findCharacter, itemDisplayName, nickname } from "@/sdk/characters";
@@ -17,9 +17,9 @@ import { el } from "@/sdk/ui/dom";
 import { Screen } from "@/sdk/ui/screen";
 import { toasts } from "@/sdk/ui/toasts";
 import { storageOf } from "@/storage";
-import { askProfileName, storeProfile } from "@/ui/profiles";
+import { askProfileName, storeProfile } from "@/ui/components/profiles";
 import type { MemberNumbersEditor } from "@/ui/components/memberNumbersEditor";
-import { baseLockLabel } from "@/ui/labels";
+import { baseLockLabel } from "@/ui/components/labels";
 import { tx, type EditableSettings, type Group, type PadlockEditorArgs } from "./shared";
 
 export abstract class EditorState extends Screen {

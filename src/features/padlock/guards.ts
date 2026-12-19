@@ -1,6 +1,6 @@
 import { TIMING } from "@/config";
 import { TriggerCooldown } from "@/core/cooldown";
-import { createScopeFlag } from "@/utils/hooks";
+import { createScopeFlag } from "@/sdk/hooks";
 import { logPadlockEvent } from "./eventLog";
 import { nickname } from "@/sdk/characters";
 import { sendAction } from "@/sdk/messaging";

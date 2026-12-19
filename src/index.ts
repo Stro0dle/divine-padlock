@@ -7,7 +7,7 @@ import { bootstrap } from "@/sdk/bootstrap";
 import { logger, runStep } from "@/sdk/log";
 import { toasts } from "@/sdk/ui/toasts";
 import { loadStorage } from "@/storage";
-import { registerSettingsMenu } from "@/ui/settingsMenu";
+import { registerSettingsMenu } from "@/ui/components/settingsMenu";
 import { setModalTheme } from "@/sdk/ui/modal";
 import { setUiTexts } from "@/sdk/ui/texts";
 import { PADLOCK_IMAGE } from "@/features/padlock/asset";

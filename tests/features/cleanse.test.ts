@@ -6,15 +6,15 @@ const storage = vi.hoisted(() => ({ padlock: { strict: false as boolean } }));
 vi.mock("@/sdk/mod", () => ({ loadedModNames: () => mods.names }));
 vi.mock("@/sdk/characters", () => ({ nickname: () => "Aki" }));
 vi.mock("@/storage", () => ({ modStorage: storage }));
-vi.mock("@/utils/hooks", () => ({ hook: vi.fn(), HookPriority: { OBSERVE: 0 } }));
-vi.mock("@/utils/pulse", () => ({ pulse: vi.fn() }));
+vi.mock("@/sdk/hooks", () => ({ hook: vi.fn(), HookPriority: { OBSERVE: 0 } }));
+vi.mock("@/sdk/pulse", () => ({ pulse: vi.fn() }));
 vi.mock("@/i18n", () => ({ t: (key: string) => key }));
 vi.mock("@/features/padlock/chatNotice", () => ({ chatNotice: vi.fn() }));
 
 const serverSend = vi.fn();
 Object.assign(globalThis, { ServerSend: serverSend, Player: { Ownership: { MemberNumber: 42 } } });
 
-const { checkCleanse } = await import("@/features/padlock/cleanse");
+const { checkCleanse } = await import("@/features/padlock/antiCheat/cleanse");
 const { chatNotice } = await import("@/features/padlock/chatNotice");
 
 describe("BC Cleanse check", () => {

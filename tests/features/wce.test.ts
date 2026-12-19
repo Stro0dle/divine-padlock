@@ -3,7 +3,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 type Hook = (args: any[], next: (args: any[]) => any) => any;
 const hooks = new Map<string, Hook>();
 
-vi.mock("@/utils/hooks", () => ({
+vi.mock("@/sdk/hooks", () => ({
     HookPriority: { OBSERVE: 0, OVERRIDE_BEHAVIOR: 10, TOP: 100 },
     hook: (name: string, _priority: number, callback: Hook) => hooks.set(name, callback),
     hookOptional: (name: string, _priority: number, callback: Hook) => {
@@ -16,11 +16,11 @@ vi.mock("@/i18n", () => ({ t: (key: string) => key }));
 vi.mock("@/sdk/mod", () => ({ callOriginal: vi.fn(() => "original") }));
 vi.mock("@/sdk/ui/toasts", () => ({ toasts: { error: vi.fn() } }));
 const state = { locked: true };
-vi.mock("@/features/padlock/protection", () => ({ hasProtectedPadlock: () => state.locked }));
+vi.mock("@/features/padlock/antiCheat/protection", () => ({ hasProtectedPadlock: () => state.locked }));
 const padlock = { strict: true };
 vi.mock("@/storage", () => ({ modStorage: { padlock } }));
 
-const { registerWceGuards } = await import("@/features/padlock/wce");
+const { registerWceGuards } = await import("@/features/padlock/antiCheat/wce");
 const { callOriginal } = await import("@/sdk/mod");
 
 const rules: Record<string, boolean> = {};

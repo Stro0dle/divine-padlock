@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SyncSelection, zoneClassNames, type SyncZone } from "@/ui/syncSelection";
+import { SyncSelection, zoneClassNames, type SyncZone } from "@/ui/components/syncSelection";
 
 const zones: SyncZone<string>[] = [
     { group: "ItemArms", status: "available" },

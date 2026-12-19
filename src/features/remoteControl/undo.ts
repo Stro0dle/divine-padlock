@@ -1,6 +1,6 @@
 import { t } from "@/i18n";
 import { changedGroups } from "@/core/items";
-import { checkPadlocks } from "@/features/padlock/enforcement";
+import { checkPadlocks } from "@/features/padlock/enforcement/enforcement";
 import { playerLocks } from "@/features/padlock/registry";
 import { logPadlockEvent } from "@/features/padlock/eventLog";
 import { wornState } from "@/features/padlock/worn";

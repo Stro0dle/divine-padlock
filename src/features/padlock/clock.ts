@@ -1,5 +1,5 @@
 import { TrustedClock } from "@/core/trustedClock";
-import { hook, HookPriority } from "@/utils/hooks";
+import { hook, HookPriority } from "@/sdk/hooks";
 import { fromServer, trackServerEvents } from "@/sdk/serverEvents";
 import { logPadlockEvent, setEventClock } from "./eventLog";
 import { playerLockGroups } from "./registry";

@@ -4,7 +4,7 @@ import type { ConfigField } from "@/core/configChanges";
 import { t } from "@/i18n";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@/sdk/ui/layout";
 import { el } from "@/sdk/ui/dom";
-import { zoneClassNames, type ZoneStatus } from "@/ui/syncSelection";
+import { zoneClassNames, type ZoneStatus } from "@/ui/components/syncSelection";
 
 export type Group = AssetGroupItemName;
 export type ZonedGroup = AssetGroup & { Name: Group; Zone: [number, number, number, number][] };

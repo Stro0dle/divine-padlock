@@ -2,13 +2,13 @@ import { faShieldHalved, faSliders, faTowerBroadcast } from "@fortawesome/free-s
 import { MOD_NAME } from "@/config";
 import { strictMinimumEndsAt } from "@/core/strict";
 import { PADLOCK_IMAGE } from "@/features/padlock/asset";
-import { sendStrictRequest, strictOptions, type StrictAction, type StrictOptionLabel } from "@/features/padlock/strict";
-import { proposeCollarLock } from "@/features/padlock/collarLock";
-import { swapLocks, swappableLocks } from "@/features/padlock/dlock";
-import { readOwnerSetting, sendOwnerSetting } from "@/features/padlock/ownerSettings";
+import { sendStrictRequest, strictOptions, type StrictAction, type StrictOptionLabel } from "@/features/padlock/strict/strict";
+import { proposeCollarLock } from "@/features/padlock/strict/collarLock";
+import { swapLocks, swappableLocks } from "@/features/padlock/integration/dlock";
+import { readOwnerSetting, sendOwnerSetting } from "@/features/padlock/strict/ownerSettings";
 import type { OwnerSetting } from "@/core/ownerSettings";
 import { sendRemoteLockRequest } from "@/features/remoteControl/ownerLock";
-import { sendAntiSwitch } from "@/features/padlock/antiDeaf";
+import { sendAntiSwitch } from "@/features/padlock/strict/antiDeaf";
 import { relationshipBetween } from "@/features/padlock/relations";
 import { antiDeafPermission, type BlockKind } from "@/core/antiDeaf";
 import type { RemoteLockAction } from "@/core/remoteLock";
@@ -20,7 +20,7 @@ import { icon } from "@/sdk/ui/icons";
 import { el } from "@/sdk/ui/dom";
 import { Screen } from "@/sdk/ui/screen";
 import { storageOf } from "@/storage";
-import { formatDateTime, memberLabel, roleLabel, strictLabel } from "@/ui/labels";
+import { formatDateTime, memberLabel, roleLabel, strictLabel } from "@/ui/components/labels";
 
 const tx = (key: string, params?: Record<string, string | number>) => t(`settings.padlock_editor.${key}`, params);
 const tr = (key: string) => t(`settings.remote_control.${key}`);

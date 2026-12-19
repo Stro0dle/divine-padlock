@@ -17,7 +17,7 @@ import { hideSave, revealSave } from "@/core/saveCodec";
 import { sanitizeKeyUses } from "@/core/keyUses";
 import { isPutRole } from "@/core/roles";
 import { BLOCK_FLAGS, sanitizeBlockedBy } from "@/core/antiDeaf";
-import { debounce, hook, HookPriority } from "@/utils/hooks";
+import { debounce, hook, HookPriority } from "@/sdk/hooks";
 import { logger } from "@/sdk/log";
 import { onPacket, sendPacket } from "@/sdk/messaging";
 

@@ -1,0 +1,93 @@
+import { modStorage } from "@/storage";
+import { hook, hookOptional, HookPriority } from "@/sdk/hooks";
+import { hasKeyToPadlock } from "../registry";
+import { Group, protectedGroups } from "./protection";
+
+const GAG_GROUPS: readonly Group[] = ["ItemMouth", "ItemMouth2", "ItemMouth3", "ItemHead", "ItemHood", "ItemNeck", "ItemDevices"];
+const DEAF_EFFECTS: readonly EffectName[] = ["DeafLight", "DeafNormal", "DeafHeavy", "DeafTotal"];
+
+function keylessPlayerGroups(): Group[] {
+    return protectedGroups(Player).filter((group) => !hasKeyToPadlock(group, Player, Player));
+}
+
+export function gaggedUnderPadlock(): boolean {
+    if (SpeechTransformGagGarbleIntensity(Player) <= 0) return false;
+    const groups = keylessPlayerGroups().filter((group) => GAG_GROUPS.includes(group));
+    return groups.length > 0 && SpeechGetGagLevel(Player, groups) > 0;
+}
+
+function gagIsLocked(): boolean {
+    return modStorage.padlock.antiGarbleOff === true && gaggedUnderPadlock();
+}
+
+export function deafenedUnderPadlock(): boolean {
+    if (Player.GetDeafLevel() <= 0) return false;
+    return keylessPlayerGroups().some((group) => {
+        const item = InventoryGet(Player, group);
+        return !!item && (!!item.Craft?.Effects?.Deaf || DEAF_EFFECTS.some((effect) => InventoryItemHasEffect(item, effect)));
+    });
+}
+
+function deafIsLocked(): boolean {
+    return modStorage.padlock.antiDeafOff === true && deafenedUnderPadlock();
+}
+
+const deafOocIsLocked = () => modStorage.padlock.deafOocOff === true && deafIsLocked();
+
+interface ImmersionCheckbox { label: string; check: () => boolean; disabled?: (disableButtons: boolean) => boolean }
+declare const PreferenceSubscreenImmersionCheckboxes: ImmersionCheckbox[] | undefined;
+
+function lockUngarbledSetting(): void {
+    if (typeof PreferenceSubscreenImmersionCheckboxes === "undefined") return;
+    const entry = PreferenceSubscreenImmersionCheckboxes?.find((box) => box.label === "ShowUngarbledMessages");
+    if (!entry) return;
+    let { check, disabled } = entry;
+    Object.defineProperties(entry, {
+        check: {
+            configurable: true,
+            get: () => () => !deafIsLocked() && check(),
+            set: (fn: ImmersionCheckbox["check"]) => { check = fn; }
+        },
+        disabled: {
+            configurable: true,
+            get: () => (disableButtons: boolean) => deafIsLocked() || (disabled ? disabled(disableButtons) : disableButtons),
+            set: (fn: ImmersionCheckbox["disabled"]) => { disabled = fn; }
+        }
+    });
+}
+
+export function registerSenseGuards(): void {
+    lockUngarbledSetting();
+    // MPA removes "deafen" from the effects at priority 10 and garbles with the original ignoreOOC.
+    hookOptional("SpeechTransformProcess", HookPriority.TOP, (args, next) => {
+        const effects = args[2] as readonly string[] | undefined;
+        if (Array.isArray(effects) && effects.includes("deafen") && deafOocIsLocked()) (args as unknown[])[3] = true;
+        return next(args);
+    });
+    hook("ServerSend", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
+        const [command, data] = args as [string, { Type?: string; Dictionary?: unknown[] } | undefined];
+        if (command !== "ChatRoomChat" || (data?.Type !== "Chat" && data?.Type !== "Whisper") || !Array.isArray(data.Dictionary)) {
+            return next(args);
+        }
+        if (!gagIsLocked()) return next(args);
+        const dictionary = data.Dictionary.map((entry) => {
+            if (typeof entry !== "object" || entry === null || !("Original" in entry)) return entry;
+            const { Original: _original, ...rest } = entry as Record<string, unknown>;
+            return rest;
+        });
+        (args as unknown[])[1] = { ...data, Dictionary: dictionary };
+        return next(args);
+    });
+
+    ChatRoomRegisterMessageHandler({
+        Description: "Divine Padlock: no anti deafen",
+        Priority: 450,
+        Callback: (data, _sender, _msg, metadata) => {
+            if (metadata?.OriginalMsg && (data.Type === "Chat" || data.Type === "Whisper") &&
+                deafIsLocked()) {
+                delete metadata.OriginalMsg;
+            }
+            return false;
+        }
+    });
+}

@@ -14,7 +14,7 @@ import { el } from "@/sdk/ui/dom";
 import { toasts } from "@/sdk/ui/toasts";
 import { storageOf } from "@/storage";
 import { renderMemberNumbersEditor } from "@/ui/components/memberNumbersEditor";
-import { baseLockLabel, formatDateTime, roleLabel } from "@/ui/labels";
+import { baseLockLabel, formatDateTime, roleLabel } from "@/ui/components/labels";
 import { combinationTypeLabel, penaltyLabel, tx } from "./shared";
 import { EditorState } from "./EditorState";
 

@@ -1,7 +1,7 @@
 import { isEqual } from "lodash-es";
 import { MOD_KEY, MOD_NAME, MOD_VERSION } from "@/config";
 import { buildPublicSnapshot, sanitizeRemoteStorage } from "@/core/snapshot";
-import { loadRemoteBundle } from "@/features/padlock/enforcement";
+import { loadRemoteBundle } from "@/features/padlock/enforcement/enforcement";
 import { serverSync } from "@/features/padlock/guards";
 import { canRemoteConnect } from "@/core/roles";
 import { relationshipWithPlayer } from "@/features/padlock/relations";
@@ -21,7 +21,7 @@ function differingGroups(before: AppearanceBundle, after: AppearanceBundle): str
 }
 import { playerOutfitLockedFor } from "@/features/padlock/registry";
 import { modStorage } from "@/storage";
-import { hook, HookPriority } from "@/utils/hooks";
+import { hook, HookPriority } from "@/sdk/hooks";
 import { openRemoteItems, remoteControlState } from "./state";
 import { applyRemotePadlockChanges, registerPadlockChangeRequests, takePadlockChanges } from "./padlockChanges";
 import { registerRemoteLock } from "./ownerLock";
@@ -31,7 +31,7 @@ import { toasts } from "@/sdk/ui/toasts";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { onRequest, request, sendLocal, type RequestSender } from "@/sdk/messaging";
-import { noteOpened, noteOwnAction } from "@/features/padlock/receipts";
+import { noteOpened, noteOwnAction } from "@/features/padlock/keys/receipts";
 
 const REQUEST = {
     connect: "remoteControlConnect",
