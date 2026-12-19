@@ -1,6 +1,6 @@
 import { randomId } from "@/sdk/async";
 
-export type ToastKind = "info" | "success" | "warning" | "error";
+type ToastKind = "info" | "success" | "warning" | "error";
 
 export interface ToastOptions {
     title?: string

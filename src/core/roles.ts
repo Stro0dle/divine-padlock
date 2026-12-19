@@ -68,7 +68,7 @@ export const NO_RELATIONSHIP: Readonly<Relationship> = Object.freeze({
     isSelf: false, isFriend: false, isWhitelisted: false, isFamily: false, isLover: false, isOwner: false
 });
 
-export function relationshipRank(rel: Relationship): number {
+function relationshipRank(rel: Relationship): number {
     if (rel.isOwner) return 5;
     if (rel.isLover) return 4;
     if (rel.isFamily) return 3;

@@ -46,11 +46,11 @@ function getBadge(): HTMLCanvasElement | HTMLImageElement | null {
 }
 
 const TOOLTIP = {
-    fill: "#e8ddc5",
-    border: "#bfa267",
-    gold: "rgba(179, 138, 53, 0.75)",
-    title: "#5e420b",
-    version: "rgba(15, 11, 6, 0.62)",
+    fill: "#e6ddca",
+    border: "#b08a3e",
+    gold: "rgba(176, 138, 62, 0.75)",
+    title: "#6e5018",
+    version: "rgba(23, 18, 11, 0.62)",
     displayFont: `"Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif`
 };
 

@@ -7,7 +7,7 @@ import { hookOptional, HookPriority } from "@/utils/hooks";
 
 export const PADLOCK_IMAGE: string = padlockImage;
 
-export const padlockAsset: AssetDefinition.Item = {
+const padlockAsset: AssetDefinition.Item = {
     Name: PADLOCK_ASSET_NAME,
     Effect: [],
     Extended: true,

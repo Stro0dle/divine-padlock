@@ -16,6 +16,9 @@ export interface SavedItem {
     property?: ItemPropertiesMinimized
 }
 
+export const OPTION_FLAGS = ["opaque", "hideTimer", "lockOutfit", "onlineTimer", "removeOnTimer", "soleKey"] as const;
+export const PADLOCK_FLAGS = ["preventCheatCommands", "preventCheatButtons", ...OPTION_FLAGS] as const;
+
 export interface PadlockConfig {
     baseLock?: BaseLock
     minimumRole?: KeyHolderRole

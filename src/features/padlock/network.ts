@@ -1,7 +1,7 @@
 import { modStorage } from "@/storage";
 import { applyPlayerUpdate, checkPlayerCombination, combinationUnlockMessage, syncPlayerPadlocks, unlockPlayerPadlock, validatePlayerUpdate, type CombinationCheck } from "./actions";
 import { CombinationMessage, CombinationResultMessage, PutPadlockMessage, SyncPadlocksMessage, UpdatePadlockMessage, VerifyCombinationMessage, type PadlockUpdateDto } from "./dto";
-import { expectRemotePadlocks } from "./enforcement";
+import { expectRemotePadlocks } from "./pendingPadlocks";
 import { announceConfigChange } from "./announce";
 import { askSoleKeyConsent, registerSoleKeyPackets } from "./soleKey";
 import { canPutPadlockOn, playerLocks } from "./registry";

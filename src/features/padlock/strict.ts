@@ -2,10 +2,10 @@ import { canMakeStrictPermanent, canUnlockStrict, keyholderCanLockStrict, keyhol
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { onPacket, onRequest, request, sendAction, sendLocal, sendPacket } from "@/sdk/messaging";
-import { closeModal, showModal } from "@/sdk/ui/modal";
 import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, saveStorage, storageOf } from "@/storage";
 import { trustedNow } from "./clock";
+import { askConsent, awaitAnswer, pendingAnswers } from "./consent";
 import { logPadlockEvent } from "./eventLog";
 import { ownerAbsent } from "./ownerAbsence";
 import { noteOwnAction } from "./receipts";
@@ -14,8 +14,6 @@ import { markPermanentStrict, unmarkPermanentStrict } from "./strictMark";
 
 const STRICT_REQUEST = "strictControl";
 const ANSWER_PACKET = "strictAnswer";
-const ANSWER_MS = 90_000;
-const POPUP_MS = ANSWER_MS - 10_000;
 
 export type StrictAction = "on" | "off" | "lock" | "unlock" | "permanent" | "unpermanent";
 const STRICT_ACTIONS: readonly StrictAction[] = ["on", "off", "lock", "unlock", "permanent", "unpermanent"];
@@ -25,11 +23,11 @@ type StrictAnswer = { result: "ok" | "pending" | "refused" };
 
 const holdsWornKey = (member: number) => playerLockGroups().some((group) => memberHoldsKeyTo(group, member));
 
-export function playerStrictState(): StrictState {
+function playerStrictState(): StrictState {
     return modStorage.padlock;
 }
 
-export function playerStrictContext(): StrictContext {
+function playerStrictContext(): StrictContext {
     return {
         self: Player.MemberNumber,
         now: trustedNow(),
@@ -125,7 +123,7 @@ function needsConsent(action: StrictAction, member: number): boolean {
     return (action === "on" && keyholderCanTurnOnStrict(state)) || (action === "lock" && keyholderCanLockStrict(state));
 }
 
-export function applyStrictRequest(action: StrictAction, member: number, name: string, consented = false): boolean {
+function applyStrictRequest(action: StrictAction, member: number, name: string, consented = false): boolean {
     const state = playerStrictState();
     const ctx = playerStrictContext();
     if (member === Player.MemberNumber) return false;
@@ -174,30 +172,7 @@ export function applyStrictRequest(action: StrictAction, member: number, name: s
 }
 
 const asking = new Set<number>();
-
-function askConsent(who: string, action: "on" | "lock"): Promise<boolean> {
-    return new Promise((resolve) => {
-        let answered = false;
-        const finish = (accepted: boolean) => {
-            if (answered) return;
-            answered = true;
-            clearTimeout(timer);
-            resolve(accepted);
-        };
-        const timer = setTimeout(() => {
-            if (!answered) closeModal();
-        }, POPUP_MS);
-        showModal({
-            title: t("settings.padlock.strict_title"),
-            body: [t(`strict_control.request_${action}`, { name: who })],
-            buttons: [
-                { text: t("collar_lock.refuse"), variant: "secondary", onClick: () => finish(false) },
-                { text: t("collar_lock.accept"), onClick: () => finish(true) }
-            ],
-            onDismiss: () => finish(false)
-        });
-    });
-}
+const answers = pendingAnswers<number, StrictAction>();
 
 function registerWearerRequest(): void {
     onRequest<{ action?: unknown }>(STRICT_REQUEST, null, (data, sender): StrictAnswer => {
@@ -212,7 +187,7 @@ function registerWearerRequest(): void {
         }
         if ((action !== "on" && action !== "lock") || !needsConsent(action, member) || asking.has(member)) return { result: "refused" };
         asking.add(member);
-        void askConsent(`${who} (${member})`, action).finally(() => asking.delete(member)).then((accepted) => {
+        void askConsent(t("settings.padlock.strict_title"), t(`strict_control.request_${action}`, { name: `${who} (${member})` })).finally(() => asking.delete(member)).then((accepted) => {
             const done = accepted && applyStrictRequest(action, member, sender.name, true);
             if (done) announce();
             sendPacket(ANSWER_PACKET, { action, accepted: done }, member);
@@ -221,28 +196,10 @@ function registerWearerRequest(): void {
     });
 }
 
-const waiting = new Map<number, { action: StrictAction; deadline: number; resolve: (accepted: boolean) => void }>();
-
-function waitForAnswer(member: number, action: StrictAction): Promise<boolean> {
-    waiting.get(member)?.resolve(false);
-    return new Promise((resolve) => {
-        const deadline = Date.now() + ANSWER_MS;
-        waiting.set(member, { action, deadline, resolve });
-        setTimeout(() => {
-            if (waiting.get(member)?.deadline !== deadline) return;
-            waiting.delete(member);
-            resolve(false);
-        }, ANSWER_MS);
-    });
-}
-
 function registerAnswers(): void {
     onPacket<{ action?: unknown; accepted?: unknown }>(ANSWER_PACKET, null, (data, sender) => {
         const member = sender?.MemberNumber;
-        const entry = typeof member === "number" ? waiting.get(member) : undefined;
-        if (!entry || data?.action !== entry.action) return;
-        waiting.delete(member!);
-        entry.resolve(data.accepted === true && Date.now() <= entry.deadline);
+        if (typeof member === "number") answers.settle(member, data?.action, data?.accepted);
     });
 }
 
@@ -272,7 +229,7 @@ export function strictOptions(target: Character, groups: readonly AssetGroupItem
 
 export async function sendStrictRequest(target: number, action: StrictAction): Promise<boolean> {
     const other = findCharacter(target);
-    const answer = waitForAnswer(target, action);
+    const answer = answers.wait(target, action);
     noteOwnAction(target);
     const response = await request<{ result?: unknown }>(STRICT_REQUEST, {
         target,
@@ -281,21 +238,14 @@ export async function sendStrictRequest(target: number, action: StrictAction): P
         timeoutMs: 8000
     });
     const result = response.ok ? response.data?.result : undefined;
-    if (result !== "pending") {
-        waiting.get(target)?.resolve(false);
-        waiting.delete(target);
-    }
+    if (result !== "pending") answers.cancel(target);
     if (!response.ok) {
         toasts.error({ message: t("strict_control.no_answer"), duration: 6000 });
         return false;
     }
     if (result === "pending") {
         const name = other ? nickname(other) : `#${target}`;
-        toasts.info({ message: t("collar_lock.pending", { name }), duration: 5000 });
-        if (!(await answer)) {
-            toasts.error({ message: t("collar_lock.refused", { name }), duration: 6000 });
-            return false;
-        }
+        if (!(await awaitAnswer(answer, name))) return false;
     } else if (result !== "ok") {
         toasts.error({ message: t("strict_control.refused"), duration: 6000 });
         return false;

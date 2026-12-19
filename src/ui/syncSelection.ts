@@ -5,7 +5,7 @@ export interface SyncZone<G> {
     status: ZoneStatus
 }
 
-export const isSelectable = (status: ZoneStatus): boolean => status !== "limited";
+const isSelectable = (status: ZoneStatus): boolean => status !== "limited";
 
 export class SyncSelection<G> {
     private readonly selected = new Set<G>();

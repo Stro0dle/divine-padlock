@@ -18,7 +18,7 @@ export function applyReplacements(text: string, replacements?: Record<string, st
     return result;
 }
 
-export interface Translator {
+interface Translator {
     (key: string, replacements?: Record<string, string | number>): string
     has(key: string): boolean
 }

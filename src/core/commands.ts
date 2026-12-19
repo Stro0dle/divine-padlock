@@ -1,4 +1,4 @@
-export const STRICT_BLOCKED_COMMANDS: readonly string[] = [
+const STRICT_BLOCKED_COMMANDS: readonly string[] = [
     "/totalrelease", "/wardrobe", "/boost", "/removecollar",
     "/resetdifficulty", "/safeworditem", "/solidity", "/unlock", "/untie",
     "/free", "/unrestrain", "/unbind", "/strip", "/bcc", "/cheat", "/escape",
@@ -8,7 +8,7 @@ export const STRICT_BLOCKED_COMMANDS: readonly string[] = [
     "/outfit", "/wrobe", "/wimport1", "/wimport2", "/wimport3", "/importlooks", "/apppaste", "/pose2"
 ];
 
-export const OUTFIT_COMMANDS: readonly string[] = [
+const OUTFIT_COMMANDS: readonly string[] = [
     "/allcolor", "/apppaste", "/clothes", "/colorchanger", "/dissolve", "/importlooks", "/itemcolor", "/layerset", "/layershow",
     "/naked", "/outfit", "/randomize", "/rdress", "/underwear", "/wimport1", "/wimport2", "/wimport3",
     "/wrobe", "/wtoggle"
@@ -16,13 +16,13 @@ export const OUTFIT_COMMANDS: readonly string[] = [
 
 const HIDDEN_INFO_COMMANDS: readonly string[] = ["/infolock"];
 
-export const ROOM_EXIT_COMMANDS: readonly string[] = [
+const ROOM_EXIT_COMMANDS: readonly string[] = [
     "/leave", "/quit", "/slowleave", "/poof", "/leaveroom", "/forceleave", "/wcegotoroom",
     "/asylum", "/prison", "/npcprison", "/store", "/search", "/mission", "/college", "/timercell", "/login",
     "/mapx", "/mapy"
 ];
 
-export const TARGETED_COMMANDS: readonly string[] = [
+const TARGETED_COMMANDS: readonly string[] = [
     "/release", "/totalrelease", "/untie", "/unlock", "/free", "/unrestrain", "/unbind",
     "/strip", "/removelocks", "/unlockall", "/releaseall", "/removecollar",
     "/naked", "/underwear", "/clothes", "/randomize", "/wardrobe", "/wrobe",
@@ -32,7 +32,7 @@ export const TARGETED_COMMANDS: readonly string[] = [
 
 const TARGET_ARGUMENT: Readonly<Record<string, number>> = { "/solidity": 2, "/pose2": 2, "/allcolor": 3 };
 
-export interface CommandContext {
+interface CommandContext {
     padlockProtects: boolean;
     outfitLocked?: boolean;
     hidesInfo?: boolean;

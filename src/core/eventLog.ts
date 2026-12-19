@@ -2,7 +2,7 @@ import { LIMITS } from "@/config";
 import { BaseLock, KeyHolderRole } from "./roles";
 import type { PadlockConfig } from "./types";
 
-export const REMOVAL_KINDS = [
+const REMOVAL_KINDS = [
     "unlocked_key",
     "unlocked_combination",
     "unlocked_timer",
@@ -10,7 +10,7 @@ export const REMOVAL_KINDS = [
 ] as const;
 export type RemovalKind = (typeof REMOVAL_KINDS)[number];
 
-export const STRICT_EVENT_KINDS = [
+const STRICT_EVENT_KINDS = [
     "strict_enabled",
     "strict_disabled",
     "strict_permanent",
@@ -21,7 +21,7 @@ export const STRICT_EVENT_KINDS = [
     "strict_unlocked", "safeword_undone"
 ] as const;
 
-export const EVENT_KINDS = [
+const EVENT_KINDS = [
     "locked",
     ...REMOVAL_KINDS,
     "config_changed",
@@ -35,7 +35,7 @@ export const EVENT_KINDS = [
     "remote_undone",
     ...STRICT_EVENT_KINDS
 ] as const;
-export type PadlockEventKind = (typeof EVENT_KINDS)[number];
+type PadlockEventKind = (typeof EVENT_KINDS)[number];
 
 export interface PadlockEvent {
     t: number
@@ -115,7 +115,7 @@ function couldHoldKey(event: PadlockEvent, check: RemovalCheck, config: PadlockC
     return true;
 }
 
-export function removalIsPossible(event: PadlockEvent, check: RemovalCheck): boolean {
+function removalIsPossible(event: PadlockEvent, check: RemovalCheck): boolean {
     const config = check.config;
     switch (event.kind) {
         case "released_invalid":

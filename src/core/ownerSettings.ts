@@ -1,6 +1,7 @@
 import { isPutRole } from "./roles";
+import { isMember, isName } from "./guards";
 
-export const OWNER_SETTINGS = ["padlocksEnabled", "putMinimumRole", "allowStrictLock", "remoteUndo", "antiGarble", "antiGarbleRole", "antiDeafRole", "bcxRole", "notifyOthers"] as const;
+const OWNER_SETTINGS = ["padlocksEnabled", "putMinimumRole", "allowStrictLock", "remoteUndo", "antiGarble", "antiGarbleRole", "antiDeafRole", "bcxRole", "notifyOthers"] as const;
 export type OwnerSetting = (typeof OWNER_SETTINGS)[number];
 export const isOwnerSetting = (value: unknown): value is OwnerSetting => OWNER_SETTINGS.includes(value as OwnerSetting);
 
@@ -17,7 +18,7 @@ export function isOwnerSettingValue(key: OwnerSetting, value: unknown): boolean 
     return key === "putMinimumRole" || key === "antiGarbleRole" || key === "antiDeafRole" || key === "bcxRole" ? isPutRole(value) : typeof value === "boolean";
 }
 
-export interface OwnerSettingContext {
+interface OwnerSettingContext {
     isOwner(member: number): boolean
     strictLockedBy?: number
     padlocksRequired: boolean
@@ -29,8 +30,6 @@ export function canSetOwnerSetting(key: OwnerSetting, value: unknown, member: nu
     return !(key === "padlocksEnabled" && value === false && ctx.padlocksRequired);
 }
 
-const isMember = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
-const isName = (value: unknown): value is string => typeof value === "string" && value.trim() !== "" && value.length <= 50;
 
 export function sanitizeSettingsLock(raw: Record<string, unknown>): SettingsLockState {
     if (!isMember(raw.settingsLockedBy)) return {};

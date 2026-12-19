@@ -4,7 +4,7 @@ import { callOriginal } from "@/sdk/mod";
 import { modStorage } from "@/storage";
 import { toasts } from "@/sdk/ui/toasts";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
-import { hasProtectedPadlock } from "./antiCheat";
+import { hasProtectedPadlock } from "./protection";
 
 type BcxRule = "speech_restrict_beep_send" | "speech_restrict_beep_receive" | "alt_hide_friends";
 interface BcxApi { getRuleState(rule: string): { isEnforced?: boolean } | null | undefined }
@@ -28,11 +28,11 @@ function blocked(): boolean {
     return modStorage.padlock.strict === true && hasProtectedPadlock(Player);
 }
 
-export function imSendBlocked(): boolean {
+function imSendBlocked(): boolean {
     return bcxEnforced("speech_restrict_beep_send") && blocked();
 }
 
-export function imViewBlocked(): boolean {
+function imViewBlocked(): boolean {
     return blocked() && (bcxEnforced("speech_restrict_beep_receive") || (bcxEnforced("alt_hide_friends") && Player.GetBlindLevel() >= 3));
 }
 

@@ -1,79 +1,27 @@
-import { PADLOCK_ASSET_NAME, TIMING } from "@/config";
-import { CLOCK_MARGIN, findPossibleRemoval, isRemovalKind, sanitizeEventLog, type PadlockEvent } from "@/core/eventLog";
-import { markLost, observeWearer, sanitizeLook, type LedgerItemLook, type LedgerPadlock, type LedgerStrict, type LedgerUpdate } from "@/core/ledger";
+import { TIMING } from "@/config";
+import { CLOCK_MARGIN, findPossibleRemoval, type PadlockEvent } from "@/core/eventLog";
+import { markLost, observeWearer, type LedgerPadlock, type LedgerStrict, type LedgerUpdate } from "@/core/ledger";
 import type { ModStorage } from "@/core/types";
-import { sanitizePublicConfig } from "@/core/snapshot";
-import { BaseLock } from "@/core/roles";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
-import { onRequest, request, sendLocal } from "@/sdk/messaging";
+import { request, sendLocal } from "@/sdk/messaging";
 import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, onRemoteStorage, schedulePersist } from "@/storage";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { eventTime } from "./clock";
-import { playerEventLog } from "./eventLog";
-import { usedKeyAround } from "@/core/keyUses";
-import { canPutPadlockOn, getPadlockSettings, holdsKeyTo, memberHoldsKeyTo, playerLockGroups } from "./registry";
-import { loverMemberNumbers, relationshipBetween, relationshipWithPlayer } from "./relations";
+import { getPadlockSettings, holdsKeyTo } from "./registry";
+import { loverMemberNumbers } from "./relations";
 import { noteOpened } from "./receipts";
-import { sendPadlockUpdate } from "./network";
 import { hasPermanentStrictMark } from "./strictMark";
-import { isItemGroupName, type PadlockUpdateDto } from "./dto";
-import { waitFor } from "@/sdk/async";
+import { fetchEventLog, KEY_USE_REQUEST, PING_REQUEST, registerWearerRequests } from "./wearerRequests";
+import { autoRelock, lookOf } from "./relock";
 
 type Group = AssetGroupItemName;
-
-const LOG_REQUEST = "padlockLog";
-const KEY_USE_REQUEST = "padlockKeyUse";
-const PING_REQUEST = "padlockPing";
 
 const SNAPSHOT_GRACE = 60_000;
 const CHECK_INTERVAL = 60_000;
 const PING_TIMEOUT = 15_000;
 const STRIPPED_GRACE = TIMING.cooldownDuration + 30_000;
-
-function mayReadLog(reader: Character): boolean {
-    if (playerLockGroups().some((group) => holdsKeyTo(group, reader, Player))) return true;
-    const relation = relationshipBetween(reader, Player);
-    if (relation.isOwner || relation.isLover) return true;
-    return playerEventLog().some((event) => event.by === reader.MemberNumber);
-}
-
-export function eventLogFor(member: number): PadlockEvent[] | undefined {
-    const relation = relationshipWithPlayer(member);
-    const allowed = playerLockGroups().some((group) => memberHoldsKeyTo(group, member)) ||
-        relation.isOwner || relation.isLover || playerEventLog().some((event) => event.by === member);
-    return allowed ? [...playerEventLog()] : undefined;
-}
-
-const MAX_ASKED_GROUPS = 40;
-
-function removalEvents(groups: unknown, since: unknown): PadlockEvent[] | undefined {
-    if (!Array.isArray(groups) || groups.length === 0 || groups.length > MAX_ASKED_GROUPS || !groups.every(isItemGroupName)) return undefined;
-    const from = typeof since === "number" && Number.isFinite(since) ? since : 0;
-    const asked = new Set<string>(groups);
-    return playerEventLog().filter((event) => event.t >= from && !!event.group && asked.has(event.group) && isRemovalKind(event.kind));
-}
-
-function registerWearerRequests(): void {
-    onRequest<{ groups?: unknown; since?: unknown }>(LOG_REQUEST, null, (data, sender) => {
-        if (!sender.character) return undefined;
-        if (mayReadLog(sender.character)) return { log: [...playerEventLog()] };
-        const removals = removalEvents(data?.groups, data?.since);
-        return removals ? { log: removals } : undefined;
-    });
-    onRequest<{ wearer?: unknown; group?: unknown; t?: unknown }>(KEY_USE_REQUEST, null, (data) => {
-        if (typeof data?.wearer !== "number" || !isItemGroupName(data.group) || typeof data.t !== "number") return undefined;
-        return { used: usedKeyAround(modStorage.keyUses, data.wearer, data.group, data.t) };
-    });
-    onRequest<object>(PING_REQUEST, null, () => ({ enabled: modStorage.padlock.enabled === true, padlocks: playerLockGroups().length }));
-}
-
-export async function fetchEventLog(wearer: Character, about?: { groups: Group[]; since: number }): Promise<PadlockEvent[] | null> {
-    if (typeof wearer.MemberNumber !== "number") return null;
-    const result = await request<{ log?: unknown }>(LOG_REQUEST, { target: wearer.MemberNumber, data: about ?? {}, timeoutMs: 6000 });
-    return result.ok ? sanitizeEventLog(result.data?.log) : null;
-}
 
 const lastSnapshot = new Map<number, number>();
 const joinedAt = new Map<number, number>();
@@ -82,102 +30,6 @@ const alerted = new Set<string>();
 const strictAlerts = new Map<number, HTMLElement>();
 
 const ledger = () => (modStorage.ledger ??= {});
-
-function relockLockName(wearer: Character, padlock: LedgerPadlock): string | null {
-    const modAnswers = !silent.has(wearer.MemberNumber ?? -1);
-    if (modAnswers && wearer.UltimatePadlock?.padlock.enabled && canPutPadlockOn(Player, wearer)) return PADLOCK_ASSET_NAME;
-    const candidates: string[] = [];
-    if (padlock.baseLock === BaseLock.OWNER && DialogCanUseOwnerLockOn(wearer)) candidates.push(BaseLock.OWNER);
-    if (padlock.baseLock === BaseLock.LOVERS && DialogCanUseLoverLockOn(wearer)) candidates.push(BaseLock.LOVERS);
-    if (padlock.baseLock && padlock.baseLock !== BaseLock.OWNER && padlock.baseLock !== BaseLock.LOVERS) candidates.push(padlock.baseLock);
-    candidates.push(BaseLock.EXCLUSIVE);
-    return candidates.find((name) => !InventoryIsPermissionBlocked(wearer, name as AssetName, "ItemMisc")) ?? null;
-}
-
-const LOCK_PROPERTIES = ["LockedBy", "LockMemberNumber", "LockPickSeed", "CombinationNumber", "Password", "Hint", "LockSet",
-    "RemoveTimer", "RemoveItem", "ShowTimer", "EnableRandomInput", "MemberNumberList", "MemberNumberListKeys", "UltimatePadlock"];
-
-function lookOf(item: Item): LedgerItemLook | undefined {
-    const property = { ...(ItemPropertiesCompress(item) as Record<string, unknown>) };
-    for (const key of LOCK_PROPERTIES) delete property[key];
-    if (Array.isArray(property.Effect)) property.Effect = (property.Effect as string[]).filter((effect) => effect !== "Lock");
-    return sanitizeLook({ color: item.Color, craft: item.Craft, property });
-}
-
-function putItemBack(wearer: Character, group: Group, padlock: LedgerPadlock): Item | null {
-    if (InventoryIsPermissionBlocked(wearer, padlock.item as AssetName, group)) return null;
-    const item = ServerBundledItemToAppearanceItem(wearer.AssetFamily, {
-        Name: padlock.item,
-        Group: group,
-        Color: padlock.look?.color,
-        Craft: padlock.look?.craft,
-        Property: padlock.look?.property
-    } as ItemBundle);
-    if (!item || item.Asset.Name !== padlock.item || InventoryBlockedOrLimited(wearer, item)) return null;
-    wearer.Appearance.push(item);
-    CharacterRefresh(wearer, false);
-    return InventoryGet(wearer, group);
-}
-
-function settingsUpdate(padlock: LedgerPadlock): PadlockUpdateDto | null {
-    const config = padlock.config ? sanitizePublicConfig(padlock.config as Record<string, unknown>) : null;
-    if (!config) return null;
-    const update: PadlockUpdateDto = {
-        minimumRole: config.minimumRole,
-        memberNumbers: config.memberNumbers ?? [],
-        note: config.note ?? "",
-        preventCheatCommands: !!config.preventCheatCommands,
-        preventCheatButtons: !!config.preventCheatButtons,
-        opaque: !!config.opaque,
-        soleKey: !!config.soleKey,
-        hideTimer: !!config.hideTimer,
-        lockOutfit: !!config.lockOutfit,
-        onlineTimer: !!config.onlineTimer,
-        removeOnTimer: !!config.removeOnTimer,
-        penaltyMinutes: config.penaltyMinutes ?? 0
-    };
-    if (config.baseLock) update.baseLock = config.baseLock;
-    if (config.unlockTime && new Date(config.unlockTime).getTime() > eventTime()) update.unlockTime = config.unlockTime;
-    return update;
-}
-
-async function restoreSettings(wearer: Character, group: Group, padlock: LedgerPadlock): Promise<boolean> {
-    const update = settingsUpdate(padlock);
-    if (!update) return false;
-    if (!(await waitFor(() => !!getPadlockSettings(wearer, group), { timeoutMs: 10_000, intervalMs: 250 }))) return false;
-    sendPadlockUpdate(wearer, group, update);
-    return true;
-}
-
-type RelockResult = "sent" | "not_allowed" | "slot_taken" | "already_locked";
-
-function relockItem(wearer: Character, group: Group, padlock: LedgerPadlock): RelockResult {
-    let item = InventoryGet(wearer, group);
-    if (item && item.Asset.Name !== padlock.item) return "slot_taken";
-    if (item?.Property?.LockedBy) return "already_locked";
-    if (!item) {
-        item = putItemBack(wearer, group, padlock);
-        if (!item) return "not_allowed";
-    }
-    const lockName = relockLockName(wearer, padlock);
-    if (!lockName) return "not_allowed";
-    InventoryLock(wearer, item, lockName as AssetLockType, Player);
-    if (!InventoryGet(wearer, group)?.Property?.LockedBy) return "not_allowed";
-    if (lockName === PADLOCK_ASSET_NAME && !wearer.UltimatePadlock?.padlock.locks?.[group]) {
-        void restoreSettings(wearer, group, padlock);
-    }
-    return "sent";
-}
-
-function autoRelock(memberNumber: number, padlocks: { group: Group; padlock: LedgerPadlock }[]): void {
-    if (padlocks.length === 0) return;
-    const wearer = findCharacter(memberNumber);
-    if (!wearer || !Player.CanInteract() || !ServerChatRoomGetAllowItem(Player, wearer)) return;
-    const sent = padlocks.filter(({ group, padlock }) => relockItem(wearer, group, padlock) === "sent").length;
-    if (sent === 0) return;
-    ChatRoomCharacterUpdate(wearer);
-    toasts.info({ message: t("ledger.auto_relocked", { name: nickname(wearer), count: String(sent) }) });
-}
 
 function alertOnce(key: string, text: string): HTMLElement | undefined {
     if (alerted.has(key)) return undefined;
@@ -215,7 +67,7 @@ function addonSilent(wearer: Character): void {
     const memberNumber = wearer.MemberNumber!;
     silent.add(memberNumber);
     const padlocks = placedPadlocks(memberNumber);
-    autoRelock(memberNumber, [...padlocks, ...lostPadlocks(memberNumber)]);
+    autoRelock(memberNumber, [...padlocks, ...lostPadlocks(memberNumber)], !silent.has(memberNumber));
     strictModAlert(wearer, padlocks.length);
 }
 
@@ -253,7 +105,7 @@ async function checkMissing(wearer: Character, vanished: { group: Group; padlock
     if (lost.length === 0) return;
     modStorage.ledger = markLost(ledger(), memberNumber, CharacterNickname(wearer), lost, eventTime());
     schedulePersist();
-    autoRelock(memberNumber, lost);
+    autoRelock(memberNumber, lost, !silent.has(memberNumber));
 }
 
 async function confirmRemoval(wearer: number, group: Group, event: PadlockEvent): Promise<boolean> {
@@ -393,8 +245,8 @@ function checkRoom(): void {
         const memberNumber = wearer.MemberNumber;
         if (typeof memberNumber !== "number" || wearer.IsPlayer() || !watched(memberNumber)) continue;
         if (wearer.UltimatePadlock) checkWorn(wearer);
-        else if (silent.has(memberNumber)) autoRelock(memberNumber, placedPadlocks(memberNumber));
-        autoRelock(memberNumber, lostPadlocks(memberNumber));
+        else if (silent.has(memberNumber)) autoRelock(memberNumber, placedPadlocks(memberNumber), !silent.has(memberNumber));
+        autoRelock(memberNumber, lostPadlocks(memberNumber), !silent.has(memberNumber));
     }
 }
 

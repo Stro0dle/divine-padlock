@@ -1,6 +1,6 @@
 import { MOD_NAME, STRICT_REMOTE_SCREEN_NAME } from "@/config";
 import { findCharacter } from "@/sdk/characters";
-import { closeScreens, currentScreen, openScreen } from "@/sdk/ui/screen";
+import { closeScreens, currentScreen, openScreen } from "@/sdk/ui/host";
 import { StrictRemoteScreen } from "@/ui/screens/StrictRemoteScreen";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
 import { PADLOCK_IMAGE } from "./asset";

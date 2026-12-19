@@ -2,18 +2,16 @@ import { collarLockBinds } from "@/core/collarLock";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { onPacket, onRequest, request, sendAction, sendPacket } from "@/sdk/messaging";
-import { closeModal, showModal } from "@/sdk/ui/modal";
 import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, onRemoteStorage, saveStorage, schedulePersist, storageOf } from "@/storage";
 import { hook, hookOptional, HookPriority } from "@/utils/hooks";
+import { askConsent, awaitAnswer, pendingAnswers } from "./consent";
 import { logPadlockEvent } from "./eventLog";
 import { ownerAbsent } from "./ownerAbsence";
 import { playerCheatsBlocked } from "./registry";
 
 const REQUEST = "collarLock";
 const ANSWER_PACKET = "collarLockAnswer";
-const ANSWER_MS = 90_000;
-const POPUP_MS = ANSWER_MS - 10_000;
 
 type Answer = { result: "pending" | "refused" };
 const REFUSED: Answer = { result: "refused" };
@@ -31,7 +29,7 @@ export function breakRefusal(): string | null {
     return null;
 }
 
-export function subCollarLocked(member: number): boolean {
+function subCollarLocked(member: number): boolean {
     const sub = findCharacter(member);
     const shared = sub ? storageOf(sub)?.padlock : undefined;
     if (shared) return shared.collarLockedTo === Player.MemberNumber && fullyOwnedByPlayer(sub);
@@ -67,35 +65,13 @@ function announce(owner: Character, on: boolean): void {
 }
 
 const asking = new Set<number>();
-
-function askConsent(from: Character, text: string): Promise<boolean> {
-    return new Promise((resolve) => {
-        let answered = false;
-        const finish = (accepted: boolean) => {
-            if (answered) return;
-            answered = true;
-            clearTimeout(timer);
-            resolve(accepted);
-        };
-        const timer = setTimeout(() => {
-            if (!answered) closeModal();
-        }, POPUP_MS);
-        showModal({
-            title: t("collar_lock.title"),
-            body: [t(text, { name: `${nickname(from)} (${from.MemberNumber})` })],
-            buttons: [
-                { text: t("collar_lock.refuse"), variant: "secondary", onClick: () => finish(false) },
-                { text: t("collar_lock.accept"), onClick: () => finish(true) }
-            ],
-            onDismiss: () => finish(false)
-        });
-    });
-}
+const answers = pendingAnswers<number, boolean>();
 
 async function decide(other: Character, on: boolean, asWearer: boolean): Promise<boolean> {
     const member = other.MemberNumber!;
     asking.add(member);
-    const accepted = await askConsent(other, `collar_lock.request_${on ? "on" : "off"}_${asWearer ? "wearer" : "owner"}`)
+    const text = `collar_lock.request_${on ? "on" : "off"}_${asWearer ? "wearer" : "owner"}`;
+    const accepted = await askConsent(t("collar_lock.title"), t(text, { name: `${nickname(other)} (${member})` }))
         .finally(() => asking.delete(member));
     if (!accepted) return false;
     if (asWearer) {
@@ -122,28 +98,10 @@ function registerRequests(): void {
     });
 }
 
-const proposals = new Map<number, { on: boolean; deadline: number; resolve: (accepted: boolean) => void }>();
-
 function registerAnswers(): void {
     onPacket<{ on?: unknown; accepted?: unknown }>(ANSWER_PACKET, null, (data, sender) => {
         const member = sender?.MemberNumber;
-        const proposal = typeof member === "number" ? proposals.get(member) : undefined;
-        if (!proposal || data?.on !== proposal.on) return;
-        proposals.delete(member!);
-        proposal.resolve(data.accepted === true && Date.now() <= proposal.deadline);
-    });
-}
-
-function waitForAnswer(member: number, on: boolean): Promise<boolean> {
-    proposals.get(member)?.resolve(false);
-    return new Promise((resolve) => {
-        const deadline = Date.now() + ANSWER_MS;
-        proposals.set(member, { on, deadline, resolve });
-        setTimeout(() => {
-            if (proposals.get(member)?.deadline !== deadline) return;
-            proposals.delete(member);
-            resolve(false);
-        }, ANSWER_MS);
+        if (typeof member === "number") answers.settle(member, data?.on, data?.accepted);
     });
 }
 
@@ -151,19 +109,14 @@ export async function proposeCollarLock(target: number, on: boolean): Promise<bo
     const other = findCharacter(target);
     if (!other) return false;
     const name = nickname(other);
-    const answer = waitForAnswer(target, on);
+    const answer = answers.wait(target, on);
     const response = await request<{ result?: unknown }>(REQUEST, { target, data: { on }, timeoutMs: 8000 });
     if (!response.ok || response.data?.result !== "pending") {
-        proposals.get(target)?.resolve(false);
-        proposals.delete(target);
+        answers.cancel(target);
         toasts.error({ message: t(response.ok ? "collar_lock.refused" : "collar_lock.no_answer", { name }), duration: 6000 });
         return false;
     }
-    toasts.info({ message: t("collar_lock.pending", { name }), duration: 5000 });
-    if (!(await answer)) {
-        toasts.error({ message: t("collar_lock.refused", { name }), duration: 6000 });
-        return false;
-    }
+    if (!(await awaitAnswer(answer, name))) return false;
     if (isFullOwnerOfPlayer(target)) {
         setPlayerCollarLock(on ? other : null);
         announce(other, on);
@@ -183,7 +136,7 @@ let serverCleared = false;
 
 function registerGuards(): void {
     hook("ServerSend", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
-        const [command, data] = args as unknown as [string, { MemberNumber?: unknown; Action?: unknown } | undefined];
+        const [command, data] = args as [string, { MemberNumber?: unknown; Action?: unknown } | undefined];
         if (command === "AccountOwnership") {
             const refusal = data?.Action === "Break" && !serverCleared ? breakRefusal() : null;
             if (refusal) return refuse(refusal);

@@ -16,7 +16,7 @@ let blocked = false;
 let frame: Zone[] = [];
 let zones: Zone[] = [];
 
-export function bcxBlocked(): boolean {
+function bcxBlocked(): boolean {
     return modStorage.padlock.bcxOff === true;
 }
 

@@ -40,7 +40,7 @@ const REQUEST = {
 
 const activeControllers = new Set<number>();
 
-export function canControlPlayer(memberNumber: number): boolean {
+function canControlPlayer(memberNumber: number): boolean {
     if (!modStorage.remoteControl.enabled) return false;
     if (sanitizeMemberNumbers(modStorage.remoteControl.memberNumbers).includes(memberNumber)) return true;
     return canRemoteConnect(modStorage.remoteControl.connectMinimumRole, relationshipWithPlayer(memberNumber));
@@ -131,7 +131,7 @@ function buildPlayerBundle(controller: number): ServerAccountDataSynced {
         Reputation: Player.Reputation,
         Title: Player.Title,
         Appearance: ServerAppearanceBundle(Player.Appearance)
-    } as unknown as ServerAccountDataSynced;
+    } as ServerAccountDataSynced;
 }
 
 function registerRequestHandlers(): void {
@@ -282,6 +282,14 @@ function registerDialogHooks(): void {
         if (!remoteControlState.sendingUpdate) void submitRemoteChanges(target);
     });
 
+    hook("CharacterAppearanceBuildCanvas", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const [C] = args;
+        if (remoteControlState.interacting && C && C === remoteControlState.target) makeOpaque(C);
+        return next(args);
+    });
+}
+
+function registerSilenceHooks(): void {
     hook("ChatRoomPublishAction", HookPriority.TOP, (args, next) => {
         if (remoteControlState.interacting) return false;
         return next(args);
@@ -301,12 +309,6 @@ function registerDialogHooks(): void {
             if (command === "ChatRoomCharacterItemUpdate" && data?.Target === target.MemberNumber) return;
             if (command === "ChatRoomCharacterUpdate" && data?.ID === target.CharacterID) return;
         }
-        return next(args);
-    });
-
-    hook("CharacterAppearanceBuildCanvas", HookPriority.ADD_BEHAVIOR, (args, next) => {
-        const [C] = args;
-        if (remoteControlState.interacting && C && C === remoteControlState.target) makeOpaque(C);
         return next(args);
     });
 }
@@ -344,7 +346,10 @@ async function connect(targetNumber: number): Promise<void> {
     const mode = await chooseMode(bundle.Nickname || bundle.Name || `#${targetNumber}`);
     if (!mode || !ServerPlayerIsInChatRoom()) return;
     if (CurrentScreen !== "ChatRoom") await CommonSetScreen("Online", "ChatRoom");
+    openRemote(targetNumber, bundle, response.data, mode);
+}
 
+function openRemote(targetNumber: number, bundle: ServerAccountDataSynced, data: ConnectResponse, mode: RemoteMode): void {
     try {
         const character = CharacterLoadOnline({
             ...bundle,
@@ -354,11 +359,11 @@ async function connect(targetNumber: number): Promise<void> {
             Appearance: Array.isArray(bundle.Appearance) ? bundle.Appearance : []
         } as ServerAccountDataSynced, targetNumber);
         takePadlockChanges(null);
-        const storage = sanitizeRemoteStorage(response.data.storage);
+        const storage = sanitizeRemoteStorage(data.storage);
         if (storage) character.UltimatePadlock = storage;
         remoteControlState.interacting = true;
-        remoteControlState.padlockChanges = response.data.padlocks === true;
-        remoteControlState.padlockSync = response.data.padlockSync === true;
+        remoteControlState.padlockChanges = data.padlocks === true;
+        remoteControlState.padlockSync = data.padlockSync === true;
         remoteControlState.target = character;
         remoteControlState.opened = ServerAppearanceBundle(character.Appearance);
         remoteControlState.restraints = mode === "items";
@@ -381,6 +386,7 @@ export function loadRemoteControl(): void {
     registerRequestHandlers();
     registerPadlockChangeRequests((member) => activeControllers.has(member));
     registerDialogHooks();
+    registerSilenceHooks();
     registerRemoteLock();
     CommandCombine({
         Tag: "rdress",

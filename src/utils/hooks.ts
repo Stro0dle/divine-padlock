@@ -23,7 +23,7 @@ export function hookOptional(functionName: string, priority: HookPriority, callb
     }
 }
 
-export interface ScopeFlag {
+interface ScopeFlag {
     readonly active: boolean
     run<T>(fn: () => T): T
 }
@@ -54,7 +54,7 @@ export function createScopeFlag(): ScopeFlag {
     };
 }
 
-export interface Debounced {
+interface Debounced {
     schedule(delayMs?: number): void
     cancel(): void
     flush(): void

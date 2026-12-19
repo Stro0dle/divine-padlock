@@ -1,9 +1,10 @@
-import { faXmark, type IconDefinition } from "@fortawesome/free-solid-svg-icons";
+import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { icon } from "./icons";
+import { el } from "./dom";
 import { ensureStyles } from "./styles";
 import { uiTexts } from "./texts";
 
-export interface ModalButton {
+interface ModalButton {
     text: string
     variant?: "primary" | "secondary"
     onClick?: () => void
@@ -29,7 +30,6 @@ let current: OpenModal | null = null;
 
 export interface ModalTheme {
     mark?: string
-    primaryIcon?: IconDefinition
 }
 
 let theme: ModalTheme = {};
@@ -54,40 +54,20 @@ export function closeModal(): void {
     close(true);
 }
 
-function element<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] {
-    const node = document.createElement(tag);
-    node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-}
-
-export function showModal(options: ModalOptions): void {
-    close(true);
-    ensureStyles();
-    const dismissible = options.dismissible !== false;
-    const overlay = element("div", "up-modal-overlay");
-    const modal = element("div", "up-modal");
-    modal.setAttribute("role", "dialog");
-    modal.setAttribute("aria-modal", "true");
-    modal.tabIndex = -1;
-
-    const frame = element("div", "up-modal__frame");
-    frame.setAttribute("aria-hidden", "true");
-    modal.append(frame);
-
-    const head = element("div", "up-modal__head");
-    const title = element("span", "up-modal__title", options.title);
+function modalHead(modal: HTMLElement, options: ModalOptions): HTMLElement {
+    const head = el("div", "up-modal__head");
+    const title = el("span", "up-modal__title", options.title);
     title.id = `up-modal-title-${Date.now()}`;
     modal.setAttribute("aria-labelledby", title.id);
-    head.append(title);
     if (theme.mark) {
-        const mark = element("img", "up-modal__mark");
+        const mark = el("img", "up-modal__mark");
         mark.src = theme.mark;
         mark.alt = "";
         head.append(mark);
     }
+    head.append(title);
     if (options.closeButton) {
-        const cross = element("button", "up-iconbtn up-modal__close");
+        const cross = el("button", "up-iconbtn up-modal__close");
         cross.type = "button";
         cross.setAttribute("aria-label", uiTexts.cancel());
         cross.append(icon(faXmark));
@@ -98,25 +78,28 @@ export function showModal(options: ModalOptions): void {
         });
         head.append(cross);
     }
-    modal.append(head);
+    return head;
+}
 
-    const body = element("div", "up-modal__body");
+function modalBody(options: ModalOptions): HTMLElement {
+    const body = el("div", "up-modal__body");
     options.body.forEach((content, index) => {
         if (typeof content !== "string") {
             body.append(content);
             return;
         }
         const highlight = options.warning && index === 0;
-        body.append(element("p", highlight ? "up-modal__warning" : "", content));
+        body.append(el("p", highlight ? "up-modal__warning" : "", content));
     });
-    modal.append(body);
+    return body;
+}
 
-    const footer = element("div", options.wideButtons ? "up-modal__foot up-modal__foot--wide" : "up-modal__foot");
-    for (const button of options.buttons) {
+function modalFooter(buttons: readonly ModalButton[], wide: boolean | undefined): HTMLElement {
+    const footer = el("div", wide ? "up-modal__foot up-modal__foot--wide" : "up-modal__foot");
+    for (const button of buttons) {
         const primary = button.variant !== "secondary";
-        const node = element("button", primary ? "up-button up-button--primary" : "up-button", button.text);
+        const node = el("button", primary ? "up-button up-button--primary" : "up-button", button.text);
         node.type = "button";
-        if (primary && theme.primaryIcon) node.append(icon(theme.primaryIcon));
         node.addEventListener("click", (event) => {
             event.preventDefault();
             event.stopPropagation();
@@ -125,7 +108,23 @@ export function showModal(options: ModalOptions): void {
         });
         footer.append(node);
     }
-    modal.append(footer);
+    return footer;
+}
+
+export function showModal(options: ModalOptions): void {
+    close(true);
+    ensureStyles();
+    const dismissible = options.dismissible !== false;
+    const overlay = el("div", "up-modal-overlay");
+    const modal = el("div", "up-modal");
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.tabIndex = -1;
+
+    const frame = el("div", "up-modal__frame");
+    frame.setAttribute("aria-hidden", "true");
+    modal.append(frame);
+    modal.append(modalHead(modal, options), modalBody(options), modalFooter(options.buttons, options.wideButtons));
     overlay.append(modal);
 
     overlay.addEventListener("click", (event) => {

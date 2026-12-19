@@ -3,7 +3,7 @@ import { cloneDeep, isEqual } from "lodash-es";
 import { AttemptLimiter, createStoredCombination, isCombinationReset, verifyCombination, type AttemptState, type StoredCombination } from "@/core/combination";
 import { changedConfigFields, type ConfigField } from "@/core/configChanges";
 import { canSetKeyHolderRole, canUseBaseLock, isBaseLockApplicable, soleKeyPermission } from "@/core/roles";
-import type { PadlockConfig } from "@/core/types";
+import { OPTION_FLAGS, type PadlockConfig } from "@/core/types";
 import { sanitizeMemberNumbers, sanitizePadlockUpdate, type PadlockUpdate, type SanitizedUpdate, type UpdateResult } from "@/core/updates";
 import { modStorage, saveStorage, schedulePersist } from "@/storage";
 import { trustedNow } from "./clock";
@@ -20,6 +20,10 @@ type Group = AssetGroupItemName;
 
 export type CombinationCheck = "ok" | "wrong" | "blocked" | "none";
 
+const memberOf = (sender: Character | number) => (typeof sender === "number" ? sender : sender.MemberNumber);
+const senderHoldsKey = (group: Group, sender: Character | number) =>
+    typeof sender === "number" ? memberHoldsKeyTo(group, sender) : hasKeyToPadlock(group, sender, Player);
+
 let limiter: { state: AttemptState; instance: AttemptLimiter } | null = null;
 
 function combinationLimiter(): AttemptLimiter {
@@ -30,7 +34,7 @@ function combinationLimiter(): AttemptLimiter {
     return limiter.instance;
 }
 
-export async function checkPlayerCombinations(sender: number, groups: readonly Group[], value: string): Promise<Map<Group, CombinationCheck>> {
+async function checkPlayerCombinations(sender: number, groups: readonly Group[], value: string): Promise<Map<Group, CombinationCheck>> {
     const results = new Map<Group, CombinationCheck>();
     const targets: { group: Group; stored: StoredCombination }[] = [];
     for (const group of new Set(groups)) {
@@ -77,10 +81,10 @@ export async function validatePlayerUpdate(
 ): Promise<UpdateResult> {
     const settings = getPadlockSettings(Player, group);
     const entry = playerLocks()[group];
-    const member = typeof sender === "number" ? sender : sender.MemberNumber;
+    const member = memberOf(sender);
     if (!settings || !entry || typeof member !== "number") return { valid: false };
 
-    let authorized = typeof sender === "number" ? memberHoldsKeyTo(group, sender) : hasKeyToPadlock(group, sender, Player);
+    let authorized = senderHoldsKey(group, sender);
     if (!authorized && typeof update.combinationToUnlock === "string" && update.combinationToUnlock !== "") {
         const result = combinationResults?.get(group) ??
             await checkPlayerCombination(member, group, update.combinationToUnlock);
@@ -88,7 +92,7 @@ export async function validatePlayerUpdate(
     }
 
     const relationship = typeof sender === "number" ? relationshipWithPlayer(sender) : relationshipBetween(sender, Player);
-    const result = sanitizePadlockUpdate(update, {
+    return sanitizePadlockUpdate(update, {
         authorized,
         strict: modStorage.padlock.strict === true,
         current: { baseLock: settings.baseLock, minimumRole: settings.minimumRole, soleKey: settings.soleKey },
@@ -101,15 +105,13 @@ export async function validatePlayerUpdate(
             isBaseLockApplicable(baseLock, wearerLockState(Player)) &&
             isBaseLockAllowedByPlayerRules(sender, baseLock)
     });
-    return result;
 }
 
 async function checkUpdateCombination(sender: Character | number, groups: readonly Group[], update: PadlockUpdate): Promise<Map<Group, CombinationCheck>> {
     const value = update.combinationToUnlock;
-    const member = typeof sender === "number" ? sender : sender.MemberNumber;
+    const member = memberOf(sender);
     if (typeof value !== "string" || value === "" || typeof member !== "number") return new Map();
-    const holdsKey = (group: Group) => (typeof sender === "number" ? memberHoldsKeyTo(group, sender) : hasKeyToPadlock(group, sender, Player));
-    const locked = groups.filter((group) => playerLocks()[group] && !holdsKey(group));
+    const locked = groups.filter((group) => playerLocks()[group] && !senderHoldsKey(group, sender));
     return locked.length > 0 ? checkPlayerCombinations(member, locked, value) : new Map();
 }
 
@@ -129,29 +131,10 @@ export async function applyPlayerUpdate(group: Group, update: SanitizedUpdate, b
     if (update.note !== undefined) entry.note = update.note;
     if (update.preventCheatCommands !== undefined) entry.preventCheatCommands = update.preventCheatCommands;
     if (update.preventCheatButtons !== undefined) entry.preventCheatButtons = update.preventCheatButtons;
-    if (update.opaque !== undefined) {
-        if (update.opaque) entry.opaque = true;
-        else delete entry.opaque;
-    }
-    if (update.hideTimer !== undefined) {
-        if (update.hideTimer) entry.hideTimer = true;
-        else delete entry.hideTimer;
-    }
-    if (update.lockOutfit !== undefined) {
-        if (update.lockOutfit) entry.lockOutfit = true;
-        else delete entry.lockOutfit;
-    }
-    if (update.onlineTimer !== undefined) {
-        if (update.onlineTimer) entry.onlineTimer = true;
-        else delete entry.onlineTimer;
-    }
-    if (update.removeOnTimer !== undefined) {
-        if (update.removeOnTimer) entry.removeOnTimer = true;
-        else delete entry.removeOnTimer;
-    }
-    if (update.soleKey !== undefined) {
-        if (update.soleKey) entry.soleKey = true;
-        else delete entry.soleKey;
+    for (const flag of OPTION_FLAGS) {
+        if (update[flag] === undefined) continue;
+        if (update[flag]) entry[flag] = true;
+        else delete entry[flag];
     }
     if (update.penaltyMinutes !== undefined) {
         if (update.penaltyMinutes > 0) entry.penaltyMinutes = update.penaltyMinutes;
@@ -190,13 +173,8 @@ function toSyncedConfig(update: SanitizedUpdate, combination: StoredCombination 
     if (update.note !== undefined) config.note = update.note;
     if (update.preventCheatCommands !== undefined) config.preventCheatCommands = update.preventCheatCommands;
     if (update.preventCheatButtons !== undefined) config.preventCheatButtons = update.preventCheatButtons;
-    if (update.opaque) config.opaque = true;
-    if (update.soleKey) config.soleKey = true;
+    for (const flag of OPTION_FLAGS) if (update[flag]) config[flag] = true;
     if (update.unlockTime) config.unlockTime = update.unlockTime;
-    if (update.hideTimer) config.hideTimer = true;
-    if (update.lockOutfit) config.lockOutfit = true;
-    if (update.onlineTimer) config.onlineTimer = true;
-    if (update.removeOnTimer) config.removeOnTimer = true;
     if (update.penaltyMinutes) config.penaltyMinutes = update.penaltyMinutes;
     if (update.combinationToLock && !isCombinationReset(update.combinationToLock.value) && combination) {
         config.combination = { ...combination };
@@ -243,7 +221,7 @@ export async function syncPlayerPadlocks(
         }
     }
     if (pushAppearance && ServerPlayerIsInChatRoom()) runInternal(() => ChatRoomCharacterUpdate(Player));
-    const by = typeof sender === "number" ? sender : sender.MemberNumber;
+    const by = memberOf(sender);
     let changed = false;
     for (const [group, settings] of before) {
         if (settings && logConfigChange(group, settings, by).length > 0) changed = true;

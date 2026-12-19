@@ -1,6 +1,6 @@
 import { meetsRole, PutRole, type Relationship } from "./roles";
 
-export type AntiDeafPermission = "direct" | "consent" | "denied";
+type AntiDeafPermission = "direct" | "consent" | "denied";
 
 export const DEFAULT_ANTI_DEAF_ROLE = PutRole.OWNER;
 
@@ -11,7 +11,7 @@ export function antiDeafPermission(role: PutRole | undefined, rel: Relationship)
 }
 
 export type BlockKind = "garble" | "deaf" | "deafOoc" | "bcx";
-export const BLOCK_KINDS: readonly BlockKind[] = ["garble", "deaf", "deafOoc", "bcx"];
+const BLOCK_KINDS: readonly BlockKind[] = ["garble", "deaf", "deafOoc", "bcx"];
 export const BLOCK_FLAGS = { garble: "antiGarbleOff", deaf: "antiDeafOff", deafOoc: "deafOocOff", bcx: "bcxOff" } as const;
 export interface Blocker { member: number; name: string }
 export type BlockedBy = Partial<Record<BlockKind, Blocker>>;

@@ -1,3 +1,4 @@
+import { isRecord } from "./guards";
 export interface AccountGuard {
     key: string
     saved: string | null
@@ -7,14 +8,10 @@ export interface AccountGuard {
     permanent: boolean
 }
 
-export interface AccountGuardResult {
+interface AccountGuardResult {
     saveEdited: boolean
     backupDropped: boolean
     markDropped: boolean
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 export function guardAccountUpdate(data: unknown, guard: AccountGuard): AccountGuardResult {

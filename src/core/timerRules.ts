@@ -2,7 +2,7 @@ import type { PadlockConfig } from "./types";
 
 export const PENALTY_CHOICES: readonly number[] = [0, 15, 30, 60, 180, 1440];
 
-export const PENALTY_MAX_MINUTES = 30 * 1440;
+const PENALTY_MAX_MINUTES = 30 * 1440;
 
 export function isPenaltyMinutes(value: unknown): value is number {
     return Number.isSafeInteger(value) && (value as number) >= 0 && (value as number) <= PENALTY_MAX_MINUTES;
@@ -30,7 +30,7 @@ export function penalizedUnlockTime(unlockTime: string | undefined, minutes: num
     return iso(end + minutes * MINUTE);
 }
 
-export const OFFLINE_GRACE_MS = 2 * 60_000;
+const OFFLINE_GRACE_MS = 2 * 60_000;
 
 export function pauseOfflineTimers(configs: Iterable<PadlockConfig>, lastSeen: number | undefined, now: number): number {
     if (lastSeen === undefined || now - lastSeen <= OFFLINE_GRACE_MS) return 0;

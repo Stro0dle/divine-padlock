@@ -1,7 +1,3 @@
-export function sleep(ms: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 export interface WaitForOptions {
     timeoutMs?: number
     intervalMs?: number
@@ -20,13 +16,10 @@ export function waitFor(condition: () => boolean, options: WaitForOptions = {}):
     return new Promise((resolve) => {
         if (check()) return resolve(true);
         const timer = setInterval(() => {
-            if (check()) {
-                clearInterval(timer);
-                resolve(true);
-            } else if (Date.now() >= deadline) {
-                clearInterval(timer);
-                resolve(false);
-            }
+            const done = check();
+            if (!done && Date.now() < deadline) return;
+            clearInterval(timer);
+            resolve(done);
         }, intervalMs);
     });
 }

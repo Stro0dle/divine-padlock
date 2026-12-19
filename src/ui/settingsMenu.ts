@@ -1,6 +1,6 @@
 import settingsIcon from "@/assets/settings-icon.png";
 import { MOD_KEY, MOD_NAME } from "@/config";
-import { closeScreens, currentScreen, openScreen } from "@/sdk/ui/screen";
+import { closeScreens, currentScreen, openScreen } from "@/sdk/ui/host";
 import { MainScreen } from "./screens/MainScreen";
 
 export function registerSettingsMenu(): void {

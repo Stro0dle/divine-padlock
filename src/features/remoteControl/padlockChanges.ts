@@ -8,7 +8,7 @@ import { applyPlayerUpdate, checkPlayerCombination, syncPlayerPadlocks, unlockPl
 import { announceConfigChangeBy } from "@/features/padlock/announce";
 import { PadlockUpdateDto } from "@/features/padlock/dto";
 import { runInternal } from "@/features/padlock/guards";
-import { eventLogFor } from "@/features/padlock/keyholders";
+import { eventLogFor } from "@/features/padlock/wearerRequests";
 import { lockedBy } from "@/features/padlock/marker";
 import { getPadlockSettings, playerLocks } from "@/features/padlock/registry";
 import { askSoleKeyConsent } from "@/features/padlock/soleKey";
@@ -20,12 +20,12 @@ import { remoteControlState } from "./state";
 
 type Group = AssetGroupItemName;
 
-export interface RemotePadlockChange {
+interface RemotePadlockChange {
     update?: PadlockUpdate
     remove?: string
 }
 
-export interface RemotePadlockSync {
+interface RemotePadlockSync {
     groups: Group[]
     update: PadlockUpdate
     inheritFrom?: Group
@@ -139,7 +139,7 @@ export function queuePadlockRemoval(target: Character, group: Group, combination
     CharacterRefresh(target, false);
 }
 
-export interface RemotePadlockChanges {
+interface RemotePadlockChanges {
     changes?: Partial<Record<Group, RemotePadlockChange>>
     syncs?: RemotePadlockSync[]
 }

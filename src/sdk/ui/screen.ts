@@ -1,230 +1,13 @@
-import { faCheck, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { icon } from "./icons";
 import { logger } from "@/sdk/log";
-import { CANVAS_HEIGHT, CANVAS_WIDTH, computeBox, type Anchor, type Placement } from "./layout";
+import { CANVAS_HEIGHT, CANVAS_WIDTH, computeBox } from "./layout";
 import { ensureStyles } from "./styles";
 import { uiTexts } from "./texts";
-
-let current: Screen | null = null;
-
-export function currentScreen(): Screen | null {
-    return current;
-}
-
-// BC can leave a screen without calling our Unload.
-const ORPHAN_MS = 4000;
-const ORPHAN_FRAMES = 30;
-let lastRun = 0;
-let framesSinceRun = 0;
-let watching = false;
-
-function watchHost(): void {
-    lastRun = performance.now();
-    framesSinceRun = 0;
-    if (watching) return;
-    watching = true;
-    const tick = () => {
-        if (!current) {
-            watching = false;
-            return;
-        }
-        if (++framesSinceRun > ORPHAN_FRAMES && performance.now() - lastRun > ORPHAN_MS) {
-            watching = false;
-            logger.warn("Screen left without unload, closing it");
-            switchTo(null);
-            return;
-        }
-        requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-}
-
-function switchTo(next: Screen | null): void {
-    const previous = current;
-    current = next;
-    if (next) watchHost();
-    if (previous) {
-        try {
-            previous.unload();
-        } catch (error) {
-            logger.error("Failed to unload screen", previous, error);
-        }
-    }
-    if (next) {
-        try {
-            next.load();
-        } catch (error) {
-            logger.error("Failed to load screen", next, error);
-        }
-    }
-}
-
-export function openScreen(screen: Screen | null): void {
-    if (screen) screen.returnTo = current;
-    switchTo(screen);
-}
-
-export function closeScreens(): void {
-    switchTo(null);
-}
-
-interface Placed {
-    element: HTMLElement
-    placement: Placement
-    positioned: boolean
-}
-
-class Scope {
-    public readonly placed: Placed[] = [];
-    public readonly elements: Element[] = [];
-    public readonly disposers: (() => void)[] = [];
-    public readonly refreshers: (() => void)[] = [];
-
-    public dispose(): void {
-        for (const dispose of this.disposers.splice(0).reverse()) {
-            try {
-                dispose();
-            } catch (error) {
-                logger.error("Screen cleanup failed:", error);
-            }
-        }
-        for (const element of this.elements.splice(0)) element.remove();
-        this.placed.length = 0;
-        this.refreshers.length = 0;
-    }
-}
-
-export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text?: string): HTMLElementTagNameMap[K] {
-    const element = document.createElement(tag);
-    if (className) element.className = className;
-    if (text !== undefined) element.textContent = text;
-    return element;
-}
-
-function safely<T>(read: () => T, fallback: T): T {
-    try {
-        return read();
-    } catch {
-        return fallback;
-    }
-}
-
-export interface Box extends Placement {
-    parent?: HTMLElement
-    style?: Partial<CSSStyleDeclaration>
-    className?: string
-}
-
-export interface Tooltip {
-    text: string
-    side?: "left" | "right" | "top"
-}
-
-export interface ButtonOptions extends Box {
-    text?: string
-    icon?: string | SVGElement
-    variant?: "primary" | "secondary" | "ghost" | "danger"
-    tooltip?: Tooltip
-    href?: string
-    onClick?: () => void
-    disabled?: () => boolean
-}
-
-export interface TextOptions extends Box {
-    text: string
-    tone?: "muted" | "small" | "callout" | "warning" | "danger" | "success"
-    tag?: "p" | "span" | "div"
-    align?: "left" | "center" | "right"
-}
-
-export interface InputOptions extends Box {
-    value?: string
-    placeholder?: string
-    multiline?: boolean
-    type?: string
-    maxLength?: number
-    inputMode?: HTMLInputElement["inputMode"]
-    onChange?: (value: string) => void
-    onInput?: (value: string) => void
-    disabled?: () => boolean
-}
-
-export interface ToggleOptions extends Box {
-    label: string
-    description?: string
-    checked: boolean | (() => boolean)
-    onChange?: (checked: boolean) => void
-    disabled?: () => boolean
-}
-
-export interface SegmentedOptions<T> extends Box {
-    items: readonly { label: string; value: T }[]
-    value: T | (() => T)
-    onChange?: (value: T) => void
-    isDisabled?: (value: T) => boolean
-    vertical?: boolean
-    menu?: boolean
-    label?: string
-}
-
-export interface SelectOptions extends Box {
-    options: { value: string; label: string; group?: string; disabled?: boolean }[]
-    value: string
-    onChange?: (value: string) => void
-}
-
-export interface SectionOptions extends Box {
-    title?: string
-    description?: string
-    aside?: Node[]
-}
-
-export interface RowOptions extends Box {
-    label: string
-    description?: string
-}
-
-export interface NavItem {
-    label: string
-    icon?: SVGElement
-    tint?: string
-    load: (page: HTMLElement) => void
-    run?: () => void
-    unload?: () => void
-}
-
-export interface NavOptions {
-    items: NavItem[]
-    initial?: number
-    onSelect?: (index: number) => void
-    note?: string
-}
-
-export interface NavHandle {
-    column: HTMLElement
-    select(index: number): void
-}
-
-const DISABLED_ATTR = "aria-disabled";
-
-function isDisabledElement(element: Element): boolean {
-    return element.getAttribute(DISABLED_ATTR) === "true";
-}
-
-export const TINT = {
-    bronze: "#d1a94f",
-    orange: "#ff9f0a",
-    yellow: "#ffd60a",
-    green: "#30d158",
-    blue: "#0a84ff",
-    purple: "#bf5af2",
-    red: "#ff453a",
-    gray: "#8e8e93"
-} as const;
-
-function tileInk(tint: string): string {
-    return tint === TINT.yellow ? "#3d3000" : tint === TINT.bronze ? "#2b1d06" : "#fff";
-}
+import { DISABLED_ATTR, el, isDisabledElement, safely, Scope, type Placed } from "./dom";
+import { buttonElement, inputElement, rowElement, sectionElement, selectElement, tooltip } from "./controls";
+import { currentScreen, noteRun, openScreen, switchTo } from "./host";
+import type { Box, ButtonOptions, InputOptions, NavHandle, NavItem, NavOptions, RowOptions, SectionOptions, SegmentedOptions, SelectOptions, TextOptions, ToggleOptions } from "./options";
 
 const SHELL_FONT_SIZE = 2.2;
 
@@ -265,10 +48,7 @@ export abstract class Screen {
     }
 
     public run(): void {
-        if (this === current) {
-            lastRun = performance.now();
-            framesSinceRun = 0;
-        }
+        noteRun(this);
         Screen.paintBackdrop();
         for (const refresh of this.root.refreshers) refresh();
         if (this.pageScope) for (const refresh of this.pageScope.refreshers) refresh();
@@ -291,9 +71,14 @@ export abstract class Screen {
         }
     }
 
+    protected reload(): void {
+        this.unload();
+        this.load();
+    }
+
     public exit(): void {
         this.onExit?.();
-        if (current === this) switchTo(this.returnTo);
+        if (currentScreen() === this) switchTo(this.returnTo);
     }
 
     protected open(screen: Screen): void {
@@ -312,20 +97,12 @@ export abstract class Screen {
         }
     }
 
-    private static backdrop: CanvasGradient | null = null;
-
     private static paintBackdrop(): void {
         if (typeof MainCanvas === "undefined" || !MainCanvas) return;
-        const ctx = MainCanvas;
-        ctx.save();
-        if (!Screen.backdrop) {
-            Screen.backdrop = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
-            Screen.backdrop.addColorStop(0, "#ddd0b4");
-            Screen.backdrop.addColorStop(1, "#d1c2a2");
-        }
-        ctx.fillStyle = Screen.backdrop;
-        ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-        ctx.restore();
+        MainCanvas.save();
+        MainCanvas.fillStyle = "#d4c8ae";
+        MainCanvas.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        MainCanvas.restore();
     }
 
     private buildShell(): void {
@@ -351,7 +128,7 @@ export abstract class Screen {
         const close = el("button", "up-iconbtn");
         close.type = "button";
         close.append(icon(faXmark));
-        Screen.tooltip(close, { text: uiTexts.back(), side: "left" });
+        tooltip(close, uiTexts.back());
         close.addEventListener("click", () => this.exit());
         header.append(brand, close);
 
@@ -403,41 +180,9 @@ export abstract class Screen {
         return element;
     }
 
-    protected static tooltip(host: HTMLElement, tooltip: Tooltip | undefined): void {
-        if (!tooltip) return;
-        host.append(el("span", `up-tooltip up-tooltip--${tooltip.side ?? "left"}`, tooltip.text));
-        host.setAttribute("aria-label", tooltip.text);
-    }
 
     protected button(options: ButtonOptions): HTMLElement {
-        const element = document.createElement(options.href ? "a" : "button") as HTMLAnchorElement | HTMLButtonElement;
-        element.className = `up-button up-button--${options.variant ?? "secondary"}`;
-        if (element instanceof HTMLButtonElement) element.type = "button";
-        else {
-            element.href = options.href!;
-            element.target = "_blank";
-            element.rel = "noopener noreferrer";
-        }
-        if (options.icon) {
-            if (typeof options.icon === "string") {
-                const img = el("img");
-                img.src = options.icon;
-                img.alt = "";
-                element.append(img);
-            } else {
-                element.append(options.icon);
-            }
-            if (!options.text) element.classList.add("up-button--icon");
-        }
-        if (options.text) element.append(el("span", "up-button__label", options.text));
-        Screen.tooltip(element, options.tooltip);
-        element.addEventListener("click", (event) => {
-            if (isDisabledElement(element)) {
-                event.preventDefault();
-                return;
-            }
-            if (!options.href) options.onClick?.();
-        });
+        const element = buttonElement(options);
         this.watchDisabled(element, options.disabled);
         return this.mount(element, options);
     }
@@ -449,17 +194,7 @@ export abstract class Screen {
     }
 
     protected input(options: InputOptions): HTMLInputElement | HTMLTextAreaElement {
-        const element = options.multiline ? el("textarea", "up-input") : el("input", "up-input");
-        if (element instanceof HTMLInputElement) {
-            element.type = options.type ?? "text";
-            if (options.inputMode) element.inputMode = options.inputMode;
-        }
-        element.value = options.value ?? "";
-        if (options.placeholder) element.placeholder = options.placeholder;
-        if (options.maxLength !== undefined) element.maxLength = options.maxLength;
-        element.spellcheck = false;
-        if (options.onInput) element.addEventListener("input", () => options.onInput!(element.value));
-        if (options.onChange) element.addEventListener("change", () => options.onChange!(element.value));
+        const element = inputElement(options);
         this.watchDisabled(element, options.disabled, (disabled) => {
             element.disabled = disabled;
         });
@@ -502,7 +237,7 @@ export abstract class Screen {
 
     protected segmented<T>(options: SegmentedOptions<T>): HTMLElement {
         if (options.menu) return this.popup(options);
-        const element = el("div", `up-seg${options.vertical ? " up-seg--vertical" : ""}`);
+        const element = el("div", "up-seg");
         element.setAttribute("role", "radiogroup");
         if (options.label) element.setAttribute("aria-label", options.label);
         const read = typeof options.value === "function" ? (options.value as () => T) : null;
@@ -571,28 +306,7 @@ export abstract class Screen {
     }
 
     protected select(options: SelectOptions): HTMLSelectElement {
-        const element = el("select", "up-input");
-        const groups = new Map<string, HTMLOptGroupElement>();
-        for (const option of options.options) {
-            const node = el("option", "", option.label);
-            node.value = option.value;
-            node.disabled = !!option.disabled;
-            if (option.group === undefined) {
-                element.append(node);
-                continue;
-            }
-            let group = groups.get(option.group);
-            if (!group) {
-                group = el("optgroup");
-                group.label = option.group;
-                groups.set(option.group, group);
-                element.append(group);
-            }
-            group.append(node);
-        }
-        element.value = options.value;
-        element.addEventListener("change", () => options.onChange?.(element.value));
-        return this.mount(element, options);
+        return this.mount(selectElement(options), options);
     }
 
     protected container(options: Box = {}): HTMLDivElement {
@@ -600,31 +314,13 @@ export abstract class Screen {
     }
 
     protected section(options: SectionOptions): HTMLElement {
-        const element = el("section", "up-section");
-        if (options.title || options.aside?.length) {
-            const head = el("div", "up-section__head");
-            head.append(el("h2", "up-section__title", options.title ?? ""));
-            if (options.aside?.length) {
-                const aside = el("div", "up-section__aside");
-                aside.append(...options.aside);
-                head.append(aside);
-            }
-            element.append(head);
-        }
-        const body = el("div", "up-section__body");
-        element.append(body);
-        if (options.description) element.append(el("p", "up-section__description", options.description));
+        const { element, body } = sectionElement(options);
         this.mount(element, options);
         return body;
     }
 
     protected row(options: RowOptions): HTMLElement {
-        const element = el("div", "up-form-row");
-        const texts = el("div", "up-form-row__texts");
-        texts.append(el("p", "up-form-row__label", options.label));
-        if (options.description) texts.append(el("p", "up-form-row__description", options.description));
-        const slot = el("div", "up-form-row__control");
-        element.append(texts, slot);
+        const { element, slot } = rowElement(options);
         this.mount(element, options);
         return slot;
     }
@@ -659,23 +355,7 @@ export abstract class Screen {
                 page.replaceChildren();
             }
         };
-        const buttons = options.items.map((item, index) => {
-            const button = el("button", "up-nav__item");
-            button.type = "button";
-            if (item.icon) {
-                const tile = el("span", "up-nav__tile");
-                if (item.tint) {
-                    tile.style.setProperty("--up-tile", item.tint);
-                    tile.style.setProperty("--up-tile-ink", tileInk(item.tint));
-                }
-                tile.append(item.icon);
-                button.append(tile);
-            }
-            button.append(el("span", "", item.label));
-            button.addEventListener("click", () => select(index));
-            navElement.append(button);
-            return button;
-        });
+        const buttons = options.items.map((item, index) => navElement.appendChild(navButton(item, () => select(index))));
         navElement.append(el("div", "up-nav__spacer"));
         if (options.note) navElement.append(el("p", "up-nav__note", options.note));
 
@@ -710,8 +390,15 @@ export abstract class Screen {
     }
 }
 
-export function checkIcon(): SVGElement {
-    return icon(faCheck);
+function navButton(item: NavItem, onClick: () => void): HTMLButtonElement {
+    const button = el("button", "up-nav__item");
+    button.type = "button";
+    if (item.icon) {
+        const glyph = el("span", "up-nav__glyph");
+        glyph.append(item.icon);
+        button.append(glyph);
+    }
+    button.append(el("span", "", item.label));
+    button.addEventListener("click", onClick);
+    return button;
 }
-
-export type { Anchor };

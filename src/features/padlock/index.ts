@@ -5,7 +5,8 @@ import { registerWceGuards } from "./wce";
 import { registerBcxBlock } from "./bcx";
 import { registerPadlockAsset } from "./asset";
 import { startTrustedClock } from "./clock";
-import { checkPadlocks, restoreLockedOutfit, startWatchdog } from "./enforcement";
+import { checkPadlocks, startWatchdog } from "./enforcement";
+import { restoreLockedOutfit } from "./outfitLock";
 import { registerInspectScreen } from "./inspect";
 import { registerIntegrationHooks } from "./integration";
 import { startKeyholderProtection } from "./keyholders";
@@ -92,4 +93,3 @@ export async function loadPadlockFeature(): Promise<boolean> {
     return runStep(startWatchdog) && ok;
 }
 
-export { getPadlockSettings, hasKeyToPadlock, isUltimatePadlock } from "./registry";

@@ -2,6 +2,7 @@ import { LIMITS } from "@/config";
 import { BaseLock, allowsMemberNumbers, isBaseLock, KeyHolderRole, minimumRoleForBaseLock, type SoleKeyPermission } from "./roles";
 import { CombinationType, isCombinationReset, isCombinationType, isValidCombination } from "./combination";
 import { isPenaltyMinutes } from "./timerRules";
+import { OPTION_FLAGS } from "./types";
 
 export interface PadlockUpdate {
     baseLock?: BaseLock
@@ -107,11 +108,9 @@ export function sanitizePadlockUpdate(update: PadlockUpdate, ctx: UpdateContext)
     if (typeof update.note === "string") data.note = sanitizeNote(update.note);
     if (typeof update.preventCheatCommands === "boolean") data.preventCheatCommands = update.preventCheatCommands || !!ctx.strict;
     if (typeof update.preventCheatButtons === "boolean") data.preventCheatButtons = update.preventCheatButtons || !!ctx.strict;
-    if (typeof update.opaque === "boolean") data.opaque = update.opaque;
-    if (typeof update.hideTimer === "boolean") data.hideTimer = update.hideTimer;
-    if (typeof update.lockOutfit === "boolean") data.lockOutfit = update.lockOutfit;
-    if (typeof update.onlineTimer === "boolean") data.onlineTimer = update.onlineTimer;
-    if (typeof update.removeOnTimer === "boolean") data.removeOnTimer = update.removeOnTimer;
+    for (const flag of OPTION_FLAGS) {
+        if (flag !== "soleKey" && typeof update[flag] === "boolean") data[flag] = update[flag];
+    }
     if (isPenaltyMinutes(update.penaltyMinutes)) data.penaltyMinutes = update.penaltyMinutes;
 
     let soleKeyConsent = false;

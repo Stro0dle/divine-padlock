@@ -1,7 +1,7 @@
 export const CANVAS_WIDTH = 2000;
 export const CANVAS_HEIGHT = 1000;
 
-export type Anchor = "top-left" | "top-right" | "bottom-left" | "bottom-right";
+type Anchor = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 
 export interface Rect {
     left: number

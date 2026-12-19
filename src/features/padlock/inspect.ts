@@ -9,7 +9,7 @@ import { logger } from "@/sdk/log";
 import { t } from "@/i18n";
 import { sendLocal } from "@/sdk/messaging";
 import { waitFor } from "@/sdk/async";
-import { closeScreens, currentScreen, openScreen } from "@/sdk/ui/screen";
+import { closeScreens, currentScreen, openScreen } from "@/sdk/ui/host";
 import { openRemoteItems, remoteControlState } from "@/features/remoteControl/state";
 import { openPadlockDraft } from "@/features/remoteControl/padlockChanges";
 
@@ -33,7 +33,7 @@ export function returnFromInspectScreen(): void {
 
 let opening = false;
 
-export async function inspectPadlock(): Promise<void> {
+async function inspectPadlock(): Promise<void> {
     const target = CharacterGetCurrent();
     const focusGroup = target?.FocusGroup;
     if (opening || !target || !focusGroup) return;
@@ -71,7 +71,7 @@ export async function inspectPadlock(): Promise<void> {
     }
 }
 
-export function opensInspectScreen(item: Item | null | undefined, target: Character | null | undefined): boolean {
+function opensInspectScreen(item: Item | null | undefined, target: Character | null | undefined): boolean {
     return !!item && !!target && isUltimatePadlock(item, target) && (target.IsPlayer() || !!target.UltimatePadlock);
 }
 

@@ -11,7 +11,8 @@ import { sanitizeSettingsLock } from "@/core/ownerSettings";
 import { sanitizeMemberNumbers } from "@/core/updates";
 import { createDefaultStorage, type ModStorage } from "@/core/types";
 import { backupOf, recoverSave } from "@/core/saveBackup";
-import { isRecord, repairSections } from "@/core/saveRepair";
+import { isRecord } from "@/core/guards";
+import { repairSections } from "@/core/saveRepair";
 import { hideSave, revealSave } from "@/core/saveCodec";
 import { sanitizeKeyUses } from "@/core/keyUses";
 import { isPutRole } from "@/core/roles";
@@ -132,19 +133,21 @@ function dropLegacySave(): void {
         ServerAccountUpdate.QueueData({ OnlineSettings: Player.OnlineSettings }, true);
     }
     try {
-        for (const kind of Object.keys(LOCAL_KINDS) as LocalKind[]) {
-            const plain = localStorage.getItem(plainLocalKey(kind));
-            if (plain !== null) {
-                if (localStorage.getItem(localKey(kind)) === null) localStorage.setItem(localKey(kind), plain);
-                localStorage.removeItem(plainLocalKey(kind));
-            }
-            const old = localStorage.getItem(legacyLocalKey(kind));
-            if (old === null) continue;
-            if (kind === "unreadable" && localStorage.getItem(localKey(kind)) === null) localStorage.setItem(localKey(kind), old);
-            localStorage.removeItem(legacyLocalKey(kind));
-        }
+        for (const kind of Object.keys(LOCAL_KINDS) as LocalKind[]) moveLocalCopy(kind);
     } catch {
     }
+}
+
+function moveLocalCopy(kind: LocalKind): void {
+    const plain = localStorage.getItem(plainLocalKey(kind));
+    if (plain !== null) {
+        if (localStorage.getItem(localKey(kind)) === null) localStorage.setItem(localKey(kind), plain);
+        localStorage.removeItem(plainLocalKey(kind));
+    }
+    const old = localStorage.getItem(legacyLocalKey(kind));
+    if (old === null) return;
+    if (kind === "unreadable" && localStorage.getItem(localKey(kind)) === null) localStorage.setItem(localKey(kind), old);
+    localStorage.removeItem(legacyLocalKey(kind));
 }
 
 function keepLocal(kind: LocalKind, value: string): void {
@@ -348,9 +351,9 @@ export function loadStorage(): void {
         logger.error("Saved storage could not be repaired, keeping only the padlocks:", error);
         const raw = stored(extensionSettings(), SAVE_KEY, LEGACY_SAVE_KEYS.save);
         if (typeof raw === "string") keepLocal("unreadable", raw);
-        const kept = recoverSave(null, false, [backupOf((saved ?? {}) as unknown as Record<string, unknown>)]).storage;
+        const kept = recoverSave(null, false, [backupOf((saved ?? {}) as Record<string, unknown>)]).storage;
         try {
-            modStorage = withDefaults(kept as unknown as ModStorage | null);
+            modStorage = withDefaults(kept as ModStorage | null);
         } catch {
             modStorage = createDefaultStorage(MOD_VERSION);
         }

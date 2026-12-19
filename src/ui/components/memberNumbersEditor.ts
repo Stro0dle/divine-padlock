@@ -2,8 +2,9 @@ import { parseMemberNumbersInput, sanitizeMemberNumbers } from "@/core/updates";
 import { t } from "@/i18n";
 import { toasts } from "@/sdk/ui/toasts";
 import { nickname } from "@/sdk/characters";
+import { el } from "@/sdk/ui/dom";
 
-export interface MemberNumbersEditorOptions {
+interface MemberNumbersEditorOptions {
     getNumbers(): number[]
     setNumbers(numbers: number[]): void
     disabled: boolean
@@ -16,11 +17,35 @@ export interface MemberNumbersEditor {
 
 const t2 = (key: string) => t(`settings.padlock_editor.${key}`);
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] {
-    const element = document.createElement(tag);
-    element.className = className;
-    if (text !== undefined) element.textContent = text;
-    return element;
+function button(className: string, text: string, onClick: () => void): HTMLButtonElement {
+    const node = el("button", className, text);
+    node.type = "button";
+    node.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        onClick();
+    });
+    return node;
+}
+
+function memberChips(numbers: readonly number[], disabled: boolean, onRemove: (member: number) => void): HTMLElement {
+    const chips = el("div", "up-members__chips");
+    if (numbers.length === 0) {
+        chips.append(el("div", "up-members__empty", disabled ? t2("member_numbers_disabled") : t2("member_numbers_empty")));
+    }
+    for (const memberNumber of numbers) {
+        const chip = el("div", "up-members__chip");
+        const roomCharacter = ChatRoomCharacter?.find((c) => c.MemberNumber === memberNumber);
+        chip.append(el("span", "", roomCharacter ? `${nickname(roomCharacter)} · ${memberNumber}` : String(memberNumber)));
+        if (!disabled) {
+            const remove = button("up-members__remove", "×", () => onRemove(memberNumber));
+            remove.title = t("settings.padlock_editor.remove_member", { number: memberNumber });
+            remove.setAttribute("aria-label", remove.title);
+            chip.append(remove);
+        }
+        chips.append(chip);
+    }
+    return chips;
 }
 
 export function renderMemberNumbersEditor(container: HTMLElement, options: MemberNumbersEditorOptions): MemberNumbersEditor {
@@ -72,50 +97,20 @@ export function renderMemberNumbersEditor(container: HTMLElement, options: Membe
             const sanitized = input.value.replace(/[^\d\s,;]/g, "");
             if (sanitized !== input.value) input.value = sanitized;
         });
-        const addButton = el("button", "up-button up-button--secondary", t2("add"));
-        addButton.type = "button";
+        const addButton = button("up-button up-button--secondary", t2("add"), submit);
         addButton.disabled = disabled;
-        addButton.addEventListener("click", (event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            submit();
-        });
-        const clear = el("button", "up-button up-button--ghost", t2("clear_all"));
-        clear.type = "button";
-        clear.disabled = disabled || numbers.length === 0;
-        clear.addEventListener("click", (event) => {
-            event.preventDefault();
-            event.stopPropagation();
+        const clear = button("up-button up-button--ghost", t2("clear_all"), () => {
             if (disabled) return;
             options.setNumbers([]);
             render();
         });
+        clear.disabled = disabled || numbers.length === 0;
         row.append(input, addButton, clear);
 
-        const chips = el("div", "up-members__chips");
-        if (numbers.length === 0) {
-            chips.append(el("div", "up-members__empty", disabled ? t2("member_numbers_disabled") : t2("member_numbers_empty")));
-        }
-        for (const memberNumber of numbers) {
-            const chip = el("div", "up-members__chip");
-            const roomCharacter = ChatRoomCharacter?.find((c) => c.MemberNumber === memberNumber);
-            chip.append(el("span", "", roomCharacter ? `${nickname(roomCharacter)} · ${memberNumber}` : String(memberNumber)));
-            if (!disabled) {
-                const remove = el("button", "up-members__remove", "×");
-                remove.type = "button";
-                remove.title = t("settings.padlock_editor.remove_member", { number: memberNumber });
-                remove.setAttribute("aria-label", remove.title);
-                remove.addEventListener("click", (event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    options.setNumbers(options.getNumbers().filter((n) => n !== memberNumber));
-                    render();
-                });
-                chip.append(remove);
-            }
-            chips.append(chip);
-        }
-        container.append(row, chips);
+        container.append(row, memberChips(numbers, disabled, (member) => {
+            options.setNumbers(options.getNumbers().filter((n) => n !== member));
+            render();
+        }));
     };
 
     render();

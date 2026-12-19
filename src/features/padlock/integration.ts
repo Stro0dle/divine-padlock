@@ -4,7 +4,8 @@ import { createScopeFlag, hook, hookOptional, HookPriority } from "@/utils/hooks
 import { BaseLock } from "@/core/roles";
 import { sentOpens, type SentItem } from "@/core/sent";
 import { isPadlockAsset, PADLOCK_IMAGE } from "./asset";
-import { checkPadlocks, onPlayerAppearanceChange, outfitBeforeChange, restoreOutfit } from "./enforcement";
+import { checkPadlocks, onPlayerAppearanceChange, restoreOutfit } from "./enforcement";
+import { outfitBeforeChange } from "./outfitLock";
 import { batchLock, internalAction, serverSync } from "./guards";
 import { groupOf, hasBaseLock, isMarked, mark, unmark } from "./marker";
 import { canPutPadlockOn, getPadlockSettings, hasKeyToPadlock, isUltimatePadlock, outfitLockedFor, playerLocks, registerPadlock, removePadlockEntry } from "./registry";
@@ -37,6 +38,9 @@ function appliedByMemberNumber(appliedBy: unknown): number {
 }
 
 const supportsUltimatePadlock = (C: Character | null | undefined) => !!C && (C.IsPlayer() || !!C.UltimatePadlock);
+
+const focusedPadlock = (C: Character | null | undefined): C is Character =>
+    !!C?.FocusGroup && supportsUltimatePadlock(C) && isUltimatePadlock(InventoryGet(C, C.FocusGroup.Name), C);
 
 let outfitMemo: { time: number; C: Character; locked: boolean } | null = null;
 
@@ -118,12 +122,11 @@ function registerBundleHooks(): void {
     });
 }
 
-function registerMenuHooks(): void {
+function registerDialogHooks(): void {
     hook("DialogSetStatus", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const C = CharacterGetCurrent();
         const [status] = args;
-        if (C?.FocusGroup && typeof status === "string" && status.startsWith("This looks like its locked by a") &&
-            supportsUltimatePadlock(C) && isUltimatePadlock(InventoryGet(C, C.FocusGroup.Name), C)) {
+        if (typeof status === "string" && status.startsWith("This looks like its locked by a") && focusedPadlock(C)) {
             args[0] = C.IsPlayer()
                 ? t("bc_status.locked_self")
                 : t("bc_status.locked_other", { name: nickname(C) });
@@ -134,29 +137,13 @@ function registerMenuHooks(): void {
     hook("DialogMenuButtonBuild", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const result = next(args);
         const [C] = args;
-        if (DialogMenuMode === "locked" && C?.FocusGroup && Array.isArray(DialogMenuButton) &&
-            supportsUltimatePadlock(C) && isUltimatePadlock(InventoryGet(C, C.FocusGroup.Name), C)) {
+        if (DialogMenuMode === "locked" && Array.isArray(DialogMenuButton) && focusedPadlock(C)) {
             DialogMenuButton = DialogMenuButton.map((button) => (button === "InspectLockDisabled" ? "InspectLock" : button));
-            if (!hasKeyToPadlock(C.FocusGroup.Name as AssetGroupItemName, Player, C)) {
+            if (!hasKeyToPadlock(C.FocusGroup!.Name as AssetGroupItemName, Player, C)) {
                 DialogMenuButton = DialogMenuButton.filter((button) => (button as string) !== "BCX_UnlockDisabled");
             }
         }
         return result;
-    });
-
-    hook("ElementButton.CreateForAsset", HookPriority.OBSERVE, (args, next) => {
-        const asset = args[1] && "Asset" in args[1] ? args[1].Asset : args[1];
-        if (isPadlockAsset(asset as Asset)) {
-            args[4] ??= {};
-            args[4].image = PADLOCK_IMAGE;
-        }
-        return next(args);
-    });
-
-    hook("DialogInventoryAdd", HookPriority.ADD_BEHAVIOR, (args, next) => {
-        const [C, item] = args;
-        if (isPadlockAsset(item.Asset) && !supportsUltimatePadlock(C)) return;
-        return next(args);
     });
 
     // BC compares icons by name on refresh, so pass a plain name.
@@ -169,18 +156,35 @@ function registerMenuHooks(): void {
         return next(args);
     });
 
+    hook("DialogCanInspectLock", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const [item] = args;
+        const C = CharacterGetCurrent();
+        if (supportsUltimatePadlock(C) && isUltimatePadlock(item, C)) return true;
+        return next(args);
+    });
+}
+
+function registerIconHooks(): void {
+    hook("ElementButton.CreateForAsset", HookPriority.OBSERVE, (args, next) => {
+        const asset = args[1] && "Asset" in args[1] ? args[1].Asset : args[1];
+        if (isPadlockAsset(asset as Asset)) {
+            args[4] ??= {};
+            args[4].image = PADLOCK_IMAGE;
+        }
+        return next(args);
+    });
+
     // BC looks for a padlock icon at the asset's preview path.
     hookOptional("ElementButton._ParseIcons", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const result = next(args) as { iconGrid: HTMLElement; tooltip: [HTMLElement, HTMLElement] } | null;
-        if (result) {
-            for (const img of result.iconGrid.querySelectorAll(`img[data-name="${PADLOCK_ASSET_NAME}"]`)) {
-                if (img instanceof HTMLImageElement && img.src !== PADLOCK_IMAGE) img.src = PADLOCK_IMAGE;
-            }
-            const entry = result.tooltip[1]?.querySelector(`[id$="-icon-li-${PADLOCK_ASSET_NAME}"]`);
-            if (entry instanceof HTMLElement) {
-                entry.style.backgroundImage = `url("${PADLOCK_IMAGE}")`;
-                entry.textContent = "Divine Padlock";
-            }
+        if (!result) return result as never;
+        for (const img of result.iconGrid.querySelectorAll(`img[data-name="${PADLOCK_ASSET_NAME}"]`)) {
+            if (img instanceof HTMLImageElement && img.src !== PADLOCK_IMAGE) img.src = PADLOCK_IMAGE;
+        }
+        const entry = result.tooltip[1]?.querySelector(`[id$="-icon-li-${PADLOCK_ASSET_NAME}"]`);
+        if (entry instanceof HTMLElement) {
+            entry.style.backgroundImage = `url("${PADLOCK_IMAGE}")`;
+            entry.textContent = "Divine Padlock";
         }
         return result as never;
     });
@@ -198,13 +202,9 @@ function registerMenuHooks(): void {
         if (args[0] === previewPath) args[0] = PADLOCK_IMAGE;
         return next(args);
     });
+}
 
-    hook("DialogCanInspectLock", HookPriority.ADD_BEHAVIOR, (args, next) => {
-        const [item] = args;
-        if (supportsUltimatePadlock(CharacterGetCurrent()) && isUltimatePadlock(item, CharacterGetCurrent())) return true;
-        return next(args);
-    });
-
+function registerOutfitHooks(): void {
     hook("DialogCanChangeClothes", HookPriority.ADD_BEHAVIOR, (args, next) => {
         if (outfitLocked(CurrentCharacter)) return false;
         return next(args);
@@ -226,6 +226,14 @@ function registerMenuHooks(): void {
         if (args[0]?.IsPlayer() && outfitLocked(Player)) return refuseOwnWardrobe();
         return next(args);
     });
+}
+
+function registerPermissionHooks(): void {
+    hook("DialogInventoryAdd", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const [C, item] = args;
+        if (isPadlockAsset(item.Asset) && !supportsUltimatePadlock(C)) return;
+        return next(args);
+    });
 
     hook("InventoryIsPermissionBlocked", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [C, assetName] = args;
@@ -237,23 +245,36 @@ function registerMenuHooks(): void {
         if (isPadlockAsset(args[0]?.Asset)) return undefined as never;
         return next(args);
     });
+}
 
+const isPadlockEntry = (entry: unknown): entry is { Tag: string } => {
+    const record = entry as Record<string, unknown> | null;
+    return !!record && record.AssetName === PADLOCK_ASSET_NAME && typeof record.Tag === "string";
+};
+
+function registerChatHooks(): void {
     hook("ServerSend", HookPriority.ADD_BEHAVIOR, (args, next) => {
         const [command, data] = args as [string, { Dictionary?: unknown[] } | undefined];
-        if (command === "ChatRoomChat" && Array.isArray(data?.Dictionary)) {
-            let changed = false;
-            const dictionary = data.Dictionary.map((entry) => {
-                const record = entry as Record<string, unknown> | null;
-                if (record && record.AssetName === PADLOCK_ASSET_NAME && typeof record.Tag === "string") {
-                    changed = true;
-                    return { Tag: record.Tag, Text: "Divine Padlock" };
-                }
-                return entry;
-            });
-            if (changed) (args as unknown[])[1] = { ...data, Dictionary: dictionary };
-        }
+        if (command !== "ChatRoomChat" || !Array.isArray(data?.Dictionary) || !data.Dictionary.some(isPadlockEntry)) return next(args);
+        const dictionary = data.Dictionary.map((entry) => (isPadlockEntry(entry) ? { Tag: entry.Tag, Text: "Divine Padlock" } : entry));
+        (args as unknown[])[1] = { ...data, Dictionary: dictionary };
         return next(args);
     });
+}
+
+const characterSync = createScopeFlag();
+
+function onCharacterSync(args: unknown[], next: (args: unknown[]) => unknown): unknown {
+    if (characterSync.active) return next(args);
+    const data = args[0] as { SourceMemberNumber?: number; Character?: { MemberNumber?: number; Appearance?: unknown } } | undefined;
+    const onPlayer = data?.Character?.MemberNumber === Player.MemberNumber;
+    const outfit = onPlayer ? outfitBeforeChange(data?.SourceMemberNumber) : null;
+    const result = characterSync.run(() => serverSync.run(() => next(args)));
+    if (outfit && restoreOutfit(outfit)) return result;
+    const sent = data?.Character?.Appearance as readonly SentItem[] | undefined;
+    const source = fromServer(data) ? findCharacter(data?.SourceMemberNumber) ?? null : null;
+    if (onPlayer) onPlayerAppearanceChange(source, Array.isArray(sent) ? (group, name, lock) => sentOpens(sent, group, name, lock) : undefined);
+    return result;
 }
 
 function registerSyncHooks(): void {
@@ -283,19 +304,6 @@ function registerSyncHooks(): void {
         return result;
     });
 
-    const characterSync = createScopeFlag();
-    const onCharacterSync = (args: unknown[], next: (args: unknown[]) => unknown) => {
-        if (characterSync.active) return next(args);
-        const data = args[0] as { SourceMemberNumber?: number; Character?: { MemberNumber?: number; Appearance?: unknown } } | undefined;
-        const onPlayer = data?.Character?.MemberNumber === Player.MemberNumber;
-        const outfit = onPlayer ? outfitBeforeChange(data?.SourceMemberNumber) : null;
-        const result = characterSync.run(() => serverSync.run(() => next(args)));
-        if (outfit && restoreOutfit(outfit)) return result;
-        const sent = data?.Character?.Appearance as readonly SentItem[] | undefined;
-        const source = fromServer(data) ? findCharacter(data?.SourceMemberNumber) ?? null : null;
-        if (onPlayer) onPlayerAppearanceChange(source, Array.isArray(sent) ? (group, name, lock) => sentOpens(sent, group, name, lock) : undefined);
-        return result;
-    };
     // R135 routes the server's ChatRoomSyncSingle event to ChatRoomSyncCharacter and never calls ChatRoomSyncSingle.
     hookOptional("ChatRoomSyncCharacter", HookPriority.OBSERVE, onCharacterSync);
     hookOptional("ChatRoomSyncSingle", HookPriority.OBSERVE, onCharacterSync);
@@ -318,6 +326,10 @@ function registerSyncHooks(): void {
 export function registerIntegrationHooks(): void {
     registerLockHooks();
     registerBundleHooks();
-    registerMenuHooks();
+    registerDialogHooks();
+    registerIconHooks();
+    registerOutfitHooks();
+    registerPermissionHooks();
+    registerChatHooks();
     registerSyncHooks();
 }

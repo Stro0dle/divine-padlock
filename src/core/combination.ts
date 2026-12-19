@@ -78,7 +78,7 @@ export async function verifyCombination(stored: Partial<StoredCombination> | und
     return safeEqual(await hashCombination(value, stored.salt, iterations), stored.hash);
 }
 
-export interface AttemptRecord {
+interface AttemptRecord {
     failures: number[]
     strikes: number
     blockedUntil: number
@@ -87,7 +87,7 @@ export interface AttemptRecord {
 
 export type AttemptState = Record<string, AttemptRecord>;
 
-export interface AttemptLimiterOptions {
+interface AttemptLimiterOptions {
     maxFailures: number
     windowMs: number
     lockoutMs: number

@@ -8,7 +8,8 @@ import { sanitizeStrictState } from "./strict";
 import { sanitizeRemoteLock } from "./remoteLock";
 import { sanitizeCollarLock } from "./collarLock";
 import { sanitizeSettingsLock } from "./ownerSettings";
-import type { ModStorage, PadlockConfig, PadlockEntry, SyncedConfig } from "./types";
+import { PADLOCK_FLAGS, type ModStorage, type PadlockConfig, type PadlockEntry, type SyncedConfig } from "./types";
+import { isGroupName } from "./guards";
 
 type Group = AssetGroupItemName;
 
@@ -18,15 +19,8 @@ function compactConfig(source: PadlockConfig): PadlockConfig {
     if (source.minimumRole !== undefined) config.minimumRole = source.minimumRole;
     if (Array.isArray(source.memberNumbers) && source.memberNumbers.length > 0) config.memberNumbers = [...source.memberNumbers];
     if (source.note) config.note = source.note;
-    if (source.preventCheatCommands) config.preventCheatCommands = true;
-    if (source.preventCheatButtons) config.preventCheatButtons = true;
-    if (source.opaque) config.opaque = true;
-    if (source.soleKey) config.soleKey = true;
+    for (const flag of PADLOCK_FLAGS) if (source[flag]) config[flag] = true;
     if (source.unlockTime) config.unlockTime = source.unlockTime;
-    if (source.hideTimer) config.hideTimer = true;
-    if (source.lockOutfit) config.lockOutfit = true;
-    if (source.onlineTimer) config.onlineTimer = true;
-    if (source.removeOnTimer) config.removeOnTimer = true;
     if (source.penaltyMinutes) config.penaltyMinutes = source.penaltyMinutes;
     if (source.combination) config.combination = { type: source.combination.type };
     return config;
@@ -68,7 +62,6 @@ export function buildPublicSnapshot(storage: ModStorage, version: string): ModSt
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const isGroupName = (v: unknown): v is Group => typeof v === "string" && /^Item\w{1,40}$/.test(v);
 
 export function sanitizePublicConfig(raw: Record<string, unknown>): PadlockConfig {
     return sanitizeConfig(raw);
@@ -80,15 +73,8 @@ function sanitizeConfig(raw: Record<string, unknown>): PadlockConfig {
     if (isKeyHolderRole(raw.minimumRole)) config.minimumRole = raw.minimumRole;
     if (Array.isArray(raw.memberNumbers)) config.memberNumbers = sanitizeMemberNumbers(raw.memberNumbers);
     if (typeof raw.note === "string") config.note = sanitizeNote(raw.note);
-    if (raw.preventCheatCommands === true) config.preventCheatCommands = true;
-    if (raw.preventCheatButtons === true) config.preventCheatButtons = true;
-    if (raw.opaque === true) config.opaque = true;
-    if (raw.soleKey === true) config.soleKey = true;
+    for (const flag of PADLOCK_FLAGS) if (raw[flag] === true) config[flag] = true;
     if (typeof raw.unlockTime === "string" && raw.unlockTime.length <= 40) config.unlockTime = raw.unlockTime;
-    if (raw.hideTimer === true) config.hideTimer = true;
-    if (raw.lockOutfit === true) config.lockOutfit = true;
-    if (raw.onlineTimer === true) config.onlineTimer = true;
-    if (raw.removeOnTimer === true) config.removeOnTimer = true;
     if (isPenaltyMinutes(raw.penaltyMinutes) && raw.penaltyMinutes > 0) config.penaltyMinutes = raw.penaltyMinutes;
     if (isObject(raw.combination) && isCombinationType(raw.combination.type)) config.combination = { type: raw.combination.type };
     return config;

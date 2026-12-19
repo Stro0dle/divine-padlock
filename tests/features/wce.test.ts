@@ -16,7 +16,7 @@ vi.mock("@/i18n", () => ({ t: (key: string) => key }));
 vi.mock("@/sdk/mod", () => ({ callOriginal: vi.fn(() => "original") }));
 vi.mock("@/sdk/ui/toasts", () => ({ toasts: { error: vi.fn() } }));
 const state = { locked: true };
-vi.mock("@/features/padlock/antiCheat", () => ({ hasProtectedPadlock: () => state.locked }));
+vi.mock("@/features/padlock/protection", () => ({ hasProtectedPadlock: () => state.locked }));
 const padlock = { strict: true };
 vi.mock("@/storage", () => ({ modStorage: { padlock } }));
 

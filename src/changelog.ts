@@ -4,12 +4,12 @@ import { modStorage, saveStorage, saveWasUnreadable } from "@/storage";
 import { showModal } from "@/sdk/ui/modal";
 import { sendLocal } from "@/sdk/messaging";
 
-export interface ChangelogEntry {
+interface ChangelogEntry {
     version: string
     changes: string[]
 }
 
-export const CHANGELOG: readonly ChangelogEntry[] = [
+const CHANGELOG: readonly ChangelogEntry[] = [
     {
         version: "1.29.0",
         changes: [
