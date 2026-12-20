@@ -9,7 +9,7 @@ import { logger } from "@/sdk/log";
 import { t } from "@/i18n";
 import { sendLocal } from "@/sdk/messaging";
 import { waitFor } from "@/sdk/async";
-import { closeScreens, currentScreen, openScreen } from "@/sdk/ui/host";
+import { closeScreens, currentScreen, openScreen, showRoomBehind } from "@/sdk/ui/host";
 import { openRemoteItems, remoteControlState } from "@/features/remoteControl/state";
 import { openPadlockDraft } from "@/features/remoteControl/padlockChanges";
 
@@ -77,7 +77,7 @@ function opensInspectScreen(item: Item | null | undefined, target: Character | n
 
 export function registerInspectScreen(): void {
     const screen = window as unknown as Record<string, unknown>;
-    screen[`${INSPECT_SCREEN_NAME}Background`] = "Sheet";
+    showRoomBehind(INSPECT_SCREEN_NAME);
     screen[`${INSPECT_SCREEN_NAME}Load`] = () => {
         const target = CharacterGetCurrent();
         const focusGroup = target?.FocusGroup;

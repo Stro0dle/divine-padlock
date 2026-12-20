@@ -64,6 +64,10 @@ export function closeScreens(): void {
     switchTo(null);
 }
 
+export function showRoomBehind(screenName: string): void {
+    Object.defineProperty(window, `${screenName}Background`, { configurable: true, get: () => ChatRoomData?.Background ?? "Sheet" });
+}
+
 export function noteRun(screen: Screen): void {
     if (screen !== current) return;
     lastRun = performance.now();

@@ -1,6 +1,6 @@
 import { MOD_NAME, STRICT_REMOTE_SCREEN_NAME } from "@/config";
 import { findCharacter } from "@/sdk/characters";
-import { closeScreens, currentScreen, openScreen } from "@/sdk/ui/host";
+import { closeScreens, currentScreen, openScreen, showRoomBehind } from "@/sdk/ui/host";
 import { StrictRemoteScreen } from "@/ui/screens/StrictRemoteScreen";
 import { hook, hookOptional, HookPriority } from "@/sdk/hooks";
 import { PADLOCK_IMAGE } from "../asset";
@@ -23,7 +23,7 @@ function backToProfile(): void {
 
 export function registerStrictRemote(): void {
     const screen = window as unknown as Record<string, unknown>;
-    screen[`${STRICT_REMOTE_SCREEN_NAME}Background`] = "Sheet";
+    showRoomBehind(STRICT_REMOTE_SCREEN_NAME);
     screen[`${STRICT_REMOTE_SCREEN_NAME}Load`] = () => {
         if (member === null || !findCharacter(member)?.UltimatePadlock) {
             backToProfile();
