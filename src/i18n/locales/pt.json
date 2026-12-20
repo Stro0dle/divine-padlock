@@ -276,6 +276,7 @@
             "erase": "Apagar todos os meus dados",
             "erase_ok": "Apagar",
             "erase_blocked": "Não é possível enquanto você usa um cadeado.",
+            "erase_description": "Apaga tudo o que o complemento salvou. É definitivo.",
             "erase_confirm": "Apaga tudo o que o Divine Padlock salvou na sua conta e neste navegador: ajustes, perfis, registro e os cadeados que você colocou em outros. Não pode ser desfeito.",
             "erase_done": "Dados apagados. Recarregue a página ou desinstale o addon."
         }

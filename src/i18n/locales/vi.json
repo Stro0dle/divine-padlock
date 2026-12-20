@@ -276,6 +276,7 @@
             "erase": "Xóa toàn bộ dữ liệu của tôi",
             "erase_ok": "Xóa",
             "erase_blocked": "Không thể khi bạn đang đeo khóa.",
+            "erase_description": "Xóa mọi thứ tiện ích đã lưu. Không thể hoàn tác.",
             "erase_confirm": "Xóa mọi thứ Divine Padlock đã lưu trên tài khoản và trình duyệt này: cài đặt, hồ sơ, nhật ký và các khóa bạn đã đặt cho người khác. Không thể hoàn tác.",
             "erase_done": "Đã xóa dữ liệu. Tải lại trang hoặc gỡ addon."
         }

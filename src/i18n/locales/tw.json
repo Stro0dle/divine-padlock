@@ -276,6 +276,7 @@
             "erase": "清除我的所有資料",
             "erase_ok": "清除",
             "erase_blocked": "佩戴掛鎖時無法清除。",
+            "erase_description": "刪除本插件儲存的所有內容。無法復原。",
             "erase_confirm": "清除 Divine Padlock 在你的帳號和此瀏覽器中儲存的所有內容：設定、設定檔、紀錄以及你替別人上的掛鎖。無法復原。",
             "erase_done": "資料已清除。請重新整理頁面或解除安裝插件。"
         }

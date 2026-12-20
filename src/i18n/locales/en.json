@@ -276,6 +276,7 @@
             "erase": "Erase all my data",
             "erase_ok": "Erase",
             "erase_blocked": "Not possible while you wear a padlock.",
+            "erase_description": "Deletes everything the addon has saved. This can't be undone.",
             "erase_confirm": "Erases everything Divine Padlock saved on your account and in this browser: settings, profiles, log and the padlocks you placed on others. This cannot be undone.",
             "erase_done": "Data erased. Reload the page or uninstall the addon."
         }

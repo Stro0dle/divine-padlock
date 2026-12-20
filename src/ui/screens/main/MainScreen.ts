@@ -22,7 +22,6 @@ import { BLOCK_FLAGS, blockedByOther, DEFAULT_ANTI_DEAF_ROLE, setBlock, type Blo
 import { wearsPadlocks, tp, tx, settingsLockedByLabel, settingsLockedBy, remoteLockedByLabel, remoteLockedBy } from "./shared";
 import { StrictPage } from "./StrictPage";
 
-let lastPage = 0;
 
 const canEraseData = () => !wearsPadlocks();
 
@@ -40,12 +39,13 @@ export class MainScreen extends StrictPage {
     }
 
     private remoteMembers: MemberNumbersEditor | null = null;
+    private page = 0;
 
     protected override onLoad(): void {
         this.nav({
-            initial: lastPage,
+            initial: this.page,
             onSelect: (index) => {
-                lastPage = index;
+                this.page = index;
             },
             items: [
                 { label: t("settings.main.overview"), load: (page) => this.loadOverview(page) },
@@ -107,8 +107,9 @@ export class MainScreen extends StrictPage {
             this.link(links, t("settings.main.report_bug"), { href: `${MOD_REPOSITORY_URL}/issues` });
         }
 
-        const data = this.section({ parent: page, title: t("settings.main.data"), description: canEraseData() ? undefined : t("settings.main.erase_blocked") });
-        this.button({ parent: data, text: t("settings.main.erase"), className: "up-link-row", disabled: () => !canEraseData(), onClick: () => void this.eraseData() });
+        const data = this.section({ parent: page, title: t("settings.main.data") });
+        const erase = this.row({ parent: data, label: t("settings.main.erase"), description: canEraseData() ? t("settings.main.erase_description") : t("settings.main.erase_blocked") });
+        this.button({ parent: erase, text: t("settings.main.erase_ok"), variant: "danger", disabled: () => !canEraseData(), onClick: () => void this.eraseData() });
     }
 
     private async eraseData(): Promise<void> {

@@ -276,6 +276,7 @@
             "erase": "Alle meine Daten löschen",
             "erase_ok": "Löschen",
             "erase_blocked": "Nicht möglich, solange du ein Schloss trägst.",
+            "erase_description": "Löscht alles, was das Add-on gespeichert hat. Endgültig.",
             "erase_confirm": "Löscht alles, was Divine Padlock auf deinem Konto und in diesem Browser gespeichert hat: Einstellungen, Profile, Protokoll und die Schlösser, die du anderen angelegt hast. Das lässt sich nicht rückgängig machen.",
             "erase_done": "Daten gelöscht. Lade die Seite neu oder deinstalliere das Addon."
         }

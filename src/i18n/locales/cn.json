@@ -276,6 +276,7 @@
             "erase": "清除我的所有数据",
             "erase_ok": "清除",
             "erase_blocked": "佩戴挂锁时无法清除。",
+            "erase_description": "删除本插件保存的所有内容。无法撤销。",
             "erase_confirm": "清除 Divine Padlock 在你的账号和此浏览器中保存的所有内容：设置、配置、日志以及你给别人上的挂锁。无法撤销。",
             "erase_done": "数据已清除。请刷新页面或卸载插件。"
         }

@@ -276,6 +276,7 @@
             "erase": "Usuń wszystkie moje dane",
             "erase_ok": "Usuń",
             "erase_blocked": "Niemożliwe, gdy nosisz kłódkę.",
+            "erase_description": "Usuwa wszystko, co dodatek zapisał. Nie można tego cofnąć.",
             "erase_confirm": "Usuwa wszystko, co Divine Padlock zapisał na twoim koncie i w tej przeglądarce: ustawienia, profile, dziennik i kłódki założone innym. Nie można tego cofnąć.",
             "erase_done": "Dane usunięte. Odśwież stronę lub odinstaluj dodatek."
         }

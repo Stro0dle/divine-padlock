@@ -276,6 +276,7 @@
             "erase": "Borrar todos mis datos",
             "erase_ok": "Borrar",
             "erase_blocked": "No es posible mientras lleves un candado.",
+            "erase_description": "Borra todo lo que el complemento ha guardado. Es definitivo.",
             "erase_confirm": "Borra todo lo que Divine Padlock guardó en tu cuenta y en este navegador: ajustes, perfiles, registro y los candados que pusiste a otros. No se puede deshacer.",
             "erase_done": "Datos borrados. Recarga la página o desinstala el addon."
         }

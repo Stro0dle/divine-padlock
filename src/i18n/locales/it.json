@@ -276,6 +276,7 @@
             "erase": "Cancella tutti i miei dati",
             "erase_ok": "Cancella",
             "erase_blocked": "Non è possibile mentre indossi un lucchetto.",
+            "erase_description": "Cancella tutto ciò che l'add-on ha salvato. È definitivo.",
             "erase_confirm": "Cancella tutto ciò che Divine Padlock ha salvato sul tuo account e in questo browser: impostazioni, profili, registro e i lucchetti che hai messo ad altri. Non si può annullare.",
             "erase_done": "Dati cancellati. Ricarica la pagina o disinstalla l'addon."
         }

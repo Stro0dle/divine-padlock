@@ -276,6 +276,7 @@
             "erase": "Effacer toutes mes données",
             "erase_ok": "Effacer",
             "erase_blocked": "Impossible tant que tu portes un cadenas.",
+            "erase_description": "Efface tout ce que l'add-on a enregistré. C'est définitif.",
             "erase_confirm": "Efface tout ce que Divine Padlock a enregistré sur ton compte et dans ce navigateur : réglages, profils, journal et cadenas posés sur les autres. C'est définitif.",
             "erase_done": "Données effacées. Recharge la page ou désinstalle l'add-on."
         }
