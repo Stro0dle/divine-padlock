@@ -210,10 +210,11 @@ function registerOutfitHooks(): void {
         return next(args);
     });
 
-    const canChangeOwnClothes = Player.CanChangeOwnClothes;
-    Player.CanChangeOwnClothes = function (this: Character) {
-        return !outfitLocked(Player) && canChangeOwnClothes.call(this);
-    };
+    hookOptional("ChatRoomMenuButtonVisualState", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const visual = next(args);
+        if (args[0] !== "Dress" || !outfitLocked(Player)) return visual;
+        return { ...visual, state: "Blocked" };
+    });
 
     const refuseOwnWardrobe = () => toasts.error({ message: t("bc_status.outfit_locked"), duration: 4000 });
 
