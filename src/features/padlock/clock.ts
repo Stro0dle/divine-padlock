@@ -1,8 +1,7 @@
 import { TrustedClock } from "@/core/trustedClock";
 import { hook, HookPriority } from "@/sdk/hooks";
 import { fromServer, trackServerEvents } from "@/sdk/serverEvents";
-import { logPadlockEvent, setEventClock } from "./eventLog";
-import { playerLockGroups } from "./registry";
+import { setEventClock } from "./eventLog";
 
 const monotonic = performance.now.bind(performance);
 const clock = new TrustedClock(() => monotonic(), Date.now.bind(Date));
@@ -22,9 +21,6 @@ function checkClockDrift(): void {
     if (drift === null || drift < DRIFT_THRESHOLD) return;
     clock.resetDrift();
     clock.clockDrift(Date.now());
-    if (playerLockGroups().length > 0) {
-        logPadlockEvent({ kind: "clock_changed", detail: `${Math.round(drift / 60_000)} min` });
-    }
 }
 
 let started = false;

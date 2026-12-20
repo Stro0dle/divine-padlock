@@ -71,15 +71,14 @@ function addonSilent(wearer: Character): void {
     strictModAlert(wearer, padlocks.length);
 }
 
-function ledgerPadlocks(memberNumber: number): { group: Group; padlock: LedgerPadlock }[] {
+function placedPadlocks(memberNumber: number): { group: Group; padlock: LedgerPadlock }[] {
     const entry = ledger()[String(memberNumber)];
     return Object.entries(entry?.padlocks ?? {}).map(([group, padlock]) => ({ group: group as Group, padlock: padlock! }));
 }
 
 type Receipts = Pick<LedgerUpdate, "touched" | "opened">;
 
-async function checkMissing(wearer: Character, vanished: { group: Group; padlock: LedgerPadlock }[], receipts: Receipts): Promise<void> {
-    const missing = vanished.filter(({ padlock }) => padlock.placedBy === Player.MemberNumber);
+async function checkMissing(wearer: Character, missing: { group: Group; padlock: LedgerPadlock }[], receipts: Receipts): Promise<void> {
     if (missing.length === 0) return;
     const memberNumber = wearer.MemberNumber!;
     const since = Math.min(...missing.map(({ padlock }) => padlock.seenAt)) - CLOCK_MARGIN;
@@ -153,7 +152,7 @@ function observe(wearer: Character): void {
     const locks = storage.padlock.locks ?? {};
     const present = Object.keys(locks) as Group[];
     const keyed = present
-        .filter((group) => holdsKeyTo(group, Player, wearer))
+        .filter((group) => locks[group]!.owner === Player.MemberNumber && holdsKeyTo(group, Player, wearer))
         .map((group) => {
             const settings = getPadlockSettings(wearer, group);
             const worn = InventoryGet(wearer, group);
@@ -170,23 +169,15 @@ function observe(wearer: Character): void {
     const known = ledger()[String(memberNumber)];
     const strict = strictWatch(wearer, storage);
     if (!known && keyed.length === 0 && !strict) return;
-    const { state, missing, touched, opened } = observeWearer(ledger(), memberNumber, CharacterNickname(wearer), present, keyed, eventTime(), {
-        strict,
-        otherOwner: typeof wearer.Ownership?.MemberNumber === "number" && !wearer.IsOwnedByCharacter(Player),
-        me: Player.MemberNumber
-    });
+    const { state, missing, touched, opened } = observeWearer(ledger(), memberNumber, CharacterNickname(wearer), present, keyed, eventTime(), { strict, me: Player.MemberNumber });
     modStorage.ledger = state;
     schedulePersist();
 
     if (missing.length > 0) void checkMissing(wearer, missing, { touched, opened });
     if (known) void checkStrict(wearer, known.strict, strict, known.seenAt, touched);
-    if (!storage.padlock.enabled && keyed.some((p) => p.placedBy === Player.MemberNumber)) {
+    if (!storage.padlock.enabled && keyed.length > 0) {
         alertOnce(`${memberNumber}:disabled`, t("ledger.disabled", { name: nickname(wearer) }));
     }
-}
-
-function placedPadlocks(memberNumber: number): { group: Group; padlock: LedgerPadlock }[] {
-    return ledgerPadlocks(memberNumber).filter(({ padlock }) => padlock.placedBy === Player.MemberNumber);
 }
 
 function lostPadlocks(memberNumber: number): { group: Group; padlock: LedgerPadlock }[] {

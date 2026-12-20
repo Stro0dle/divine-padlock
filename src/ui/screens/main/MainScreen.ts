@@ -1,5 +1,5 @@
 import { PADLOCK_IMAGE } from "@/features/padlock/asset";
-import { faBookmark, faCopy, faGauge, faLock, faPen, faShieldHalved, faTowerBroadcast, faTrashCan } from "@fortawesome/free-solid-svg-icons";
+import { faCopy, faPen, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { icon } from "@/sdk/ui/icons";
 import { MOD_NAME, MOD_REPOSITORY_URL, MOD_VERSION } from "@/config";
 import { showChangelog } from "@/changelog";
@@ -9,7 +9,8 @@ import { isLanguage, LANGUAGES, t } from "@/i18n";
 import { confirmDialog } from "@/sdk/ui/dialogs";
 import { closeModal } from "@/sdk/ui/modal";
 import { closeScreens } from "@/sdk/ui/host";
-import { modStorage, saveStorage } from "@/storage";
+import { eraseStorage, modStorage, saveStorage } from "@/storage";
+import { toasts } from "@/sdk/ui/toasts";
 import { baseLockLabel, formatDateTime, memberLabel, roleLabel, strictLabel } from "@/ui/components/labels";
 import { renderMemberNumbersEditor, type MemberNumbersEditor } from "@/ui/components/memberNumbersEditor";
 import { askProfileName, duplicateProfile, playerProfiles, profilesFull, renameProfile } from "@/ui/components/profiles";
@@ -22,6 +23,8 @@ import { wearsPadlocks, tp, tx, settingsLockedByLabel, settingsLockedBy, remoteL
 import { StrictPage } from "./StrictPage";
 
 let lastPage = 0;
+
+const canEraseData = () => !wearsPadlocks();
 
 export class MainScreen extends StrictPage {
     public get title(): string {
@@ -45,12 +48,12 @@ export class MainScreen extends StrictPage {
                 lastPage = index;
             },
             items: [
-                { label: t("settings.main.overview"), icon: icon(faGauge), load: (page) => this.loadOverview(page) },
-                { label: t("settings.padlock.name"), icon: icon(faLock), load: (page) => this.loadPadlock(page) },
-                { label: tp("strict_title"), icon: icon(faShieldHalved), load: (page) => this.loadStrict(page) },
-                { label: t("settings.profiles.name"), icon: icon(faBookmark), load: (page) => this.loadProfiles(page) },
+                { label: t("settings.main.overview"), load: (page) => this.loadOverview(page) },
+                { label: t("settings.padlock.name"), load: (page) => this.loadPadlock(page) },
+                { label: tp("strict_title"), load: (page) => this.loadStrict(page) },
+                { label: t("settings.profiles.name"), load: (page) => this.loadProfiles(page) },
                 {
-                    label: t("settings.remote_control.name"), icon: icon(faTowerBroadcast),
+                    label: t("settings.remote_control.name"),
                     load: (page) => this.loadRemoteControl(page),
                     unload: () => {
                         this.remoteMembers?.commitPending();
@@ -62,7 +65,7 @@ export class MainScreen extends StrictPage {
     }
 
     private loadOverview(page: HTMLElement): void {
-        this.pageHead(page, t("settings.main.overview"));
+        this.pageHead(t("settings.main.overview"));
         const padlock = modStorage.padlock;
         const status = this.section({ parent: page });
         this.value(status, t("settings.main.worn_padlocks"), String(Object.keys(padlock.locks ?? {}).length));
@@ -103,10 +106,21 @@ export class MainScreen extends StrictPage {
             this.link(links, t("settings.main.source_code"), { href: MOD_REPOSITORY_URL });
             this.link(links, t("settings.main.report_bug"), { href: `${MOD_REPOSITORY_URL}/issues` });
         }
+
+        const data = this.section({ parent: page, title: t("settings.main.data"), description: canEraseData() ? undefined : t("settings.main.erase_blocked") });
+        this.button({ parent: data, text: t("settings.main.erase"), className: "up-link-row", disabled: () => !canEraseData(), onClick: () => void this.eraseData() });
+    }
+
+    private async eraseData(): Promise<void> {
+        const confirmed = await confirmDialog(t("settings.main.erase_confirm"), { title: t("settings.main.erase"), ok: t("settings.main.erase_ok") });
+        if (!confirmed || !canEraseData()) return;
+        eraseStorage();
+        toasts.success({ message: t("settings.main.erase_done"), duration: 10_000 });
+        closeScreens();
     }
 
     private loadPadlock(page: HTMLElement): void {
-        this.pageHead(page, t("settings.padlock.name"), t("settings.padlock.description"));
+        this.pageHead(t("settings.padlock.name"), t("settings.padlock.description"));
 
         const access = this.section({ parent: page, title: t("settings.padlock.access_title") });
         this.toggle({
@@ -203,7 +217,7 @@ export class MainScreen extends StrictPage {
     }
 
     private loadProfiles(page: HTMLElement): void {
-        this.pageHead(page, t("settings.profiles.name"), t("settings.profiles.description"));
+        this.pageHead(t("settings.profiles.name"), t("settings.profiles.description"));
         const profiles = playerProfiles();
         const list = this.section({ parent: page });
         if (profiles.length === 0) {
@@ -250,7 +264,7 @@ export class MainScreen extends StrictPage {
     }
 
     private loadRemoteControl(page: HTMLElement): void {
-        this.pageHead(page, t("settings.remote_control.name"), t("settings.remote_control.description"));
+        this.pageHead(t("settings.remote_control.name"), t("settings.remote_control.description"));
         this.value(this.section({ parent: page }), tx("strict_locker"), modStorage.remoteControl.lockedBy !== undefined ? remoteLockedByLabel() : "—");
         const access = this.section({ parent: page });
         this.toggle({

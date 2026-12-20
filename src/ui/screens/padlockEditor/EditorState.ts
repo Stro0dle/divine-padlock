@@ -192,7 +192,7 @@ export abstract class EditorState extends Screen {
     private async applyOwnUpdate(): Promise<void> {
         const result = await validatePlayerUpdate(Player, this.buildUpdate(), this.group!);
         if (!result.valid) return;
-        const changed = await applyPlayerUpdate(this.group!, result.data, Player.MemberNumber);
+        const changed = await applyPlayerUpdate(this.group!, result.data);
         if (changed.length > 0) announceConfigChange(Player);
     }
 

@@ -24,7 +24,7 @@ export abstract class StrictPage extends Screen {
 
     protected loadStrict(page: HTMLElement): void {
         const padlock = modStorage.padlock;
-        this.pageHead(page, tp("strict_title"), tp("strict_description"));
+        this.pageHead(tp("strict_title"), tp("strict_description"));
         const status = this.section({ parent: page });
         this.value(status, tp("strict_title"), strictLabel(modStorage.padlock));
         if (padlock.strict) {

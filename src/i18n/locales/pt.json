@@ -191,7 +191,7 @@
             "note_description": "Visível para quem inspecionar o cadeado.",
             "protection_description": "O cadeado sempre volta se for tirado. Isso também bloqueia comandos de outros addons de trapaça.",
             "prevent_cheat_commands_description": "Bloqueia comandos de soltar e destrancar de outros mods.",
-            "log_description": "Quem colocou, mudou ou abriu, e cada tentativa de trapaça.",
+            "log_description": "Quem colocou ou abriu, e cada tentativa de trapaça.",
             "sync_source": "Configurações a aplicar",
             "sync_source_description": "Copie essas configurações ou um perfil para outros cadeados.",
             "sync_no_profiles": "Nenhum perfil salvo",
@@ -271,7 +271,13 @@
             "source_code": "Código-fonte",
             "report_bug": "Reportar um bug",
             "language": "Idioma",
-            "language_auto": "Mesmo idioma do seu Bondage Club"
+            "language_auto": "Mesmo idioma do seu Bondage Club",
+            "data": "Dados",
+            "erase": "Apagar todos os meus dados",
+            "erase_ok": "Apagar",
+            "erase_blocked": "Não é possível enquanto você usa um cadeado.",
+            "erase_confirm": "Apaga tudo o que o Divine Padlock salvou na sua conta e neste navegador: ajustes, perfis, registro e os cadeados que você colocou em outros. Não pode ser desfeito.",
+            "erase_done": "Dados apagados. Recarregue a página ou desinstale o addon."
         }
     },
     "changelog": {

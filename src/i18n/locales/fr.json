@@ -191,7 +191,7 @@
             "note_description": "Visible par tous ceux qui inspectent le cadenas.",
             "protection_description": "Le cadenas revient toujours s'il est retiré. Ces options bloquent aussi les commandes des autres addons de triche.",
             "prevent_cheat_commands_description": "Bloque les commandes de libération et de déverrouillage des autres mods.",
-            "log_description": "Qui l'a posé, modifié ou ouvert, et chaque tentative de triche.",
+            "log_description": "Qui l'a posé ou ouvert, et chaque tentative de triche.",
             "sync_source": "Réglages à appliquer",
             "sync_source_description": "Copie ces réglages ou un profil vers d'autres cadenas.",
             "sync_no_profiles": "Aucun profil enregistré",
@@ -271,7 +271,13 @@
             "source_code": "Code source",
             "report_bug": "Signaler un bug",
             "language": "Langue",
-            "language_auto": "Comme la langue de ton Bondage Club"
+            "language_auto": "Comme la langue de ton Bondage Club",
+            "data": "Données",
+            "erase": "Effacer toutes mes données",
+            "erase_ok": "Effacer",
+            "erase_blocked": "Impossible tant que tu portes un cadenas.",
+            "erase_confirm": "Efface tout ce que Divine Padlock a enregistré sur ton compte et dans ce navigateur : réglages, profils, journal et cadenas posés sur les autres. C'est définitif.",
+            "erase_done": "Données effacées. Recharge la page ou désinstalle l'add-on."
         }
     },
     "changelog": {

@@ -191,7 +191,7 @@
             "note_description": "Widoczna dla każdego, kto obejrzy kłódkę.",
             "protection_description": "Kłódka zawsze wraca, gdy zostanie zdjęta. Te opcje blokują też komendy innych dodatków do cheatowania.",
             "prevent_cheat_commands_description": "Blokuje komendy uwalniania i odblokowywania z innych modów.",
-            "log_description": "Kto ją założył, zmienił lub otworzył, i każda próba oszustwa.",
+            "log_description": "Kto ją założył lub otworzył, i każda próba oszustwa.",
             "sync_source": "Ustawienia do zastosowania",
             "sync_source_description": "Skopiuj te ustawienia albo profil na inne kłódki.",
             "sync_no_profiles": "Brak zapisanych profili",
@@ -271,7 +271,13 @@
             "source_code": "Kod źródłowy",
             "report_bug": "Zgłoś błąd",
             "language": "Język",
-            "language_auto": "Taki sam jak w twoim Bondage Club"
+            "language_auto": "Taki sam jak w twoim Bondage Club",
+            "data": "Dane",
+            "erase": "Usuń wszystkie moje dane",
+            "erase_ok": "Usuń",
+            "erase_blocked": "Niemożliwe, gdy nosisz kłódkę.",
+            "erase_confirm": "Usuwa wszystko, co Divine Padlock zapisał na twoim koncie i w tej przeglądarce: ustawienia, profile, dziennik i kłódki założone innym. Nie można tego cofnąć.",
+            "erase_done": "Dane usunięte. Odśwież stronę lub odinstaluj dodatek."
         }
     },
     "changelog": {

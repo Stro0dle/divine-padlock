@@ -42,6 +42,10 @@ export function safely<T>(read: () => T, fallback: T): T {
     }
 }
 
+export function canAnimate(): boolean {
+    return typeof Element.prototype.animate === "function" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 export const DISABLED_ATTR = "aria-disabled";
 
 export function isDisabledElement(element: Element): boolean {

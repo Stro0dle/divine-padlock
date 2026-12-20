@@ -191,7 +191,7 @@
             "note_description": "Visibile a chiunque esamini il lucchetto.",
             "protection_description": "Il lucchetto torna sempre se viene rimosso. Queste bloccano anche i comandi di altri addon per barare.",
             "prevent_cheat_commands_description": "Blocca i comandi di liberazione e sblocco di altre mod.",
-            "log_description": "Chi l'ha messo, cambiato o aperto, e ogni tentativo di barare.",
+            "log_description": "Chi l'ha messo o aperto, e ogni tentativo di barare.",
             "sync_source": "Impostazioni da applicare",
             "sync_source_description": "Copia queste impostazioni o un profilo su altri lucchetti.",
             "sync_no_profiles": "Nessun profilo salvato",
@@ -271,7 +271,13 @@
             "source_code": "Codice sorgente",
             "report_bug": "Segnala un bug",
             "language": "Lingua",
-            "language_auto": "Uguale alla lingua di Bondage Club"
+            "language_auto": "Uguale alla lingua di Bondage Club",
+            "data": "Dati",
+            "erase": "Cancella tutti i miei dati",
+            "erase_ok": "Cancella",
+            "erase_blocked": "Non è possibile mentre indossi un lucchetto.",
+            "erase_confirm": "Cancella tutto ciò che Divine Padlock ha salvato sul tuo account e in questo browser: impostazioni, profili, registro e i lucchetti che hai messo ad altri. Non si può annullare.",
+            "erase_done": "Dati cancellati. Ricarica la pagina o disinstalla l'addon."
         }
     },
     "changelog": {

@@ -7,7 +7,6 @@ import { OPTION_FLAGS, type PadlockConfig } from "@/core/types";
 import { sanitizeMemberNumbers, sanitizePadlockUpdate, type PadlockUpdate, type SanitizedUpdate, type UpdateResult } from "@/core/updates";
 import { modStorage, saveStorage, schedulePersist } from "@/storage";
 import { trustedNow } from "../clock";
-import { logPadlockEvent } from "../eventLog";
 import { runInternal } from "../guards";
 import { applyEffectiveBaseLock, ensureValidatedLock, scheduleAppearancePush } from "../lockItem";
 import { assignSyncedConfig, getPadlockSettings, getSavedItemData, hasKeyToPadlock, hasSoleKey, isSelfPlaced, detachFromSync, memberHoldsKeyTo, playerLocks, removePadlockEntry, selfSetupEndsAt, type RemovalReason } from "../registry";
@@ -62,9 +61,6 @@ async function checkPlayerCombinations(sender: number, groups: readonly Group[],
     } else {
         limit.recordFailure(sender);
         penalizeWrongCombination(targets.map(({ group }) => group), sender);
-        if (limit.isBlocked(sender)) {
-            logPadlockEvent({ kind: "combination_lockout", by: sender, detail: `${Math.ceil(limit.blockedFor(sender) / 60_000)} min` });
-        }
     }
     return results;
 }
@@ -115,7 +111,7 @@ async function checkUpdateCombination(sender: Character | number, groups: readon
     return locked.length > 0 ? checkPlayerCombinations(member, locked, value) : new Map();
 }
 
-export async function applyPlayerUpdate(group: Group, update: SanitizedUpdate, by: number): Promise<ConfigField[]> {
+export async function applyPlayerUpdate(group: Group, update: SanitizedUpdate): Promise<ConfigField[]> {
     const before = cloneDeep(getPadlockSettings(Player, group));
     const entry = detachFromSync(group);
     if (!entry || !before) return [];
@@ -153,16 +149,13 @@ export async function applyPlayerUpdate(group: Group, update: SanitizedUpdate, b
             if (before[0] !== item.Property?.LockedBy || before[1] !== item.Property?.LockMemberNumber) scheduleAppearancePush(100);
         }
     }
-    const changed = logConfigChange(group, before, by);
     saveStorage();
-    return changed;
+    return changedFields(group, before);
 }
 
-function logConfigChange(group: Group, before: PadlockConfig, by: number | undefined): ConfigField[] {
+function changedFields(group: Group, before: PadlockConfig): ConfigField[] {
     const after = getPadlockSettings(Player, group);
-    const changed = after ? changedConfigFields(before, after) : [];
-    if (changed.length > 0) logPadlockEvent({ kind: "config_changed", group, by, detail: changed.join(",") });
-    return changed;
+    return after ? changedConfigFields(before, after) : [];
 }
 
 function toSyncedConfig(update: SanitizedUpdate, combination: StoredCombination | undefined): PadlockConfig {
@@ -221,10 +214,9 @@ export async function syncPlayerPadlocks(
         }
     }
     if (pushAppearance && ServerPlayerIsInChatRoom()) runInternal(() => ChatRoomCharacterUpdate(Player));
-    const by = memberOf(sender);
     let changed = false;
     for (const [group, settings] of before) {
-        if (settings && logConfigChange(group, settings, by).length > 0) changed = true;
+        if (settings && changedFields(group, settings).length > 0) changed = true;
     }
     saveStorage();
     return { consent, changed };

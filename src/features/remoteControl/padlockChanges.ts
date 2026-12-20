@@ -224,7 +224,7 @@ export async function applyRemotePadlockChanges(raw: unknown, rawSyncs: unknown,
         if (!dto) continue;
         const result = await validatePlayerUpdate(by ?? controller, dto, group);
         if (!result.valid) continue;
-        const fields = await applyPlayerUpdate(group, result.data, controller);
+        const fields = await applyPlayerUpdate(group, result.data);
         if (result.soleKeyConsent && by) askSoleKeyConsent(by, [group]);
         if (fields.length > 0) changed = configured = true;
     }

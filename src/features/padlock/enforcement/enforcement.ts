@@ -8,7 +8,6 @@ import { modStorage, saveStorage, scheduleSave } from "@/storage";
 import { isExternalContext, isSelfSyncSuppressed, restoreCooldown, runInternal } from "../guards";
 import { applyEffectiveBaseLock, buildRestoredItem, copyRestoredProperties, ensureValidatedLock, removeGroupFromAppearance, scheduleAppearancePush } from "../lockItem";
 import { announce, repeated } from "../announce";
-import { logPadlockEvent } from "../eventLog";
 import { groupOf, hasBaseLock, isMarked, lockedBy, mark, unmark } from "../marker";
 import { canPutPadlockOn, mayChangeLockedItem, getPadlockSettings, getSavedItemData, hasKeyToPadlock, memberHoldsKeyTo, playerLockGroups, playerLocks, registerPadlock, removePadlockEntry, detachFromSync } from "../registry";
 import { relationshipWithPlayer, wearerLockState } from "../relations";
@@ -283,9 +282,6 @@ function runCheck(source: Character | null, forceRestore: boolean, selfChange: b
     if (restoredGroups.length > 0 && !forceRestore && ServerPlayerIsInChatRoom()) {
         announceRestores(reappeared);
         recordRestoreTrigger();
-    }
-    for (const group of restoredGroups) {
-        logPadlockEvent({ kind: "restored", group, by: source && !source.IsPlayer() ? source.MemberNumber : undefined });
     }
 
     if (!forceRestore) {

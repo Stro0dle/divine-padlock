@@ -68,7 +68,7 @@ async function accept(sender: Character, ids: Map<Group, string>): Promise<void>
     let done = false;
     for (const [group, id] of ids) {
         if (!stillAsked(member, group, id)) continue;
-        await applyPlayerUpdate(group, { soleKey: true }, member);
+        await applyPlayerUpdate(group, { soleKey: true });
         done = true;
     }
     answer(member, done ? "accepted" : "refused");

@@ -1,4 +1,4 @@
-import { faCheck, faClockRotateLeft, faKey, faLayerGroup, faLock, faNoteSticky, faShieldHalved, faUsers } from "@fortawesome/free-solid-svg-icons";
+import { faCheck } from "@fortawesome/free-solid-svg-icons";
 import { icon } from "@/sdk/ui/icons";
 import { isConfigField } from "@/core/configChanges";
 import type { PadlockEvent } from "@/core/eventLog";
@@ -21,7 +21,7 @@ import { toasts } from "@/sdk/ui/toasts";
 import { formatDateTime } from "@/ui/components/labels";
 import { playerProfiles } from "@/ui/components/profiles";
 import { SyncSelection, zoneClassNames, type SyncZone, type ZoneStatus } from "@/ui/components/syncSelection";
-import { appendLegend, bindZone, canvasRectOf, chip, CURRENT_SOURCE, DEFAULT_STAGE, zoneStatusLabel, FIELD_LABELS, pagerButton, previewIn, tx, type Group, type ZonedGroup } from "./shared";
+import { appendLegend, bindZone, canvasRectOf, chip, CURRENT_SOURCE, DEFAULT_STAGE, zoneStatusLabel, FIELD_LABELS, pagerButton, paintPaper, previewIn, tx, type CanvasRect, type Group, type ZonedGroup } from "./shared";
 import { EditorPages } from "./EditorPages";
 
 let previewCharacter: Character | null = null;
@@ -36,9 +36,10 @@ export class PadlockEditorScreen extends EditorPages {
     private readonly selection = new SyncSelection<Group>();
     private syncSource: string = CURRENT_SOURCE;
     private preview = previewIn(DEFAULT_STAGE);
+    private sheet: CanvasRect | null = null;
 
     private loadLogPage(page: HTMLElement): void {
-        this.pageHead(page, tx("tabs.log"), tx("log_description"));
+        this.pageHead(tx("tabs.log"), tx("log_description"));
         const section = this.section({ parent: page });
         const list = this.container({ parent: section, className: "up-event-log" });
         const pager = this.container({ parent: section, className: "up-row up-row--end" });
@@ -188,9 +189,14 @@ export class PadlockEditorScreen extends EditorPages {
 
     private loadSyncPage(page: HTMLElement): void {
         const preview = previewCharacter!;
+        const sheet = page.parentElement!;
         page.classList.add("up-main--fill");
-        this.onDispose(() => page.classList.remove("up-main--fill"));
-        this.pageHead(page, tx("tabs.syncing"), tx("sync_source_description"));
+        sheet.classList.add("up-book__page--window");
+        this.onDispose(() => {
+            page.classList.remove("up-main--fill");
+            sheet.classList.remove("up-book__page--window");
+        });
+        this.pageHead(tx("tabs.syncing"), tx("sync_source_description"));
         const layout = this.container({ parent: page, className: "up-sync" });
         const left = this.container({ parent: layout, className: "up-sync__side" });
         const stageColumn = this.container({ parent: layout });
@@ -226,6 +232,7 @@ export class PadlockEditorScreen extends EditorPages {
             onClick: () => void this.syncSelectedZones()
         });
 
+        this.sheet = canvasRectOf(sheet);
         const stage = canvasRectOf(stageColumn) ?? DEFAULT_STAGE;
         this.preview = previewIn(stage);
         this.container({ ...stage, className: "up-stage" });
@@ -306,6 +313,7 @@ export class PadlockEditorScreen extends EditorPages {
     private runSyncPage(): void {
         const preview = previewCharacter;
         if (!preview) return;
+        if (this.sheet) paintPaper(this.sheet);
         const { x, y, zoom } = this.preview;
         DrawCharacter(preview, x, y, zoom, true);
     }
@@ -319,30 +327,30 @@ export class PadlockEditorScreen extends EditorPages {
 
         const items: (NavItem & { footer: boolean })[] = [];
         if (this.opaque) {
-            this.nav({ items: [{ label: tx("tabs.general"), icon: icon(faLock), load: (page) => this.loadOpaquePage(page) }] });
+            this.nav({ items: [{ label: tx("tabs.general"), load: (page) => this.loadOpaquePage(page) }] });
             return;
         }
-        if (this.isInspect) items.push({ label: tx("tabs.general"), icon: icon(faLock), footer: false, load: (page) => this.loadOverviewPage(page) });
+        if (this.isInspect) items.push({ label: tx("tabs.general"), footer: false, load: (page) => this.loadOverviewPage(page) });
         items.push(
-            { label: tx("tabs.locking"), icon: icon(faKey), footer: true, load: (page) => this.loadLockingPage(page) },
+            { label: tx("tabs.locking"), footer: true, load: (page) => this.loadLockingPage(page) },
             {
-                label: tx("tabs.key_holders"), icon: icon(faUsers), footer: true,
+                label: tx("tabs.key_holders"), footer: true,
                 load: (page) => this.loadKeyHoldersPage(page),
                 unload: () => {
                     this.memberNumbersEditor?.commitPending();
                     this.memberNumbersEditor = null;
                 }
             },
-            { label: tx("tabs.note"), icon: icon(faNoteSticky), footer: true, load: (page) => this.loadNotePage(page) },
-            { label: tx("tabs.advanced"), icon: icon(faShieldHalved), footer: true, load: (page) => this.loadProtectionPage(page) }
+            { label: tx("tabs.note"), footer: true, load: (page) => this.loadNotePage(page) },
+            { label: tx("tabs.advanced"), footer: true, load: (page) => this.loadProtectionPage(page) }
         );
         const remoteSync = this.isInspect && hasRemoteSync(this.target);
         if (this.isInspect && (this.inRoom || remoteSync)) {
-            items.push({ label: tx("tabs.log"), icon: icon(faClockRotateLeft), footer: false, load: (page) => this.loadLogPage(page) });
+            items.push({ label: tx("tabs.log"), footer: false, load: (page) => this.loadLogPage(page) });
         }
         if (this.isInspect && (!this.remote || remoteSync)) {
             items.push({
-                label: tx("tabs.syncing"), icon: icon(faLayerGroup), footer: false,
+                label: tx("tabs.syncing"), footer: false,
                 load: (page) => this.loadSyncPage(page), run: () => this.runSyncPage()
             });
         }

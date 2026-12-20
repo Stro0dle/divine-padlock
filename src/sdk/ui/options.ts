@@ -71,7 +71,6 @@ export interface RowOptions extends Box {
 
 export interface NavItem {
     label: string
-    icon?: SVGElement
     load: (page: HTMLElement) => void
     run?: () => void
     unload?: () => void
@@ -81,10 +80,8 @@ export interface NavOptions {
     items: NavItem[]
     initial?: number
     onSelect?: (index: number) => void
-    note?: string
 }
 
 export interface NavHandle {
     column: HTMLElement
-    select(index: number): void
 }

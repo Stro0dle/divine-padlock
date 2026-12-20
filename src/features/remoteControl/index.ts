@@ -5,7 +5,6 @@ import { loadRemoteBundle } from "@/features/padlock/enforcement/enforcement";
 import { serverSync } from "@/features/padlock/guards";
 import { canRemoteConnect } from "@/core/roles";
 import { relationshipWithPlayer } from "@/features/padlock/relations";
-import { logPadlockEvent } from "@/features/padlock/eventLog";
 import { announce, repeated } from "@/features/padlock/announce";
 import { sanitizeMemberNumbers } from "@/core/updates";
 import { afterRemoteChange, beforeRemoteChange, canUndoRemoteChange, undoRemoteChange, type RemoteChange } from "./undo";
@@ -162,7 +161,6 @@ function registerRequestHandlers(): void {
         const name = by ? nickname(by) : sender.name;
         if (change) {
             ChatRoomCharacterUpdate(Player);
-            logPadlockEvent({ kind: "remote_changed", by: controller });
             const note = noteFrom(sender, t(restraints ? "remote.changed_your_restraints" : "remote.changed_your_look"));
             if (canUndoRemoteChange(change)) note.append(" ", undoButton(change));
             sendLocal(note);

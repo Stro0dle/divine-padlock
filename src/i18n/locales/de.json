@@ -191,7 +191,7 @@
             "note_description": "Sichtbar für alle, die das Schloss ansehen.",
             "protection_description": "Das Schloss kommt immer zurück, wenn es entfernt wird. Diese blockieren auch die Befehle anderer Cheat-Addons.",
             "prevent_cheat_commands_description": "Blockiert Befreien- und Aufschließen-Befehle anderer Mods.",
-            "log_description": "Wer es angelegt, geändert oder geöffnet hat, und jeder Schummelversuch.",
+            "log_description": "Wer es angelegt oder geöffnet hat, und jeder Schummelversuch.",
             "sync_source": "Anzuwendende Einstellungen",
             "sync_source_description": "Diese Einstellungen oder ein Profil auf andere Schlösser kopieren.",
             "sync_no_profiles": "Kein Profil gespeichert",
@@ -271,7 +271,13 @@
             "source_code": "Quellcode",
             "report_bug": "Fehler melden",
             "language": "Sprache",
-            "language_auto": "Wie deine Bondage-Club-Sprache"
+            "language_auto": "Wie deine Bondage-Club-Sprache",
+            "data": "Daten",
+            "erase": "Alle meine Daten löschen",
+            "erase_ok": "Löschen",
+            "erase_blocked": "Nicht möglich, solange du ein Schloss trägst.",
+            "erase_confirm": "Löscht alles, was Divine Padlock auf deinem Konto und in diesem Browser gespeichert hat: Einstellungen, Profile, Protokoll und die Schlösser, die du anderen angelegt hast. Das lässt sich nicht rückgängig machen.",
+            "erase_done": "Daten gelöscht. Lade die Seite neu oder deinstalliere das Addon."
         }
     },
     "changelog": {

@@ -191,7 +191,7 @@
             "note_description": "Visible para cualquiera que inspeccione el candado.",
             "protection_description": "El candado siempre vuelve si se quita. Esto también bloquea los comandos de otros addons de trampas.",
             "prevent_cheat_commands_description": "Bloquea los comandos de liberar y desbloquear de otros mods.",
-            "log_description": "Quién lo puso, cambió o abrió, y cada intento de trampa.",
+            "log_description": "Quién lo puso o abrió, y cada intento de trampa.",
             "sync_source": "Ajustes a aplicar",
             "sync_source_description": "Copia estos ajustes o un perfil a otros candados.",
             "sync_no_profiles": "Ningún perfil guardado",
@@ -271,7 +271,13 @@
             "source_code": "Código fuente",
             "report_bug": "Reportar un error",
             "language": "Idioma",
-            "language_auto": "El mismo idioma que tu Bondage Club"
+            "language_auto": "El mismo idioma que tu Bondage Club",
+            "data": "Datos",
+            "erase": "Borrar todos mis datos",
+            "erase_ok": "Borrar",
+            "erase_blocked": "No es posible mientras lleves un candado.",
+            "erase_confirm": "Borra todo lo que Divine Padlock guardó en tu cuenta y en este navegador: ajustes, perfiles, registro y los candados que pusiste a otros. No se puede deshacer.",
+            "erase_done": "Datos borrados. Recarga la página o desinstala el addon."
         }
     },
     "changelog": {

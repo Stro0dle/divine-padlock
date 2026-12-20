@@ -4,6 +4,7 @@ import type { ConfigField } from "@/core/configChanges";
 import { t } from "@/i18n";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@/sdk/ui/layout";
 import { el } from "@/sdk/ui/dom";
+import { PAPER_COLOR } from "@/sdk/ui/styles";
 import { zoneClassNames, type ZoneStatus } from "@/ui/components/syncSelection";
 
 export type Group = AssetGroupItemName;
@@ -25,7 +26,9 @@ export function penaltyLabel(minutes: number): string {
     return tx("penalty_minutes", { count: minutes });
 }
 
-interface CanvasRect { x: number; y: number; width: number; height: number }
+export interface CanvasRect { x: number; y: number; width: number; height: number }
+
+const PAGE_CORNER = 8.6;
 
 export const DEFAULT_STAGE: CanvasRect = { x: 1430, y: 140, width: 510, height: 830 };
 
@@ -37,6 +40,13 @@ export function canvasRectOf(element: HTMLElement): CanvasRect | null {
     const sx = CANVAS_WIDTH / canvas.width;
     const sy = CANVAS_HEIGHT / canvas.height;
     return { x: (box.left - canvas.left) * sx, y: (box.top - canvas.top) * sy, width: box.width * sx, height: box.height * sy };
+}
+
+export function paintPaper(rect: CanvasRect): void {
+    MainCanvas.fillStyle = PAPER_COLOR;
+    MainCanvas.beginPath();
+    MainCanvas.roundRect(rect.x, rect.y, rect.width, rect.height, [0, PAGE_CORNER, PAGE_CORNER, 0]);
+    MainCanvas.fill();
 }
 
 export function previewIn(stage: CanvasRect): { x: number; y: number; zoom: number } {

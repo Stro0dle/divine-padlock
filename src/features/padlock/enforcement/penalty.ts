@@ -6,14 +6,13 @@ import { toasts } from "@/sdk/ui/toasts";
 import { saveStorage } from "@/storage";
 import { eventTime } from "../clock";
 import { announce, repeated } from "../announce";
-import { logPadlockEvent } from "../eventLog";
 import { hasKeyToPadlock, playerLockGroups, playerLocks, storedTimerConfig } from "../registry";
 import { hook, HookPriority } from "@/sdk/hooks";
 
 const ATTEMPT_WINDOW = 10_000;
 let lastPenalty = -Infinity;
 
-function applyPenalty(groups: readonly AssetGroupItemName[], detail: string): number {
+function applyPenalty(groups: readonly AssetGroupItemName[]): number {
     const time = eventTime();
     const done = new Set<PadlockConfig>();
     let added = 0;
@@ -25,16 +24,15 @@ function applyPenalty(groups: readonly AssetGroupItemName[], detail: string): nu
         if (!next) continue;
         config.unlockTime = next;
         added = Math.max(added, config.penaltyMinutes ?? 0);
-        logPadlockEvent({ kind: "penalty", group, detail: `+${config.penaltyMinutes} min (${detail})` });
     }
     if (added > 0) saveStorage();
     return added;
 }
 
-export function penalizeCheatAttempt(detail: string): number {
+export function penalizeCheatAttempt(): number {
     const now = performance.now();
     if (now - lastPenalty < ATTEMPT_WINDOW) return 0;
-    const added = applyPenalty(playerLockGroups(), detail);
+    const added = applyPenalty(playerLockGroups());
     if (added === 0) return 0;
     lastPenalty = now;
     toasts.warning({ message: t("penalty.applied", { minutes: added }), duration: 8000 });
@@ -42,8 +40,7 @@ export function penalizeCheatAttempt(detail: string): number {
 }
 
 export function penalizeWrongCombination(groups: readonly AssetGroupItemName[], by: number): number {
-    const self = by === Player.MemberNumber;
-    const added = applyPenalty(groups, self ? "wrong combination" : `wrong combination by ${by}`);
+    const added = applyPenalty(groups);
     if (added === 0) return 0;
     toasts.warning({ message: t("penalty.wrong_combination", { minutes: added }), duration: 8000 });
     const guesser = findCharacter(by);
@@ -55,7 +52,7 @@ export function penalizeWrongCombination(groups: readonly AssetGroupItemName[], 
 let escape: { group: AssetGroupItemName; game: string } | null = null;
 
 function penalizeEscapeAttempt(group: AssetGroupItemName): void {
-    const added = applyPenalty([group], "escape attempt");
+    const added = applyPenalty([group]);
     if (added === 0) return;
     toasts.warning({ message: t("penalty.escape", { minutes: added }), duration: 8000 });
     announce("escape", (times, minutes) => t("room.escape", { name: nickname(Player), minutes }) + repeated(times), added);

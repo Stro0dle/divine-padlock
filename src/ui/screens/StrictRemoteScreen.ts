@@ -1,4 +1,3 @@
-import { faShieldHalved, faSliders, faTowerBroadcast } from "@fortawesome/free-solid-svg-icons";
 import { MOD_NAME } from "@/config";
 import { strictMinimumEndsAt } from "@/core/strict";
 import { PADLOCK_IMAGE } from "@/features/padlock/asset";
@@ -16,7 +15,6 @@ import type { ModStorage } from "@/core/types";
 import { PUT_ROLES, PutRole, REMOTE_ROLES, RemoteRole } from "@/core/roles";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
-import { icon } from "@/sdk/ui/icons";
 import { el } from "@/sdk/ui/dom";
 import { Screen } from "@/sdk/ui/screen";
 import { storageOf } from "@/storage";
@@ -71,9 +69,9 @@ export class StrictRemoteScreen extends Screen {
                 this.page = index;
             },
             items: [
-                { label: t("settings.padlock.strict_title"), icon: icon(faShieldHalved), load: (page) => this.loadStrictPage(page) },
-                { label: tr("name"), icon: icon(faTowerBroadcast), load: (page) => this.loadRemotePage(page) },
-                { label: t("owner_settings.title"), icon: icon(faSliders), load: (page) => this.loadSettingsPage(page) }
+                { label: t("settings.padlock.strict_title"), load: (page) => this.loadStrictPage(page) },
+                { label: tr("name"), load: (page) => this.loadRemotePage(page) },
+                { label: t("owner_settings.title"), load: (page) => this.loadSettingsPage(page) }
             ]
         });
     }
@@ -126,7 +124,7 @@ export class StrictRemoteScreen extends Screen {
         const { target } = watched;
         const state = watched.storage.padlock;
 
-        this.pageHead(page, t("settings.padlock.strict_title"));
+        this.pageHead(t("settings.padlock.strict_title"));
         const value = this.values(page);
         value(t("settings.padlock.strict_title"), strictLabel(state));
         if (state.strict) {
@@ -166,7 +164,7 @@ export class StrictRemoteScreen extends Screen {
         const { target } = watched;
         const state = watched.storage.remoteControl;
 
-        this.pageHead(page, tr("name"));
+        this.pageHead(tr("name"));
         const value = this.values(page);
         value(t("settings.enabled"), onOff(!!state.enabled));
         value(tx("strict_locker"), state.lockedBy !== undefined ? knownMember(state.lockedBy, target, state.lockedByName) : "—");
@@ -205,7 +203,7 @@ export class StrictRemoteScreen extends Screen {
         const isLocker = storage.padlock.strictLockedBy === Player.MemberNumber;
         const lockedBy = storage.padlock.settingsLockedBy;
 
-        this.pageHead(page, t("owner_settings.title"), t("owner_settings.description"));
+        this.pageHead(t("owner_settings.title"), t("owner_settings.description"));
         this.values(page)(tx("strict_locker"), lockedBy !== undefined ? knownMember(lockedBy, target, storage.padlock.settingsLockedByName) : "—");
 
         const setting = this.settingControls(storage, isOwner);

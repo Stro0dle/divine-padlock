@@ -191,7 +191,7 @@
             "note_description": "檢查這把鎖的人都看得到。",
             "protection_description": "鎖被拿掉後一定會回來。這些也會擋下其他作弊模組的指令。",
             "prevent_cheat_commands_description": "封鎖其他模組的釋放和解鎖指令。",
-            "log_description": "誰上鎖、改過或打開過它，以及每一次作弊嘗試。",
+            "log_description": "誰上鎖或打開過它，以及每一次作弊嘗試。",
             "sync_source": "要套用的設定",
             "sync_source_description": "把這些設定或一個設定檔複製到其他鎖上。",
             "sync_no_profiles": "沒有已儲存的設定檔",
@@ -271,7 +271,13 @@
             "source_code": "原始碼",
             "report_bug": "回報問題",
             "language": "語言",
-            "language_auto": "跟你的 Bondage Club 語言相同"
+            "language_auto": "跟你的 Bondage Club 語言相同",
+            "data": "資料",
+            "erase": "清除我的所有資料",
+            "erase_ok": "清除",
+            "erase_blocked": "佩戴掛鎖時無法清除。",
+            "erase_confirm": "清除 Divine Padlock 在你的帳號和此瀏覽器中儲存的所有內容：設定、設定檔、紀錄以及你替別人上的掛鎖。無法復原。",
+            "erase_done": "資料已清除。請重新整理頁面或解除安裝插件。"
         }
     },
     "changelog": {

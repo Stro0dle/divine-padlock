@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { appendEvent, findPossibleRemoval, sanitizeEventLog, type PadlockEvent, type RemovalCheck } from "@/core/eventLog";
+import { appendEvent, findPossibleRemoval, packEventLog, sanitizeEventLog, sanitizeOwnEventLog, type PadlockEvent, type RemovalCheck } from "@/core/eventLog";
 import { BaseLock, KeyHolderRole } from "@/core/roles";
 
 describe("appendEvent", () => {
     it("appends and keeps only the most recent events", () => {
         let log: PadlockEvent[] = [];
-        for (let t = 1; t <= 5; t++) log = appendEvent(log, { t, kind: "restored" }, 3);
+        for (let t = 1; t <= 5; t++) log = appendEvent(log, { t, kind: "locked" }, 3);
         expect(log.map((e) => e.t)).toEqual([3, 4, 5]);
     });
 
@@ -32,10 +32,32 @@ describe("sanitizeEventLog", () => {
     });
 });
 
+describe("packEventLog", () => {
+    const log: PadlockEvent[] = [
+        { t: 1_766_200_000_000, kind: "unlocked_key", group: "ItemArms", by: 123456, detail: "LeatherCuffs" },
+        { t: 1_766_200_060_000, kind: "bypass_blocked", detail: "a|b" },
+        { t: 1_766_200_120_000, kind: "safeword_undone" }
+    ];
+
+    it("reads back what it packed, to the second", () => {
+        expect(sanitizeEventLog(packEventLog(log))).toEqual(log);
+        expect(sanitizeEventLog(packEventLog([{ t: 1_766_200_000_400, kind: "locked" }]))[0].t).toBe(1_766_200_000_000);
+    });
+
+    it("takes far less room than the objects, and old saves still read", () => {
+        expect(JSON.stringify(packEventLog(log)).length * 2.5).toBeLessThan(JSON.stringify(log).length);
+        expect(sanitizeEventLog([...log, ...packEventLog(log)])).toEqual([...log, ...log]);
+    });
+
+    it("drops packed entries it can't read", () => {
+        expect(sanitizeEventLog(["", "zz|?", "abc|k|Arms"])).toEqual([{ t: parseInt("abc", 36) * 1000, kind: "unlocked_key", group: "ItemArms" }]);
+    });
+});
+
 describe("appendEvent eviction", () => {
-    it("evicts routine events before removal events when full", () => {
+    it("evicts other events before removal events when full", () => {
         let log: PadlockEvent[] = [{ t: 1, kind: "unlocked_key", group: "ItemArms" }];
-        for (let t = 2; t <= 10; t++) log = appendEvent(log, { t, kind: "restored" }, 3);
+        for (let t = 2; t <= 10; t++) log = appendEvent(log, { t, kind: "locked" }, 3);
         expect(log[0]).toEqual({ t: 1, kind: "unlocked_key", group: "ItemArms" });
         expect(log.map((e) => e.t)).toEqual([1, 9, 10]);
     });
@@ -44,6 +66,16 @@ describe("appendEvent eviction", () => {
         let log: PadlockEvent[] = [];
         for (let t = 1; t <= 4; t++) log = appendEvent(log, { t, kind: "unlocked_timer", group: "ItemArms" }, 3);
         expect(log.map((e) => e.t)).toEqual([2, 3, 4]);
+    });
+});
+
+describe("sanitizeOwnEventLog", () => {
+    it("keeps only the logged kinds, the last 30", () => {
+        const old = Array.from({ length: 40 }, (_, i) => ({ t: i + 1, kind: i % 2 ? "restored" : "unlocked_key" }));
+        const log = sanitizeOwnEventLog([...old, ...packEventLog([{ t: 1_766_200_000_000, kind: "strict_enabled", by: 9 }])]);
+        expect(log).toHaveLength(21);
+        expect(log.every((e) => e.kind !== "restored")).toBe(true);
+        expect(sanitizeOwnEventLog(Array.from({ length: 50 }, (_, i) => ({ t: i, kind: "locked" })))).toHaveLength(30);
     });
 });
 

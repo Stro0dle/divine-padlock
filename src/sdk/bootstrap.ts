@@ -27,7 +27,7 @@ function routeKeyboard(): void {
         if (!screen) return next(args);
         if (CommonKey.IsPressed(event, "Escape")) {
             if (isOwnField(event.target)) (event.target as HTMLElement).blur();
-            else screen.exit();
+            else screen.close();
             return;
         }
         // Typing in our fields must not trigger BC shortcuts.

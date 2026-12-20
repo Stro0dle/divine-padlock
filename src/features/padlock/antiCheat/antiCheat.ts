@@ -158,7 +158,7 @@ function registerCommandGuard(): void {
         if (!command) return next(args);
         announce(`cheat:${command}`, (times) => t("room.cheat", { name: nickname(Player), command }) + repeated(times));
         logPadlockEvent({ kind: "bypass_blocked", detail: command });
-        penalizeCheatAttempt(command);
+        penalizeCheatAttempt();
         ChatRoomSendLocal(t("anti_cheat.command_blocked", { command }), 10_000);
         return false;
     });

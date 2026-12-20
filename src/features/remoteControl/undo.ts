@@ -2,7 +2,6 @@ import { t } from "@/i18n";
 import { changedGroups } from "@/core/items";
 import { checkPadlocks } from "@/features/padlock/enforcement/enforcement";
 import { playerLocks } from "@/features/padlock/registry";
-import { logPadlockEvent } from "@/features/padlock/eventLog";
 import { wornState } from "@/features/padlock/worn";
 import { logger } from "@/sdk/log";
 import { modStorage } from "@/storage";
@@ -75,6 +74,5 @@ export function undoRemoteChange(change: RemoteChange): void {
     CharacterRefresh(Player, false);
     checkPadlocks(Player, false);
     ChatRoomCharacterUpdate(Player);
-    logPadlockEvent({ kind: "remote_undone" });
     sendLocal(t(change.restraints ? "remote.restraints_undone" : "remote.undone"));
 }

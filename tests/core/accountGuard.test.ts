@@ -38,6 +38,9 @@ describe("guardAccountUpdate", () => {
         const dotted: Record<string, unknown> = { "OnlineSettings.Copy": "edited" };
         expect(guardAccountUpdate(dotted, withBackup).backupDropped).toBe(true);
         expect(dotted).toEqual({ "OnlineSettings.Copy": "copy" });
+        const extension = { ExtensionSettings: { Copy: null } };
+        expect(guardAccountUpdate(extension, withBackup).backupDropped).toBe(false);
+        expect(extension.ExtensionSettings.Copy).toBeNull();
         const kept = { OnlineSettings: { Copy: "copy" } };
         expect(guardAccountUpdate(kept, withBackup).backupDropped).toBe(false);
     });

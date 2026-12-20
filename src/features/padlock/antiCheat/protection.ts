@@ -60,7 +60,7 @@ export function block(label: string, target: Character, penalize = true): void {
     notifyBypassAttempt(label, target);
     if (!target.IsPlayer()) return;
     scheduleRestore();
-    if (penalize) penalizeCheatAttempt(label);
+    if (penalize) penalizeCheatAttempt();
 }
 
 export function characterFromUpdatePacket(payload: Record<string, unknown>): Character | null {
@@ -75,7 +75,7 @@ export const bcExit = createScopeFlag();
 export function consoleCheat(command: string): void {
     announce(`cheat:${command}`, (times) => t("room.cheat", { name: nickname(Player), command }) + repeated(times));
     logPadlockEvent({ kind: "bypass_blocked", detail: command });
-    penalizeCheatAttempt(command);
+    penalizeCheatAttempt();
     ChatRoomSendLocal(t("anti_cheat.command_blocked", { command }), 10_000);
 }
 

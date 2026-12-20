@@ -55,7 +55,8 @@ export const LIMITS = {
     attemptRecordsMax: 100,
     combinationHashIterations: 600_000,
     strictPasswordMinLength: 8,
-    eventLogMax: 60,
+    eventLogMax: 30,
+    eventLogReceivedMax: 60,
     ledgerWearersMax: 50
 } as const;
 

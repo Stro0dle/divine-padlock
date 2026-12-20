@@ -20,10 +20,7 @@ export function guardAccountUpdate(data: unknown, guard: AccountGuard): AccountG
     if (guard.saved !== null) {
         result.saveEdited = keep(data, "ExtensionSettings", guard.key, guard.saved);
     }
-    if (guard.backup !== null) {
-        if (keep(data, "ExtensionSettings", guard.backupKey, guard.backup)) result.backupDropped = true;
-        if (keep(data, "OnlineSettings", guard.backupKey, guard.backup)) result.backupDropped = true;
-    }
+    if (guard.backup !== null) result.backupDropped = keep(data, "OnlineSettings", guard.backupKey, guard.backup);
     if (guard.permanent) {
         result.markDropped = keep(data, "OnlineSharedSettings", guard.markKey, "permanent");
     }

@@ -37,4 +37,9 @@ describe("computeBox", () => {
         expect(css).toMatchObject({ padding: "10px", fontSize: "15px" });
         expect(computeBox({}, canvas, viewport, true).fontSize).toBe(`${defaultFontSize(canvas)}px`);
     });
+
+    it("keeps font sizes readable on small canvases", () => {
+        const phone = { left: 0, top: 0, width: 780, height: 390 };
+        expect(computeBox({ fontSize: 2.2 }, phone, viewport, true).fontSize).toBe("11px");
+    });
 });

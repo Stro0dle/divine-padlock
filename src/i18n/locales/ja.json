@@ -191,7 +191,7 @@
             "note_description": "南京錠を調べた人なら誰でも見られる。",
             "protection_description": "外されても南京錠は必ず戻ってくる。他のチート系アドオンのコマンドもブロックする。",
             "prevent_cheat_commands_description": "他のMODの解放・解錠コマンドをブロック。",
-            "log_description": "誰がかけた・変えた・開けたか、そしてすべてのズルの試み。",
+            "log_description": "誰がかけた・開けたか、そしてすべてのズルの試み。",
             "sync_source": "適用する設定",
             "sync_source_description": "この設定かプロファイルを他の南京錠にコピー。",
             "sync_no_profiles": "保存されたプロファイルはありません",
@@ -271,7 +271,13 @@
             "source_code": "ソースコード",
             "report_bug": "バグを報告",
             "language": "言語",
-            "language_auto": "Bondage Club の言語と同じ"
+            "language_auto": "Bondage Club の言語と同じ",
+            "data": "データ",
+            "erase": "すべてのデータを消去",
+            "erase_ok": "消去",
+            "erase_blocked": "南京錠を着けている間はできません。",
+            "erase_confirm": "Divine Padlock がアカウントとこのブラウザに保存したものをすべて消去します：設定、プロフィール、ログ、他の人に付けた南京錠。元に戻せません。",
+            "erase_done": "データを消去しました。ページを再読み込みするか、アドオンをアンインストールしてください。"
         }
     },
     "changelog": {

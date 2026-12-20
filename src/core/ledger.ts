@@ -42,7 +42,6 @@ type LedgerOpened = Partial<Record<Group, number[]>>;
 interface ObserveOptions {
     max?: number
     strict?: LedgerStrict
-    otherOwner?: boolean
     me?: number
 }
 
@@ -94,14 +93,12 @@ const samePadlock = (known: LedgerPadlock, seen: ObservedPadlock): boolean =>
 
 interface Guard {
     rebased: boolean
-    otherOwner: boolean
     me?: number
 }
 
 function ledgerPadlock(p: ObservedPadlock, known: LedgerPadlock | undefined, now: number, guard: Guard): LedgerPadlock {
     const kept = known && samePadlock(known, p) ? known : undefined;
-    const mine = guard.me !== undefined && kept?.placedBy === guard.me;
-    const guarded = !!kept && !guard.rebased && (mine || (!!kept.config?.soleKey && !guard.otherOwner));
+    const guarded = !!kept && !guard.rebased && guard.me !== undefined && kept.placedBy === guard.me;
     const padlock: LedgerPadlock = {
         item: p.item,
         baseLock: guarded ? kept.baseLock : p.baseLock,
@@ -133,7 +130,7 @@ export function observeWearer(
     present: readonly Group[],
     keyed: readonly ObservedPadlock[],
     now: number,
-    { max = LIMITS.ledgerWearersMax, strict, otherOwner = false, me }: ObserveOptions = {}
+    { max = LIMITS.ledgerWearersMax, strict, me }: ObserveOptions = {}
 ): LedgerUpdate {
     const key = String(memberNumber);
     const previous = state[key];
@@ -159,7 +156,7 @@ export function observeWearer(
     } else {
         const rebased = (previous?.rebaseUntil ?? 0) >= now;
         const padlocks: LedgerWearer["padlocks"] = {};
-        for (const p of keyed) padlocks[p.group] = ledgerPadlock(p, previous?.padlocks[p.group], now, { rebased, otherOwner, me });
+        for (const p of keyed) padlocks[p.group] = ledgerPadlock(p, previous?.padlocks[p.group], now, { rebased, me });
         const wearer: LedgerWearer = { name: name.slice(0, 60), seenAt: refreshedSeenAt(previous?.seenAt, now), padlocks };
         if (touched.length > 0) wearer.touched = touched;
         if (hasLost) wearer.lost = lost;
@@ -241,6 +238,16 @@ export function markLost(state: LedgerState, memberNumber: number, name: string,
     wearer.lost = { ...wearer.lost };
     for (const { group, padlock } of lost) wearer.lost[group] = padlock;
     return { ...state, [key]: wearer };
+}
+
+export function keepPlacedBy(state: LedgerState, me: number): LedgerState {
+    const kept: LedgerState = {};
+    for (const [key, wearer] of Object.entries(state)) {
+        const padlocks = Object.fromEntries(Object.entries(wearer.padlocks).filter(([, padlock]) => padlock?.placedBy === me));
+        if (Object.keys(padlocks).length === 0 && !wearer.lost && !wearer.strict) continue;
+        kept[key] = { ...wearer, padlocks };
+    }
+    return kept;
 }
 
 export function pruneLedger(state: LedgerState, max: number = LIMITS.ledgerWearersMax, now?: number): LedgerState {

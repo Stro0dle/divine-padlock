@@ -191,7 +191,7 @@
             "note_description": "Visible to anyone who inspects the padlock.",
             "protection_description": "The padlock always comes back if removed. These also block other cheating addon's commands.",
             "prevent_cheat_commands_description": "Blocks other mods' release and unlock commands.",
-            "log_description": "Who locked, changed or opened it, and every cheat attempt.",
+            "log_description": "Who locked or opened it, and every cheat attempt.",
             "sync_source": "Settings to apply",
             "sync_source_description": "Copy these settings or a profile to other padlocks.",
             "sync_no_profiles": "No profile saved",
@@ -271,7 +271,13 @@
             "source_code": "Source code",
             "report_bug": "Report a bug",
             "language": "Language",
-            "language_auto": "Same as your Bondage Club's language"
+            "language_auto": "Same as your Bondage Club's language",
+            "data": "Data",
+            "erase": "Erase all my data",
+            "erase_ok": "Erase",
+            "erase_blocked": "Not possible while you wear a padlock.",
+            "erase_confirm": "Erases everything Divine Padlock saved on your account and in this browser: settings, profiles, log and the padlocks you placed on others. This cannot be undone.",
+            "erase_done": "Data erased. Reload the page or uninstall the addon."
         }
     },
     "changelog": {

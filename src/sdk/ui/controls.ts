@@ -91,9 +91,9 @@ export function sectionElement(options: SectionOptions): { element: HTMLElement;
         }
         element.append(head);
     }
+    if (options.description) element.append(el("p", "up-section__description", options.description));
     const body = el("div", "up-section__body");
     element.append(body);
-    if (options.description) element.append(el("p", "up-section__description", options.description));
     return { element, body };
 }
 

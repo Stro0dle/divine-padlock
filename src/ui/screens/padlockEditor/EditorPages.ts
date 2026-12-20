@@ -20,7 +20,7 @@ import { EditorState } from "./EditorState";
 
 export abstract class EditorPages extends EditorState {
     protected loadOverviewPage(page: HTMLElement): void {
-        this.pageHead(page, tx("tabs.general"));
+        this.pageHead(tx("tabs.general"));
         const { status, owner } = this.statusSection(page);
         if (this.soleKey) this.kv(status, tx("sole_key_title"), owner ? nickname(owner) : `#${this.settings.owner}`);
         else this.kv(status, tx("minimum_role"), roleLabel(this.settings.minimumRole ?? KeyHolderRole.PUBLIC));
@@ -57,7 +57,7 @@ export abstract class EditorPages extends EditorState {
     }
 
     protected loadOpaquePage(page: HTMLElement): void {
-        this.pageHead(page, tx("tabs.general"));
+        this.pageHead(tx("tabs.general"));
         const { status } = this.statusSection(page);
         this.text({ parent: status, text: tx("opaque_option"), tone: "muted" });
         const note = this.settings.note?.trim();
@@ -101,7 +101,7 @@ export abstract class EditorPages extends EditorState {
     }
 
     protected loadLockingPage(page: HTMLElement): void {
-        this.pageHead(page, tx("tabs.locking"));
+        this.pageHead(tx("tabs.locking"));
         const disabled = () => !this.canEdit();
 
         const combinationSection = this.section({
@@ -229,7 +229,7 @@ export abstract class EditorPages extends EditorState {
     }
 
     protected loadKeyHoldersPage(page: HTMLElement): void {
-        this.pageHead(page, tx("tabs.key_holders"));
+        this.pageHead(tx("tabs.key_holders"));
         const soleSection = this.section({ parent: page, description: tx("sole_key_description") });
         this.flagToggle(soleSection, "soleKey", tx("sole_key_title"), undefined, () => !this.canSetSoleKey);
 
@@ -291,7 +291,7 @@ export abstract class EditorPages extends EditorState {
     }
 
     protected loadNotePage(page: HTMLElement): void {
-        this.pageHead(page, tx("tabs.note"));
+        this.pageHead(tx("tabs.note"));
         const section = this.section({ parent: page, description: tx("note_description") });
         const counter = el("span", "up-chip");
         const updateCounter = () => {
@@ -327,7 +327,7 @@ export abstract class EditorPages extends EditorState {
     }
 
     protected loadProtectionPage(page: HTMLElement): void {
-        this.pageHead(page, tx("tabs.advanced"));
+        this.pageHead(tx("tabs.advanced"));
         const section = this.section({ parent: page, description: tx("protection_description") });
         if (this.strictTarget) this.text({ parent: section, text: tx("strict_mode_active"), tone: "small" });
         this.flagToggle(section, "preventCheatCommands", tx("prevent_cheat_commands"), tx("prevent_cheat_commands_description"), () => !this.canEdit(), () => this.strictTarget);

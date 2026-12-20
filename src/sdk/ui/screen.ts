@@ -1,8 +1,7 @@
-import { faXmark } from "@fortawesome/free-solid-svg-icons";
-import { icon } from "./icons";
 import { logger } from "@/sdk/log";
-import { CANVAS_HEIGHT, CANVAS_WIDTH, computeBox } from "./layout";
+import { CANVAS_HEIGHT, CANVAS_WIDTH, canvasRect, computeBox, viewportSize } from "./layout";
 import { ensureStyles } from "./styles";
+import { closeBook, openBook, ornament, spreadElement, tocEntry, turnPage, type Spread } from "./book";
 import { uiTexts } from "./texts";
 import { DISABLED_ATTR, el, isDisabledElement, safely, Scope, type Placed } from "./dom";
 import { buttonElement, inputElement, rowElement, sectionElement, selectElement, tooltip } from "./controls";
@@ -21,9 +20,11 @@ export abstract class Screen {
     }
     public returnTo: Screen | null = null;
 
-    protected body!: HTMLElement;
-    private shellElement!: HTMLElement;
-    private brandElement!: HTMLElement;
+    private body!: HTMLElement;
+    private headSlot!: HTMLElement;
+    private toc!: HTMLElement;
+    private spread!: Spread;
+    private stopTurn = () => {};
 
     private root = new Scope();
     private scope = this.root;
@@ -37,19 +38,24 @@ export abstract class Screen {
     protected onExit?(): void;
 
     public load(): void {
+        this.build();
+        this.stopTurn = openBook(this.spread, this.brandImage, this.title);
+    }
+
+    private build(): void {
         ensureStyles();
         this.root = new Scope();
         this.scope = this.root;
         this.pageScope = null;
         this.pageRun = null;
         this.buildShell();
+        this.root.disposers.push(() => this.stopTurn());
         this.listen(window, "resize", () => this.relayout());
         this.onLoad?.();
     }
 
     public run(): void {
         noteRun(this);
-        Screen.paintBackdrop();
         for (const refresh of this.root.refreshers) refresh();
         if (this.pageScope) for (const refresh of this.pageScope.refreshers) refresh();
         this.onRun?.();
@@ -73,7 +79,14 @@ export abstract class Screen {
 
     protected reload(): void {
         this.unload();
-        this.load();
+        this.build();
+    }
+
+    public close(): void {
+        if (this.spread.book.inert) return;
+        this.spread.book.inert = true;
+        this.stopTurn();
+        this.stopTurn = closeBook(this.spread, this.brandImage, this.title, () => this.exit());
     }
 
     public exit(): void {
@@ -86,9 +99,9 @@ export abstract class Screen {
     }
 
     public relayout(): void {
-        if (typeof MainCanvas === "undefined" || !MainCanvas?.canvas) return;
-        const canvas = MainCanvas.canvas.getBoundingClientRect();
-        const viewport = { width: window.innerWidth, height: window.innerHeight };
+        const canvas = canvasRect();
+        if (!canvas) return;
+        const viewport = viewportSize();
         const scopes = this.pageScope ? [this.root, this.pageScope] : [this.root];
         for (const scope of scopes) {
             for (const { element, placement, positioned } of scope.placed) {
@@ -97,23 +110,11 @@ export abstract class Screen {
         }
     }
 
-    private static paintBackdrop(): void {
-        if (typeof MainCanvas === "undefined" || !MainCanvas) return;
-        MainCanvas.save();
-        MainCanvas.fillStyle = "#d4c8ae";
-        MainCanvas.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-        MainCanvas.restore();
-    }
-
     private buildShell(): void {
         const shell = this.mount(el("div", "up-shell"), { x: 0, y: 0, width: CANVAS_WIDTH, height: CANVAS_HEIGHT, fontSize: SHELL_FONT_SIZE });
-        const header = el("header", "up-shell__header");
+        this.spread = spreadElement();
+        const { book, left, right, clasp } = this.spread;
         const brand = el("div", "up-brand");
-        const texts = el("div", "up-brand__texts");
-        const title = el("h1", "up-brand__title", this.title);
-        title.title = this.title;
-        texts.append(title);
-        if (this.subtitle) texts.append(el("p", "up-brand__subtitle", this.subtitle));
         const image = this.brandImage;
         if (image) {
             const mark = el("img", "up-brand__mark");
@@ -121,19 +122,22 @@ export abstract class Screen {
             mark.alt = "";
             brand.append(mark);
         }
-        brand.append(texts);
-        this.shellElement = shell;
-        this.brandElement = brand;
+        const title = el("p", "up-brand__title", this.title);
+        title.title = this.title;
+        brand.append(title);
+        this.headSlot = el("div", "up-book__head");
+        this.toc = el("nav", "up-toc");
+        const foot = el("div", "up-book__foot");
+        if (this.subtitle) foot.append(el("span", "up-book__subtitle", this.subtitle));
+        left.append(brand, this.headSlot, this.toc, foot);
 
-        const close = el("button", "up-iconbtn");
-        close.type = "button";
-        close.append(icon(faXmark));
-        tooltip(close, uiTexts.back());
-        close.addEventListener("click", () => this.exit());
-        header.append(brand, close);
+        this.body = el("div", "up-main");
+        right.append(this.body);
 
-        this.body = el("div", "up-shell__body");
-        shell.append(header, this.body);
+        clasp.setAttribute("aria-label", uiTexts.back());
+        tooltip(clasp, uiTexts.back());
+        clasp.addEventListener("click", () => this.close());
+        shell.append(book);
     }
 
     protected listen<K extends keyof WindowEventMap>(target: Window, type: K, listener: (event: WindowEventMap[K]) => void): void;
@@ -173,10 +177,8 @@ export abstract class Screen {
         const placed: Placed = { element, placement: box, positioned: !box.parent };
         this.scope.placed.push(placed);
         this.scope.elements.push(element);
-        if (typeof MainCanvas !== "undefined" && MainCanvas?.canvas) {
-            const canvas = MainCanvas.canvas.getBoundingClientRect();
-            Object.assign(element.style, computeBox(box, canvas, { width: window.innerWidth, height: window.innerHeight }, placed.positioned));
-        }
+        const canvas = canvasRect();
+        if (canvas) Object.assign(element.style, computeBox(box, canvas, viewportSize(), placed.positioned));
         return element;
     }
 
@@ -325,22 +327,16 @@ export abstract class Screen {
         return slot;
     }
 
-    protected pageHead(parent: HTMLElement, title: string, text?: string): void {
-        const head = this.mount(el("div", "up-page-head"), { parent });
-        head.append(el("h2", "up-page-head__title", title));
+    protected pageHead(title: string, text?: string): void {
+        const head = this.mount(el("div", "up-page-head"), { parent: this.headSlot });
+        head.append(el("h1", "up-page-head__title", title), ornament());
         if (text) head.append(el("p", "up-page-head__text", text));
     }
 
     protected nav(options: NavOptions): NavHandle {
-        this.shellElement.classList.add("up-shell--nav");
-        this.body.classList.add("up-shell__body--nav");
-        const sidebar = this.mount(el("aside", "up-sidebar"), { parent: this.body });
-        sidebar.append(this.brandElement);
-        const navElement = this.mount(el("nav", "up-nav"), { parent: sidebar });
-        const column = this.mount(el("div", "up-column"), { parent: this.body });
-        const page = this.mount(el("div", "up-main"), { parent: column });
+        const page = this.body;
         const owner = this.scope;
-        let active: { item: NavItem; scope: Scope } | null = null;
+        let active: { index: number; scope: Scope; item: NavItem } | null = null;
 
         const close = () => {
             if (!active) return;
@@ -355,20 +351,22 @@ export abstract class Screen {
                 page.replaceChildren();
             }
         };
-        const buttons = options.items.map((item, index) => navElement.appendChild(navButton(item, () => select(index))));
-        navElement.append(el("div", "up-nav__spacer"));
-        if (options.note) navElement.append(el("p", "up-nav__note", options.note));
+        const turnTo = (index: number) => {
+            if (!active || index === active.index || this.spread.book.inert) return;
+            this.stopTurn();
+            this.stopTurn = turnPage(this.spread, index > active.index, () => select(index));
+        };
+        const buttons = options.items.map((item, index) => this.toc.appendChild(tocEntry(item.label, index, () => turnTo(index))));
 
         const select = (index: number) => {
             const item = options.items[index];
-            if (!item || active?.item === item) return;
             close();
             buttons.forEach((button, i) => {
                 if (i === index) button.setAttribute("aria-current", "page");
                 else button.removeAttribute("aria-current");
             });
             const scope = new Scope();
-            active = { item, scope };
+            active = { index, scope, item };
             this.pageScope = scope;
             page.scrollTop = 0;
             const previous = this.scope;
@@ -386,19 +384,6 @@ export abstract class Screen {
 
         owner.disposers.push(close);
         select(Math.min(Math.max(0, options.initial ?? 0), options.items.length - 1));
-        return { column, select };
+        return { column: this.spread.right };
     }
-}
-
-function navButton(item: NavItem, onClick: () => void): HTMLButtonElement {
-    const button = el("button", "up-nav__item");
-    button.type = "button";
-    if (item.icon) {
-        const glyph = el("span", "up-nav__glyph");
-        glyph.append(item.icon);
-        button.append(glyph);
-    }
-    button.append(el("span", "", item.label));
-    button.addEventListener("click", onClick);
-    return button;
 }

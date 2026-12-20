@@ -39,7 +39,7 @@ export function registerPadlockPackets(): void {
             logger.warn("Ignored unauthorized padlock update from", sender.MemberNumber);
             return;
         }
-        const changed = await applyPlayerUpdate(data.groupName, result.data, sender.MemberNumber!);
+        const changed = await applyPlayerUpdate(data.groupName, result.data);
         if (result.soleKeyConsent) askSoleKeyConsent(sender, [data.groupName]);
         if (changed.length > 0) announceConfigChange(sender);
     });

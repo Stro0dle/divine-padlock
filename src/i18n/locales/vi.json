@@ -191,7 +191,7 @@
             "note_description": "Ai kiểm tra ổ khóa cũng thấy.",
             "protection_description": "Ổ khóa luôn quay lại nếu bị tháo. Mấy cái này cũng chặn lệnh của addon gian lận khác.",
             "prevent_cheat_commands_description": "Chặn lệnh giải thoát và mở khóa của mod khác.",
-            "log_description": "Ai đã khóa, sửa hay mở nó, và mọi lần gian lận.",
+            "log_description": "Ai đã khóa hay mở nó, và mọi lần gian lận.",
             "sync_source": "Cài đặt để áp dụng",
             "sync_source_description": "Chép cài đặt này hoặc một hồ sơ sang ổ khóa khác.",
             "sync_no_profiles": "Chưa lưu hồ sơ nào",
@@ -271,7 +271,13 @@
             "source_code": "Mã nguồn",
             "report_bug": "Báo lỗi",
             "language": "Ngôn ngữ",
-            "language_auto": "Giống ngôn ngữ Bondage Club của bạn"
+            "language_auto": "Giống ngôn ngữ Bondage Club của bạn",
+            "data": "Dữ liệu",
+            "erase": "Xóa toàn bộ dữ liệu của tôi",
+            "erase_ok": "Xóa",
+            "erase_blocked": "Không thể khi bạn đang đeo khóa.",
+            "erase_confirm": "Xóa mọi thứ Divine Padlock đã lưu trên tài khoản và trình duyệt này: cài đặt, hồ sơ, nhật ký và các khóa bạn đã đặt cho người khác. Không thể hoàn tác.",
+            "erase_done": "Đã xóa dữ liệu. Tải lại trang hoặc gỡ addon."
         }
     },
     "changelog": {

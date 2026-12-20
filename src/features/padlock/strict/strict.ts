@@ -3,14 +3,14 @@ import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { onPacket, onRequest, request, sendAction, sendLocal, sendPacket } from "@/sdk/messaging";
 import { toasts } from "@/sdk/ui/toasts";
-import { modStorage, saveStorage, storageOf } from "@/storage";
+import { modStorage, saveStorage, storageOf, unmarkPermanentStrict } from "@/storage";
 import { trustedNow } from "../clock";
 import { askConsent, awaitAnswer, pendingAnswers } from "./consent";
 import { logPadlockEvent } from "../eventLog";
 import { ownerAbsent } from "./ownerAbsence";
 import { noteOwnAction } from "../keys/receipts";
 import { holdsKeyTo, memberHoldsKeyTo, playerLockGroups } from "../registry";
-import { markPermanentStrict, unmarkPermanentStrict } from "./strictMark";
+import { markPermanentStrict } from "./strictMark";
 
 const STRICT_REQUEST = "strictControl";
 const ANSWER_PACKET = "strictAnswer";
