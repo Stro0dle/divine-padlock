@@ -42,8 +42,8 @@ export const TOAST_CSS = `
     border-top-color: var(--up-gold-deep); animation: up-spin 900ms linear infinite;
 }
 .up-toast__text { position: relative; min-width: 0; }
-.up-toast__title { margin: 0 0 0.1em; font-variant: small-caps; letter-spacing: 0.06em; font-size: 1.08em; font-weight: 700; }
-.up-toast__message { margin: 0; overflow-wrap: anywhere; font-size: 1.02em; }
+.up-toast__title { margin: 0 0 0.1em; letter-spacing: 0.01em; font-size: 1.12em; font-weight: 600; }
+.up-toast__message { margin: 0; overflow-wrap: anywhere; font-family: var(--up-ui-font); font-size: 1.02em; }
 .up-toast__title + .up-toast__message { font-size: 0.95em; color: color-mix(in srgb, var(--up-ink) 85%, transparent); }
 @keyframes up-note-in { from { opacity: 0; transform: translateX(1.5em); } }
 @keyframes up-seal-stamp { from { opacity: 0; transform: scale(1.7); } }
