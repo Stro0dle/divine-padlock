@@ -44,6 +44,10 @@ export function loverMemberNumbers(character: Character): number[] {
     return [...numbers];
 }
 
+export function loverAndAfcNumbers(character: Character): number[] {
+    return [...new Set([...loverMemberNumbers(character), ...afcLoverNumbers(character.OnlineSharedSettings)])];
+}
+
 export function wearerLockState(wearer: Character): WearerLockState {
     return {
         hasLovers: loverMemberNumbers(wearer).length > 0,

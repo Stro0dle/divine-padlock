@@ -10,7 +10,7 @@ import { modStorage, onRemoteStorage, schedulePersist } from "@/storage";
 import { hook, hookOptional, HookPriority } from "@/sdk/hooks";
 import { eventTime } from "../clock";
 import { getPadlockSettings, holdsKeyTo } from "../registry";
-import { loverMemberNumbers } from "../relations";
+import { loverAndAfcNumbers } from "../relations";
 import { noteOpened } from "./receipts";
 import { hasPermanentStrictMark } from "../strict/strictMark";
 import { fetchEventLog, KEY_USE_REQUEST, PING_REQUEST, registerWearerRequests } from "./wearerRequests";
@@ -84,7 +84,7 @@ async function checkMissing(wearer: Character, missing: { group: Group; padlock:
     const since = Math.min(...missing.map(({ padlock }) => padlock.seenAt)) - CLOCK_MARGIN;
     const log = await fetchEventLog(wearer, { groups: missing.map(({ group }) => group), since });
     const owner = wearer.Ownership?.MemberNumber;
-    const lovers = loverMemberNumbers(wearer);
+    const lovers = loverAndAfcNumbers(wearer);
     const now = eventTime();
     const removals = missing.map(({ group, padlock }) => log && findPossibleRemoval(log, group, padlock.seenAt - CLOCK_MARGIN, {
         wearer: memberNumber,
