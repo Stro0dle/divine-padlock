@@ -28,7 +28,7 @@ function place(element: HTMLElement): void {
     Object.assign(element.style, {
         top: `${canvas.top + canvas.height * TOP}px`,
         right: `${viewport.width - canvas.left - canvas.width * (1 - SIDE)}px`,
-        width: `${Math.min(font * 26, canvas.width * MAX_WIDTH)}px`,
+        width: `${Math.min(font * 24, canvas.width * MAX_WIDTH)}px`,
         fontSize: `${font}px`
     });
 }
