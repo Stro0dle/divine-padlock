@@ -58,12 +58,12 @@ export const BOOK_CSS = `
 }
 
 .up-book__ribbon {
-    position: absolute; z-index: 0; left: calc(50% + 2.2em); bottom: -2.5em; width: 1.05em; height: 4em; pointer-events: none;
+    position: absolute; z-index: 0; left: calc(50% + 2.2em); top: 100%; width: 1.05em; height: 2.5em; pointer-events: none;
     background: var(--up-rubric); box-shadow: inset 0.32em 0 0 color-mix(in srgb, var(--up-rubric) 78%, #000);
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); transform-origin: 50% 0;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 68%, 0 100%); transform-origin: 50% 0;
 }
 .up-clasp {
-    position: absolute; z-index: 0; left: calc(100% - 1em); top: 50%; width: 5.2em; height: 4em; margin-top: -2em;
+    position: absolute; z-index: 0; left: 100%; top: 50%; width: 4.2em; height: 4em; margin-top: -2em;
     padding: 0; border: 0; background: none; font: inherit; font-size: 0.87em; cursor: pointer; transition: transform 160ms var(--up-ease-out);
 }
 .up-clasp__strap {
