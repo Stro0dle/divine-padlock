@@ -33,7 +33,10 @@ const corners = (size: string, inset: string, body: string, viewBox: number) => 
     })
     .join(", ");
 
-const FLEURON = "<path d='M2 18Q2 2 18 2' fill='none' stroke='#b08a3e' stroke-width='1'/><path d='M7.5 4.5L10.5 7.5L7.5 10.5L4.5 7.5Z' fill='#b08a3e'/>";
+const windowHole = (left: string) => `polygon(evenodd, ${left} -5em, calc(100% + 5em) -5em, calc(100% + 5em) calc(100% + 5em), ${left} calc(100% + 5em), ${left} -5em, `
+    + "50% 0.6em, calc(100% - 0.85em) 0.6em, calc(100% - 0.85em) calc(100% - 1.05em), 50% calc(100% - 1.05em), 50% 0.6em)";
+
+const FLEURON ="<path d='M2 18Q2 2 18 2' fill='none' stroke='#b08a3e' stroke-width='1'/><path d='M7.5 4.5L10.5 7.5L7.5 10.5L4.5 7.5Z' fill='#b08a3e'/>";
 
 export const BOOK_CSS = `
 .up-book {
@@ -87,10 +90,8 @@ export const BOOK_CSS = `
 .up-book__page--left { padding: 3.25em 3.64em 2.9em; border-radius: 0.39em 0 0 0.39em; box-shadow: var(--up-gutter-left), ${stack(-1)}; }
 .up-book__page--right { padding: 3.1em 3.3em 2.9em 3.64em; border-radius: 0 0.39em 0.39em 0; box-shadow: var(--up-gutter-right), ${stack(1)}; }
 .up-book__page--window { background: transparent; }
-.up-book:has(> .up-book__page--window)::before {
-    clip-path: polygon(evenodd, -5em -5em, calc(100% + 5em) -5em, calc(100% + 5em) calc(100% + 5em), -5em calc(100% + 5em), -5em -5em,
-        50% 0.6em, calc(100% - 0.85em) 0.6em, calc(100% - 0.85em) calc(100% - 1.05em), 50% calc(100% - 1.05em), 50% 0.6em);
-}
+.up-book:has(> .up-book__page--window)::before { clip-path: ${windowHole("-5em")}; }
+.up-book--shut:has(> .up-book__page--window)::before { clip-path: ${windowHole("50%")}; }
 .up-book:has(> .up-book__page--window)::after { clip-path: inset(-5em 50% -5em -5em); }
 
 .up-book__head { flex-shrink: 0; margin-bottom: 1.45em; }
