@@ -30,6 +30,7 @@ interface ZoneControls {
     row: HTMLButtonElement
     status: HTMLElement
     overlays: HTMLElement[]
+    place: () => void
 }
 
 export class PadlockEditorScreen extends EditorPages {
@@ -177,14 +178,20 @@ export class PadlockEditorScreen extends EditorPages {
         if (group.Name === this.group) row.append(chip(tx("zone_current"), "accent"));
         bindZone(row, onClick, onHover);
         const at = this.preview;
-        const overlays = group.Zone.map((zone) => {
-            const [x, y, width, height] = DialogGetCharacterZone(preview, zone, at.x, at.y, at.zoom, preview.HeightRatio);
-            const overlay = this.button({ x, y, width, height, fontSize: 2.2, tooltip: group.Description });
+        const boxes = group.Zone.map((zone) => ({ zone, box: { x: 0, y: 0, width: 0, height: 0, fontSize: 2.2, tooltip: group.Description } }));
+        const place = () => {
+            for (const { zone, box } of boxes) {
+                [box.x, box.y, box.width, box.height] = DialogGetCharacterZone(preview, zone, at.x, at.y, at.zoom, preview.HeightRatio);
+            }
+        };
+        place();
+        const overlays = boxes.map(({ box }) => {
+            const overlay = this.button(box);
             overlay.className = "up-el up-zone";
             bindZone(overlay, onClick, onHover);
             return overlay;
         });
-        return { row, status, overlays };
+        return { row, status, overlays, place };
     }
 
     private loadSyncPage(page: HTMLElement): void {
@@ -259,6 +266,15 @@ export class PadlockEditorScreen extends EditorPages {
             controls.set(group.Name, zone);
         }
         if (groups.length === 0) list.append(el("div", "up-empty", tx("sync_nothing")));
+
+        let placedFor = `${preview.HeightModifier}:${preview.HeightRatio}:${preview.HeightRatioProportion}`;
+        this.onRefresh(() => {
+            const offset = `${preview.HeightModifier}:${preview.HeightRatio}:${preview.HeightRatioProportion}`;
+            if (offset === placedFor) return;
+            placedFor = offset;
+            for (const zone of controls.values()) zone.place();
+            this.relayout();
+        });
 
         const render = () => {
             for (const zone of zones) this.renderZone(zone, controls.get(zone.group)!);
