@@ -489,5 +489,21 @@
         "changed_off": "$name 屏蔽了你的 BCX 设置。",
         "changed_on": "$name 允许了你的 BCX 设置。",
         "description": "BCX 全局设置、模块和数据清除变为灰色。"
+    },
+    "block_item_changes": {
+        "title": "被束缚时的更换",
+        "block": "阻止更换束缚",
+        "request_off": "$name 想在你被束缚时阻止你更换束缚。",
+        "changed_off": "$name 阻止了你被束缚时更换束缚。",
+        "changed_on": "$name 允许了你被束缚时更换束缚。",
+        "description": "被 Divine Padlock 束缚时，其他模组无法更换你的束缚。"
+    },
+    "block_cloth_changes": {
+        "title": "被束缚时的更换",
+        "block": "阻止更换衣服",
+        "request_off": "$name 想在你被束缚时阻止你更换衣服。",
+        "changed_off": "$name 阻止了你被束缚时更换衣服。",
+        "changed_on": "$name 允许了你被束缚时更换衣服。",
+        "description": "被 Divine Padlock 束缚时，其他模组无法更换你的衣服。"
     }
 }

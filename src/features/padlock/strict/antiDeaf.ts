@@ -13,7 +13,9 @@ const KINDS = {
     garble: { request: "antiGarble", answer: "antiGarbleAnswer", flag: "antiGarbleOff", role: "antiGarbleRole", texts: "anti_garble" },
     deaf: { request: "antiDeaf", answer: "antiDeafAnswer", flag: "antiDeafOff", role: "antiDeafRole", texts: "anti_deaf" },
     deafOoc: { request: "deafOoc", answer: "deafOocAnswer", flag: "deafOocOff", role: "antiDeafRole", texts: "deaf_ooc" },
-    bcx: { request: "blockBcx", answer: "blockBcxAnswer", flag: "bcxOff", role: "bcxRole", texts: "block_bcx" }
+    bcx: { request: "blockBcx", answer: "blockBcxAnswer", flag: "bcxOff", role: "bcxRole", texts: "block_bcx" },
+    items: { request: "blockItemChanges", answer: "blockItemChangesAnswer", flag: "itemChangesOff", role: "changesRole", texts: "block_item_changes" },
+    cloth: { request: "blockClothChanges", answer: "blockClothChangesAnswer", flag: "clothChangesOff", role: "changesRole", texts: "block_cloth_changes" }
 } as const;
 
 type Answer = { result: "ok" | "pending" | "refused" };

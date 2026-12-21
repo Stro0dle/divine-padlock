@@ -10,6 +10,7 @@ import { sanitizeCollarLock } from "./collarLock";
 import { sanitizeSettingsLock } from "./ownerSettings";
 import { PADLOCK_FLAGS, type ModStorage, type PadlockConfig, type PadlockEntry, type SyncedConfig } from "./types";
 import { isGroupName } from "./guards";
+import { BLOCK_FLAGS, sanitizeBlockedBy } from "./antiDeaf";
 
 type Group = AssetGroupItemName;
 
@@ -55,6 +56,10 @@ export function buildPublicSnapshot(storage: ModStorage, version: string): ModSt
             antiDeafRole: storage.padlock.antiDeafRole,
             bcxOff: storage.padlock.bcxOff === true || undefined,
             bcxRole: storage.padlock.bcxRole,
+            itemChangesOff: storage.padlock.itemChangesOff === true || undefined,
+            clothChangesOff: storage.padlock.clothChangesOff === true || undefined,
+            changesRole: storage.padlock.changesRole,
+            blockedBy: storage.padlock.blockedBy,
             synced: (storage.padlock.synced ?? []).map((s) => ({ ...publicConfig(compactConfig(s)), groupNames: [...s.groupNames] })),
             locks
         }
@@ -128,6 +133,10 @@ export function sanitizeRemoteStorage(raw: unknown): ModStorage | null {
             antiDeafRole: isPutRole(padlock.antiDeafRole) ? padlock.antiDeafRole : undefined,
             bcxOff: padlock.bcxOff === true || undefined,
             bcxRole: isPutRole(padlock.bcxRole) ? padlock.bcxRole : undefined,
+            itemChangesOff: padlock.itemChangesOff === true || undefined,
+            clothChangesOff: padlock.clothChangesOff === true || undefined,
+            changesRole: isPutRole(padlock.changesRole) ? padlock.changesRole : undefined,
+            blockedBy: sanitizeBlockedBy(padlock.blockedBy, (kind) => padlock[BLOCK_FLAGS[kind]] === true),
             synced,
             locks
         }

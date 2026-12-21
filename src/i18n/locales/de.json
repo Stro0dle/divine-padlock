@@ -489,5 +489,21 @@
         "changed_off": "$name hat deine BCX-Einstellungen gesperrt.",
         "changed_on": "$name hat deine BCX-Einstellungen erlaubt.",
         "description": "Globale BCX-Einstellungen, Module und Datenlöschung sind ausgegraut."
+    },
+    "block_item_changes": {
+        "title": "Änderungen im gefesselten Zustand",
+        "block": "Fesseln wechseln sperren",
+        "request_off": "$name möchte deine Fesselwechsel sperren, solange du gefesselt bist.",
+        "changed_off": "$name hat deine Fesselwechsel im gefesselten Zustand gesperrt.",
+        "changed_on": "$name hat deine Fesselwechsel im gefesselten Zustand erlaubt.",
+        "description": "Gefesselt unter einem Divine Padlock können andere Mods deine Fesseln nicht ändern."
+    },
+    "block_cloth_changes": {
+        "title": "Änderungen im gefesselten Zustand",
+        "block": "Kleidung wechseln sperren",
+        "request_off": "$name möchte deine Kleiderwechsel sperren, solange du gefesselt bist.",
+        "changed_off": "$name hat deine Kleiderwechsel im gefesselten Zustand gesperrt.",
+        "changed_on": "$name hat deine Kleiderwechsel im gefesselten Zustand erlaubt.",
+        "description": "Gefesselt unter einem Divine Padlock können andere Mods deine Kleidung nicht ändern."
     }
 }

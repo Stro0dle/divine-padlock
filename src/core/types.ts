@@ -67,6 +67,9 @@ export interface ModStorage {
         antiDeafRole?: PutRole
         bcxOff?: boolean
         bcxRole?: PutRole
+        itemChangesOff?: boolean
+        clothChangesOff?: boolean
+        changesRole?: PutRole
         blockedBy?: BlockedBy
         profiles?: PadlockProfile[]
         synced?: SyncedConfig[]

@@ -489,5 +489,21 @@
         "changed_off": "$nameがあなたのBCX設定をブロックしました。",
         "changed_on": "$nameがあなたのBCX設定を許可しました。",
         "description": "BCXのグローバル設定、モジュール、データ消去がグレーアウトされます。"
+    },
+    "block_item_changes": {
+        "title": "拘束中の変更",
+        "block": "拘束具の変更をブロック",
+        "request_off": "$nameが拘束中のあなたの拘束具の変更をブロックしようとしています。",
+        "changed_off": "$nameが拘束中のあなたの拘束具の変更をブロックしました。",
+        "changed_on": "$nameが拘束中のあなたの拘束具の変更を許可しました。",
+        "description": "Divine Padlockで拘束中は、他のMODで拘束具を変更できません。"
+    },
+    "block_cloth_changes": {
+        "title": "拘束中の変更",
+        "block": "服の変更をブロック",
+        "request_off": "$nameが拘束中のあなたの服の変更をブロックしようとしています。",
+        "changed_off": "$nameが拘束中のあなたの服の変更をブロックしました。",
+        "changed_on": "$nameが拘束中のあなたの服の変更を許可しました。",
+        "description": "Divine Padlockで拘束中は、他のMODで服を変更できません。"
     }
 }

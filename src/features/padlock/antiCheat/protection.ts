@@ -91,8 +91,6 @@ export function removesOwnerCollar(target: Character, items: (Item | string | un
     });
 }
 
-export const addsToEmptyItemSlot = (group: string) => group.startsWith("Item") && !InventoryGet(Player, group as AssetGroupName);
-
 export type Difficulty = { Level: DifficultyLevel; LastChange?: number };
 let keptDifficulty: Difficulty | null = null;
 

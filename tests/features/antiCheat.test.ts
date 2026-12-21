@@ -63,7 +63,7 @@ const { notifyBypassAttempt } = await import("@/features/padlock/guards");
 const { modStorage } = await import("@/storage");
 
 const senses = { gag: 0, gagFrom: "ItemMouth", deaf: 0, deafFrom: "ItemEars" };
-const player = { IsPlayer: () => true, CanInteract: () => false, MemberNumber: 1, GetDeafLevel: () => senses.deaf };
+const player = { IsPlayer: () => true, IsOwned: () => false, CanInteract: () => false, MemberNumber: 1, GetDeafLevel: () => senses.deaf };
 type MessageCallback = (data: any, sender: any, msg: string, metadata: any) => unknown;
 const messageHandlers: { Priority: number; Callback: MessageCallback }[] = [];
 const wire: string[] = [];
@@ -100,39 +100,59 @@ beforeAll(() => {
     registerAntiCheat();
 });
 
-describe("external wardrobe guard", () => {
+describe("restraint guards", () => {
     beforeEach(() => vi.mocked(notifyBypassAttempt).mockClear());
+
+    const cuffs = { Asset: { Group: { Name: "ItemArms" } } };
+    const rope = { Asset: { Group: { Name: "ItemLegs" } } };
+
+    it("lets a release remove everything but the d-locked item", () => {
+        const next = vi.fn(() => [rope]);
+        hooks.get("InventoryRemoveItems")!([player, [cuffs, rope], { refresh: true }], next);
+        expect(next).toHaveBeenCalledWith([player, [rope], { refresh: true }]);
+        expect(notifyBypassAttempt).toHaveBeenCalledWith("remove item button", player);
+    });
+
+    it("leaves removals without a d-locked item alone", () => {
+        const next = vi.fn(() => [rope]);
+        hooks.get("InventoryRemoveItems")!([player, [rope]], next);
+        expect(next).toHaveBeenCalledWith([player, [rope]]);
+        expect(notifyBypassAttempt).not.toHaveBeenCalled();
+    });
+
+    it("keeps the d-locked item from being replaced", () => {
+        const next = vi.fn();
+        hooks.get("InventoryWear")!([player, "Asset", "ItemArms"], next);
+        expect(next).not.toHaveBeenCalled();
+    });
 
     const wear = (group: string) => {
         const next = vi.fn(() => "worn");
-        const result = hooks.get("InventoryWear")!([player, "Asset", group], next);
-        return { next, result };
+        hooks.get("InventoryWear")!([player, "Asset", group], next);
+        return next;
     };
 
-    it.each(["HairAccessory2", "TailStraps", "Wings"])("lets mods like BCAR animate %s", (group) => {
-        const { next, result } = wear(group);
-        expect(next).toHaveBeenCalledOnce();
-        expect(result).toBe("worn");
+    it("lets other items change while restrained", () => {
+        expect(wear("Cloth")).toHaveBeenCalledOnce();
+        expect(wear("ItemDevices")).toHaveBeenCalledOnce();
         expect(notifyBypassAttempt).not.toHaveBeenCalled();
     });
 
-    it("lets Echo activities add an item to an empty slot", () => {
-        const { next, result } = wear("ItemMisc");
-        expect(next).toHaveBeenCalledOnce();
-        expect(result).toBe("worn");
-        expect(notifyBypassAttempt).not.toHaveBeenCalled();
+    it("blocks restraint changes while bound when asked", () => {
+        modStorage.padlock.itemChangesOff = true;
+        expect(wear("ItemDevices")).not.toHaveBeenCalled();
+        expect(notifyBypassAttempt).toHaveBeenCalledWith("external wardrobe button", player);
+        expect(wear("ItemMisc")).toHaveBeenCalledOnce();
+        expect(wear("Cloth")).toHaveBeenCalledOnce();
+        delete modStorage.padlock.itemChangesOff;
     });
 
-    it("still blocks replacing an unprotected item while restrained", () => {
-        const { next } = wear("ItemDevices");
-        expect(next).not.toHaveBeenCalled();
-        expect(notifyBypassAttempt).toHaveBeenCalledWith("external wardrobe button", player);
-    });
-
-    it("still blocks other wardrobe changes while restrained", () => {
-        const { next } = wear("Cloth");
-        expect(next).not.toHaveBeenCalled();
-        expect(notifyBypassAttempt).toHaveBeenCalledWith("external wardrobe button", player);
+    it("blocks clothes changes while bound when asked", () => {
+        modStorage.padlock.clothChangesOff = true;
+        expect(wear("Cloth")).not.toHaveBeenCalled();
+        expect(wear("TailStraps")).toHaveBeenCalledOnce();
+        expect(wear("ItemDevices")).toHaveBeenCalledOnce();
+        delete modStorage.padlock.clothChangesOff;
     });
 });
 

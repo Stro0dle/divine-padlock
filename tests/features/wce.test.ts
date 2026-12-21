@@ -16,7 +16,10 @@ vi.mock("@/i18n", () => ({ t: (key: string) => key }));
 vi.mock("@/sdk/mod", () => ({ callOriginal: vi.fn(() => "original") }));
 vi.mock("@/sdk/ui/toasts", () => ({ toasts: { error: vi.fn() } }));
 const state = { locked: true };
-vi.mock("@/features/padlock/antiCheat/protection", () => ({ hasProtectedPadlock: () => state.locked }));
+vi.mock("@/features/padlock/antiCheat/protection", () => ({
+    hasProtectedPadlock: () => state.locked,
+    isGroupProtected: (group: string) => state.locked && group === "ItemArms"
+}));
 const padlock = { strict: true };
 vi.mock("@/storage", () => ({ modStorage: { padlock } }));
 
@@ -26,7 +29,8 @@ const { callOriginal } = await import("@/sdk/mod");
 const rules: Record<string, boolean> = {};
 const im = { classList: { add: vi.fn() } };
 let keydown: (event: any) => void = () => undefined;
-const layering = { Readonly: true };
+const dlocked = { Asset: { Group: { Name: "ItemArms" } } };
+const layering = { Readonly: true, Item: dlocked, Character: {} };
 
 beforeAll(() => {
     Object.assign(globalThis, {
@@ -46,6 +50,7 @@ beforeAll(() => {
 beforeEach(() => {
     state.locked = true;
     padlock.strict = true;
+    Object.assign(globalThis, { StruggleProgressPrevItem: dlocked });
     for (const key of Object.keys(rules)) delete rules[key];
     vi.mocked(callOriginal).mockClear();
     im.classList.add.mockClear();
@@ -84,7 +89,25 @@ describe("cheats while d-locked", () => {
         expect(hooks.get("StruggleFlexibilityCheck")!([], vi.fn())).toBe("original");
     });
 
-    it("keeps layering read-only while bound", () => {
+    it("lets WCE auto struggle out of other restraints", () => {
+        Object.assign(globalThis, { StruggleProgressPrevItem: { Asset: { Group: { Name: "ItemLegs" } } } });
+        const next = vi.fn();
+        hooks.get("StruggleStrengthProcess")!([false], next);
+        hooks.get("StruggleLockPickDraw")!([{}], next);
+        expect(next).toHaveBeenCalledTimes(2);
+    });
+
+    it("lets WCE layer other items", () => {
+        layering.Readonly = true;
+        layering.Item = { Asset: { Group: { Name: "ItemLegs" } } };
+        hooks.get("Layering.Load")!([], () => {
+            layering.Readonly = false;
+        });
+        expect(layering.Readonly).toBe(false);
+        layering.Item = dlocked;
+    });
+
+    it("keeps layering read-only on the d-locked item", () => {
         layering.Readonly = true;
         hooks.get("Layering.Load")!([], () => {
             layering.Readonly = false;

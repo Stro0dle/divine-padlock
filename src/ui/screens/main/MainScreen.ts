@@ -17,7 +17,7 @@ import { askProfileName, duplicateProfile, playerProfiles, profilesFull, renameP
 import { PadlockEditorScreen } from "../padlockEditor/PadlockEditorScreen";
 import { playerRemoteLocked } from "@/features/remoteControl/ownerLock";
 import { playerSettingsLocked } from "@/features/padlock/strict/ownerSettings";
-import { deafenedUnderPadlock, gaggedUnderPadlock } from "@/features/padlock/antiCheat/senseGuards";
+import { boundUnderPadlock, deafenedUnderPadlock, gaggedUnderPadlock } from "@/features/padlock/antiCheat/senseGuards";
 import { BLOCK_FLAGS, blockedByOther, DEFAULT_ANTI_DEAF_ROLE, setBlock, type BlockKind } from "@/core/antiDeaf";
 import { wearsPadlocks, tp, tx, settingsLockedByLabel, settingsLockedBy, remoteLockedByLabel, remoteLockedBy } from "./shared";
 import { StrictPage } from "./StrictPage";
@@ -157,6 +157,7 @@ export class MainScreen extends StrictPage {
             if (modStorage.padlock.antiDeafOff) this.blockToggle(section, "deafOoc", "deaf_ooc", deafenedUnderPadlock);
         });
         this.restriction(page, "bcx", "block_bcx", "bcxRole", () => false);
+        this.restriction(page, "items", "block_item_changes", "changesRole", boundUnderPadlock, (section) => this.blockToggle(section, "cloth", "block_cloth_changes", boundUnderPadlock));
     }
 
     private blockToggle(section: HTMLElement, kind: BlockKind, texts: string, binds: () => boolean): void {
@@ -181,7 +182,7 @@ export class MainScreen extends StrictPage {
         });
     }
 
-    private restriction(page: HTMLElement, kind: BlockKind, texts: string, role: "antiGarbleRole" | "antiDeafRole" | "bcxRole", binds: () => boolean, extra?: (section: HTMLElement) => void): void {
+    private restriction(page: HTMLElement, kind: BlockKind, texts: string, role: "antiGarbleRole" | "antiDeafRole" | "bcxRole" | "changesRole", binds: () => boolean, extra?: (section: HTMLElement) => void): void {
         const padlock = modStorage.padlock;
         const flag = BLOCK_FLAGS[kind];
         const roleLocked = () => playerSettingsLocked() || !!padlock[flag];

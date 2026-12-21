@@ -489,5 +489,21 @@
         "changed_off": "$name đã chặn cài đặt BCX của bạn.",
         "changed_on": "$name đã cho phép cài đặt BCX của bạn.",
         "description": "Cài đặt chung, mô-đun và xóa dữ liệu BCX bị làm mờ."
+    },
+    "block_item_changes": {
+        "title": "Thay đổi khi bị trói",
+        "block": "Chặn thay đồ trói",
+        "request_off": "$name muốn chặn việc thay đồ trói của bạn khi bạn bị trói.",
+        "changed_off": "$name đã chặn việc thay đồ trói của bạn khi bị trói.",
+        "changed_on": "$name đã cho phép bạn thay đồ trói khi bị trói.",
+        "description": "Khi bị trói dưới Divine Padlock, các mod khác không thể thay đồ trói của bạn."
+    },
+    "block_cloth_changes": {
+        "title": "Thay đổi khi bị trói",
+        "block": "Chặn thay quần áo",
+        "request_off": "$name muốn chặn việc thay quần áo của bạn khi bạn bị trói.",
+        "changed_off": "$name đã chặn việc thay quần áo của bạn khi bị trói.",
+        "changed_on": "$name đã cho phép bạn thay quần áo khi bị trói.",
+        "description": "Khi bị trói dưới Divine Padlock, các mod khác không thể thay quần áo của bạn."
     }
 }

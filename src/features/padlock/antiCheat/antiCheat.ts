@@ -11,9 +11,9 @@ import { getPadlockSettings, outfitLockedFor, playerCheatsBlocked, playerLockGro
 import { blockedCommand } from "@/core/commands";
 import { t } from "@/i18n";
 import { findRoomCharacter, nickname } from "@/sdk/characters";
-import { isGroupProtected, hasProtectedPadlock, stripsProtectedLockInBundle, block, ownerRuleMessage, bcExit, consoleCheat, refuseForPadlock, removesOwnerCollar, addsToEmptyItemSlot, keepDifficulty } from "./protection";
+import { isGroupProtected, hasProtectedPadlock, stripsProtectedLockInBundle, block, ownerRuleMessage, bcExit, consoleCheat, refuseForPadlock, removesOwnerCollar, keepDifficulty } from "./protection";
 import { registerUpdateGuards, guardSocket } from "./socketGuards";
-import { registerSenseGuards } from "./senseGuards";
+import { boundUnderPadlock, registerSenseGuards } from "./senseGuards";
 
 function registerRemovalGuards(): void {
     hook("InventoryUnlock", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
@@ -23,50 +23,43 @@ function registerRemovalGuards(): void {
         return next(args);
     });
 
-    for (const fn of ["CharacterRelease", "CharacterReleaseTotal", "CharacterReleaseFromLock", "CharacterReleaseNoLock"]) {
-        hookOptional(fn, HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
-            const target = args[0] as Character | undefined;
-            if (target && ServerPlayerIsInChatRoom() && isExternalContext() && hasProtectedPadlock(target)) {
-                return block("release button", target);
-            }
-            return next(args);
-        });
-    }
-
-    // Since R134 every removal path ends in InventoryRemoveItems.
+    // Since R134 every removal path, CharacterRelease* included, ends in InventoryRemoveItems.
     const removalHook = (args: any[], next: (args: any[]) => any) => {
         const target = args[0] as Character | undefined;
-        const items = Array.isArray(args[1]) ? args[1] : [args[1]];
-        const groups = items.map((entry: Item | string) => (typeof entry === "string" ? entry : entry?.Asset?.Group?.Name));
-        if (target && isExternalContext() && removesOwnerCollar(target, items)) {
+        const items: (Item | string)[] = Array.isArray(args[1]) ? args[1] : [args[1]];
+        if (!target || !isExternalContext()) return next(args);
+        if (removesOwnerCollar(target, items)) {
             consoleCheat("SlaveCollar");
             return [];
         }
-        if (target && isExternalContext() && groups.some((group: string | undefined) => isGroupProtected(group, target))) {
-            block("remove item button", target);
-            return [];
-        }
-        return next(args);
+        const removable = items.filter((entry) => !isGroupProtected(typeof entry === "string" ? entry : entry?.Asset?.Group?.Name, target));
+        if (removable.length === items.length) return next(args);
+        block("remove item button", target);
+        return removable.length ? next([target, removable, ...args.slice(2)]) : [];
     };
     if (!hookOptional("InventoryRemoveItems", HookPriority.OVERRIDE_BEHAVIOR, removalHook)) {
         hookOptional("InventoryRemove", HookPriority.OVERRIDE_BEHAVIOR, removalHook);
     }
 }
 
+function changeBlockedWhileBound(group: string): boolean {
+    if (WARDROBE_GUARD_IGNORED_GROUPS.includes(group) || !boundUnderPadlock()) return false;
+    const restraint = group.startsWith("Item");
+    if (restraint && !InventoryGet(Player, group as AssetGroupName)) return false;
+    return modStorage.padlock[restraint ? "itemChangesOff" : "clothChangesOff"] === true;
+}
+
 function registerWearGuards(): void {
     hook("InventoryWear", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         const [target, , group] = args;
-        if (target && isExternalContext()) {
-            if (isGroupProtected(group, target)) {
-                block("replace locked item", target);
-                return InventoryGet(target, group);
-            }
-            if (target.IsPlayer() && ServerPlayerIsInChatRoom() && !remoteControlState.interacting &&
-                !WARDROBE_GUARD_IGNORED_GROUPS.includes(group) && !addsToEmptyItemSlot(group) &&
-                hadRecentTrustedClick() && !Player.CanInteract() && hasProtectedPadlock(Player)) {
-                block("external wardrobe button", Player, false);
-                return InventoryGet(Player, group);
-            }
+        if (!target || !isExternalContext()) return next(args);
+        if (isGroupProtected(group, target)) {
+            block("replace locked item", target);
+            return InventoryGet(target, group);
+        }
+        if (target.IsPlayer() && ServerPlayerIsInChatRoom() && !remoteControlState.interacting && hadRecentTrustedClick() && changeBlockedWhileBound(group)) {
+            block("external wardrobe button", Player, false);
+            return InventoryGet(Player, group);
         }
         return next(args);
     });

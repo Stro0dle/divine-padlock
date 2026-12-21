@@ -4,7 +4,7 @@ import { callOriginal } from "@/sdk/mod";
 import { modStorage } from "@/storage";
 import { toasts } from "@/sdk/ui/toasts";
 import { hook, hookOptional, HookPriority } from "@/sdk/hooks";
-import { hasProtectedPadlock } from "./protection";
+import { hasProtectedPadlock, isGroupProtected } from "./protection";
 
 type BcxRule = "speech_restrict_beep_send" | "speech_restrict_beep_receive" | "alt_hide_friends";
 interface BcxApi { getRuleState(rule: string): { isEnforced?: boolean } | null | undefined }
@@ -28,6 +28,12 @@ function blocked(): boolean {
     return modStorage.padlock.strict === true && hasProtectedPadlock(Player);
 }
 
+function strictKeeps(item: Item | null, target: Character | null): boolean {
+    return modStorage.padlock.strict === true && isGroupProtected(item?.Asset.Group.Name, target);
+}
+
+const struggleBlocked = () => strictKeeps(StruggleProgressPrevItem, Player);
+
 function imSendBlocked(): boolean {
     return bcxEnforced("speech_restrict_beep_send") && blocked();
 }
@@ -42,20 +48,20 @@ function fromPlayerInput(): boolean {
 
 function registerStruggleGuards(): void {
     hookOptional("StruggleLockPickDraw", HookPriority.TOP, (args, next) =>
-        blocked() ? callOriginal("StruggleLockPickDraw", args as [Character]) : next(args));
+        struggleBlocked() ? callOriginal("StruggleLockPickDraw", args as [Character]) : next(args));
 
     hookOptional("StruggleFlexibilityCheck", HookPriority.TOP, (args, next) =>
-        blocked() ? callOriginal("StruggleFlexibilityCheck", []) : next(args));
+        struggleBlocked() ? callOriginal("StruggleFlexibilityCheck", []) : next(args));
 
     for (const fn of ["StruggleStrengthProcess", "StruggleDexterityProcess"]) {
         hookOptional(fn, HookPriority.TOP, (args, next) =>
-            blocked() && !fromPlayerInput() ? undefined : next(args));
+            struggleBlocked() && !fromPlayerInput() ? undefined : next(args));
     }
 }
 
 function registerLayeringGuard(): void {
     hookOptional("Layering.Load", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
-        if (!Layering.Readonly || !blocked()) return next(args);
+        if (!Layering.Readonly || !strictKeeps(Layering.Item, Layering.Character)) return next(args);
         const restore = () => {
             Layering.Readonly = true;
         };

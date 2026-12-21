@@ -10,6 +10,10 @@ function keylessPlayerGroups(): Group[] {
     return protectedGroups(Player).filter((group) => !hasKeyToPadlock(group, Player, Player));
 }
 
+export function boundUnderPadlock(): boolean {
+    return !Player.CanInteract() && keylessPlayerGroups().length > 0;
+}
+
 export function gaggedUnderPadlock(): boolean {
     if (SpeechTransformGagGarbleIntensity(Player) <= 0) return false;
     const groups = keylessPlayerGroups().filter((group) => GAG_GROUPS.includes(group));

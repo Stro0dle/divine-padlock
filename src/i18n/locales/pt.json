@@ -489,5 +489,21 @@
         "changed_off": "$name bloqueou suas configurações do BCX.",
         "changed_on": "$name permitiu suas configurações do BCX.",
         "description": "Configurações globais, módulos e limpeza de dados do BCX ficam desativados."
+    },
+    "block_item_changes": {
+        "title": "Mudanças enquanto presa",
+        "block": "Bloquear troca de amarras",
+        "request_off": "$name quer bloquear suas trocas de amarras enquanto você está presa.",
+        "changed_off": "$name bloqueou suas trocas de amarras enquanto presa.",
+        "changed_on": "$name permitiu suas trocas de amarras enquanto presa.",
+        "description": "Presa sob um Divine Padlock, outros mods não podem trocar suas amarras."
+    },
+    "block_cloth_changes": {
+        "title": "Mudanças enquanto presa",
+        "block": "Bloquear troca de roupas",
+        "request_off": "$name quer bloquear suas trocas de roupas enquanto você está presa.",
+        "changed_off": "$name bloqueou suas trocas de roupas enquanto presa.",
+        "changed_on": "$name permitiu suas trocas de roupas enquanto presa.",
+        "description": "Presa sob um Divine Padlock, outros mods não podem trocar suas roupas."
     }
 }
