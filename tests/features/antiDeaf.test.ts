@@ -19,10 +19,11 @@ vi.mock("@/sdk/messaging", () => ({
 vi.mock("@/sdk/ui/modal", () => ({ closeModal: vi.fn(), showModal: (options: typeof modal) => { modal.buttons = options.buttons; } }));
 vi.mock("@/sdk/ui/toasts", () => ({ toasts: { info: vi.fn(), error: vi.fn(), success: vi.fn() } }));
 vi.mock("@/storage", () => ({ modStorage: { padlock }, saveStorage: vi.fn() }));
-vi.mock("@/features/padlock/ownerSettings", () => ({ playerSettingsLocked: () => locked }));
+vi.mock("@/features/padlock/strict/ownerSettings", () => ({ playerSettingsLocked: () => locked }));
+vi.mock("@/features/padlock/chatNotice", () => ({ chatNotice: vi.fn() }));
 vi.mock("@/features/padlock/relations", () => ({ relationshipWithPlayer: (member: number) => relations.get(member) ?? NO_RELATIONSHIP }));
 
-const { registerAntiSwitches } = await import("@/features/padlock/antiDeaf");
+const { registerAntiSwitches } = await import("@/features/padlock/strict/antiDeaf");
 const { sendPacket } = await import("@/sdk/messaging");
 
 const OWNER = 1;

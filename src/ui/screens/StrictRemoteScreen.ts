@@ -1,39 +1,32 @@
-import { faShieldHalved, faSliders, faTowerBroadcast } from "@fortawesome/free-solid-svg-icons";
 import { MOD_NAME } from "@/config";
-import { strictMinimumEndsAt, type StrictState } from "@/core/strict";
+import { strictMinimumEndsAt } from "@/core/strict";
 import { PADLOCK_IMAGE } from "@/features/padlock/asset";
-import { sendStrictRequest, strictOptions, type StrictAction, type StrictOptionLabel } from "@/features/padlock/strict";
-import { proposeCollarLock } from "@/features/padlock/collarLock";
-import { swapLocks, swappableLocks } from "@/features/padlock/dlock";
-import { readOwnerSetting, sendOwnerSetting } from "@/features/padlock/ownerSettings";
+import { sendStrictRequest, strictOptions, type StrictAction, type StrictOptionLabel } from "@/features/padlock/strict/strict";
+import { proposeCollarLock } from "@/features/padlock/strict/collarLock";
+import { swapLocks, swappableLocks } from "@/features/padlock/integration/dlock";
+import { readOwnerSetting, sendOwnerSetting } from "@/features/padlock/strict/ownerSettings";
 import type { OwnerSetting } from "@/core/ownerSettings";
 import { sendRemoteLockRequest } from "@/features/remoteControl/ownerLock";
-import { sendAntiSwitch } from "@/features/padlock/antiDeaf";
+import { sendAntiSwitch } from "@/features/padlock/strict/antiDeaf";
 import { relationshipBetween } from "@/features/padlock/relations";
-import { antiDeafPermission } from "@/core/antiDeaf";
+import { antiDeafPermission, BLOCK_FLAGS, type BlockKind } from "@/core/antiDeaf";
 import type { RemoteLockAction } from "@/core/remoteLock";
+import type { ModStorage } from "@/core/types";
 import { PUT_ROLES, PutRole, REMOTE_ROLES, RemoteRole } from "@/core/roles";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
-import { icon } from "@/sdk/ui/icons";
-import { el, Screen, TINT } from "@/sdk/ui/screen";
+import { el } from "@/sdk/ui/dom";
+import { Screen } from "@/sdk/ui/screen";
 import { storageOf } from "@/storage";
-import { formatDateTime, roleLabel } from "@/ui/labels";
+import { formatDateTime, memberLabel, roleLabel, strictLabel } from "@/ui/components/labels";
 
 const tx = (key: string, params?: Record<string, string | number>) => t(`settings.padlock_editor.${key}`, params);
 const tr = (key: string) => t(`settings.remote_control.${key}`);
 const onOff = (on: boolean) => t(on ? "common.on" : "common.off");
+const lockedNote = (name: string) => t("settings.padlock.strict_status_locked", { name });
 
-function memberLabel(member: number, target: Character, kept?: string): string {
-    const character = findCharacter(member);
-    const name = character ? nickname(character)
-        : kept ?? (target.Ownership?.MemberNumber === member ? target.Ownership.Name : Player.FriendNames?.get(member));
-    return name ? `${name} (${member})` : `#${member}`;
-}
-
-function strictValue(state: StrictState): string {
-    if (!state.strict) return t("common.off");
-    return state.strictPermanent ? t("settings.padlock.strict_permanent_short") : t("common.on");
+function knownMember(member: number, target: Character, kept?: string): string {
+    return memberLabel(member, kept ?? (target.Ownership?.MemberNumber === member ? target.Ownership.Name : Player.FriendNames?.get(member)));
 }
 
 export class StrictRemoteScreen extends Screen {
@@ -63,10 +56,10 @@ export class StrictRemoteScreen extends Screen {
         const storage = target ? storageOf(target) : undefined;
         if (!target || !storage) return "";
         const { strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, collarLockedTo } = storage.padlock;
-        const { enabled: padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, bcxOff, bcxRole } = storage.padlock;
+        const { enabled: padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, deafOocOff, bcxOff, bcxRole, itemRemovalOff, clothChangesOff, changesRole, blockedBy } = storage.padlock;
         const { enabled, lockedBy, connectMinimumRole, notifyOthers } = storage.remoteControl;
         return JSON.stringify([strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, collarLockedTo,
-            padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, bcxOff, bcxRole, enabled, lockedBy, connectMinimumRole, notifyOthers,
+            padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, deafOocOff, bcxOff, bcxRole, itemRemovalOff, clothChangesOff, changesRole, blockedBy, enabled, lockedBy, connectMinimumRole, notifyOthers,
             target.IsOwnedByCharacter(Player), target.IsFullyOwned()]);
     }
 
@@ -77,9 +70,9 @@ export class StrictRemoteScreen extends Screen {
                 this.page = index;
             },
             items: [
-                { label: t("settings.padlock.strict_title"), icon: icon(faShieldHalved), tint: TINT.red, load: (page) => this.loadStrictPage(page) },
-                { label: tr("name"), icon: icon(faTowerBroadcast), tint: TINT.blue, load: (page) => this.loadRemotePage(page) },
-                { label: t("owner_settings.title"), icon: icon(faSliders), tint: TINT.gray, load: (page) => this.loadSettingsPage(page) }
+                { label: t("settings.padlock.strict_title"), load: (page) => this.loadStrictPage(page) },
+                { label: tr("name"), load: (page) => this.loadRemotePage(page) },
+                { label: t("owner_settings.title"), load: (page) => this.loadSettingsPage(page) }
             ]
         });
     }
@@ -98,10 +91,7 @@ export class StrictRemoteScreen extends Screen {
             owned = nowOwned;
             const now = this.signature();
             if (!now) this.exit();
-            else if (now !== shown) {
-                this.unload();
-                this.load();
-            }
+            else if (now !== shown) this.reload();
         });
         const target = this.target;
         const storage = target ? storageOf(target) : undefined;
@@ -135,15 +125,15 @@ export class StrictRemoteScreen extends Screen {
         const { target } = watched;
         const state = watched.storage.padlock;
 
-        this.pageHead(page, t("settings.padlock.strict_title"));
+        this.pageHead(t("settings.padlock.strict_title"));
         const value = this.values(page);
-        value(t("settings.padlock.strict_title"), strictValue(state));
+        value(t("settings.padlock.strict_title"), strictLabel(state));
         if (state.strict) {
-            if (state.strictBy !== undefined) value(tx("strict_by"), memberLabel(state.strictBy, target, state.strictByName));
+            if (state.strictBy !== undefined) value(tx("strict_by"), knownMember(state.strictBy, target, state.strictByName));
             if (typeof state.strictSince === "number") value(tx("strict_since"), formatDateTime(state.strictSince));
             const minimum = strictMinimumEndsAt(state);
             if (minimum !== null && !state.strictPermanent) value(tx("strict_minimum"), formatDateTime(minimum));
-            if (!state.strictPermanent) value(tx("strict_locker"), state.strictLockedBy !== undefined ? memberLabel(state.strictLockedBy, target, state.strictLockedByName) : "—");
+            if (!state.strictPermanent) value(tx("strict_locker"), state.strictLockedBy !== undefined ? knownMember(state.strictLockedBy, target, state.strictLockedByName) : "—");
         }
         value(t("settings.padlock.strict_allow_lock"), onOff(!!state.allowStrictLock));
         value(t("settings.padlock.strict_remote_undo"), onOff(!state.remoteUndoOff));
@@ -175,10 +165,10 @@ export class StrictRemoteScreen extends Screen {
         const { target } = watched;
         const state = watched.storage.remoteControl;
 
-        this.pageHead(page, tr("name"));
+        this.pageHead(tr("name"));
         const value = this.values(page);
         value(t("settings.enabled"), onOff(!!state.enabled));
-        value(tx("strict_locker"), state.lockedBy !== undefined ? memberLabel(state.lockedBy, target, state.lockedByName) : "—");
+        value(tx("strict_locker"), state.lockedBy !== undefined ? knownMember(state.lockedBy, target, state.lockedByName) : "—");
 
         const isOwner = target.IsOwnedByCharacter(Player);
         const access = this.section({ parent: page });
@@ -190,12 +180,7 @@ export class StrictRemoteScreen extends Screen {
             value: state.connectMinimumRole ?? RemoteRole.FRIEND,
             isDisabled: () => !isOwner,
             onChange: (role) => {
-                void sendRemoteLockRequest(this.member, "role", role).then((ok) => {
-                    if (!ok) {
-                        this.unload();
-                        this.load();
-                    }
-                });
+                void sendRemoteLockRequest(this.member, "role", role).then((ok) => this.reloadIfFailed(ok));
             }
         });
 
@@ -207,6 +192,10 @@ export class StrictRemoteScreen extends Screen {
         ]);
     }
 
+    private reloadIfFailed(ok: boolean): void {
+        if (!ok) this.reload();
+    }
+
     private loadSettingsPage(page: HTMLElement): void {
         const watched = this.watch();
         if (!watched) return;
@@ -215,137 +204,110 @@ export class StrictRemoteScreen extends Screen {
         const isLocker = storage.padlock.strictLockedBy === Player.MemberNumber;
         const lockedBy = storage.padlock.settingsLockedBy;
 
-        this.pageHead(page, t("owner_settings.title"), t("owner_settings.description"));
-        this.values(page)(tx("strict_locker"), lockedBy !== undefined ? memberLabel(lockedBy, target, storage.padlock.settingsLockedByName) : "—");
+        this.pageHead(t("owner_settings.title"), t("owner_settings.description"));
+        this.values(page)(tx("strict_locker"), lockedBy !== undefined ? knownMember(lockedBy, target, storage.padlock.settingsLockedByName) : "—");
 
-        const send = (key: OwnerSetting, value: boolean | PutRole) => {
-            void sendOwnerSetting(this.member, { key, value }).then((ok) => {
-                if (!ok) {
-                    this.unload();
-                    this.load();
-                }
-            });
-        };
-        const toggle = (parent: HTMLElement, key: OwnerSetting, label: string, allowed: boolean) => this.toggle({
-            parent, label,
-            checked: readOwnerSetting(storage, key) === true,
-            disabled: () => !allowed,
-            onChange: (checked) => send(key, checked)
-        });
-
+        const setting = this.settingControls(target, storage, isOwner);
         const padlocks = this.section({ parent: page, title: t("settings.padlock.name") });
-        toggle(padlocks, "padlocksEnabled", t("settings.enabled"), isOwner);
-        const putLabel = t("settings.padlock.minimum_role_to_put_padlock");
-        this.segmented({
-            parent: this.row({ parent: padlocks, label: putLabel }),
-            menu: true,
-            label: putLabel,
-            items: PUT_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
-            value: readOwnerSetting(storage, "putMinimumRole") as PutRole,
-            isDisabled: () => !isOwner,
-            onChange: (role) => send("putMinimumRole", role)
-        });
-        toggle(padlocks, "allowStrictLock", t("settings.padlock.strict_allow_lock"), isOwner);
-        toggle(padlocks, "remoteUndo", t("settings.padlock.strict_remote_undo"), isOwner || isLocker);
+        setting.toggle(padlocks, "padlocksEnabled", t("settings.enabled"), isOwner);
+        setting.roleMenu(padlocks, t("settings.padlock.minimum_role_to_put_padlock"), "putMinimumRole");
+        setting.toggle(padlocks, "allowStrictLock", t("settings.padlock.strict_allow_lock"), isOwner);
+        setting.toggle(padlocks, "remoteUndo", t("settings.padlock.strict_remote_undo"), isOwner || isLocker);
         const swappable = swappableLocks(target).length;
         this.actions(page, t("dlock.swap_description"), [
-            [t("dlock.swap", { count: swappable }), swappable > 0 ? async () => {
+            [t("dlock.swap", { count: swappable, name: nickname(target) }), swappable > 0 ? async () => {
                 if (swapLocks(target) === 0) return false;
-                this.unload();
-                this.load();
+                this.reload();
                 return true;
             } : null]
         ]);
         const remote = this.section({ parent: page, title: tr("name") });
-        toggle(remote, "notifyOthers", t("settings.remote_control.notify_others"), isOwner);
+        setting.toggle(remote, "notifyOthers", t("settings.remote_control.notify_others"), isOwner);
 
-        const relationship = relationshipBetween(Player, target);
-        const garblePermission = antiDeafPermission(storage.padlock.antiGarbleRole, relationship);
-        const garble = this.section({ parent: page, title: t("anti_garble.title"), description: garblePermission === "consent" ? t("anti_deaf.consent_hint") : undefined });
-        this.toggle({
-            parent: garble,
-            label: t("anti_garble.block"),
-            description: t("anti_garble.description"),
-            checked: !!storage.padlock.antiGarbleOff,
-            disabled: () => garblePermission === "denied",
-            onChange: (checked) => {
-                if (isOwner) return send("antiGarble", !checked);
-                void sendAntiSwitch("garble", this.member, checked).then((ok) => {
-                    if (!ok) {
-                        this.unload();
-                        this.load();
-                    }
-                });
-            }
-        });
-        this.segmented({
-            parent: this.row({ parent: garble, label: t("anti_deaf.role") }),
-            menu: true,
-            label: t("anti_deaf.role"),
-            items: PUT_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
-            value: readOwnerSetting(storage, "antiGarbleRole") as PutRole,
-            isDisabled: () => !isOwner,
-            onChange: (role) => send("antiGarbleRole", role)
-        });
-
-        const permission = antiDeafPermission(storage.padlock.antiDeafRole, relationship);
-        const deaf = this.section({ parent: page, title: t("anti_deaf.title"), description: permission === "consent" ? t("anti_deaf.consent_hint") : undefined });
-        this.toggle({
-            parent: deaf,
-            label: t("anti_deaf.block"),
-            description: t("anti_deaf.description"),
-            checked: !!storage.padlock.antiDeafOff,
-            disabled: () => permission === "denied",
-            onChange: (checked) => {
-                void sendAntiSwitch("deaf", this.member, checked).then((ok) => {
-                    if (!ok) {
-                        this.unload();
-                        this.load();
-                    }
-                });
-            }
-        });
-        this.segmented({
-            parent: this.row({ parent: deaf, label: t("anti_deaf.role") }),
-            menu: true,
-            label: t("anti_deaf.role"),
-            items: PUT_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
-            value: readOwnerSetting(storage, "antiDeafRole") as PutRole,
-            isDisabled: () => !isOwner,
-            onChange: (role) => send("antiDeafRole", role)
-        });
-
-        const bcxPermission = antiDeafPermission(storage.padlock.bcxRole, relationship);
-        const bcx = this.section({ parent: page, title: t("block_bcx.title"), description: bcxPermission === "consent" ? t("anti_deaf.consent_hint") : undefined });
-        this.toggle({
-            parent: bcx,
-            label: t("block_bcx.block"),
-            description: t("block_bcx.description"),
-            checked: !!storage.padlock.bcxOff,
-            disabled: () => bcxPermission === "denied",
-            onChange: (checked) => {
-                void sendAntiSwitch("bcx", this.member, checked).then((ok) => {
-                    if (!ok) {
-                        this.unload();
-                        this.load();
-                    }
-                });
-            }
-        });
-        this.segmented({
-            parent: this.row({ parent: bcx, label: t("anti_deaf.role") }),
-            menu: true,
-            label: t("anti_deaf.role"),
-            items: PUT_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
-            value: readOwnerSetting(storage, "bcxRole") as PutRole,
-            isDisabled: () => !isOwner,
-            onChange: (role) => send("bcxRole", role)
-        });
+        this.loadBlockSections(page, target, storage, isOwner, setting);
 
         this.actions(page, t("owner_settings.lock_description"), [
             [t(lockedBy !== undefined ? "owner_settings.unlock" : "owner_settings.lock"),
                 isOwner ? () => sendOwnerSetting(this.member, { lock: lockedBy === undefined }) : null]
         ]);
+    }
+
+    private settingsLockNote(target: Character, storage: ModStorage): string | undefined {
+        const { settingsLockedBy, settingsLockedByName } = storage.padlock;
+        return settingsLockedBy === undefined ? undefined : lockedNote(knownMember(settingsLockedBy, target, settingsLockedByName));
+    }
+
+    private settingControls(target: Character, storage: ModStorage, isOwner: boolean) {
+        const send = (key: OwnerSetting, value: boolean | PutRole) => {
+            void sendOwnerSetting(this.member, { key, value }).then((ok) => this.reloadIfFailed(ok));
+        };
+        return {
+            send,
+            toggle: (parent: HTMLElement, key: OwnerSetting, label: string, allowed: boolean) => this.toggle({
+                parent, label,
+                description: this.settingsLockNote(target, storage),
+                checked: readOwnerSetting(storage, key) === true,
+                disabled: () => !allowed,
+                onChange: (checked) => send(key, checked)
+            }),
+            roleMenu: (parent: HTMLElement, label: string, key: OwnerSetting) => this.segmented({
+                parent: this.row({ parent, label }),
+                menu: true,
+                label,
+                items: PUT_ROLES.map((role) => ({ label: roleLabel(role), value: role })),
+                value: readOwnerSetting(storage, key) as PutRole,
+                isDisabled: () => !isOwner,
+                onChange: (role) => send(key, role)
+            })
+        };
+    }
+
+    private loadBlockSections(page: HTMLElement, target: Character, storage: ModStorage, isOwner: boolean, setting: ReturnType<StrictRemoteScreen["settingControls"]>): void {
+        const relationship = relationshipBetween(Player, target);
+        const padlock = storage.padlock;
+        const block = (texts: string, role: PutRole | undefined) => {
+            const permission = antiDeafPermission(role, relationship);
+            const section = this.section({ parent: page, title: t(`${texts}.title`), description: permission === "consent" ? t("anti_deaf.consent_hint") : undefined });
+            const toggle = (kind: BlockKind, keys: string, checked: boolean, onChange: (checked: boolean) => void) => this.toggle({
+                parent: section,
+                label: t(`${keys}.block`),
+                description: this.settingsLockNote(target, storage) ?? blockerNote(kind) ?? t(`${keys}.description`),
+                checked,
+                disabled: () => permission === "denied",
+                onChange
+            });
+            return { section, toggle };
+        };
+        const blockerNote = (kind: BlockKind) => {
+            const by = padlock[BLOCK_FLAGS[kind]] ? padlock.blockedBy?.[kind] : undefined;
+            return by ? lockedNote(knownMember(by.member, target, by.name)) : undefined;
+        };
+        const switchBlock = (kind: BlockKind) => (checked: boolean) => {
+            void sendAntiSwitch(kind, this.member, checked).then((ok) => this.reloadIfFailed(ok));
+        };
+
+        const garble = block("anti_garble", padlock.antiGarbleRole);
+        garble.toggle("garble", "anti_garble", !!padlock.antiGarbleOff, (checked) => {
+            if (isOwner) setting.send("antiGarble", !checked);
+            else switchBlock("garble")(checked);
+        });
+        setting.roleMenu(garble.section, t("anti_deaf.role"), "antiGarbleRole");
+
+        const deaf = block("anti_deaf", padlock.antiDeafRole);
+        deaf.toggle("deaf", "anti_deaf", !!padlock.antiDeafOff, (checked) => {
+            void sendAntiSwitch("deaf", this.member, checked).then(() => this.reload());
+        });
+        if (padlock.antiDeafOff) deaf.toggle("deafOoc", "deaf_ooc", !!padlock.deafOocOff, switchBlock("deafOoc"));
+        setting.roleMenu(deaf.section, t("anti_deaf.role"), "antiDeafRole");
+
+        const bcx = block("block_bcx", padlock.bcxRole);
+        bcx.toggle("bcx", "block_bcx", !!padlock.bcxOff, switchBlock("bcx"));
+        setting.roleMenu(bcx.section, t("anti_deaf.role"), "bcxRole");
+
+        const changes = block("block_item_removal", padlock.changesRole);
+        changes.toggle("removal", "block_item_removal", !!padlock.itemRemovalOff, switchBlock("removal"));
+        changes.toggle("cloth", "block_cloth_changes", !!padlock.clothChangesOff, switchBlock("cloth"));
+        setting.roleMenu(changes.section, t("anti_deaf.role"), "changesRole");
     }
 
     protected override onExit(): void {

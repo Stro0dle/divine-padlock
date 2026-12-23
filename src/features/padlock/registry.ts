@@ -51,7 +51,7 @@ export function hasKeyToPadlock(group: Group, actor: Character, wearer: Characte
     return holdsKeyTo(group, actor, wearer);
 }
 
-export const SELF_SETUP_MS = 5 * 60_000;
+const SELF_SETUP_MS = 5 * 60_000;
 
 export function isSelfPlaced(wearer: Character, group: Group): boolean {
     const entry = storageOf(wearer)?.padlock.locks?.[group];
@@ -129,7 +129,7 @@ export function isGroupSyncedWithConfig(target: Character, group: Group, config:
     return isGroupSyncedWith(storageOf(target)?.padlock.synced, group, config);
 }
 
-export function materializeSyncedConfig(group: Group): void {
+function materializeSyncedConfig(group: Group): void {
     const entry = playerLocks()[group];
     const synced = findSyncedConfig(modStorage.padlock.synced, group);
     if (!entry || !synced) return;
@@ -144,7 +144,7 @@ export function detachFromSync(group: Group): PadlockEntry | undefined {
     return playerLocks()[group];
 }
 
-export function unsyncGroups(groups: readonly Group[]): void {
+function unsyncGroups(groups: readonly Group[]): void {
     if (!modStorage.padlock.synced) return;
     modStorage.padlock.synced = withoutGroups(modStorage.padlock.synced, groups);
 }

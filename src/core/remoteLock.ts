@@ -1,4 +1,5 @@
-export interface RemoteLockState {
+import { isMember, isName } from "./guards";
+interface RemoteLockState {
     enabled?: boolean
     lockedBy?: number
     lockedByName?: string
@@ -25,8 +26,6 @@ export function canApplyRemoteLock(action: RemoteLockAction, state: RemoteLockSt
     }
 }
 
-const isMember = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
-const isName = (value: unknown): value is string => typeof value === "string" && value.trim() !== "" && value.length <= 50;
 
 export function sanitizeRemoteLock(raw: Record<string, unknown>): Pick<RemoteLockState, "lockedBy" | "lockedByName"> {
     if (!isMember(raw.lockedBy)) return {};

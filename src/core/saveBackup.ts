@@ -3,6 +3,7 @@ import { mergeOwnerAbsence } from "./ownerAbsence";
 import { PUT_ROLES } from "./roles";
 import { repairLocks } from "./saveRepair";
 import type { PadlockConfig } from "./types";
+import { isRecord } from "./guards";
 
 const BACKUP_KEYS = [
     "enabled", "putMinimumRole", "locks", "synced", "outfit",
@@ -12,10 +13,6 @@ const BACKUP_KEYS = [
 
 const FLAGS = ["enabled", "strict", "strictPermanent"] as const;
 const PAIRS = [["strictLockedBy", "strictLockedByName"], ["collarLockedTo", "collarLockedToName"], ["settingsLockedBy", "settingsLockedByName"]] as const;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 export function backupOf(storage: Record<string, unknown>): Record<string, unknown> {
     const padlock = isRecord(storage.padlock) ? storage.padlock : {};
@@ -27,7 +24,7 @@ export function backupOf(storage: Record<string, unknown>): Record<string, unkno
 const rank = (role: unknown): number => PUT_ROLES.indexOf(role as never);
 
 type Entry = Record<string, unknown> & { item: { name: string } };
-export type ItemExists = (group: string, name: string) => boolean;
+type ItemExists = (group: string, name: string) => boolean;
 
 const isEntry = (value: unknown): value is Entry => isRecord(value) && isRecord(value.item) && typeof value.item.name === "string";
 const ONE_WAY = ["soleKey", "preventCheatCommands", "preventCheatButtons", "lockOutfit", "onlineTimer"] as const;
@@ -51,7 +48,7 @@ function mergeEntries(entries: readonly Entry[]): Entry {
     const first = JSON.stringify(entries[0]);
     if (entries.every((entry) => JSON.stringify(entry) === first)) return entries[0]!;
     let merged = { ...majority(entries) };
-    for (const entry of entries) merged = tighterConfig(entry as PadlockConfig, merged as PadlockConfig) as unknown as Entry;
+    for (const entry of entries) merged = tighterConfig(entry as PadlockConfig, merged as PadlockConfig) as Entry;
     for (const key of ONE_WAY) if (entries.some((entry) => entry[key] === true)) merged[key] = true;
     const penalties = numbers(entries, "penaltyMinutes");
     if (penalties.length > 0) merged.penaltyMinutes = Math.max(...penalties);
@@ -98,7 +95,7 @@ function mergeCopy(padlock: Record<string, unknown>, copy: Record<string, unknow
     }
 }
 
-export interface RecoveredSave {
+interface RecoveredSave {
     storage: Record<string, unknown> | null
     edited: boolean
 }

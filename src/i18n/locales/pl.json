@@ -144,8 +144,8 @@
             "remove_member": "Usuń $number",
             "member_numbers_invalid": "Tylko cyfry.",
             "strict_password_hint": "Tryb surowy: co najmniej $min znaków.",
-            "pin_invalid_hint": "PIN: $length cyfr.",
-            "password_invalid_hint": "Hasło: tylko litery, cyfry i !@#$%^&*.",
+            "pin_invalid_hint": "PIN: od $min do $max cyfr.",
+            "password_invalid_hint": "Hasło: tylko litery, cyfry, spacje i !@#$%^&*.",
             "pin_weak_hint": "PIN da się zgadnąć. Hasło jest bezpieczniejsze.",
             "strict_mode_active": "Tryb surowy: zawsze włączony.",
             "log_unavailable": "Dziennik niedostępny.",
@@ -191,7 +191,7 @@
             "note_description": "Widoczna dla każdego, kto obejrzy kłódkę.",
             "protection_description": "Kłódka zawsze wraca, gdy zostanie zdjęta. Te opcje blokują też komendy innych dodatków do cheatowania.",
             "prevent_cheat_commands_description": "Blokuje komendy uwalniania i odblokowywania z innych modów.",
-            "log_description": "Kto ją założył, zmienił lub otworzył, i każda próba oszustwa.",
+            "log_description": "Kto ją założył lub otworzył, i każda próba oszustwa.",
             "sync_source": "Ustawienia do zastosowania",
             "sync_source_description": "Skopiuj te ustawienia albo profil na inne kłódki.",
             "sync_no_profiles": "Brak zapisanych profili",
@@ -212,7 +212,7 @@
             "zone_limited": "Niedozwolona",
             "sync_nothing": "Nie ma kłódek do synchronizacji, głuptasie~",
             "read_only": "Tylko odczyt: nie masz klucza :skull: idź poproś o niego właściciela kłódki :3",
-            "unlock_with_pin_description": "Wpisz 6 cyfr.",
+            "unlock_with_pin_description": "Wpisz PIN.",
             "opaque_option": "Ustawienia są przed tobą ukryte.",
             "opaque_title": "Ograniczenia",
             "opaque_description": "Osoba nosząca widzi tylko, jaka to kłódka.",
@@ -271,7 +271,14 @@
             "source_code": "Kod źródłowy",
             "report_bug": "Zgłoś błąd",
             "language": "Język",
-            "language_auto": "Taki sam jak w twoim Bondage Club"
+            "language_auto": "Taki sam jak w twoim Bondage Club",
+            "data": "Dane",
+            "erase": "Usuń wszystkie moje dane",
+            "erase_ok": "Usuń",
+            "erase_blocked": "Niemożliwe, gdy nosisz kłódkę.",
+            "erase_description": "Usuwa wszystko, co dodatek zapisał. Nie można tego cofnąć.",
+            "erase_confirm": "Usuwa wszystko, co Divine Padlock zapisał na twoim koncie i w tej przeglądarce: ustawienia, profile, dziennik i kłódki założone innym. Nie można tego cofnąć.",
+            "erase_done": "Dane usunięte. Odśwież stronę lub odinstaluj dodatek."
         }
     },
     "changelog": {
@@ -298,8 +305,8 @@
         "not_found": "Celu nie ma w pokoju albo jest offline.",
         "not_allowed": "Nie masz uprawnień do tej komendy.",
         "nothing": "Nie ma żadnego przedmiotu do zamknięcia. Może najpierw jakieś więzy?",
-        "swap": "Zamień swoje zamki na Divine Padlocki ($count)",
-        "swap_description": "Kłódki właściciela, kochanków i Pani założone przez ciebie. Ci sami posiadacze klucza."
+        "swap": "Zamień zamki założone przez ciebie na $name na Divine Padlocki ($count)",
+        "swap_description": "Kłódki właściciela, kochanków i Pani. Ci sami posiadacze klucza."
     },
     "strict_control": {
         "usage": "/strict (numer) on | off | lock | unlock | permanent | unpermanent",
@@ -349,10 +356,14 @@
         "lock_description": "Zablokowane, ta osoba nie może ich już sama zmienić.",
         "lock": "Zablokuj ustawienia",
         "unlock": "Odblokuj ustawienia",
-        "changed": "$name zmienił/a twoje ustawienia.",
+        "changed": "$name ustawił/a „$option” na $value.",
         "locked": "$name zablokował/a twoje ustawienia.",
         "unlocked": "$name odblokował/a twoje ustawienia.",
         "wearer_locked": "Zablokowane przez twojego właściciela $name."
+    },
+    "cleanse": {
+        "uninstall": "BC Cleanse nie działa z Divine Padlock. Odinstaluj go.",
+        "owner_beep": "Divine Padlock: $name ma zainstalowany BC Cleanse."
     },
     "anti_cheat": {
         "command_blocked": "Niezła próba, ale $command jest zablokowana przez Divine Padlock :3",
@@ -463,6 +474,14 @@
         "done": "Gotowe.",
         "description": "Gdy słuchawki z d-lockiem ogłuszają, poza regułą BCX \"Hearing whitelist\"."
     },
+    "deaf_ooc": {
+        "title": "OOC przy głuchocie",
+        "block": "Blokuj też OOC",
+        "description": "OOC w nawiasach jest zniekształcane jak reszta.",
+        "request_off": "$name chce zablokować OOC, gdy jesteś głucha.",
+        "changed_off": "$name zablokował OOC, gdy jesteś głucha.",
+        "changed_on": "$name pozwolił na OOC, gdy jesteś głucha."
+    },
     "block_bcx": {
         "title": "Zablokuj BCX",
         "block": "Zablokuj BCX",
@@ -470,5 +489,21 @@
         "changed_off": "$name zablokował(a) twoje ustawienia BCX.",
         "changed_on": "$name zezwolił(a) na twoje ustawienia BCX.",
         "description": "Globalne ustawienia, moduły i czyszczenie danych BCX są wyszarzone."
+    },
+    "block_item_removal": {
+        "title": "Więzy i ubrania",
+        "block": "Blokuj zdejmowanie i zmianę więzów",
+        "request_off": "$name chce zablokować ci zdejmowanie więzów.",
+        "changed_off": "$name zablokował(a) ci zdejmowanie więzów.",
+        "changed_on": "$name zezwolił(a) ci na zdejmowanie więzów.",
+        "description": "Pod Divine Padlock nie możesz sama zdjąć ani zamienić swoich więzów, nawet szarpiąc się."
+    },
+    "block_cloth_changes": {
+        "title": "Więzy i ubrania",
+        "block": "Blokuj zmianę ubrań",
+        "request_off": "$name chce zablokować zmiany twoich ubrań, gdy jesteś związana.",
+        "changed_off": "$name zablokował(a) zmiany twoich ubrań podczas związania.",
+        "changed_on": "$name zezwolił(a) na zmiany twoich ubrań podczas związania.",
+        "description": "Gdy jesteś związana pod Divine Padlock, inne mody nie mogą zmieniać twoich ubrań."
     }
 }

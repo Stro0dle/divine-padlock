@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { forgetPadlocks, LEDGER_EXPIRY_MS, markLost, observeWearer, openWearer, pruneLedger, sanitizeLedger, SEEN_REFRESH_MS, touchWearer, type LedgerState } from "@/core/ledger";
+import { forgetPadlocks, keepPlacedBy, LEDGER_EXPIRY_MS, markLost, observeWearer, openWearer, pruneLedger, sanitizeLedger, SEEN_REFRESH_MS, touchWearer, type LedgerState } from "@/core/ledger";
 import { sentOpens } from "@/core/sent";
 import { BaseLock, KeyHolderRole } from "@/core/roles";
 import { CLOCK_MARGIN, findPossibleRemoval, type PadlockEvent } from "@/core/eventLog";
@@ -45,19 +45,6 @@ describe("observeWearer", () => {
         expect(state["42"].padlocks.ItemArms?.config?.unlockTime).toBe(unlockTime);
     });
 
-    it("keeps a sole-key padlock as strict as first seen, unless the player just changed it", () => {
-        const strict = { soleKey: true, memberNumbers: [5], unlockTime: new Date(5000).toISOString(), minimumRole: KeyHolderRole.OWNER };
-        const first = observeWearer({}, 42, "Alice", [arms], [{ group: arms, item: "Cuffs", config: strict }], 1000).state;
-        const loose = { memberNumbers: [5, 42], unlockTime: new Date(100).toISOString(), minimumRole: KeyHolderRole.PUBLIC, combination: { type: "pin" as const } };
-        const config = observeWearer(first, 42, "Alice", [arms], [{ group: arms, item: "Cuffs", config: loose }], 2000).state["42"].padlocks.ItemArms?.config;
-        expect(config).toEqual(strict);
-        expect(observeWearer(first, 42, "Alice", [arms], [{ group: arms, item: "Cuffs", config: loose }], 2000, { otherOwner: true }).state["42"].padlocks.ItemArms?.config).toEqual(loose);
-        const rebased = touchWearer(first, 42, 1500, true);
-        expect(observeWearer(rebased, 42, "Alice", [arms], [{ group: arms, item: "Cuffs", config: loose }], 2000).state["42"].padlocks.ItemArms?.config).toEqual(loose);
-        const later = { ...strict, unlockTime: new Date(9000).toISOString() };
-        expect(observeWearer(first, 42, "Alice", [arms], [{ group: arms, item: "Cuffs", config: later }], 2000).state["42"].padlocks.ItemArms?.config?.unlockTime).toBe(later.unlockTime);
-    });
-
     it("keeps the player's own padlock as strict as first seen, whatever the wearer's save says", () => {
         const set = { memberNumbers: [5], unlockTime: new Date(5000).toISOString(), minimumRole: KeyHolderRole.OWNER };
         const mine = { group: arms, item: "Cuffs", placedBy: 7 };
@@ -66,7 +53,6 @@ describe("observeWearer", () => {
         const seen = (state: typeof first, options = { me: 7 }) =>
             observeWearer(state, 42, "Alice", [arms], [{ ...mine, config: loose }], 2000, options).state["42"].padlocks.ItemArms?.config;
         expect(seen(first)).toEqual(set);
-        expect(seen(first, { me: 7, otherOwner: true } as never)).toEqual(set);
         expect(seen(touchWearer(first, 42, 1500, true))).toEqual(loose);
         expect(seen(first, { me: 8 })).toEqual(loose);
     });
@@ -85,9 +71,9 @@ describe("observeWearer", () => {
         expect(back["42"].padlocks.ItemArms?.placedBy).toBe(7);
     });
 
-    it("keeps the base lock first seen on a sole-key padlock", () => {
-        const first = observeWearer({}, 42, "Alice", [arms], [{ group: arms, item: "Cuffs", baseLock: BaseLock.EXCLUSIVE, config: { soleKey: true } }], 1000).state;
-        const { state } = observeWearer(first, 42, "Alice", [arms], [{ group: arms, item: "Cuffs", baseLock: BaseLock.LOVERS, config: { soleKey: true } }], 2000);
+    it("keeps the base lock first seen on the player's own padlock", () => {
+        const first = observeWearer({}, 42, "Alice", [arms], [{ group: arms, item: "Cuffs", baseLock: BaseLock.EXCLUSIVE, placedBy: 7 }], 1000, { me: 7 }).state;
+        const { state } = observeWearer(first, 42, "Alice", [arms], [{ group: arms, item: "Cuffs", baseLock: BaseLock.LOVERS, placedBy: 7 }], 2000, { me: 7 });
         expect(state["42"].padlocks.ItemArms?.baseLock).toBe(BaseLock.EXCLUSIVE);
     });
 
@@ -199,6 +185,17 @@ describe("ledger storage savings", () => {
         expect(later["42"].padlocks.ItemArms!.seenAt).toBe(1000 + SEEN_REFRESH_MS);
     });
 
+    it("keeps only the padlocks the player placed", () => {
+        const state: LedgerState = {
+            "1": { name: "Mine", seenAt: 1, padlocks: { ItemArms: { item: "Cuffs", seenAt: 1, placedBy: 7 }, ItemLegs: { item: "Rope", seenAt: 1, placedBy: 8 } } },
+            "2": { name: "Other", seenAt: 1, padlocks: { ItemArms: { item: "Cuffs", seenAt: 1, placedBy: 8 } } },
+            "3": { name: "Watched", seenAt: 1, padlocks: {}, strict: { permanent: true } }
+        };
+        const kept = keepPlacedBy(state, 7);
+        expect(Object.keys(kept)).toEqual(["1", "3"]);
+        expect(Object.keys(kept["1"].padlocks)).toEqual(["ItemArms"]);
+    });
+
     it("forgets wearers not seen for 90 days", () => {
         const state: LedgerState = {
             "1": { name: "Old", seenAt: 0, padlocks: { ItemArms: { item: "Cuffs", seenAt: 0 } } },
@@ -223,11 +220,11 @@ describe("ledger and log together", () => {
     });
 
     it("accepts it on a sole-key padlock too, and refuses a timer the wearer added herself", () => {
-        const first = observeWearer({}, 42, "Alice", [arms], [{ group: arms, item: "Cuffs", config: { soleKey: true }, placedBy: 7 }], 1000).state;
+        const first = observeWearer({}, 42, "Alice", [arms], [{ group: arms, item: "Cuffs", config: { soleKey: true }, placedBy: 7 }], 1000, { me: 7 }).state;
         const timed = [{ group: arms, item: "Cuffs", config: { soleKey: true, unlockTime }, placedBy: 7 }];
-        const set = observeWearer(touchWearer(first, 42, 1500, true), 42, "Alice", [arms], timed, 2000).state["42"].padlocks.ItemArms!;
+        const set = observeWearer(touchWearer(first, 42, 1500, true), 42, "Alice", [arms], timed, 2000, { me: 7 }).state["42"].padlocks.ItemArms!;
         expect(findPossibleRemoval(timerEnd, arms, set.seenAt - CLOCK_MARGIN, check(set))).not.toBeNull();
-        const forged = observeWearer(first, 42, "Alice", [arms], timed, 2000).state["42"].padlocks.ItemArms!;
+        const forged = observeWearer(first, 42, "Alice", [arms], timed, 2000, { me: 7 }).state["42"].padlocks.ItemArms!;
         expect(findPossibleRemoval(timerEnd, arms, forged.seenAt - CLOCK_MARGIN, check(forged))).toBeNull();
     });
 });

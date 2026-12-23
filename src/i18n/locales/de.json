@@ -144,8 +144,8 @@
             "remove_member": "$number entfernen",
             "member_numbers_invalid": "Nur Ziffern.",
             "strict_password_hint": "Strenger Modus: mindestens $min Zeichen.",
-            "pin_invalid_hint": "PIN: $length Ziffern.",
-            "password_invalid_hint": "Passwort: nur Buchstaben, Ziffern und !@#$%^&*.",
+            "pin_invalid_hint": "PIN: $min bis $max Ziffern.",
+            "password_invalid_hint": "Passwort: nur Buchstaben, Ziffern, Leerzeichen und !@#$%^&*.",
             "pin_weak_hint": "Eine PIN kann man erraten. Ein Passwort ist sicherer.",
             "strict_mode_active": "Strenger Modus: immer an.",
             "log_unavailable": "Log nicht verfügbar.",
@@ -191,7 +191,7 @@
             "note_description": "Sichtbar für alle, die das Schloss ansehen.",
             "protection_description": "Das Schloss kommt immer zurück, wenn es entfernt wird. Diese blockieren auch die Befehle anderer Cheat-Addons.",
             "prevent_cheat_commands_description": "Blockiert Befreien- und Aufschließen-Befehle anderer Mods.",
-            "log_description": "Wer es angelegt, geändert oder geöffnet hat, und jeder Schummelversuch.",
+            "log_description": "Wer es angelegt oder geöffnet hat, und jeder Schummelversuch.",
             "sync_source": "Anzuwendende Einstellungen",
             "sync_source_description": "Diese Einstellungen oder ein Profil auf andere Schlösser kopieren.",
             "sync_no_profiles": "Kein Profil gespeichert",
@@ -212,7 +212,7 @@
             "zone_limited": "Nicht erlaubt",
             "sync_nothing": "Kein Schloss zum Synchronisieren, Dummerchen~",
             "read_only": "Nur lesen: du hast den Schlüssel nicht :skull: frag den Schlossbesitzer danach :3",
-            "unlock_with_pin_description": "Gib die 6 Ziffern ein.",
+            "unlock_with_pin_description": "Gib die PIN ein.",
             "opaque_option": "Die Einstellungen sind vor dir verborgen.",
             "opaque_title": "Einschränkungen",
             "opaque_description": "Der Träger kann nur sehen, welches Schloss es ist.",
@@ -271,7 +271,14 @@
             "source_code": "Quellcode",
             "report_bug": "Fehler melden",
             "language": "Sprache",
-            "language_auto": "Wie deine Bondage-Club-Sprache"
+            "language_auto": "Wie deine Bondage-Club-Sprache",
+            "data": "Daten",
+            "erase": "Alle meine Daten löschen",
+            "erase_ok": "Löschen",
+            "erase_blocked": "Nicht möglich, solange du ein Schloss trägst.",
+            "erase_description": "Löscht alles, was das Add-on gespeichert hat. Endgültig.",
+            "erase_confirm": "Löscht alles, was Divine Padlock auf deinem Konto und in diesem Browser gespeichert hat: Einstellungen, Profile, Protokoll und die Schlösser, die du anderen angelegt hast. Das lässt sich nicht rückgängig machen.",
+            "erase_done": "Daten gelöscht. Lade die Seite neu oder deinstalliere das Addon."
         }
     },
     "changelog": {
@@ -298,8 +305,8 @@
         "not_found": "Ziel ist nicht im Raum oder offline.",
         "not_allowed": "Du hast keine Berechtigung für diesen Befehl.",
         "nothing": "Kein Item zum Abschließen. Vielleicht erst mal fesseln?",
-        "swap": "Deine Schlösser in Divine Padlocks umwandeln ($count)",
-        "swap_description": "Besitzer-, Liebhaber- und Herrinnenschlösser von dir. Gleiche Schlüsselhalter."
+        "swap": "Deine Schlösser an $name in Divine Padlocks umwandeln ($count)",
+        "swap_description": "Besitzer-, Liebhaber- und Herrinnenschlösser. Gleiche Schlüsselhalter."
     },
     "strict_control": {
         "usage": "/strict (Mitgliedsnummer) on | off | lock | unlock | permanent | unpermanent",
@@ -349,10 +356,14 @@
         "lock_description": "Gesperrt, kann die Person sie nicht mehr selbst ändern.",
         "lock": "Einstellungen sperren",
         "unlock": "Einstellungen entsperren",
-        "changed": "$name hat deine Einstellungen geändert.",
+        "changed": "$name hat „$option“ auf $value gesetzt.",
         "locked": "$name hat deine Einstellungen gesperrt.",
         "unlocked": "$name hat deine Einstellungen entsperrt.",
         "wearer_locked": "Gesperrt von deinem Besitzer $name."
+    },
+    "cleanse": {
+        "uninstall": "BC Cleanse ist nicht mit Divine Padlock kompatibel. Bitte deinstalliere es.",
+        "owner_beep": "Divine Padlock: $name hat BC Cleanse installiert."
     },
     "anti_cheat": {
         "command_blocked": "Netter Versuch, aber $command wird von Divine Padlock blockiert :3",
@@ -463,6 +474,14 @@
         "done": "Erledigt.",
         "description": "Solange d-gesperrte Kopfhörer taub machen, außer der BCX-Regel \"Hearing whitelist\"."
     },
+    "deaf_ooc": {
+        "title": "OOC bei Taubheit",
+        "block": "OOC auch blockieren",
+        "description": "OOC in Klammern wird wie der Rest verzerrt.",
+        "request_off": "$name will OOC blockieren, während du taub bist.",
+        "changed_off": "$name hat OOC blockiert, während du taub bist.",
+        "changed_on": "$name hat OOC erlaubt, während du taub bist."
+    },
     "block_bcx": {
         "title": "BCX sperren",
         "block": "BCX sperren",
@@ -470,5 +489,21 @@
         "changed_off": "$name hat deine BCX-Einstellungen gesperrt.",
         "changed_on": "$name hat deine BCX-Einstellungen erlaubt.",
         "description": "Globale BCX-Einstellungen, Module und Datenlöschung sind ausgegraut."
+    },
+    "block_item_removal": {
+        "title": "Fesseln und Kleidung",
+        "block": "Fesseln entfernen und wechseln sperren",
+        "request_off": "$name möchte verhindern, dass du deine Fesseln abnimmst.",
+        "changed_off": "$name hat dir das Abnehmen deiner Fesseln gesperrt.",
+        "changed_on": "$name hat dir das Abnehmen deiner Fesseln erlaubt.",
+        "description": "Unter einem Divine Padlock kannst du deine Fesseln nicht selbst abnehmen oder tauschen, auch nicht durch Befreiungsversuche."
+    },
+    "block_cloth_changes": {
+        "title": "Fesseln und Kleidung",
+        "block": "Kleidung wechseln sperren",
+        "request_off": "$name möchte deine Kleiderwechsel sperren, solange du gefesselt bist.",
+        "changed_off": "$name hat deine Kleiderwechsel im gefesselten Zustand gesperrt.",
+        "changed_on": "$name hat deine Kleiderwechsel im gefesselten Zustand erlaubt.",
+        "description": "Gefesselt unter einem Divine Padlock können andere Mods deine Kleidung nicht ändern."
     }
 }

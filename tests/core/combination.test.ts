@@ -2,18 +2,20 @@ import { describe, expect, it } from "vitest";
 import { AttemptLimiter, createStoredCombination, generateSalt, hashCombination, isCombinationReset, isValidCombination, sanitizeAttemptState, verifyCombination } from "@/core/combination";
 
 describe("isValidCombination", () => {
-    it("accepts exactly six digits for a PIN", () => {
-        expect(isValidCombination("pin", "123456")).toBe(true);
-        expect(isValidCombination("pin", "12345")).toBe(false);
+    it("accepts 8 to 16 digits for a new PIN", () => {
+        expect(isValidCombination("pin", "12345678")).toBe(true);
+        expect(isValidCombination("pin", "1".repeat(16))).toBe(true);
         expect(isValidCombination("pin", "1234567")).toBe(false);
-        expect(isValidCombination("pin", "12a456")).toBe(false);
+        expect(isValidCombination("pin", "1".repeat(17))).toBe(false);
+        expect(isValidCombination("pin", "1234a678")).toBe(false);
     });
 
-    it("accepts passwords of allowed characters up to 25 chars", () => {
+    it("accepts passwords of allowed characters and spaces up to 64 chars", () => {
         expect(isValidCombination("password", "Secret!@#")).toBe(true);
-        expect(isValidCombination("password", "a".repeat(25))).toBe(true);
-        expect(isValidCombination("password", "a".repeat(26))).toBe(false);
-        expect(isValidCombination("password", "has space")).toBe(false);
+        expect(isValidCombination("password", "correct horse battery staple")).toBe(true);
+        expect(isValidCombination("password", "a".repeat(64))).toBe(true);
+        expect(isValidCombination("password", "a".repeat(65))).toBe(false);
+        expect(isValidCombination("password", "tab\there")).toBe(false);
         expect(isValidCombination("password", "")).toBe(false);
     });
 

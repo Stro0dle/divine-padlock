@@ -24,11 +24,7 @@ export function normalizeProperties(props: unknown): Props {
         if (key === "Effect" && Array.isArray(value)) {
             result[key] = [...new Set(value)].sort();
         } else if (key === "TypeRecord" && isPlainObject(value)) {
-            const typeRecord: Props = {};
-            for (const [typeKey, typeValue] of Object.entries(value)) {
-                if (typeValue !== undefined) typeRecord[typeKey] = typeValue;
-            }
-            result[key] = typeRecord;
+            result[key] = Object.fromEntries(Object.entries(value).filter(([, typeValue]) => typeValue !== undefined));
         } else {
             result[key] = value;
         }
@@ -44,7 +40,7 @@ export function comparablePropertiesEqual(
     return isEqual(normalizeProperties(pickProperties(a, keys)), normalizeProperties(pickProperties(b, keys)));
 }
 
-export function toComparableCraft(craft: unknown): Props | undefined {
+function toComparableCraft(craft: unknown): Props | undefined {
     if (!isPlainObject(craft)) return undefined;
     const partial = pickProperties(craft, COMPARED_CRAFT_KEYS);
     partial.Name ??= "";
@@ -71,7 +67,7 @@ export function colorsEqual(a: unknown, b: unknown): boolean {
     return isEqual(normalizeColor(a), normalizeColor(b));
 }
 
-export interface WornSlot {
+interface WornSlot {
     Group: string
     Name: string
     Color?: unknown
@@ -87,7 +83,7 @@ function meaningfulProperties(props: unknown): Props {
     return result;
 }
 
-export function sameWornItem(a: WornSlot | undefined, b: WornSlot | undefined): boolean {
+function sameWornItem(a: WornSlot | undefined, b: WornSlot | undefined): boolean {
     if (!a || !b) return a === b;
     return a.Name === b.Name && colorsEqual(a.Color, b.Color) && craftsEqual(a.Craft, b.Craft) &&
         isEqual(meaningfulProperties(a.Property), meaningfulProperties(b.Property));

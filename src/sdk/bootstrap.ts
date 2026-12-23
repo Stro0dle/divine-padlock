@@ -3,11 +3,10 @@ import { logger, runStep, setLogPrefix } from "./log";
 import { startMessaging } from "./messaging";
 import { hook, HookPriority, registerMod, type ModInfo } from "./mod";
 import { closeModal, isModalOpen } from "./ui/modal";
-import { currentScreen } from "./ui/screen";
+import { currentScreen } from "./ui/host";
 import { ensureStyles } from "./ui/styles";
 
 export interface BootstrapOptions extends ModInfo {
-    fontFamily?: () => string
     onReady: () => void | Promise<void>
 }
 
@@ -28,7 +27,7 @@ function routeKeyboard(): void {
         if (!screen) return next(args);
         if (CommonKey.IsPressed(event, "Escape")) {
             if (isOwnField(event.target)) (event.target as HTMLElement).blur();
-            else screen.exit();
+            else screen.close();
             return;
         }
         // Typing in our fields must not trigger BC shortcuts.
@@ -46,7 +45,7 @@ async function whenLoggedIn(): Promise<void> {
 }
 
 export function bootstrap(options: BootstrapOptions): void {
-    const { fontFamily, onReady, ...info } = options;
+    const { onReady, ...info } = options;
     setLogPrefix(info.name);
     if (!registerMod(info)) {
         logger.warn("Already loaded, this copy is skipped");
@@ -56,7 +55,7 @@ export function bootstrap(options: BootstrapOptions): void {
     runStep(startMessaging);
 
     void whenLoggedIn().then(async () => {
-        runStep(function styles() { ensureStyles(fontFamily?.()); });
+        runStep(function styles() { ensureStyles(); });
         try {
             await onReady();
         } catch (error) {

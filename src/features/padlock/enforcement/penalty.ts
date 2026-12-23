@@ -1,0 +1,78 @@
+import type { PadlockConfig } from "@/core/types";
+import { penalizedUnlockTime } from "@/core/timerRules";
+import { t } from "@/i18n";
+import { findCharacter, nickname } from "@/sdk/characters";
+import { toasts } from "@/sdk/ui/toasts";
+import { saveStorage } from "@/storage";
+import { eventTime } from "../clock";
+import { announce, repeated } from "../announce";
+import { hasKeyToPadlock, playerLockGroups, playerLocks, storedTimerConfig } from "../registry";
+import { hook, HookPriority } from "@/sdk/hooks";
+
+const ATTEMPT_WINDOW = 10_000;
+let lastPenalty = -Infinity;
+
+function applyPenalty(groups: readonly AssetGroupItemName[]): number {
+    const time = eventTime();
+    const done = new Set<PadlockConfig>();
+    let added = 0;
+    for (const group of groups) {
+        const config = storedTimerConfig(group);
+        if (!config || done.has(config)) continue;
+        done.add(config);
+        const next = penalizedUnlockTime(config.unlockTime, config.penaltyMinutes, time);
+        if (!next) continue;
+        config.unlockTime = next;
+        added = Math.max(added, config.penaltyMinutes ?? 0);
+    }
+    if (added > 0) saveStorage();
+    return added;
+}
+
+export function penalizeCheatAttempt(): number {
+    const now = performance.now();
+    if (now - lastPenalty < ATTEMPT_WINDOW) return 0;
+    const added = applyPenalty(playerLockGroups());
+    if (added === 0) return 0;
+    lastPenalty = now;
+    toasts.warning({ message: t("penalty.applied", { minutes: added }), duration: 8000 });
+    return added;
+}
+
+export function penalizeWrongCombination(groups: readonly AssetGroupItemName[], by: number): number {
+    const added = applyPenalty(groups);
+    if (added === 0) return 0;
+    toasts.warning({ message: t("penalty.wrong_combination", { minutes: added }), duration: 8000 });
+    const guesser = findCharacter(by);
+    const who = guesser ? nickname(guesser) : `#${by}`;
+    announce(`wrong:${by}`, (times, minutes) => t("room.wrong_combination", { name: who, minutes }) + repeated(times), added);
+    return added;
+}
+
+let escape: { group: AssetGroupItemName; game: string } | null = null;
+
+function penalizeEscapeAttempt(group: AssetGroupItemName): void {
+    const added = applyPenalty([group]);
+    if (added === 0) return;
+    toasts.warning({ message: t("penalty.escape", { minutes: added }), duration: 8000 });
+    announce("escape", (times, minutes) => t("room.escape", { name: nickname(Player), minutes }) + repeated(times), added);
+}
+
+export function registerEscapePenalty(): void {
+    hook("StruggleMinigameStart", HookPriority.OBSERVE, (args, next) => {
+        const [C, game, prevItem] = args;
+        const group = prevItem?.Asset?.Group?.Name as AssetGroupItemName | undefined;
+        escape = C?.IsPlayer() && group && playerLocks()[group] && !hasKeyToPadlock(group, Player, Player)
+            ? { group, game }
+            : null;
+        return next(args);
+    });
+    hook("StruggleMinigameStop", HookPriority.OBSERVE, (args, next) => {
+        const attempt = escape;
+        escape = null;
+        if (attempt && StruggleProgressCurrentMinigame === attempt.game && playerLocks()[attempt.group]) {
+            penalizeEscapeAttempt(attempt.group);
+        }
+        return next(args);
+    });
+}

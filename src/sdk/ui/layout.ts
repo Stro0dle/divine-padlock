@@ -1,7 +1,7 @@
 export const CANVAS_WIDTH = 2000;
 export const CANVAS_HEIGHT = 1000;
 
-export type Anchor = "top-left" | "top-right" | "bottom-left" | "bottom-right";
+type Anchor = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 
 export interface Rect {
     left: number
@@ -31,6 +31,15 @@ export type CssBox = Partial<Record<
     string
 >>;
 
+export function canvasRect(): Rect | null {
+    if (typeof MainCanvas === "undefined" || !MainCanvas?.canvas) return null;
+    return MainCanvas.canvas.getBoundingClientRect();
+}
+
+export function viewportSize(): Viewport {
+    return { width: window.innerWidth, height: window.innerHeight };
+}
+
 export function sizeUnit(canvas: Rect): number {
     return Math.min(canvas.width, canvas.height) / 100;
 }
@@ -38,6 +47,8 @@ export function sizeUnit(canvas: Rect): number {
 export function defaultFontSize(canvas: Rect): number {
     return canvas.width <= canvas.height * 2 ? canvas.width / 50 : canvas.height / 25;
 }
+
+const MIN_FONT_SIZE = 11;
 
 const px = (value: number) => `${Math.round(value * 100) / 100}px`;
 
@@ -50,7 +61,7 @@ export function computeBox(placement: Placement, canvas: Rect, viewport: Viewpor
     if (placement.width !== undefined) css.width = px(placement.width * scaleX);
     if (placement.height !== undefined) css.height = px(placement.height * scaleY);
     if (placement.padding !== undefined) css.padding = px(placement.padding * unit);
-    if (placement.fontSize !== undefined) css.fontSize = px(placement.fontSize * unit);
+    if (placement.fontSize !== undefined) css.fontSize = px(Math.max(placement.fontSize * unit, MIN_FONT_SIZE));
     if (!positioned) return css;
     css.fontSize ??= px(defaultFontSize(canvas));
 

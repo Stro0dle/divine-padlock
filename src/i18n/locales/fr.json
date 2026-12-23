@@ -144,8 +144,8 @@
             "remove_member": "Retirer $number",
             "member_numbers_invalid": "Chiffres uniquement.",
             "strict_password_hint": "Mode strict : $min caractères minimum.",
-            "pin_invalid_hint": "PIN : $length chiffres.",
-            "password_invalid_hint": "Mot de passe : lettres, chiffres et !@#$%^&* uniquement.",
+            "pin_invalid_hint": "PIN : $min à $max chiffres.",
+            "password_invalid_hint": "Mot de passe : lettres, chiffres, espaces et !@#$%^&* uniquement.",
             "pin_weak_hint": "Un code PIN peut se deviner. Un mot de passe est plus sûr.",
             "strict_mode_active": "Mode strict : toujours actif.",
             "log_unavailable": "Journal indisponible.",
@@ -191,7 +191,7 @@
             "note_description": "Visible par tous ceux qui inspectent le cadenas.",
             "protection_description": "Le cadenas revient toujours s'il est retiré. Ces options bloquent aussi les commandes des autres addons de triche.",
             "prevent_cheat_commands_description": "Bloque les commandes de libération et de déverrouillage des autres mods.",
-            "log_description": "Qui l'a posé, modifié ou ouvert, et chaque tentative de triche.",
+            "log_description": "Qui l'a posé ou ouvert, et chaque tentative de triche.",
             "sync_source": "Réglages à appliquer",
             "sync_source_description": "Copie ces réglages ou un profil vers d'autres cadenas.",
             "sync_no_profiles": "Aucun profil enregistré",
@@ -212,7 +212,7 @@
             "zone_limited": "Non autorisé",
             "sync_nothing": "Aucun cadenas à synchroniser, idiot~",
             "read_only": "Lecture seule : tu n'as pas la clé :skull: va la demander au propriétaire du cadenas :3",
-            "unlock_with_pin_description": "Entre les 6 chiffres.",
+            "unlock_with_pin_description": "Entre le code PIN.",
             "opaque_option": "Les réglages te sont cachés.",
             "opaque_title": "Restrictions",
             "opaque_description": "Le porteur voit seulement de quel cadenas il s'agit.",
@@ -271,7 +271,14 @@
             "source_code": "Code source",
             "report_bug": "Signaler un bug",
             "language": "Langue",
-            "language_auto": "Comme la langue de ton Bondage Club"
+            "language_auto": "Comme la langue de ton Bondage Club",
+            "data": "Données",
+            "erase": "Effacer toutes mes données",
+            "erase_ok": "Effacer",
+            "erase_blocked": "Impossible tant que tu portes un cadenas.",
+            "erase_description": "Efface tout ce que l'add-on a enregistré. C'est définitif.",
+            "erase_confirm": "Efface tout ce que Divine Padlock a enregistré sur ton compte et dans ce navigateur : réglages, profils, journal et cadenas posés sur les autres. C'est définitif.",
+            "erase_done": "Données effacées. Recharge la page ou désinstalle l'add-on."
         }
     },
     "changelog": {
@@ -298,8 +305,8 @@
         "not_found": "La cible n'est pas dans la salle ou est hors ligne.",
         "not_allowed": "Tu n'as pas la permission d'utiliser cette commande.",
         "nothing": "Aucun objet à verrouiller. Commence peut-être par l'attacher ?",
-        "swap": "Changer tes cadenas en Divine Padlocks ($count)",
-        "swap_description": "Cadenas du propriétaire, des amants et de Maîtresse posés par toi. Mêmes détenteurs de clé."
+        "swap": "Changer les cadenas que tu as mis à $name en Divine Padlocks ($count)",
+        "swap_description": "Cadenas du propriétaire, des amants et de Maîtresse. Mêmes détenteurs de clé."
     },
     "strict_control": {
         "usage": "/strict (numéro) on | off | lock | unlock | permanent | unpermanent",
@@ -349,10 +356,14 @@
         "lock_description": "Verrouillés, la personne ne peut plus les changer elle-même.",
         "lock": "Verrouiller ses réglages",
         "unlock": "Déverrouiller ses réglages",
-        "changed": "$name a changé tes réglages.",
+        "changed": "$name a mis « $option » sur $value.",
         "locked": "$name a verrouillé tes réglages.",
         "unlocked": "$name a déverrouillé tes réglages.",
         "wearer_locked": "Verrouillé par ton propriétaire $name."
+    },
+    "cleanse": {
+        "uninstall": "BC Cleanse n'est pas compatible avec Divine Padlock. Désinstalle-le.",
+        "owner_beep": "Divine Padlock : $name a installé BC Cleanse."
     },
     "anti_cheat": {
         "command_blocked": "Bien essayé, mais $command est bloqué par Divine Padlock :3",
@@ -463,6 +474,14 @@
         "done": "C'est fait.",
         "description": "Quand des écouteurs d-lockés rendent sourd, sauf la règle BCX « Hearing whitelist »."
     },
+    "deaf_ooc": {
+        "title": "OOC en étant sourde",
+        "block": "Bloquer aussi l'OOC",
+        "description": "L'OOC entre parenthèses est brouillé comme le reste.",
+        "request_off": "$name veut bloquer l'OOC quand tu es sourde.",
+        "changed_off": "$name a bloqué l'OOC quand tu es sourde.",
+        "changed_on": "$name a autorisé l'OOC quand tu es sourde."
+    },
     "block_bcx": {
         "title": "Bloquer BCX",
         "block": "Bloquer BCX",
@@ -470,5 +489,21 @@
         "changed_off": "$name a bloqué tes réglages BCX.",
         "changed_on": "$name a autorisé tes réglages BCX.",
         "description": "Les réglages globaux, les modules et la remise à zéro de BCX sont grisés."
+    },
+    "block_item_removal": {
+        "title": "Entraves et vêtements",
+        "block": "Bloquer le retrait et le changement d'entraves",
+        "request_off": "$name veut t'empêcher de retirer tes entraves.",
+        "changed_off": "$name t'empêche de retirer tes entraves.",
+        "changed_on": "$name t'autorise à retirer tes entraves.",
+        "description": "Sous un Divine Padlock, tu ne peux pas retirer ni échanger tes entraves toi-même, même en te débattant."
+    },
+    "block_cloth_changes": {
+        "title": "Entraves et vêtements",
+        "block": "Bloquer le changement de vêtements",
+        "request_off": "$name veut bloquer tes changements de vêtements quand tu es attachée.",
+        "changed_off": "$name a bloqué tes changements de vêtements quand tu es attachée.",
+        "changed_on": "$name a autorisé tes changements de vêtements quand tu es attachée.",
+        "description": "Attachée sous un Divine Padlock, les autres mods ne peuvent pas changer tes vêtements."
     }
 }

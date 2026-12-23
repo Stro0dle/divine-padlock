@@ -14,8 +14,8 @@ export interface PublicCombination {
     type: CombinationType
 }
 
-const PIN_PATTERN = new RegExp(`^\\d{${LIMITS.pinLength}}$`);
-const PASSWORD_PATTERN = /^[a-zA-Z0-9!@#$%^&*]+$/;
+const PIN_PATTERN = new RegExp(`^\\d{${LIMITS.pinMinLength},${LIMITS.pinMaxLength}}$`);
+const PASSWORD_PATTERN = /^[a-zA-Z0-9!@#$%^&* ]+$/;
 
 export function isCombinationType(value: unknown): value is CombinationType {
     return value === "pin" || value === "password";
@@ -78,7 +78,7 @@ export async function verifyCombination(stored: Partial<StoredCombination> | und
     return safeEqual(await hashCombination(value, stored.salt, iterations), stored.hash);
 }
 
-export interface AttemptRecord {
+interface AttemptRecord {
     failures: number[]
     strikes: number
     blockedUntil: number
@@ -87,7 +87,7 @@ export interface AttemptRecord {
 
 export type AttemptState = Record<string, AttemptRecord>;
 
-export interface AttemptLimiterOptions {
+interface AttemptLimiterOptions {
     maxFailures: number
     windowMs: number
     lockoutMs: number

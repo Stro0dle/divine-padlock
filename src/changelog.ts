@@ -4,12 +4,31 @@ import { modStorage, saveStorage, saveWasUnreadable } from "@/storage";
 import { showModal } from "@/sdk/ui/modal";
 import { sendLocal } from "@/sdk/messaging";
 
-export interface ChangelogEntry {
+interface ChangelogEntry {
     version: string
     changes: string[]
 }
 
-export const CHANGELOG: readonly ChangelogEntry[] = [
+const CHANGELOG: readonly ChangelogEntry[] = [
+    {
+        version: "1.30.0",
+        changes: [
+            "New look: the settings open as a book. Each section turns a page; close it with the padlock clasp or Escape. On small screens it switches to a compact layout.",
+            "Notifications are parchment notes with a wax seal.",
+            "Passwords up to 64 characters, spaces allowed. New PINs are 8 to 16 digits.",
+            "New \"Block OOC while deaf\" option, under \"Block anti deafen\". Works with MPA.",
+            "New \"Block removing and changing restraints\" option: under a Divine Padlock, you can't take off or swap any of your restraints yourself, by struggling or with another mod. Other players, timers and the safeword still work.",
+            "New \"Block changing clothes\" option: while bound under a Divine Padlock, other mods can't change your clothes. Both options are off by default; the owner sets them, others you allow need your consent.",
+            "The anti-cheat only guards the items with a Divine Padlock: WCE auto-struggle works on your other restraints, strict mode included, and release buttons take off everything else.",
+            "Keyholders see who locked your settings and who turned on each block.",
+            "BC Cleanse: a message asks you to uninstall it; in strict mode your owner gets a beep.",
+            "Leaving a room through BC or the addon is no longer counted as a cheat. Calling the maids is only refused in strict mode.",
+            "New \"Erase all my data\" button (Overview > Data), only when you wear no Divine Padlock.",
+            "Much smaller save: you only keep track of the padlocks you placed, one backup copy instead of three, and a shorter log.",
+            "The log keeps the last 30 events: padlocks placed and opened, strict mode changes and cheat attempts. Settings changes are no longer logged.",
+            "Fix: AFC lovers count as lovers when a padlock is removed."
+        ]
+    },
     {
         version: "1.29.0",
         changes: [
@@ -448,10 +467,10 @@ export function showChangelog(): void {
         const section = document.createElement("section");
         const heading = document.createElement("h3");
         heading.textContent = entry.version;
-        heading.style.margin = "0 0 8px";
+        heading.style.margin = "0 0 0.5em";
         const list = document.createElement("ul");
         list.style.margin = "0";
-        list.style.paddingLeft = "20px";
+        list.style.paddingLeft = "1.4em";
         for (const change of entry.changes) {
             const item = document.createElement("li");
             item.textContent = change;

@@ -1,19 +1,27 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 type Hook = (args: any[], next: (args: any[]) => any) => any;
 const hooks = new Map<string, Hook>();
+const priorities = new Map<string, number>();
 const approveHooks: Hook[] = [];
 const save = vi.hoisted(() => ({ value: null as string | null }));
 
-vi.mock("@/utils/hooks", () => ({
+vi.mock("@/sdk/hooks", () => ({
     HookPriority: { TOP: 0, OVERRIDE_BEHAVIOR: 1, ADD_BEHAVIOR: 2 },
-    createScopeFlag: () => ({ active: false, run: <T>(fn: () => T) => fn() }),
+    createScopeFlag: () => {
+        let depth = 0;
+        return {
+            get active() { return depth > 0; },
+            run: <T>(fn: () => T) => { depth++; try { return fn(); } finally { depth--; } }
+        };
+    },
     hook: (name: string, priority: number, callback: Hook) => {
         if (name === "ServerSend" && priority < 0) approveHooks.push(callback);
         hooks.set(name, callback);
     },
-    hookOptional: (name: string, _priority: number, callback: Hook) => {
+    hookOptional: (name: string, priority: number, callback: Hook) => {
         hooks.set(name, callback);
+        priorities.set(name, priority);
         return true;
     }
 }));
@@ -27,7 +35,7 @@ vi.mock("@/storage", () => ({
     keepSavedValue: vi.fn(),
     repairSave: vi.fn()
 }));
-vi.mock("@/features/padlock/enforcement", () => ({ scheduleRestore: vi.fn() }));
+vi.mock("@/features/padlock/enforcement/enforcement", () => ({ scheduleRestore: vi.fn() }));
 vi.mock("@/features/padlock/eventLog", () => ({ logPadlockEvent: vi.fn() }));
 vi.mock("@/features/padlock/guards", () => ({
     hadRecentTrustedClick: () => true,
@@ -44,18 +52,18 @@ vi.mock("@/features/padlock/registry", () => ({
     playerCheatsBlocked: () => false,
     storedTimerConfig: () => null
 }));
-vi.mock("@/features/padlock/collarLock", () => ({ breakRefusal: () => null }));
+vi.mock("@/features/padlock/strict/collarLock", () => ({ breakRefusal: () => null }));
 vi.mock("@/sdk/ui/toasts", () => ({ toasts: { error: vi.fn() } }));
 vi.mock("@/sdk/characters", () => ({ findCharacter: () => null, nickname: () => "Tester" }));
 vi.mock("@/sdk/messaging", () => ({ sendAction: vi.fn() }));
 
-const { registerAntiCheat } = await import("@/features/padlock/antiCheat");
+const { registerAntiCheat } = await import("@/features/padlock/antiCheat/antiCheat");
 const { SAVE_KEY } = await import("@/config");
 const { notifyBypassAttempt } = await import("@/features/padlock/guards");
 const { modStorage } = await import("@/storage");
 
 const senses = { gag: 0, gagFrom: "ItemMouth", deaf: 0, deafFrom: "ItemEars" };
-const player = { IsPlayer: () => true, CanInteract: () => false, MemberNumber: 1, GetDeafLevel: () => senses.deaf };
+const player = { IsPlayer: () => true, IsOwned: () => false, CanInteract: () => false, MemberNumber: 1, GetDeafLevel: () => senses.deaf };
 type MessageCallback = (data: any, sender: any, msg: string, metadata: any) => unknown;
 const messageHandlers: { Priority: number; Callback: MessageCallback }[] = [];
 const wire: string[] = [];
@@ -80,7 +88,8 @@ beforeAll(() => {
         PreferenceSubscreenImmersionCheckboxes: [ungarbledBox],
         Player: player,
         ServerPlayerIsInChatRoom: () => true,
-        InventoryGet: (_c: unknown, group: string) => ({ Asset: { Name: "Previous" }, group }),
+        ChatRoomCanLeave: () => false,
+        InventoryGet: (_c: unknown, group: string) => (group === "ItemMisc" ? null : { Asset: { Name: "Previous" }, group }),
         InventoryItemHasEffect: (item: { group: string }, effect: string) => item.group === senses.deafFrom && effect === "DeafHeavy",
         SpeechTransformGagGarbleIntensity: () => senses.gag,
         SpeechGetGagLevel: (_c: unknown, groups: string[]) => (groups.includes(senses.gagFrom) ? senses.gag : 0),
@@ -91,26 +100,163 @@ beforeAll(() => {
     registerAntiCheat();
 });
 
-describe("external wardrobe guard", () => {
+describe("restraint guards", () => {
     beforeEach(() => vi.mocked(notifyBypassAttempt).mockClear());
 
-    const wear = (group: string) => {
-        const next = vi.fn(() => "worn");
-        const result = hooks.get("InventoryWear")!([player, "Asset", group], next);
-        return { next, result };
-    };
+    const cuffs = { Asset: { Group: { Name: "ItemArms" } } };
+    const rope = { Asset: { Group: { Name: "ItemLegs" } } };
 
-    it.each(["HairAccessory2", "TailStraps", "Wings"])("lets mods like BCAR animate %s", (group) => {
-        const { next, result } = wear(group);
-        expect(next).toHaveBeenCalledOnce();
-        expect(result).toBe("worn");
+    it("lets a release remove everything but the d-locked item", () => {
+        const next = vi.fn(() => [rope]);
+        hooks.get("InventoryRemoveItems")!([player, [cuffs, rope], { refresh: true }], next);
+        expect(next).toHaveBeenCalledWith([player, [rope], { refresh: true }]);
+        expect(notifyBypassAttempt).toHaveBeenCalledWith("remove item button", player);
+    });
+
+    it("leaves removals without a d-locked item alone", () => {
+        const next = vi.fn(() => [rope]);
+        hooks.get("InventoryRemoveItems")!([player, [rope]], next);
+        expect(next).toHaveBeenCalledWith([player, [rope]]);
         expect(notifyBypassAttempt).not.toHaveBeenCalled();
     });
 
-    it("still blocks other wardrobe changes while restrained", () => {
-        const { next } = wear("Cloth");
+    describe("when removing restraints is blocked", () => {
+        const legs = { Name: "ItemLegs" };
+        const worn = { Asset: { Name: "Previous", Group: legs, IsRestraint: true } };
+        const weaker = { Asset: { Name: "Ribbon", Group: legs, IsRestraint: true } };
+        const shirt = { Asset: { Name: "Shirt", Group: { Name: "Cloth" }, IsRestraint: false } };
+        const wearer = Object.assign(player, { Appearance: [worn] });
+        let inventoryGet: unknown;
+        const call = (fn: string, args: unknown[]) => {
+            const next = vi.fn();
+            hooks.get(fn)!(args, next);
+            return next;
+        };
+        beforeEach(() => {
+            modStorage.padlock.itemRemovalOff = true;
+            inventoryGet = globalThis.InventoryGet;
+            Object.assign(globalThis, { InventoryGet: (_c: unknown, group: string) => (group === "ItemLegs" ? worn : null) });
+        });
+        afterEach(() => {
+            delete modStorage.padlock.itemRemovalOff;
+            player.CanInteract = () => false;
+            Object.assign(globalThis, { InventoryGet: inventoryGet });
+        });
+
+        it("keeps every restraint on, hands free too, clothes still come off", () => {
+            expect(call("InventoryRemoveItems", [player, [cuffs, worn]])).not.toHaveBeenCalled();
+            player.CanInteract = () => true;
+            expect(call("InventoryRemoveItems", [player, [worn, shirt]])).toHaveBeenCalledWith([player, [shirt]]);
+        });
+
+        it("refuses to struggle out or swap, but lets new items and locks on", () => {
+            expect(call("DialogStruggleStart", [player, "ActionRemove", worn, null])).not.toHaveBeenCalled();
+            expect(call("StruggleMinigameStart", [player, "Strength", worn, weaker])).not.toHaveBeenCalled();
+            expect(call("StruggleChatRoomStart", [worn])).not.toHaveBeenCalled();
+            expect(call("DialogStruggleStart", [player, "ActionUse", null, weaker])).toHaveBeenCalledOnce();
+            expect(call("DialogStruggleStart", [player, "ActionAddLock", worn, { Asset: { IsLock: true } }])).toHaveBeenCalledOnce();
+            expect(call("DialogStruggleStart", [{ IsPlayer: () => false }, "ActionRemove", worn, null])).toHaveBeenCalledOnce();
+        });
+
+        it("refuses swaps made by other mods", () => {
+            expect(call("InventoryWear", [player, "Ribbon", "ItemLegs"])).not.toHaveBeenCalled();
+            expect(call("InventoryWear", [player, "Previous", "ItemLegs"])).toHaveBeenCalledOnce();
+            expect(call("InventoryWear", [player, "Rope", "ItemFeet"])).toHaveBeenCalledOnce();
+            expect(call("CharacterAppearanceSetItem", [player, "ItemLegs", weaker.Asset])).not.toHaveBeenCalled();
+            expect(call("InventoryWearItems", [player, [weaker, shirt]])).toHaveBeenCalledWith([player, [shirt]]);
+        });
+
+        it("puts restraints back into a replaced appearance", () => {
+            expect(call("InventoryReplaceAppearance", [wearer, [weaker, shirt]])).toHaveBeenCalledWith([player, [shirt, worn]]);
+            expect(call("InventoryReplaceAppearance", [wearer, [worn, shirt]])).toHaveBeenCalledWith([player, [worn, shirt]]);
+        });
+
+        it("lets timers and same-item refreshes through", () => {
+            const removed = () => expect(call("InventoryRemoveItems", [player, [worn]])).toHaveBeenCalledOnce();
+            hooks.get("TimerInventoryRemove")!([], removed);
+            hooks.get("CharacterAppearanceSetItem")!([player, "ItemLegs", worn.Asset], removed);
+        });
+
+        it("does nothing when off", () => {
+            delete modStorage.padlock.itemRemovalOff;
+            expect(call("DialogStruggleStart", [player, "ActionRemove", worn, null])).toHaveBeenCalledOnce();
+            expect(call("InventoryRemoveItems", [player, [worn]])).toHaveBeenCalledOnce();
+        });
+    });
+
+    it("keeps the d-locked item from being replaced", () => {
+        const next = vi.fn();
+        hooks.get("InventoryWear")!([player, "Asset", "ItemArms"], next);
         expect(next).not.toHaveBeenCalled();
-        expect(notifyBypassAttempt).toHaveBeenCalledWith("external wardrobe button", player);
+    });
+
+    const wear = (group: string) => {
+        const next = vi.fn(() => "worn");
+        hooks.get("InventoryWear")!([player, "Asset", group], next);
+        return next;
+    };
+
+    it("lets other items change while restrained", () => {
+        expect(wear("Cloth")).toHaveBeenCalledOnce();
+        expect(wear("ItemDevices")).toHaveBeenCalledOnce();
+        expect(notifyBypassAttempt).not.toHaveBeenCalled();
+    });
+
+    it("blocks clothes changes while bound when asked", () => {
+        modStorage.padlock.clothChangesOff = true;
+        expect(wear("Cloth")).not.toHaveBeenCalled();
+        expect(wear("TailStraps")).toHaveBeenCalledOnce();
+        expect(wear("ItemDevices")).toHaveBeenCalledOnce();
+        delete modStorage.padlock.clothChangesOff;
+    });
+});
+
+describe("force-leave guard", () => {
+    beforeEach(() => vi.mocked(notifyBypassAttempt).mockClear());
+
+    const leave = () => {
+        const next = vi.fn();
+        hooks.get("ChatRoomLeave")!([], next);
+        return next;
+    };
+
+    it("blocks an addon button that leaves a room the wearer can't leave", () => {
+        expect(leave()).not.toHaveBeenCalled();
+        expect(notifyBypassAttempt).toHaveBeenCalledWith("force-leave button", player);
+    });
+
+    it.each(["ServerHandleLeashBeep", "WheelFortuneIsolationCell", "ChatSearchResponse", "ChatRoomSync", "ChatRoomSyncRoomProperties"])("lets BC leave through %s", (fn) => {
+        let next: ReturnType<typeof vi.fn> | undefined;
+        hooks.get(fn)!([], () => { next = leave(); });
+        expect(next).toHaveBeenCalledOnce();
+        expect(notifyBypassAttempt).not.toHaveBeenCalled();
+    });
+
+    it("in strict mode, the maids can't be called", () => {
+        const next = vi.fn(() => true);
+        expect(hooks.get("DialogCanCallMaids")!([], next)).toBe(false);
+        hooks.get("DialogCallMaids")!([], next);
+        expect(next).not.toHaveBeenCalled();
+    });
+
+    it("without strict mode, calling the maids leaves the room", () => {
+        modStorage.padlock.strict = false;
+        try {
+            expect(hooks.get("DialogCanCallMaids")!([], () => true)).toBe(true);
+            let next: ReturnType<typeof vi.fn> | undefined;
+            hooks.get("DialogCallMaids")!([], () => { next = leave(); });
+            expect(next).toHaveBeenCalledOnce();
+            expect(notifyBypassAttempt).not.toHaveBeenCalled();
+        } finally {
+            modStorage.padlock.strict = true;
+        }
+    });
+
+    it("lets an owner rule send the wearer to a cell", () => {
+        let next: ReturnType<typeof vi.fn> | undefined;
+        hooks.get("ChatRoomMessage")!([{ Type: "Hidden", Content: "OwnerRuleTimerCell5" }], () => { next = leave(); });
+        expect(next).toHaveBeenCalledOnce();
+        expect(notifyBypassAttempt).not.toHaveBeenCalled();
     });
 });
 
@@ -247,6 +393,40 @@ describe("anti garble guard", () => {
         senses.gag = 3;
         senses.gagFrom = "ItemMouth2";
         expect(send()[0].Original).toBe("help");
+    });
+});
+
+describe("OOC while deaf", () => {
+    const ignoresOoc = (effects: string[]) => {
+        const args: unknown[] = [{}, "hi (ooc)", effects, false];
+        hooks.get("SpeechTransformProcess")!(args, (a: unknown[]) => a[3]);
+        return args[3];
+    };
+
+    it("garbles OOC too when turned on under d-locked headphones", () => {
+        senses.deaf = 2;
+        senses.deafFrom = "ItemEars";
+        modStorage.padlock.deafOocOff = true;
+        expect(ignoresOoc(["deafen"])).toBe(true);
+        expect(ignoresOoc(["gagGarble"])).toBe(false);
+    });
+
+    it("runs first, before MPA strips deafen from the effects", () => {
+        expect(priorities.get("SpeechTransformProcess")).toBe(0);
+    });
+
+    it("leaves OOC readable when off, when anti deafen is allowed, or when hearing", () => {
+        senses.deaf = 2;
+        senses.deafFrom = "ItemEars";
+        delete modStorage.padlock.deafOocOff;
+        expect(ignoresOoc(["deafen"])).toBe(false);
+        modStorage.padlock.deafOocOff = true;
+        delete modStorage.padlock.antiDeafOff;
+        expect(ignoresOoc(["deafen"])).toBe(false);
+        modStorage.padlock.antiDeafOff = true;
+        senses.deaf = 0;
+        expect(ignoresOoc(["deafen"])).toBe(false);
+        delete modStorage.padlock.deafOocOff;
     });
 });
 

@@ -1,3 +1,4 @@
+import { isMember } from "./guards";
 export const ABSENCE_DAYS = 30;
 
 const ABSENCE_MS = ABSENCE_DAYS * 24 * 60 * 60 * 1000;
@@ -27,7 +28,6 @@ export function markSeen(state: OwnerAbsenceState, owner: number | undefined, no
     return true;
 }
 
-const isMember = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
 
 export function sanitizeOwnerAbsence(raw: Record<string, unknown>): OwnerAbsenceState {
     const state: OwnerAbsenceState = {};

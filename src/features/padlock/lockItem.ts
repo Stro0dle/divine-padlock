@@ -2,7 +2,7 @@ import { cloneDeep } from "lodash-es";
 import { COMPARED_ITEM_PROPERTIES } from "@/config";
 import { BaseLock, resolveSafeBaseLock } from "@/core/roles";
 import type { SavedItem } from "@/core/types";
-import { debounce } from "@/utils/hooks";
+import { debounce } from "@/sdk/hooks";
 import { runInternal, suppressSelfSync } from "./guards";
 import { mark } from "./marker";
 import { detachFromSync, getPadlockSettings, getSavedItemData, playerLocks } from "./registry";

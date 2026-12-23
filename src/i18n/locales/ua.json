@@ -144,8 +144,8 @@
             "remove_member": "Прибрати $number",
             "member_numbers_invalid": "Лише цифри.",
             "strict_password_hint": "Суворий режим: щонайменше $min символів.",
-            "pin_invalid_hint": "PIN: $length цифр.",
-            "password_invalid_hint": "Пароль: лише літери, цифри та !@#$%^&*.",
+            "pin_invalid_hint": "PIN: від $min до $max цифр.",
+            "password_invalid_hint": "Пароль: лише літери, цифри, пробіли та !@#$%^&*.",
             "pin_weak_hint": "PIN можна вгадати. Пароль надійніший.",
             "strict_mode_active": "Суворий режим: завжди ввімкнено.",
             "log_unavailable": "Журнал недоступний.",
@@ -191,7 +191,7 @@
             "note_description": "Бачать усі, хто оглядає замок.",
             "protection_description": "Замок завжди повертається, якщо його зняли. Ці опції також блокують команди чит-модів.",
             "prevent_cheat_commands_description": "Блокує команди звільнення та відмикання з інших модів.",
-            "log_description": "Хто повісив, змінив чи відімкнув замок, і кожна спроба схитрувати.",
+            "log_description": "Хто повісив чи відімкнув замок, і кожна спроба схитрувати.",
             "sync_source": "Що застосувати",
             "sync_source_description": "Скопіювати ці налаштування або профіль на інші замки.",
             "sync_no_profiles": "Немає збережених профілів",
@@ -212,7 +212,7 @@
             "zone_limited": "Не можна",
             "sync_nothing": "Нема чого синхронізувати, дурнятко~",
             "read_only": "Лише перегляд: у тебе немає ключа :skull: попроси його в того, хто повісив замок :3",
-            "unlock_with_pin_description": "Введи 6 цифр.",
+            "unlock_with_pin_description": "Введи PIN.",
             "opaque_option": "Налаштування від тебе приховано.",
             "opaque_title": "Обмеження",
             "opaque_description": "Носій бачить лише, який це замок.",
@@ -271,7 +271,14 @@
             "source_code": "Вихідний код",
             "report_bug": "Повідомити про помилку",
             "language": "Мова",
-            "language_auto": "Як мова твого Bondage Club"
+            "language_auto": "Як мова твого Bondage Club",
+            "data": "Дані",
+            "erase": "Стерти всі мої дані",
+            "erase_ok": "Стерти",
+            "erase_blocked": "Неможливо, поки на тобі замок.",
+            "erase_description": "Видаляє все, що зберіг аддон. Без повернення.",
+            "erase_confirm": "Стирає все, що Divine Padlock зберіг у твоєму акаунті та в цьому браузері: налаштування, профілі, журнал і замки, які ти наділ(а) на інших. Скасувати не можна.",
+            "erase_done": "Дані стерто. Перезавантаж сторінку або видали аддон."
         }
     },
     "changelog": {
@@ -298,8 +305,8 @@
         "not_found": "Гравця немає в кімнаті або він не в мережі.",
         "not_allowed": "У тебе немає прав на цю команду.",
         "nothing": "Нічого замикати. Може, спершу зв'язати?",
-        "swap": "Замінити твої замки на Divine Padlock ($count)",
-        "swap_description": "Замки власника, коханих і Пані, повішені тобою. Ті самі хранителі ключа."
+        "swap": "Замінити замки, повішені тобою на $name, на Divine Padlock ($count)",
+        "swap_description": "Замки власника, коханих і Пані. Ті самі хранителі ключа."
     },
     "strict_control": {
         "usage": "/strict (номер) on | off | lock | unlock | permanent | unpermanent",
@@ -349,10 +356,14 @@
         "lock_description": "Заблоковані: сам(а) їх більше не змінити.",
         "lock": "Заблокувати налаштування",
         "unlock": "Розблокувати налаштування",
-        "changed": "$name змінив(ла) твої налаштування.",
+        "changed": "$name встановив(ла) «$option»: $value.",
         "locked": "$name заблокував(ла) твої налаштування.",
         "unlocked": "$name розблокував(ла) твої налаштування.",
         "wearer_locked": "Заблоковано твоїм власником $name."
+    },
+    "cleanse": {
+        "uninstall": "BC Cleanse несумісний з Divine Padlock. Видаліть його.",
+        "owner_beep": "Divine Padlock: у $name встановлено BC Cleanse."
     },
     "anti_cheat": {
         "command_blocked": "Гарна спроба, але Divine Padlock блокує $command :3",
@@ -463,6 +474,14 @@
         "done": "Готово.",
         "description": "Поки навушники з d-lock глушать, окрім правила BCX \"Hearing whitelist\"."
     },
+    "deaf_ooc": {
+        "title": "OOC при глухоті",
+        "block": "Блокувати й OOC",
+        "description": "OOC у дужках спотворюється, як і решта.",
+        "request_off": "$name хоче заблокувати OOC, поки ти оглушена.",
+        "changed_off": "$name заблокував OOC, поки ти оглушена.",
+        "changed_on": "$name дозволив OOC, поки ти оглушена."
+    },
     "block_bcx": {
         "title": "Блокувати BCX",
         "block": "Блокувати BCX",
@@ -470,5 +489,21 @@
         "changed_off": "$name заблокував(ла) твої налаштування BCX.",
         "changed_on": "$name дозволив(ла) твої налаштування BCX.",
         "description": "Глобальні налаштування, модулі та скидання даних BCX недоступні."
+    },
+    "block_item_removal": {
+        "title": "Пута та одяг",
+        "block": "Заборонити знімати та змінювати пута",
+        "request_off": "$name хоче заборонити тобі знімати пута.",
+        "changed_off": "$name заборонив(ла) тобі знімати пута.",
+        "changed_on": "$name дозволив(ла) тобі знімати пута.",
+        "description": "Під Divine Padlock ти не можеш сама зняти чи замінити свої пута, навіть вириваючись."
+    },
+    "block_cloth_changes": {
+        "title": "Пута та одяг",
+        "block": "Заборонити змінювати одяг",
+        "request_off": "$name хоче заборонити тобі змінювати одяг, поки ти зв'язана.",
+        "changed_off": "$name заборонив(ла) тобі змінювати одяг, поки ти зв'язана.",
+        "changed_on": "$name дозволив(ла) тобі змінювати одяг, поки ти зв'язана.",
+        "description": "Поки ти зв'язана під Divine Padlock, інші моди не можуть змінювати твій одяг."
     }
 }

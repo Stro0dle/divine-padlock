@@ -144,8 +144,8 @@
             "remove_member": "Remover $number",
             "member_numbers_invalid": "Só números.",
             "strict_password_hint": "Modo estrito: mínimo de $min caracteres.",
-            "pin_invalid_hint": "PIN: $length dígitos.",
-            "password_invalid_hint": "Senha: apenas letras, números e !@#$%^&*.",
+            "pin_invalid_hint": "PIN: de $min a $max dígitos.",
+            "password_invalid_hint": "Senha: apenas letras, números, espaços e !@#$%^&*.",
             "pin_weak_hint": "Um PIN pode ser adivinhado. Uma senha é mais segura.",
             "strict_mode_active": "Modo estrito: sempre ativo.",
             "log_unavailable": "Registro indisponível.",
@@ -191,7 +191,7 @@
             "note_description": "Visível para quem inspecionar o cadeado.",
             "protection_description": "O cadeado sempre volta se for tirado. Isso também bloqueia comandos de outros addons de trapaça.",
             "prevent_cheat_commands_description": "Bloqueia comandos de soltar e destrancar de outros mods.",
-            "log_description": "Quem colocou, mudou ou abriu, e cada tentativa de trapaça.",
+            "log_description": "Quem colocou ou abriu, e cada tentativa de trapaça.",
             "sync_source": "Configurações a aplicar",
             "sync_source_description": "Copie essas configurações ou um perfil para outros cadeados.",
             "sync_no_profiles": "Nenhum perfil salvo",
@@ -212,7 +212,7 @@
             "zone_limited": "Não permitido",
             "sync_nothing": "Nenhum cadeado pra sincronizar, bobinho~",
             "read_only": "Só leitura: você não tem a chave :skull: vai pedir pro dono do cadeado :3",
-            "unlock_with_pin_description": "Digite os 6 dígitos.",
+            "unlock_with_pin_description": "Digite o PIN.",
             "opaque_option": "As configurações estão escondidas de você.",
             "opaque_title": "Restrições",
             "opaque_description": "Quem usa só consegue ver qual cadeado é.",
@@ -271,7 +271,14 @@
             "source_code": "Código-fonte",
             "report_bug": "Reportar um bug",
             "language": "Idioma",
-            "language_auto": "Mesmo idioma do seu Bondage Club"
+            "language_auto": "Mesmo idioma do seu Bondage Club",
+            "data": "Dados",
+            "erase": "Apagar todos os meus dados",
+            "erase_ok": "Apagar",
+            "erase_blocked": "Não é possível enquanto você usa um cadeado.",
+            "erase_description": "Apaga tudo o que o complemento salvou. É definitivo.",
+            "erase_confirm": "Apaga tudo o que o Divine Padlock salvou na sua conta e neste navegador: ajustes, perfis, registro e os cadeados que você colocou em outros. Não pode ser desfeito.",
+            "erase_done": "Dados apagados. Recarregue a página ou desinstale o addon."
         }
     },
     "changelog": {
@@ -298,8 +305,8 @@
         "not_found": "O alvo não está na sala ou está offline.",
         "not_allowed": "Você não tem permissão pra usar esse comando.",
         "nothing": "Não tem nenhum item pra trancar. Que tal amarrar primeiro?",
-        "swap": "Trocar seus cadeados por Divine Padlocks ($count)",
-        "swap_description": "Cadeados de dono, de amantes e de Senhora postos por você. Mesmos portadores de chave."
+        "swap": "Trocar os cadeados que você pôs em $name por Divine Padlocks ($count)",
+        "swap_description": "Cadeados de dono, de amantes e de Senhora. Mesmos portadores de chave."
     },
     "strict_control": {
         "usage": "/strict (número) on | off | lock | unlock | permanent | unpermanent",
@@ -349,10 +356,14 @@
         "lock_description": "Travados, essa pessoa não pode mais mudá-los.",
         "lock": "Travar os ajustes",
         "unlock": "Destravar os ajustes",
-        "changed": "$name mudou seus ajustes.",
+        "changed": "$name colocou \"$option\" em $value.",
         "locked": "$name travou seus ajustes.",
         "unlocked": "$name destravou seus ajustes.",
         "wearer_locked": "Travado pelo seu dono $name."
+    },
+    "cleanse": {
+        "uninstall": "BC Cleanse não é compatível com o Divine Padlock. Desinstale-o.",
+        "owner_beep": "Divine Padlock: $name instalou o BC Cleanse."
     },
     "anti_cheat": {
         "command_blocked": "Boa tentativa, mas $command está bloqueado pelo Divine Padlock :3",
@@ -463,6 +474,14 @@
         "done": "Feito.",
         "description": "Enquanto fones com d-lock ensurdecem, exceto a regra do BCX \"Hearing whitelist\"."
     },
+    "deaf_ooc": {
+        "title": "OOC estando surda",
+        "block": "Bloquear o OOC também",
+        "description": "O OOC entre parênteses é distorcido como o resto.",
+        "request_off": "$name quer bloquear o OOC enquanto você está surda.",
+        "changed_off": "$name bloqueou o OOC enquanto você está surda.",
+        "changed_on": "$name permitiu o OOC enquanto você está surda."
+    },
     "block_bcx": {
         "title": "Bloquear BCX",
         "block": "Bloquear BCX",
@@ -470,5 +489,21 @@
         "changed_off": "$name bloqueou suas configurações do BCX.",
         "changed_on": "$name permitiu suas configurações do BCX.",
         "description": "Configurações globais, módulos e limpeza de dados do BCX ficam desativados."
+    },
+    "block_item_removal": {
+        "title": "Amarras e roupas",
+        "block": "Bloquear remoção e troca de amarras",
+        "request_off": "$name quer impedir você de tirar suas amarras.",
+        "changed_off": "$name impediu você de tirar suas amarras.",
+        "changed_on": "$name permitiu que você tire suas amarras.",
+        "description": "Sob um Divine Padlock, você não pode tirar nem trocar suas amarras, nem se debatendo."
+    },
+    "block_cloth_changes": {
+        "title": "Amarras e roupas",
+        "block": "Bloquear troca de roupas",
+        "request_off": "$name quer bloquear suas trocas de roupas enquanto você está presa.",
+        "changed_off": "$name bloqueou suas trocas de roupas enquanto presa.",
+        "changed_on": "$name permitiu suas trocas de roupas enquanto presa.",
+        "description": "Presa sob um Divine Padlock, outros mods não podem trocar suas roupas."
     }
 }

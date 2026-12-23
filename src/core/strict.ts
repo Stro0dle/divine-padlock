@@ -1,3 +1,4 @@
+import { isMember, isName } from "./guards";
 export const STRICT_MIN_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
 export interface StrictState {
@@ -23,7 +24,7 @@ export interface StrictContext {
 
 export type StrictBlock = "permanent" | "forced" | "locked" | "minimum" | "worn";
 
-export function isForcedByOwner(state: StrictState, ctx: StrictContext): boolean {
+function isForcedByOwner(state: StrictState, ctx: StrictContext): boolean {
     return state.strictBy !== undefined && state.strictBy !== ctx.self && ctx.isOwner(state.strictBy);
 }
 
@@ -81,8 +82,6 @@ export function canChangeStrictLockOption(state: StrictState): boolean {
     return state.strictLockedBy === undefined && !state.strictPermanent;
 }
 
-const isMember = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
-const isName = (value: unknown): value is string => typeof value === "string" && value.trim() !== "" && value.length <= 50;
 
 export function sanitizeStrictState(raw: Record<string, unknown>): StrictState {
     const state: StrictState = {};

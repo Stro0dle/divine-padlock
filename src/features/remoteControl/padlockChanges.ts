@@ -4,14 +4,14 @@ import { BaseLock, minimumRoleForBaseLock } from "@/core/roles";
 import { sanitizeEventLog, type PadlockEvent } from "@/core/eventLog";
 import type { PadlockConfig, PadlockSettings } from "@/core/types";
 import type { PadlockUpdate } from "@/core/updates";
-import { applyPlayerUpdate, checkPlayerCombination, syncPlayerPadlocks, unlockPlayerPadlock, validatePlayerUpdate, type CombinationCheck } from "@/features/padlock/actions";
+import { applyPlayerUpdate, checkPlayerCombination, syncPlayerPadlocks, unlockPlayerPadlock, validatePlayerUpdate, type CombinationCheck } from "@/features/padlock/network/actions";
 import { announceConfigChangeBy } from "@/features/padlock/announce";
 import { PadlockUpdateDto } from "@/features/padlock/dto";
 import { runInternal } from "@/features/padlock/guards";
-import { eventLogFor } from "@/features/padlock/keyholders";
+import { eventLogFor } from "@/features/padlock/keys/wearerRequests";
 import { lockedBy } from "@/features/padlock/marker";
 import { getPadlockSettings, playerLocks } from "@/features/padlock/registry";
-import { askSoleKeyConsent } from "@/features/padlock/soleKey";
+import { askSoleKeyConsent } from "@/features/padlock/keys/soleKey";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { onRequest, request } from "@/sdk/messaging";
@@ -20,12 +20,12 @@ import { remoteControlState } from "./state";
 
 type Group = AssetGroupItemName;
 
-export interface RemotePadlockChange {
+interface RemotePadlockChange {
     update?: PadlockUpdate
     remove?: string
 }
 
-export interface RemotePadlockSync {
+interface RemotePadlockSync {
     groups: Group[]
     update: PadlockUpdate
     inheritFrom?: Group
@@ -139,7 +139,7 @@ export function queuePadlockRemoval(target: Character, group: Group, combination
     CharacterRefresh(target, false);
 }
 
-export interface RemotePadlockChanges {
+interface RemotePadlockChanges {
     changes?: Partial<Record<Group, RemotePadlockChange>>
     syncs?: RemotePadlockSync[]
 }
@@ -224,7 +224,7 @@ export async function applyRemotePadlockChanges(raw: unknown, rawSyncs: unknown,
         if (!dto) continue;
         const result = await validatePlayerUpdate(by ?? controller, dto, group);
         if (!result.valid) continue;
-        const fields = await applyPlayerUpdate(group, result.data, controller);
+        const fields = await applyPlayerUpdate(group, result.data);
         if (result.soleKeyConsent && by) askSoleKeyConsent(by, [group]);
         if (fields.length > 0) changed = configured = true;
     }

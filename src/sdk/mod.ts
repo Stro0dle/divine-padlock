@@ -41,6 +41,10 @@ export function registerMod(modInfo: ModInfo): boolean {
     return true;
 }
 
+export function loadedModNames(): string[] {
+    return bcModSdk.getModsInfo().map((mod) => mod.name);
+}
+
 export function modInfo(): ModInfo {
     if (!info) throw new Error("The mod is not registered yet");
     return info;

@@ -6,7 +6,7 @@ A [Bondage Club](https://www.bondage-europe.com/) mod that adds the **Divine Pad
 
 **Tampermonkey (recommended, auto-updates):** install [Tampermonkey](https://www.tampermonkey.net/), open [divine-padlock.user.js](https://github.com/Stro0dle/divine-padlock/raw/main/divine-padlock.user.js) and click **Install**.
 
-**FUSAM** (very easy to install, can be enabled for all account or specific account)
+**FUSAM** (very easy to install, can be enabled for all accounts or only some)
 
 **Bookmark:** create a bookmark with this URL and click it each time Bondage Club is open:
 
@@ -16,38 +16,65 @@ javascript:(()=>{const s=document.createElement('script');s.crossOrigin='anonymo
 
 Use only one of the three.
 
-## Features
+## Getting started
 
-- **Divine Padlock**: pick it in an item's lock list. Only keyholders can open it, and it comes back if removed without a key. Each padlock has:
-  + a combination (long password or 6-digit PIN),
-  + a timer that opens it at a set date, which keyholders can extend, shorten or hide from the wearer,
-  + keyholders by role (friend, whitelist, family, lover, owner) or by member number,
-  + a penalty that adds time for each cheat attempt, failed escape or wrong combination,
-  + a note anyone inspecting it can read,
-  + blocking of other mods' cheat buttons and commands like UBC, BCC, WCE, LCE and console.
+1. Open **Preferences → Extensions → Divine Padlock** and choose who can lock you. Nobody can until you allow it there.
+2. On an item, open the lock list and pick **Divine Padlock**.
+3. Click the padlock and **Inspect the lock** to set it up: combination, timer, keyholders, note, protections.
+
+A badge above a player's name shows they use Divine Padlock, with its version on hover.
+
+## The padlock
+
+Each padlock has its own settings:
+
+- **Combination**: a password up to 64 characters (spaces allowed) or a PIN of 8 to 16 digits. Too many wrong tries lock it for a while.
+- **Timer**: opens the padlock at a set date. Keyholders can extend it, shorten it, or hide the end date from the wearer. Options: count only while the wearer is online, remove the item when it ends.
+- **Keyholders**: by role (friend, whitelist, family, lover, owner) or by member number.
+- **Base lock**: Exclusive, Lovers, Owner or Mistress Padlock. Losing a lover or owner turns Lovers/Owner padlocks into Exclusive ones instead of removing them.
+- **Penalty**: adds time for each cheat attempt, failed escape or wrong combination.
+- **Note**: anyone inspecting the padlock can read it, the wearer too.
+- **Hide the settings**: the wearer only sees which padlock it is and who placed it.
+- **Lock the outfit**: only keyholders can change the wearer's clothes. Clothes BC drops at login are put back.
+- **Protection**: block other mods' cheat buttons and commands (UBC, BCC, WCE, LCE, console...).
+- **Log**: who locked or opened it, strict mode changes, and every blocked cheat attempt.
+- **Profiles and sync**: save a setup as a profile and apply it to several padlocks at once.
+
+## Keys
+
 - **Single key**: only whoever placed the padlock can open it, plus the wearer's owner as a safety. Whitelist and closer turn it on directly; anyone else needs the wearer to accept.
-- **Self-bondage**: on a padlock you put on yourself, you have 5 minutes to set it up. After that, you can't open it yourself.
-- **Strict mode**: cheat protections always on, long passwords only, and the safeword frees nothing. It lasts at least 7 days and while padlocked. The wearer can make it permanent; their owner can turn it on, off or lock it.
-- **Every cheat blocking feature so far**:
-  + Cheat buttons and commands that help you getting out of restraints (UBC, BCC, safeword, maid service, witch from magic school)
-  + Blocks anti garble, anti deafen (WCE, LCE, toggle)
-  + Blocks changing/removing owner/slave collar with console command
-  + Blocks using commands to change clothes/restraints while being bound & locked with d-lock, also restore outfit last worn if you somehow lose them upon login
-  + Blocks using commands to show hint for locks
-  + Blocks using commands to change advanced option for items you normally cant
-  + Blocks using commands to change restraint tightness while being bound & locked with d-lock
-  + Blocks using cheats to access layering while being bound with d-lock
-  + Blocks using cheats to leave the room while legs are bound/not possible with BCX rule
-  + Blocks using bcx reset module while hands are bound (toggle)
-- **Hidden settings**: keyholders can hide the settings from the wearer, who still sees who placed the padlock.
-- **Protection**: alert keyholders if their slaves turn off the addon, and a button to relock their restraints.
-- **Profiles and sync**: save a setup and apply it to several padlocks at once.
-- **Log**: each padlock records who locked, changed or opened it, and every blocked cheat attempt.
-- **Keyholder alerts**: whoever placed a padlock is warned if it disappears without a recorded unlock, with a button to lock it again.
-- **Remote wardrobe**: `/rdress <member number>` lets allowed players change your outfit from another room.
-- **Languages**: English, French, German, Spanish, Portuguese, Italian, Polish, Russian, Ukrainian, Chinese (Simplified and Traditional), Japanese, Korean and Vietnamese. Translations were made with AI, as I don't speak most of these languages: corrections are welcome.
+- **Self-bondage**: on a padlock you put on yourself, you have 5 minutes to change or remove it. After that, you can't open it yourself.
+- **Keyholders keep their padlocks**: if a padlock comes off without a recorded unlock, or the wearer's addon stops answering, it goes back on by itself.
+- **Upgrade**: keyholders can turn the Owner, Lovers and Mistress Padlocks they placed into Divine Padlocks, with the same keyholders.
 
-Settings: **Preferences → Extensions → Divine Padlock**. Nobody can lock you until you allow it there.
+## Strict mode
+
+- Cheat protections always on, passwords of 8 characters or more, and the safeword frees nothing: strict mode puts everything back right after it.
+- It lasts at least 7 days, and as long as a Divine Padlock is worn.
+- The wearer can make it permanent. Their owner can turn it on, off or lock it, and with a full collar make it permanent or lift that.
+- Keyholders can ask to turn it on or lock it; the wearer accepts each time.
+- **Owner can't be changed**: full collar only, both must agree to turn it on and off.
+- **Owner absence**: if the owner isn't seen for 30 days, "Owner can't be changed" and a strict mode set by the owner lift until they come back.
+- The owner can change the wearer's padlock settings from the profile page and lock them.
+
+## Remote wardrobe
+
+`/rdress <member number>` lets allowed players change your outfit or restraints from another room. They can put a Divine Padlock on, inspect it, and undo their changes. The owner can turn it on and lock it.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/help dlock` | Lists every Divine Padlock command |
+| `/dlock <member number or name>` | A Divine Padlock on every free lockable item |
+| `/strict <member number> on \| off \| lock \| unlock \| permanent \| unpermanent` | Change someone's strict mode |
+| `/rdress <member number>` | Remote wardrobe |
+
+## Languages
+
+English, French, German, Spanish, Portuguese, Italian, Polish, Russian, Ukrainian, Chinese (Simplified and Traditional), Japanese, Korean and Vietnamese. Translations were made with AI, as I don't speak most of these languages: corrections are welcome.
+
+## Limits
 
 Everything runs in the wearer's browser, so nothing is fully cheat-proof: the aim is to make cheating hard and visible. Bondage Club's safeword itself is never modified: strict mode only puts everything back right after it.
 
@@ -67,8 +94,10 @@ Test builds go on the `dev` branch, published under `/dev`. Load them with the [
 
 Special thanks to [leakf](https://www.deviantart.com/leakf) for the huge help and support throughout the making of this mod.
 
+[DOGS](https://github.com/FurryZoi/Devious-Obligate-Great-Stuff) by FurryZoi was a big source of inspiration for this mod, and Divine Padlock first started from its code. I have since rewritten it entirely from scratch.
+
 ## License
 
-GPL-3.0-or-later. See `LICENSE` and `NOTICE`.
+GPL-3.0-or-later. See `LICENSE`.
 
 Icons: [Font Awesome Free](https://fontawesome.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

@@ -39,8 +39,9 @@ export const TIMING = {
 } as const;
 
 export const LIMITS = {
-    pinLength: 6,
-    passwordMaxLength: 25,
+    pinMinLength: 8,
+    pinMaxLength: 16,
+    passwordMaxLength: 64,
     noteMaxLength: 1_000,
     memberNumbersMax: 100,
     groupNamesMax: 64,
@@ -54,7 +55,8 @@ export const LIMITS = {
     attemptRecordsMax: 100,
     combinationHashIterations: 600_000,
     strictPasswordMinLength: 8,
-    eventLogMax: 60,
+    eventLogMax: 30,
+    eventLogReceivedMax: 60,
     ledgerWearersMax: 50
 } as const;
 

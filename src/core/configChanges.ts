@@ -1,7 +1,7 @@
 import { isEqual } from "lodash-es";
 import type { PadlockConfig } from "./types";
 
-export const CONFIG_FIELDS = ["timer", "combination", "keyholders", "base_lock", "sole_key", "note", "protection", "wearer", "penalty"] as const;
+const CONFIG_FIELDS = ["timer", "combination", "keyholders", "base_lock", "sole_key", "note", "protection", "wearer", "penalty"] as const;
 export type ConfigField = typeof CONFIG_FIELDS[number];
 
 const flag = (value: unknown) => value === true;

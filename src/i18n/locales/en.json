@@ -144,8 +144,8 @@
             "remove_member": "Remove $number",
             "member_numbers_invalid": "Digits only.",
             "strict_password_hint": "Strict mode: $min characters minimum.",
-            "pin_invalid_hint": "PIN: $length digits.",
-            "password_invalid_hint": "Password: letters, digits and !@#$%^&* only.",
+            "pin_invalid_hint": "PIN: $min to $max digits.",
+            "password_invalid_hint": "Password: letters, digits, spaces and !@#$%^&* only.",
             "pin_weak_hint": "A PIN can be guessed. A password is safer.",
             "strict_mode_active": "Strict mode: Always on.",
             "log_unavailable": "Log unavailable.",
@@ -191,7 +191,7 @@
             "note_description": "Visible to anyone who inspects the padlock.",
             "protection_description": "The padlock always comes back if removed. These also block other cheating addon's commands.",
             "prevent_cheat_commands_description": "Blocks other mods' release and unlock commands.",
-            "log_description": "Who locked, changed or opened it, and every cheat attempt.",
+            "log_description": "Who locked or opened it, and every cheat attempt.",
             "sync_source": "Settings to apply",
             "sync_source_description": "Copy these settings or a profile to other padlocks.",
             "sync_no_profiles": "No profile saved",
@@ -212,7 +212,7 @@
             "zone_limited": "Not allowed",
             "sync_nothing": "No padlock to sync silly~",
             "read_only": "Read only: you don't have the key :skull: go ask the lock owner for it :3",
-            "unlock_with_pin_description": "Enter the 6 digits.",
+            "unlock_with_pin_description": "Enter the PIN.",
             "opaque_option": "Settings are hidden from you.",
             "opaque_title": "Restrictions",
             "opaque_description": "The wearer can only sees which padlock it is.",
@@ -271,7 +271,14 @@
             "source_code": "Source code",
             "report_bug": "Report a bug",
             "language": "Language",
-            "language_auto": "Same as your Bondage Club's language"
+            "language_auto": "Same as your Bondage Club's language",
+            "data": "Data",
+            "erase": "Erase all my data",
+            "erase_ok": "Erase",
+            "erase_blocked": "Not possible while you wear a padlock.",
+            "erase_description": "Deletes everything the addon has saved. This can't be undone.",
+            "erase_confirm": "Erases everything Divine Padlock saved on your account and in this browser: settings, profiles, log and the padlocks you placed on others. This cannot be undone.",
+            "erase_done": "Data erased. Reload the page or uninstall the addon."
         }
     },
     "changelog": {
@@ -298,8 +305,8 @@
         "not_found": "Target is not in the room or offline.",
         "not_allowed": "You don't have permission to execute the command.",
         "nothing": "There is no item to lock. Maybe tie them up first?",
-        "swap": "Turn your locks into Divine Padlocks ($count)",
-        "swap_description": "Owner, Lovers and Mistress Padlocks placed by you. Same keyholders."
+        "swap": "Turn the locks you put on $name into Divine Padlocks ($count)",
+        "swap_description": "Owner, Lovers and Mistress Padlocks. Same keyholders."
     },
     "strict_control": {
         "usage": "/strict (member number) on | off | lock | unlock | permanent | unpermanent",
@@ -349,10 +356,14 @@
         "lock_description": "Locked, they can't change them themselves anymore.",
         "lock": "Lock their settings",
         "unlock": "Unlock their settings",
-        "changed": "$name changed your settings.",
+        "changed": "$name set \"$option\" to $value.",
         "locked": "$name locked your settings.",
         "unlocked": "$name unlocked your settings.",
         "wearer_locked": "Locked by your owner $name."
+    },
+    "cleanse": {
+        "uninstall": "BC Cleanse doesn't work with Divine Padlock. Please uninstall it.",
+        "owner_beep": "Divine Padlock: $name has BC Cleanse installed."
     },
     "anti_cheat": {
         "command_blocked": "Nice try, but $command is blocked by Divine Padlock :3",
@@ -463,6 +474,14 @@
         "done": "Done.",
         "description": "While d-locked headphones deafen, except the BCX rule \"Hearing whitelist\"."
     },
+    "deaf_ooc": {
+        "title": "OOC while deaf",
+        "block": "Block OOC too",
+        "description": "OOC in brackets is garbled like the rest.",
+        "request_off": "$name wants to block OOC while you're deafened.",
+        "changed_off": "$name blocked OOC while you're deafened.",
+        "changed_on": "$name allowed OOC while you're deafened."
+    },
     "block_bcx": {
         "title": "Block BCX",
         "block": "Block BCX",
@@ -470,5 +489,21 @@
         "changed_off": "$name blocked your BCX settings.",
         "changed_on": "$name allowed your BCX settings.",
         "description": "BCX global settings, modules and data reset are greyed out."
+    },
+    "block_item_removal": {
+        "title": "Restraints and clothes",
+        "block": "Block removing and changing restraints",
+        "request_off": "$name wants to stop you from taking off your restraints.",
+        "changed_off": "$name stopped you from taking off your restraints.",
+        "changed_on": "$name allowed you to take off your restraints.",
+        "description": "Under a Divine Padlock, you can't take off or swap your restraints yourself, struggling included."
+    },
+    "block_cloth_changes": {
+        "title": "Restraints and clothes",
+        "block": "Block changing clothes",
+        "request_off": "$name wants to block your clothes changes while you're bound.",
+        "changed_off": "$name blocked your clothes changes while bound.",
+        "changed_on": "$name allowed your clothes changes while bound.",
+        "description": "While bound under a Divine Padlock, other mods can't change your clothes."
     }
 }

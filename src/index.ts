@@ -7,11 +7,10 @@ import { bootstrap } from "@/sdk/bootstrap";
 import { logger, runStep } from "@/sdk/log";
 import { toasts } from "@/sdk/ui/toasts";
 import { loadStorage } from "@/storage";
-import { registerSettingsMenu } from "@/ui/settingsMenu";
+import { registerSettingsMenu } from "@/ui/components/settingsMenu";
 import { setModalTheme } from "@/sdk/ui/modal";
 import { setUiTexts } from "@/sdk/ui/texts";
 import { PADLOCK_IMAGE } from "@/features/padlock/asset";
-import { faFeatherPointed } from "@fortawesome/free-solid-svg-icons";
 import { startTelemetry } from "@/features/telemetry";
 import { registerCommandHelp } from "@/features/commandHelp";
 
@@ -24,7 +23,7 @@ async function initialize(): Promise<void> {
             cancel: () => t("common.cancel"),
             back: () => t("common.back")
         });
-        setModalTheme({ mark: PADLOCK_IMAGE, primaryIcon: faFeatherPointed });
+        setModalTheme({ mark: PADLOCK_IMAGE });
     });
     ok = runStep(registerSettingsMenu) && ok;
     ok = runStep(loadRemoteControl) && ok;
@@ -50,6 +49,5 @@ bootstrap({
     key: MOD_KEY,
     version: MOD_VERSION,
     repository: MOD_REPOSITORY_URL ?? undefined,
-    fontFamily: () => CommonGetFontName(),
     onReady: initialize
 });

@@ -1,26 +1,28 @@
 import { runStep } from "@/sdk/log";
 import { modStorage, scheduleSave } from "@/storage";
-import { registerAntiCheat } from "./antiCheat";
-import { registerWceGuards } from "./wce";
-import { registerBcxBlock } from "./bcx";
+import { registerAntiCheat } from "./antiCheat/antiCheat";
+import { registerWceGuards } from "./antiCheat/wce";
+import { registerBcxBlock } from "./antiCheat/bcx";
 import { registerPadlockAsset } from "./asset";
 import { startTrustedClock } from "./clock";
-import { checkPadlocks, restoreLockedOutfit, startWatchdog } from "./enforcement";
-import { registerInspectScreen } from "./inspect";
-import { registerIntegrationHooks } from "./integration";
-import { startKeyholderProtection } from "./keyholders";
+import { checkPadlocks, startWatchdog } from "./enforcement/enforcement";
+import { restoreLockedOutfit } from "./enforcement/outfitLock";
+import { registerInspectScreen } from "./integration/inspect";
+import { registerIntegrationHooks } from "./integration/integration";
+import { startKeyholderProtection } from "./keys/keyholders";
 import { applyEffectiveBaseLock, buildRestoredItem, scheduleAppearancePush } from "./lockItem";
-import { registerPadlockPackets } from "./network";
-import { registerEscapePenalty } from "./penalty";
-import { registerStrictControl } from "./strict";
-import { registerStrictRemote } from "./strictRemote";
-import { registerLockAllCommand } from "./dlock";
-import { registerRoomBadge } from "./roomBadge";
-import { registerStrictSafeword } from "./safeword";
-import { registerCollarLock } from "./collarLock";
-import { registerOwnerAbsence } from "./ownerAbsence";
-import { registerOwnerSettings } from "./ownerSettings";
-import { registerAntiSwitches } from "./antiDeaf";
+import { registerPadlockPackets } from "./network/network";
+import { registerEscapePenalty } from "./enforcement/penalty";
+import { registerStrictControl } from "./strict/strict";
+import { registerStrictRemote } from "./strict/strictRemote";
+import { registerLockAllCommand } from "./integration/dlock";
+import { registerRoomBadge } from "./integration/roomBadge";
+import { registerStrictSafeword } from "./strict/safeword";
+import { registerCollarLock } from "./strict/collarLock";
+import { registerOwnerAbsence } from "./strict/ownerAbsence";
+import { registerOwnerSettings } from "./strict/ownerSettings";
+import { registerAntiSwitches } from "./strict/antiDeaf";
+import { registerCleanseCheck } from "./antiCheat/cleanse";
 import { getPadlockSettings, getSavedItemData, playerLockGroups, pruneOrphanedSync, removePadlockEntry } from "./registry";
 import { unmark } from "./marker";
 
@@ -82,6 +84,7 @@ export async function loadPadlockFeature(): Promise<boolean> {
         registerOwnerAbsence,
         registerOwnerSettings,
         registerAntiSwitches,
+        registerCleanseCheck,
         startKeyholderProtection
     ]) ok = runStep(step) && ok;
 
@@ -90,4 +93,3 @@ export async function loadPadlockFeature(): Promise<boolean> {
     return runStep(startWatchdog) && ok;
 }
 
-export { getPadlockSettings, hasKeyToPadlock, isUltimatePadlock } from "./registry";

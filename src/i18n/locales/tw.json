@@ -144,8 +144,8 @@
             "remove_member": "移除 $number",
             "member_numbers_invalid": "只能輸入數字。",
             "strict_password_hint": "嚴格模式：至少 $min 個字元。",
-            "pin_invalid_hint": "PIN：$length 位數字。",
-            "password_invalid_hint": "密碼：僅限字母、數字和 !@#$%^&*。",
+            "pin_invalid_hint": "PIN：$min 到 $max 位數字。",
+            "password_invalid_hint": "密碼：僅限字母、數字、空格和 !@#$%^&*。",
             "pin_weak_hint": "PIN 碼可能被猜到，用密碼比較安全。",
             "strict_mode_active": "嚴格模式：一直開著。",
             "log_unavailable": "無法取得紀錄。",
@@ -191,7 +191,7 @@
             "note_description": "檢查這把鎖的人都看得到。",
             "protection_description": "鎖被拿掉後一定會回來。這些也會擋下其他作弊模組的指令。",
             "prevent_cheat_commands_description": "封鎖其他模組的釋放和解鎖指令。",
-            "log_description": "誰上鎖、改過或打開過它，以及每一次作弊嘗試。",
+            "log_description": "誰上鎖或打開過它，以及每一次作弊嘗試。",
             "sync_source": "要套用的設定",
             "sync_source_description": "把這些設定或一個設定檔複製到其他鎖上。",
             "sync_no_profiles": "沒有已儲存的設定檔",
@@ -212,7 +212,7 @@
             "zone_limited": "不允許",
             "sync_nothing": "沒有可以同步的鎖啦，小笨蛋~",
             "read_only": "唯讀：你沒有鑰匙 :skull: 去跟上鎖的人要吧 :3",
-            "unlock_with_pin_description": "輸入 6 位數字。",
+            "unlock_with_pin_description": "輸入 PIN 碼。",
             "opaque_option": "設定對你隱藏。",
             "opaque_title": "限制",
             "opaque_description": "配戴者只看得到是哪種鎖。",
@@ -271,7 +271,14 @@
             "source_code": "原始碼",
             "report_bug": "回報問題",
             "language": "語言",
-            "language_auto": "跟你的 Bondage Club 語言相同"
+            "language_auto": "跟你的 Bondage Club 語言相同",
+            "data": "資料",
+            "erase": "清除我的所有資料",
+            "erase_ok": "清除",
+            "erase_blocked": "佩戴掛鎖時無法清除。",
+            "erase_description": "刪除本插件儲存的所有內容。無法復原。",
+            "erase_confirm": "清除 Divine Padlock 在你的帳號和此瀏覽器中儲存的所有內容：設定、設定檔、紀錄以及你替別人上的掛鎖。無法復原。",
+            "erase_done": "資料已清除。請重新整理頁面或解除安裝插件。"
         }
     },
     "changelog": {
@@ -298,8 +305,8 @@
         "not_found": "目標不在房間裡或已離線。",
         "not_allowed": "你沒有權限執行這個指令。",
         "nothing": "沒有可以上鎖的物品。要不要先把人綁起來？",
-        "swap": "把你的鎖換成 Divine Padlock（$count）",
-        "swap_description": "你上的主人鎖、戀人鎖和女主人鎖。鑰匙持有人不變。"
+        "swap": "把你給 $name 上的鎖換成 Divine Padlock（$count）",
+        "swap_description": "主人鎖、戀人鎖和女主人鎖。鑰匙持有人不變。"
     },
     "strict_control": {
         "usage": "/strict (會員號) on | off | lock | unlock | permanent | unpermanent",
@@ -349,10 +356,14 @@
         "lock_description": "鎖定後，對方無法再自行更改。",
         "lock": "鎖定設定",
         "unlock": "解鎖設定",
-        "changed": "$name 更改了你的設定。",
+        "changed": "$name 把「$option」改成了 $value。",
         "locked": "$name 鎖定了你的設定。",
         "unlocked": "$name 解鎖了你的設定。",
         "wearer_locked": "已被你的主人 $name 鎖定。"
+    },
+    "cleanse": {
+        "uninstall": "BC Cleanse 與 Divine Padlock 不相容，請解除安裝。",
+        "owner_beep": "Divine Padlock：$name 安裝了 BC Cleanse。"
     },
     "anti_cheat": {
         "command_blocked": "想得美，$command 已被 Divine Padlock 封鎖 :3",
@@ -463,6 +474,14 @@
         "done": "完成。",
         "description": "被 d-lock 耳機致聾時生效，BCX 規則「Hearing whitelist」除外。"
     },
+    "deaf_ooc": {
+        "title": "失聰時的 OOC",
+        "block": "也封鎖 OOC",
+        "description": "括號裡的 OOC 和其他內容一樣被混淆。",
+        "request_off": "$name 想在你失聰時封鎖 OOC。",
+        "changed_off": "$name 在你失聰時封鎖了 OOC。",
+        "changed_on": "$name 在你失聰時允許了 OOC。"
+    },
     "block_bcx": {
         "title": "封鎖 BCX",
         "block": "封鎖 BCX",
@@ -470,5 +489,21 @@
         "changed_off": "$name 封鎖了你的 BCX 設定。",
         "changed_on": "$name 允許了你的 BCX 設定。",
         "description": "BCX 全域設定、模組和資料清除變為灰色。"
+    },
+    "block_item_removal": {
+        "title": "束縛和衣服",
+        "block": "阻止移除和更換束縛",
+        "request_off": "$name 想阻止你移除自己的束縛。",
+        "changed_off": "$name 阻止了你移除自己的束縛。",
+        "changed_on": "$name 允許了你移除自己的束縛。",
+        "description": "佩戴 Divine Padlock 時，你無法自己移除或更換束縛，掙扎也不行。"
+    },
+    "block_cloth_changes": {
+        "title": "束縛和衣服",
+        "block": "阻止更換衣服",
+        "request_off": "$name 想在你被束縛時阻止你更換衣服。",
+        "changed_off": "$name 阻止了你被束縛時更換衣服。",
+        "changed_on": "$name 允許了你被束縛時更換衣服。",
+        "description": "被 Divine Padlock 束縛時，其他模組無法更換你的衣服。"
     }
 }

@@ -1,8 +1,8 @@
 import { t } from "@/i18n";
 import { changedGroups } from "@/core/items";
-import { checkPadlocks } from "@/features/padlock/enforcement";
+import { checkPadlocks } from "@/features/padlock/enforcement/enforcement";
 import { playerLocks } from "@/features/padlock/registry";
-import { logPadlockEvent } from "@/features/padlock/eventLog";
+import { selfRemovalBlocked } from "@/features/padlock/antiCheat/senseGuards";
 import { wornState } from "@/features/padlock/worn";
 import { logger } from "@/sdk/log";
 import { modStorage } from "@/storage";
@@ -47,7 +47,8 @@ function undoneAppearance(undo: RemoteChange): { appearance: Item[]; reverted: n
         const was = slotIn(undo.before, group);
         const now = slotIn(Player.Appearance, group);
         const relocked = lockOf(now) !== (undo.locksLeft.get(group) ?? "");
-        const keep = (now?.Asset.Name ?? "") !== leftThere || relocked || isLocked(was) || !!playerLocks()[group as AssetGroupItemName];
+        const keep = (now?.Asset.Name ?? "") !== leftThere || relocked || isLocked(was) || !!playerLocks()[group as AssetGroupItemName] ||
+            (!!now?.Asset.IsRestraint && now.Asset !== was?.Asset && selfRemovalBlocked());
         const item = keep ? now : was;
         if (keep) kept.push(group);
         else reverted++;
@@ -75,6 +76,5 @@ export function undoRemoteChange(change: RemoteChange): void {
     CharacterRefresh(Player, false);
     checkPadlocks(Player, false);
     ChatRoomCharacterUpdate(Player);
-    logPadlockEvent({ kind: "remote_undone" });
     sendLocal(t(change.restraints ? "remote.restraints_undone" : "remote.undone"));
 }

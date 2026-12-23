@@ -3,7 +3,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 type Hook = (args: any[], next: (args: any[]) => any) => any;
 const hooks = new Map<string, Hook>();
 
-vi.mock("@/utils/hooks", () => ({
+vi.mock("@/sdk/hooks", () => ({
     HookPriority: { OBSERVE: 0, OVERRIDE_BEHAVIOR: 1 },
     hook: (name: string, _priority: number, callback: Hook) => hooks.set(name, callback),
     hookOptional: (name: string, _priority: number, callback: Hook) => {
@@ -26,7 +26,7 @@ vi.mock("@/sdk/messaging", () => ({ onPacket: vi.fn(), onRequest: vi.fn(), reque
 vi.mock("@/sdk/ui/modal", () => ({ closeModal: vi.fn(), showModal: vi.fn() }));
 vi.mock("@/sdk/ui/toasts", () => ({ toasts: { error: vi.fn(), info: vi.fn(), success: vi.fn() } }));
 
-const { registerCollarLock } = await import("@/features/padlock/collarLock");
+const { registerCollarLock } = await import("@/features/padlock/strict/collarLock");
 const { toasts } = await import("@/sdk/ui/toasts");
 
 const OWNER = 200;

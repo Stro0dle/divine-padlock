@@ -1,11 +1,10 @@
 import { isEqual } from "lodash-es";
 import { MOD_KEY, MOD_NAME, MOD_VERSION } from "@/config";
 import { buildPublicSnapshot, sanitizeRemoteStorage } from "@/core/snapshot";
-import { loadRemoteBundle } from "@/features/padlock/enforcement";
+import { loadRemoteBundle } from "@/features/padlock/enforcement/enforcement";
 import { serverSync } from "@/features/padlock/guards";
 import { canRemoteConnect } from "@/core/roles";
 import { relationshipWithPlayer } from "@/features/padlock/relations";
-import { logPadlockEvent } from "@/features/padlock/eventLog";
 import { announce, repeated } from "@/features/padlock/announce";
 import { sanitizeMemberNumbers } from "@/core/updates";
 import { afterRemoteChange, beforeRemoteChange, canUndoRemoteChange, undoRemoteChange, type RemoteChange } from "./undo";
@@ -21,7 +20,7 @@ function differingGroups(before: AppearanceBundle, after: AppearanceBundle): str
 }
 import { playerOutfitLockedFor } from "@/features/padlock/registry";
 import { modStorage } from "@/storage";
-import { hook, HookPriority } from "@/utils/hooks";
+import { hook, HookPriority } from "@/sdk/hooks";
 import { openRemoteItems, remoteControlState } from "./state";
 import { applyRemotePadlockChanges, registerPadlockChangeRequests, takePadlockChanges } from "./padlockChanges";
 import { registerRemoteLock } from "./ownerLock";
@@ -31,7 +30,7 @@ import { toasts } from "@/sdk/ui/toasts";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { onRequest, request, sendLocal, type RequestSender } from "@/sdk/messaging";
-import { noteOpened, noteOwnAction } from "@/features/padlock/receipts";
+import { noteOpened, noteOwnAction } from "@/features/padlock/keys/receipts";
 
 const REQUEST = {
     connect: "remoteControlConnect",
@@ -40,7 +39,7 @@ const REQUEST = {
 
 const activeControllers = new Set<number>();
 
-export function canControlPlayer(memberNumber: number): boolean {
+function canControlPlayer(memberNumber: number): boolean {
     if (!modStorage.remoteControl.enabled) return false;
     if (sanitizeMemberNumbers(modStorage.remoteControl.memberNumbers).includes(memberNumber)) return true;
     return canRemoteConnect(modStorage.remoteControl.connectMinimumRole, relationshipWithPlayer(memberNumber));
@@ -131,7 +130,7 @@ function buildPlayerBundle(controller: number): ServerAccountDataSynced {
         Reputation: Player.Reputation,
         Title: Player.Title,
         Appearance: ServerAppearanceBundle(Player.Appearance)
-    } as unknown as ServerAccountDataSynced;
+    } as ServerAccountDataSynced;
 }
 
 function registerRequestHandlers(): void {
@@ -162,7 +161,6 @@ function registerRequestHandlers(): void {
         const name = by ? nickname(by) : sender.name;
         if (change) {
             ChatRoomCharacterUpdate(Player);
-            logPadlockEvent({ kind: "remote_changed", by: controller });
             const note = noteFrom(sender, t(restraints ? "remote.changed_your_restraints" : "remote.changed_your_look"));
             if (canUndoRemoteChange(change)) note.append(" ", undoButton(change));
             sendLocal(note);
@@ -282,6 +280,14 @@ function registerDialogHooks(): void {
         if (!remoteControlState.sendingUpdate) void submitRemoteChanges(target);
     });
 
+    hook("CharacterAppearanceBuildCanvas", HookPriority.ADD_BEHAVIOR, (args, next) => {
+        const [C] = args;
+        if (remoteControlState.interacting && C && C === remoteControlState.target) makeOpaque(C);
+        return next(args);
+    });
+}
+
+function registerSilenceHooks(): void {
     hook("ChatRoomPublishAction", HookPriority.TOP, (args, next) => {
         if (remoteControlState.interacting) return false;
         return next(args);
@@ -301,12 +307,6 @@ function registerDialogHooks(): void {
             if (command === "ChatRoomCharacterItemUpdate" && data?.Target === target.MemberNumber) return;
             if (command === "ChatRoomCharacterUpdate" && data?.ID === target.CharacterID) return;
         }
-        return next(args);
-    });
-
-    hook("CharacterAppearanceBuildCanvas", HookPriority.ADD_BEHAVIOR, (args, next) => {
-        const [C] = args;
-        if (remoteControlState.interacting && C && C === remoteControlState.target) makeOpaque(C);
         return next(args);
     });
 }
@@ -344,7 +344,10 @@ async function connect(targetNumber: number): Promise<void> {
     const mode = await chooseMode(bundle.Nickname || bundle.Name || `#${targetNumber}`);
     if (!mode || !ServerPlayerIsInChatRoom()) return;
     if (CurrentScreen !== "ChatRoom") await CommonSetScreen("Online", "ChatRoom");
+    openRemote(targetNumber, bundle, response.data, mode);
+}
 
+function openRemote(targetNumber: number, bundle: ServerAccountDataSynced, data: ConnectResponse, mode: RemoteMode): void {
     try {
         const character = CharacterLoadOnline({
             ...bundle,
@@ -354,11 +357,11 @@ async function connect(targetNumber: number): Promise<void> {
             Appearance: Array.isArray(bundle.Appearance) ? bundle.Appearance : []
         } as ServerAccountDataSynced, targetNumber);
         takePadlockChanges(null);
-        const storage = sanitizeRemoteStorage(response.data.storage);
+        const storage = sanitizeRemoteStorage(data.storage);
         if (storage) character.UltimatePadlock = storage;
         remoteControlState.interacting = true;
-        remoteControlState.padlockChanges = response.data.padlocks === true;
-        remoteControlState.padlockSync = response.data.padlockSync === true;
+        remoteControlState.padlockChanges = data.padlocks === true;
+        remoteControlState.padlockSync = data.padlockSync === true;
         remoteControlState.target = character;
         remoteControlState.opened = ServerAppearanceBundle(character.Appearance);
         remoteControlState.restraints = mode === "items";
@@ -381,6 +384,7 @@ export function loadRemoteControl(): void {
     registerRequestHandlers();
     registerPadlockChangeRequests((member) => activeControllers.has(member));
     registerDialogHooks();
+    registerSilenceHooks();
     registerRemoteLock();
     CommandCombine({
         Tag: "rdress",

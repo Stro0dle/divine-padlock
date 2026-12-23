@@ -144,8 +144,8 @@
             "remove_member": "$number を外す",
             "member_numbers_invalid": "数字のみ。",
             "strict_password_hint": "厳格モード：最低$min文字。",
-            "pin_invalid_hint": "PIN：$length桁の数字。",
-            "password_invalid_hint": "パスワード：英字、数字、!@#$%^&* のみ。",
+            "pin_invalid_hint": "PIN：$min〜$max桁の数字。",
+            "password_invalid_hint": "パスワード：英字、数字、スペース、!@#$%^&* のみ。",
             "pin_weak_hint": "PINは推測されるかも。パスワードの方が安全。",
             "strict_mode_active": "厳格モード：常にオン。",
             "log_unavailable": "ログを取得できない。",
@@ -191,7 +191,7 @@
             "note_description": "南京錠を調べた人なら誰でも見られる。",
             "protection_description": "外されても南京錠は必ず戻ってくる。他のチート系アドオンのコマンドもブロックする。",
             "prevent_cheat_commands_description": "他のMODの解放・解錠コマンドをブロック。",
-            "log_description": "誰がかけた・変えた・開けたか、そしてすべてのズルの試み。",
+            "log_description": "誰がかけた・開けたか、そしてすべてのズルの試み。",
             "sync_source": "適用する設定",
             "sync_source_description": "この設定かプロファイルを他の南京錠にコピー。",
             "sync_no_profiles": "保存されたプロファイルはありません",
@@ -212,7 +212,7 @@
             "zone_limited": "不可",
             "sync_nothing": "同期できる南京錠がないよ、おばかさん~",
             "read_only": "閲覧のみ：鍵を持ってないよ :skull: かけた人にもらってきてね :3",
-            "unlock_with_pin_description": "6桁の数字を入力。",
+            "unlock_with_pin_description": "PINを入力。",
             "opaque_option": "設定は見られないよ。",
             "opaque_title": "制限",
             "opaque_description": "着用者にはどの南京錠かだけ見える。",
@@ -271,7 +271,14 @@
             "source_code": "ソースコード",
             "report_bug": "バグを報告",
             "language": "言語",
-            "language_auto": "Bondage Club の言語と同じ"
+            "language_auto": "Bondage Club の言語と同じ",
+            "data": "データ",
+            "erase": "すべてのデータを消去",
+            "erase_ok": "消去",
+            "erase_blocked": "南京錠を着けている間はできません。",
+            "erase_description": "アドオンが保存したものをすべて消去します。元に戻せません。",
+            "erase_confirm": "Divine Padlock がアカウントとこのブラウザに保存したものをすべて消去します：設定、プロフィール、ログ、他の人に付けた南京錠。元に戻せません。",
+            "erase_done": "データを消去しました。ページを再読み込みするか、アドオンをアンインストールしてください。"
         }
     },
     "changelog": {
@@ -298,8 +305,8 @@
         "not_found": "相手が部屋にいないか、オフライン。",
         "not_allowed": "このコマンドを実行する権限がない。",
         "nothing": "ロックできるアイテムがない。先に縛ってみたら？",
-        "swap": "自分のロックを Divine Padlock に変える（$count）",
-        "swap_description": "自分がかけたオーナー南京錠・恋人の南京錠・女王様の錠。鍵を持つ人は同じ。"
+        "swap": "$name にかけた自分のロックを Divine Padlock に変える（$count）",
+        "swap_description": "オーナー南京錠・恋人の南京錠・女王様の錠。鍵を持つ人は同じ。"
     },
     "strict_control": {
         "usage": "/strict (会員番号) on | off | lock | unlock | permanent | unpermanent",
@@ -349,10 +356,14 @@
         "lock_description": "ロック中は本人が変更できない。",
         "lock": "設定をロック",
         "unlock": "設定のロックを解除",
-        "changed": "$name があなたの設定を変更したよ。",
+        "changed": "$name が「$option」を $value にしたよ。",
         "locked": "$name があなたの設定をロックしたよ。",
         "unlocked": "$name があなたの設定のロックを解除したよ。",
         "wearer_locked": "オーナーの $name がロック中。"
+    },
+    "cleanse": {
+        "uninstall": "BC Cleanse は Divine Padlock と互換性がありません。アンインストールしてください。",
+        "owner_beep": "Divine Padlock：$name は BC Cleanse をインストールしています。"
     },
     "anti_cheat": {
         "command_blocked": "残念でした、$command は Divine Padlock がブロック中だよ :3",
@@ -463,6 +474,14 @@
         "done": "完了。",
         "description": "d-lock されたヘッドホンで難聴の間。BCX のルール「Hearing whitelist」は除きます。"
     },
+    "deaf_ooc": {
+        "title": "聴覚遮断中のOOC",
+        "block": "OOCもブロック",
+        "description": "括弧内のOOCも他と同じように聞き取れなくなる。",
+        "request_off": "$name が聴覚遮断中のOOCをブロックしたがってる。",
+        "changed_off": "$name が聴覚遮断中のOOCをブロックした。",
+        "changed_on": "$name が聴覚遮断中のOOCを許可した。"
+    },
     "block_bcx": {
         "title": "BCXをブロック",
         "block": "BCXをブロック",
@@ -470,5 +489,21 @@
         "changed_off": "$nameがあなたのBCX設定をブロックしました。",
         "changed_on": "$nameがあなたのBCX設定を許可しました。",
         "description": "BCXのグローバル設定、モジュール、データ消去がグレーアウトされます。"
+    },
+    "block_item_removal": {
+        "title": "拘束具と服",
+        "block": "拘束具の取り外しと変更をブロック",
+        "request_off": "$nameがあなたが拘束具を外すのをブロックしようとしています。",
+        "changed_off": "$nameがあなたが拘束具を外すのをブロックしました。",
+        "changed_on": "$nameがあなたが拘束具を外すのを許可しました。",
+        "description": "Divine Padlockの装着中は、もがいても自分で拘束具を外したり交換したりできません。"
+    },
+    "block_cloth_changes": {
+        "title": "拘束具と服",
+        "block": "服の変更をブロック",
+        "request_off": "$nameが拘束中のあなたの服の変更をブロックしようとしています。",
+        "changed_off": "$nameが拘束中のあなたの服の変更をブロックしました。",
+        "changed_on": "$nameが拘束中のあなたの服の変更を許可しました。",
+        "description": "Divine Padlockで拘束中は、他のMODで服を変更できません。"
     }
 }

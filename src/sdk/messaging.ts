@@ -20,7 +20,7 @@ interface Registration<H> {
     handler: H
 }
 
-const serverSend = ServerSend as unknown as <E extends keyof ClientToServerEvents>(
+const serverSend = ServerSend as <E extends keyof ClientToServerEvents>(
     event: E, ...args: Parameters<ClientToServerEvents[E]>
 ) => void;
 
@@ -130,10 +130,6 @@ export function sendAction(text: string, target?: number): void {
         Target: target,
         Dictionary: [{ Tag: "Beep", Text: text }]
     } as ServerChatRoomMessage);
-}
-
-export function possessive(character: Character): string {
-    return CharacterPronoun(character, "Possessive", false).toLowerCase();
 }
 
 export function sendLocal(content: string | Node): void {

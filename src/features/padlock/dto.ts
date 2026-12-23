@@ -33,7 +33,7 @@ class CombinationDto {
 
     @IsString()
     @MaxLength(LIMITS.passwordMaxLength)
-    @Matches(/^[a-zA-Z0-9!@#$%^&*]*$/)
+    @Matches(/^[a-zA-Z0-9!@#$%^&* ]*$/)
     value!: string;
 }
 

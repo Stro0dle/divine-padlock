@@ -1,6 +1,6 @@
 import { cloneDeep, isEqual } from "lodash-es";
 import { BaseLock, KeyHolderRole } from "./roles";
-import type { PadlockConfig, SyncedConfig } from "./types";
+import { PADLOCK_FLAGS, type PadlockConfig, type SyncedConfig } from "./types";
 
 type Group = AssetGroupItemName;
 
@@ -65,23 +65,16 @@ export function publicConfig<T extends PadlockConfig>(config: T): T {
     return { ...config, combination: { type: config.combination.type } };
 }
 
-export function comparableConfig(config: PadlockConfig): PadlockConfig {
+function comparableConfig(config: PadlockConfig): PadlockConfig {
     const comparable: PadlockConfig = {
         baseLock: config.baseLock ?? BaseLock.EXCLUSIVE,
         minimumRole: config.minimumRole ?? KeyHolderRole.PUBLIC,
         memberNumbers: [...(config.memberNumbers ?? [])].sort((a, b) => a - b),
         note: config.note ?? "",
-        preventCheatCommands: config.preventCheatCommands === true,
-        preventCheatButtons: config.preventCheatButtons === true,
-        opaque: config.opaque === true,
-        soleKey: config.soleKey === true,
         unlockTime: config.unlockTime || undefined,
-        hideTimer: config.hideTimer === true,
-        lockOutfit: config.lockOutfit === true,
-        onlineTimer: config.onlineTimer === true,
-        removeOnTimer: config.removeOnTimer === true,
         penaltyMinutes: config.penaltyMinutes ?? 0
     };
+    for (const flag of PADLOCK_FLAGS) comparable[flag] = config[flag] === true;
     if (config.combination?.type) comparable.combination = { type: config.combination.type };
     return comparable;
 }

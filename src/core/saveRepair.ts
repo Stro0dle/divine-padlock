@@ -3,11 +3,10 @@ import { isCombinationType } from "./combination";
 import { isPenaltyMinutes } from "./timerRules";
 import { isBaseLock, isKeyHolderRole, isPutRole, isRemoteRole, KeyHolderRole } from "./roles";
 import { sanitizeMemberNumbers, sanitizeNote } from "./updates";
+import { isGroupName, isRecord } from "./guards";
 
 type Dict = Record<string, unknown>;
 
-export const isRecord = (value: unknown): value is Dict => typeof value === "object" && value !== null && !Array.isArray(value);
-const isGroupName = (value: unknown): value is string => typeof value === "string" && /^Item\w{1,40}$/.test(value);
 
 const TIGHT_FLAGS = ["preventCheatCommands", "preventCheatButtons", "soleKey", "lockOutfit", "onlineTimer"] as const;
 const PLAIN_FLAGS = ["opaque", "hideTimer", "removeOnTimer"] as const;
@@ -67,7 +66,7 @@ export function repairLocks(raw: unknown): Dict | undefined {
     return Object.keys(locks).length > 0 ? locks : undefined;
 }
 
-export function repairSynced(raw: unknown): Dict[] | undefined {
+function repairSynced(raw: unknown): Dict[] | undefined {
     if (!Array.isArray(raw)) return undefined;
     const synced: Dict[] = [];
     for (const value of raw.slice(0, LIMITS.groupNamesMax)) {
@@ -81,7 +80,7 @@ export function repairSynced(raw: unknown): Dict[] | undefined {
     return synced.length > 0 ? synced : undefined;
 }
 
-export function repairProfiles(raw: unknown): Dict[] | undefined {
+function repairProfiles(raw: unknown): Dict[] | undefined {
     if (!Array.isArray(raw)) return undefined;
     const profiles: Dict[] = [];
     for (const value of raw.slice(0, LIMITS.profilesMax)) {

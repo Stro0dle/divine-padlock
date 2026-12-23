@@ -144,8 +144,8 @@
             "remove_member": "Xóa $number",
             "member_numbers_invalid": "Chỉ nhập chữ số.",
             "strict_password_hint": "Chế độ nghiêm ngặt: tối thiểu $min ký tự.",
-            "pin_invalid_hint": "PIN: $length chữ số.",
-            "password_invalid_hint": "Mật khẩu: chỉ chữ cái, chữ số và !@#$%^&*.",
+            "pin_invalid_hint": "PIN: từ $min đến $max chữ số.",
+            "password_invalid_hint": "Mật khẩu: chỉ chữ cái, chữ số, dấu cách và !@#$%^&*.",
             "pin_weak_hint": "PIN có thể bị đoán ra. Mật khẩu an toàn hơn.",
             "strict_mode_active": "Chế độ nghiêm ngặt: Luôn bật.",
             "log_unavailable": "Không có nhật ký.",
@@ -191,7 +191,7 @@
             "note_description": "Ai kiểm tra ổ khóa cũng thấy.",
             "protection_description": "Ổ khóa luôn quay lại nếu bị tháo. Mấy cái này cũng chặn lệnh của addon gian lận khác.",
             "prevent_cheat_commands_description": "Chặn lệnh giải thoát và mở khóa của mod khác.",
-            "log_description": "Ai đã khóa, sửa hay mở nó, và mọi lần gian lận.",
+            "log_description": "Ai đã khóa hay mở nó, và mọi lần gian lận.",
             "sync_source": "Cài đặt để áp dụng",
             "sync_source_description": "Chép cài đặt này hoặc một hồ sơ sang ổ khóa khác.",
             "sync_no_profiles": "Chưa lưu hồ sơ nào",
@@ -212,7 +212,7 @@
             "zone_limited": "Không được phép",
             "sync_nothing": "Chẳng có ổ khóa nào để đồng bộ cả, ngốc~",
             "read_only": "Chỉ xem: bạn không có chìa :skull: đi xin chủ ổ khóa đi :3",
-            "unlock_with_pin_description": "Nhập 6 chữ số.",
+            "unlock_with_pin_description": "Nhập PIN.",
             "opaque_option": "Cài đặt bị ẩn với bạn.",
             "opaque_title": "Hạn chế",
             "opaque_description": "Người đeo chỉ thấy được đây là ổ khóa nào.",
@@ -271,7 +271,14 @@
             "source_code": "Mã nguồn",
             "report_bug": "Báo lỗi",
             "language": "Ngôn ngữ",
-            "language_auto": "Giống ngôn ngữ Bondage Club của bạn"
+            "language_auto": "Giống ngôn ngữ Bondage Club của bạn",
+            "data": "Dữ liệu",
+            "erase": "Xóa toàn bộ dữ liệu của tôi",
+            "erase_ok": "Xóa",
+            "erase_blocked": "Không thể khi bạn đang đeo khóa.",
+            "erase_description": "Xóa mọi thứ tiện ích đã lưu. Không thể hoàn tác.",
+            "erase_confirm": "Xóa mọi thứ Divine Padlock đã lưu trên tài khoản và trình duyệt này: cài đặt, hồ sơ, nhật ký và các khóa bạn đã đặt cho người khác. Không thể hoàn tác.",
+            "erase_done": "Đã xóa dữ liệu. Tải lại trang hoặc gỡ addon."
         }
     },
     "changelog": {
@@ -298,8 +305,8 @@
         "not_found": "Mục tiêu không có trong phòng hoặc đang offline.",
         "not_allowed": "Bạn không có quyền dùng lệnh này.",
         "nothing": "Không có vật phẩm nào để khóa. Hay trói họ lại trước đi?",
-        "swap": "Đổi khóa của bạn thành Divine Padlock ($count)",
-        "swap_description": "Ổ khóa chủ nhân, người yêu và Nữ chủ do bạn khóa. Người giữ chìa vẫn như cũ."
+        "swap": "Đổi khóa bạn đã khóa cho $name thành Divine Padlock ($count)",
+        "swap_description": "Ổ khóa chủ nhân, người yêu và Nữ chủ. Người giữ chìa vẫn như cũ."
     },
     "strict_control": {
         "usage": "/strict (số thành viên) on | off | lock | unlock | permanent | unpermanent",
@@ -349,10 +356,14 @@
         "lock_description": "Khi bị khóa, người đó không tự đổi được nữa.",
         "lock": "Khóa cài đặt",
         "unlock": "Mở khóa cài đặt",
-        "changed": "$name đã đổi cài đặt của bạn.",
+        "changed": "$name đã đặt \"$option\" thành $value.",
         "locked": "$name đã khóa cài đặt của bạn.",
         "unlocked": "$name đã mở khóa cài đặt của bạn.",
         "wearer_locked": "Bị chủ nhân $name khóa."
+    },
+    "cleanse": {
+        "uninstall": "BC Cleanse không tương thích với Divine Padlock. Hãy gỡ cài đặt nó.",
+        "owner_beep": "Divine Padlock: $name đã cài BC Cleanse."
     },
     "anti_cheat": {
         "command_blocked": "Thử hay đấy, nhưng $command đã bị Divine Padlock chặn rồi :3",
@@ -463,6 +474,14 @@
         "done": "Xong.",
         "description": "Khi tai nghe d-lock làm điếc, trừ luật BCX \"Hearing whitelist\"."
     },
+    "deaf_ooc": {
+        "title": "OOC khi bị điếc",
+        "block": "Chặn cả OOC",
+        "description": "OOC trong ngoặc bị bóp méo như phần còn lại.",
+        "request_off": "$name muốn chặn OOC khi bạn bị điếc.",
+        "changed_off": "$name đã chặn OOC khi bạn bị điếc.",
+        "changed_on": "$name đã cho phép OOC khi bạn bị điếc."
+    },
     "block_bcx": {
         "title": "Chặn BCX",
         "block": "Chặn BCX",
@@ -470,5 +489,21 @@
         "changed_off": "$name đã chặn cài đặt BCX của bạn.",
         "changed_on": "$name đã cho phép cài đặt BCX của bạn.",
         "description": "Cài đặt chung, mô-đun và xóa dữ liệu BCX bị làm mờ."
+    },
+    "block_item_removal": {
+        "title": "Đồ trói và quần áo",
+        "block": "Chặn gỡ và thay đồ trói",
+        "request_off": "$name muốn chặn bạn tự gỡ đồ trói.",
+        "changed_off": "$name đã chặn bạn tự gỡ đồ trói.",
+        "changed_on": "$name đã cho phép bạn tự gỡ đồ trói.",
+        "description": "Khi đeo Divine Padlock, bạn không thể tự gỡ hay đổi đồ trói, kể cả khi vùng vẫy."
+    },
+    "block_cloth_changes": {
+        "title": "Đồ trói và quần áo",
+        "block": "Chặn thay quần áo",
+        "request_off": "$name muốn chặn việc thay quần áo của bạn khi bạn bị trói.",
+        "changed_off": "$name đã chặn việc thay quần áo của bạn khi bị trói.",
+        "changed_on": "$name đã cho phép bạn thay quần áo khi bị trói.",
+        "description": "Khi bị trói dưới Divine Padlock, các mod khác không thể thay quần áo của bạn."
     }
 }
