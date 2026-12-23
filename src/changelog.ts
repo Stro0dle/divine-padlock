@@ -17,10 +17,15 @@ const CHANGELOG: readonly ChangelogEntry[] = [
             "Notifications are parchment notes with a wax seal.",
             "Passwords up to 64 characters, spaces allowed. New PINs are 8 to 16 digits.",
             "New \"Block OOC while deaf\" option, under \"Block anti deafen\". Works with MPA.",
-            "Strict mode: BC Cleanse asks to be uninstalled and beeps the owner. Leaving a room through BC or the addon is no longer counted as a cheat.",
+            "New \"Block changing restraints\" and \"Block changing clothes\" options, while bound under a Divine Padlock. Off by default; the owner sets them, others you allow need your consent.",
+            "The anti-cheat only guards the items with a Divine Padlock: WCE auto-struggle works on your other restraints, strict mode included, and release buttons take off everything else.",
+            "Keyholders see who locked your settings and who turned on each block.",
+            "BC Cleanse: a message asks you to uninstall it; in strict mode your owner gets a beep.",
+            "Leaving a room through BC or the addon is no longer counted as a cheat. Calling the maids is only refused in strict mode.",
             "New \"Erase all my data\" button (Overview > Data), only when you wear no Divine Padlock.",
             "Much smaller save: you only keep track of the padlocks you placed, one backup copy instead of three, and a shorter log.",
-            "The log keeps the last 30 events: padlocks placed and opened, strict mode changes and cheat attempts. Settings changes are no longer logged."
+            "The log keeps the last 30 events: padlocks placed and opened, strict mode changes and cheat attempts. Settings changes are no longer logged.",
+            "Fix: AFC lovers count as lovers when a padlock is removed."
         ]
     },
     {
