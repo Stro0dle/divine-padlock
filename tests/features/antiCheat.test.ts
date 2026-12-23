@@ -397,11 +397,8 @@ describe("anti garble guard", () => {
 });
 
 describe("OOC while deaf", () => {
-    const ignoresOoc = (effects: string[]) => {
-        const args: unknown[] = [{}, "hi (ooc)", effects, false];
-        hooks.get("SpeechTransformProcess")!(args, (a: unknown[]) => a[3]);
-        return args[3];
-    };
+    const passedOn = (effects: string[], text = "hi (ooc)"): unknown[] => hooks.get("SpeechTransformProcess")!([{}, text, effects, false], (args) => args);
+    const ignoresOoc = (effects: string[]) => passedOn(effects)[3];
 
     it("garbles OOC too when turned on under d-locked headphones", () => {
         senses.deaf = 2;
@@ -409,6 +406,20 @@ describe("OOC while deaf", () => {
         modStorage.padlock.deafOocOff = true;
         expect(ignoresOoc(["deafen"])).toBe(true);
         expect(ignoresOoc(["gagGarble"])).toBe(false);
+    });
+
+    it("muffles OOC letters BC can't garble, and nothing outside the brackets", () => {
+        senses.deaf = 2;
+        senses.deafFrom = "ItemEars";
+        modStorage.padlock.deafOocOff = true;
+        const muffled = (text: string) => passedOn(["deafen"], text)[1];
+        expect(muffled("(测试测试)")).toBe("(mmmm)");
+        expect(muffled("（测试测试） (ok)")).toBe("（mmmm） (ok)");
+        expect(muffled("你好 (測試 ok, привет) 再见")).toBe("你好 (mm ok, привет) 再见");
+        expect(muffled("(こんにちは 안녕")).toBe("(mmmmm mm");
+        expect(passedOn(["gagGarble"], "(测试)")[1]).toBe("(测试)");
+        delete modStorage.padlock.deafOocOff;
+        expect(muffled("(测试)")).toBe("(测试)");
     });
 
     it("runs first, before MPA strips deafen from the effects", () => {
