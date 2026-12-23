@@ -498,6 +498,14 @@
         "changed_on": "$name 允許了你被束縛時更換束縛。",
         "description": "被 Divine Padlock 束縛時，其他模組無法更換你的束縛。"
     },
+    "block_item_removal": {
+        "title": "被束縛時的更換",
+        "block": "阻止移除束縛",
+        "request_off": "$name 想在你被束縛時阻止移除你的束縛。",
+        "changed_off": "$name 阻止了在你被束縛時移除你的束縛。",
+        "changed_on": "$name 允許了在你被束縛時移除你的束縛。",
+        "description": "被 Divine Padlock 束縛時，其他模組無法移除你的束縛，無論是否上鎖。"
+    },
     "block_cloth_changes": {
         "title": "被束縛時的更換",
         "block": "阻止更換衣服",

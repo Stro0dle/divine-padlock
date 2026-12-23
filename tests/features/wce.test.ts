@@ -20,6 +20,8 @@ vi.mock("@/features/padlock/antiCheat/protection", () => ({
     hasProtectedPadlock: () => state.locked,
     isGroupProtected: (group: string) => state.locked && group === "ItemArms"
 }));
+const bound = { keeps: false };
+vi.mock("@/features/padlock/antiCheat/senseGuards", () => ({ removalBlockedWhileBound: () => bound.keeps }));
 const padlock = { strict: true };
 vi.mock("@/storage", () => ({ modStorage: { padlock } }));
 
@@ -95,6 +97,19 @@ describe("cheats while d-locked", () => {
         hooks.get("StruggleStrengthProcess")!([false], next);
         hooks.get("StruggleLockPickDraw")!([{}], next);
         expect(next).toHaveBeenCalledTimes(2);
+    });
+
+    it("stops auto struggle on other restraints when removing them is blocked", () => {
+        Object.assign(globalThis, { StruggleProgressPrevItem: { Asset: { Group: { Name: "ItemLegs" } } } });
+        padlock.strict = false;
+        bound.keeps = true;
+        const next = vi.fn();
+        hooks.get("StruggleStrengthProcess")!([false], next);
+        expect(next).not.toHaveBeenCalled();
+        (globalThis as { event?: unknown }).event = { isTrusted: true };
+        hooks.get("StruggleStrengthProcess")!([false], next);
+        expect(next).toHaveBeenCalledOnce();
+        bound.keeps = false;
     });
 
     it("lets WCE layer other items", () => {

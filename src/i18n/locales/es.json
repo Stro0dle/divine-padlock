@@ -498,6 +498,14 @@
         "changed_on": "$name permitió tus cambios de ataduras mientras estás atada.",
         "description": "Atada bajo un Divine Padlock, otros mods no pueden cambiar tus ataduras."
     },
+    "block_item_removal": {
+        "title": "Cambios mientras estás atada",
+        "block": "Bloquear quitar ataduras",
+        "request_off": "$name quiere bloquear que se quiten tus ataduras mientras estás atada.",
+        "changed_off": "$name bloqueó que se quiten tus ataduras mientras estás atada.",
+        "changed_on": "$name permitió que se quiten tus ataduras mientras estás atada.",
+        "description": "Atada bajo un Divine Padlock, otros mods no pueden quitar tus ataduras, con candado o sin él."
+    },
     "block_cloth_changes": {
         "title": "Cambios mientras estás atada",
         "block": "Bloquear cambiar ropa",

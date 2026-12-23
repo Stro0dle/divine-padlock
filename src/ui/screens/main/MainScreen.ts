@@ -157,7 +157,10 @@ export class MainScreen extends StrictPage {
             if (modStorage.padlock.antiDeafOff) this.blockToggle(section, "deafOoc", "deaf_ooc", deafenedUnderPadlock);
         });
         this.restriction(page, "bcx", "block_bcx", "bcxRole", () => false);
-        this.restriction(page, "items", "block_item_changes", "changesRole", boundUnderPadlock, (section) => this.blockToggle(section, "cloth", "block_cloth_changes", boundUnderPadlock));
+        this.restriction(page, "items", "block_item_changes", "changesRole", boundUnderPadlock, (section) => {
+            this.blockToggle(section, "removal", "block_item_removal", boundUnderPadlock);
+            this.blockToggle(section, "cloth", "block_cloth_changes", boundUnderPadlock);
+        });
     }
 
     private blockToggle(section: HTMLElement, kind: BlockKind, texts: string, binds: () => boolean): void {

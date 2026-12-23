@@ -498,6 +498,14 @@
         "changed_on": "$name hat deine Fesselwechsel im gefesselten Zustand erlaubt.",
         "description": "Gefesselt unter einem Divine Padlock können andere Mods deine Fesseln nicht ändern."
     },
+    "block_item_removal": {
+        "title": "Änderungen im gefesselten Zustand",
+        "block": "Fesseln entfernen sperren",
+        "request_off": "$name möchte das Entfernen deiner Fesseln sperren, solange du gefesselt bist.",
+        "changed_off": "$name hat das Entfernen deiner Fesseln im gefesselten Zustand gesperrt.",
+        "changed_on": "$name hat das Entfernen deiner Fesseln im gefesselten Zustand erlaubt.",
+        "description": "Gefesselt unter einem Divine Padlock können andere Mods deine Fesseln nicht entfernen, ob verschlossen oder nicht."
+    },
     "block_cloth_changes": {
         "title": "Änderungen im gefesselten Zustand",
         "block": "Kleidung wechseln sperren",

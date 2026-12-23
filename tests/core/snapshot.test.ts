@@ -17,6 +17,7 @@ const storage = (): ModStorage => ({
         bcxOff: true,
         bcxRole: PutRole.OWNER,
         itemChangesOff: true,
+        itemRemovalOff: true,
         blockedBy: { items: { member: 77, name: "Mistress" }, cloth: { member: 78, name: "Stale" } },
         profiles: [{ name: "p", combination: { type: "pin", value: "123456" } }],
         synced: [{
@@ -72,6 +73,7 @@ describe("sanitizeRemoteStorage", () => {
         expect(received?.padlock.bcxOff).toBe(true);
         expect(received?.padlock.bcxRole).toBe(PutRole.OWNER);
         expect(received?.padlock.itemChangesOff).toBe(true);
+        expect(received?.padlock.itemRemovalOff).toBe(true);
         expect(received?.padlock.blockedBy).toEqual({ items: { member: 77, name: "Mistress" } });
         expect(received?.padlock.synced).toHaveLength(1);
     });

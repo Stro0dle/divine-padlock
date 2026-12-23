@@ -1,7 +1,7 @@
 import { BLOCKED_CHEAT_COMMANDS, WARDROBE_GUARD_IGNORED_GROUPS } from "@/config";
 import { remoteControlState } from "@/features/remoteControl/state";
 import { modStorage, repairSave, saveWasEdited } from "@/storage";
-import { hook, hookOptional, HookPriority } from "@/sdk/hooks";
+import { createScopeFlag, hook, hookOptional, HookPriority } from "@/sdk/hooks";
 import { pulse } from "@/sdk/pulse";
 import { announce, repeated } from "../announce";
 import { logPadlockEvent } from "../eventLog";
@@ -13,9 +13,24 @@ import { t } from "@/i18n";
 import { findRoomCharacter, nickname } from "@/sdk/characters";
 import { isGroupProtected, hasProtectedPadlock, stripsProtectedLockInBundle, block, ownerRuleMessage, bcExit, consoleCheat, refuseForPadlock, removesOwnerCollar, keepDifficulty } from "./protection";
 import { registerUpdateGuards, guardSocket } from "./socketGuards";
-import { boundUnderPadlock, registerSenseGuards } from "./senseGuards";
+import { boundUnderPadlock, registerSenseGuards, removalBlockedWhileBound } from "./senseGuards";
+
+const bcRemoval = createScopeFlag();
+
+// Struggling out, expired timers and item swaps also end in InventoryRemoveItems.
+function registerBcRemovals(): void {
+    for (const fn of ["DialogStruggleStop", "StruggleChatRoomSuccess", "TimerInventoryRemove", "InventoryWearItems"]) {
+        hookOptional(fn, HookPriority.TOP, (args, next) => bcRemoval.run(() => next(args)));
+    }
+    hook("CharacterAppearanceSetItem", HookPriority.TOP, (args, next) => (args[2] ? bcRemoval.run(() => next(args)) : next(args)));
+}
+
+function keepsRestraints(target: Character): boolean {
+    return target.IsPlayer() && ServerPlayerIsInChatRoom() && !bcRemoval.active && !ownerRuleMessage.active && removalBlockedWhileBound();
+}
 
 function registerRemovalGuards(): void {
+    registerBcRemovals();
     hook("InventoryUnlock", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         const [target, itemOrGroup] = args;
         const group = typeof itemOrGroup === "string" ? itemOrGroup : itemOrGroup?.Asset?.Group?.Name;
@@ -32,9 +47,10 @@ function registerRemovalGuards(): void {
             consoleCheat("SlaveCollar");
             return [];
         }
-        const removable = items.filter((entry) => !isGroupProtected(typeof entry === "string" ? entry : entry?.Asset?.Group?.Name, target));
+        const unlocked = items.filter((entry) => !isGroupProtected(typeof entry === "string" ? entry : entry?.Asset?.Group?.Name, target));
+        const removable = keepsRestraints(target) ? unlocked.filter((entry) => !(typeof entry === "string" ? InventoryGet(target, entry as AssetGroupName) : entry)?.Asset?.IsRestraint) : unlocked;
         if (removable.length === items.length) return next(args);
-        block("remove item button", target);
+        block("remove item button", target, unlocked.length < items.length);
         return removable.length ? next([target, removable, ...args.slice(2)]) : [];
     };
     if (!hookOptional("InventoryRemoveItems", HookPriority.OVERRIDE_BEHAVIOR, removalHook)) {

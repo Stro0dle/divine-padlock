@@ -498,6 +498,14 @@
         "changed_on": "$name님이 묶인 동안 당신의 구속구 변경을 허용했습니다.",
         "description": "Divine Padlock으로 묶인 동안 다른 모드가 구속구를 바꿀 수 없습니다."
     },
+    "block_item_removal": {
+        "title": "묶인 동안의 변경",
+        "block": "구속구 제거 차단",
+        "request_off": "$name님이 묶인 동안 당신의 구속구 제거를 차단하려고 합니다.",
+        "changed_off": "$name님이 묶인 동안 당신의 구속구 제거를 차단했습니다.",
+        "changed_on": "$name님이 묶인 동안 당신의 구속구 제거를 허용했습니다.",
+        "description": "Divine Padlock으로 묶인 동안 잠금 여부와 상관없이 다른 모드가 구속구를 제거할 수 없습니다."
+    },
     "block_cloth_changes": {
         "title": "묶인 동안의 변경",
         "block": "옷 변경 차단",

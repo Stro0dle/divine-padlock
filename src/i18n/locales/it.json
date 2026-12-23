@@ -498,6 +498,14 @@
         "changed_on": "$name ha permesso i tuoi cambi di restrizioni da legata.",
         "description": "Da legata sotto un Divine Padlock, altre mod non possono cambiare le tue restrizioni."
     },
+    "block_item_removal": {
+        "title": "Modifiche da legata",
+        "block": "Blocca la rimozione di restrizioni",
+        "request_off": "$name vuole bloccare la rimozione delle tue restrizioni mentre sei legata.",
+        "changed_off": "$name ha bloccato la rimozione delle tue restrizioni da legata.",
+        "changed_on": "$name ha permesso la rimozione delle tue restrizioni da legata.",
+        "description": "Da legata sotto un Divine Padlock, altre mod non possono rimuovere le tue restrizioni, chiuse o no."
+    },
     "block_cloth_changes": {
         "title": "Modifiche da legata",
         "block": "Blocca il cambio di vestiti",

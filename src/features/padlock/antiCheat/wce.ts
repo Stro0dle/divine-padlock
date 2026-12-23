@@ -5,6 +5,7 @@ import { modStorage } from "@/storage";
 import { toasts } from "@/sdk/ui/toasts";
 import { hook, hookOptional, HookPriority } from "@/sdk/hooks";
 import { hasProtectedPadlock, isGroupProtected } from "./protection";
+import { removalBlockedWhileBound } from "./senseGuards";
 
 type BcxRule = "speech_restrict_beep_send" | "speech_restrict_beep_receive" | "alt_hide_friends";
 interface BcxApi { getRuleState(rule: string): { isEnforced?: boolean } | null | undefined }
@@ -32,7 +33,7 @@ function strictKeeps(item: Item | null, target: Character | null): boolean {
     return modStorage.padlock.strict === true && isGroupProtected(item?.Asset.Group.Name, target);
 }
 
-const struggleBlocked = () => strictKeeps(StruggleProgressPrevItem, Player);
+const struggleBlocked = () => strictKeeps(StruggleProgressPrevItem, Player) || (!!StruggleProgressPrevItem && removalBlockedWhileBound());
 
 function imSendBlocked(): boolean {
     return bcxEnforced("speech_restrict_beep_send") && blocked();

@@ -498,6 +498,14 @@
         "changed_on": "$name a autorisé tes changements d'entraves quand tu es attachée.",
         "description": "Attachée sous un Divine Padlock, les autres mods ne peuvent pas changer tes entraves."
     },
+    "block_item_removal": {
+        "title": "Changements quand attachée",
+        "block": "Bloquer le retrait d'entraves",
+        "request_off": "$name veut bloquer le retrait de tes entraves quand tu es attachée.",
+        "changed_off": "$name a bloqué le retrait de tes entraves quand tu es attachée.",
+        "changed_on": "$name a autorisé le retrait de tes entraves quand tu es attachée.",
+        "description": "Attachée sous un Divine Padlock, les autres mods ne peuvent pas retirer tes entraves, verrouillées ou non."
+    },
     "block_cloth_changes": {
         "title": "Changements quand attachée",
         "block": "Bloquer le changement de vêtements",

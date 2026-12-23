@@ -498,6 +498,14 @@
         "changed_on": "$name đã cho phép bạn thay đồ trói khi bị trói.",
         "description": "Khi bị trói dưới Divine Padlock, các mod khác không thể thay đồ trói của bạn."
     },
+    "block_item_removal": {
+        "title": "Thay đổi khi bị trói",
+        "block": "Chặn gỡ đồ trói",
+        "request_off": "$name muốn chặn việc gỡ đồ trói của bạn khi bạn bị trói.",
+        "changed_off": "$name đã chặn việc gỡ đồ trói của bạn khi bị trói.",
+        "changed_on": "$name đã cho phép gỡ đồ trói của bạn khi bị trói.",
+        "description": "Khi bị trói dưới Divine Padlock, các mod khác không thể gỡ đồ trói của bạn, dù có khóa hay không."
+    },
     "block_cloth_changes": {
         "title": "Thay đổi khi bị trói",
         "block": "Chặn thay quần áo",

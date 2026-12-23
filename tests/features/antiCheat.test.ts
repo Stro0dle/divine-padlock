@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 type Hook = (args: any[], next: (args: any[]) => any) => any;
 const hooks = new Map<string, Hook>();
@@ -118,6 +118,38 @@ describe("restraint guards", () => {
         hooks.get("InventoryRemoveItems")!([player, [rope]], next);
         expect(next).toHaveBeenCalledWith([player, [rope]]);
         expect(notifyBypassAttempt).not.toHaveBeenCalled();
+    });
+
+    describe("when removing restraints is blocked", () => {
+        const tied = { Asset: { Group: { Name: "ItemLegs" }, IsRestraint: true } };
+        const shirt = { Asset: { Group: { Name: "Cloth" }, IsRestraint: false } };
+        const remove = (items: unknown[]) => {
+            const next = vi.fn(() => items);
+            hooks.get("InventoryRemoveItems")!([player, items], next);
+            return next;
+        };
+        beforeEach(() => { modStorage.padlock.itemRemovalOff = true; });
+        afterEach(() => { delete modStorage.padlock.itemRemovalOff; });
+
+        it("keeps every restraint on, clothes still come off", () => {
+            expect(remove([cuffs, tied])).not.toHaveBeenCalled();
+            expect(remove([tied, shirt])).toHaveBeenCalledWith([player, [shirt]]);
+        });
+
+        it("lets struggling, timers and swaps through, but not the d-locked item", () => {
+            for (const fn of ["DialogStruggleStop", "StruggleChatRoomSuccess", "TimerInventoryRemove", "InventoryWearItems"]) {
+                hooks.get(fn)!([], () => expect(remove([tied])).toHaveBeenCalledOnce());
+            }
+            hooks.get("CharacterAppearanceSetItem")!([player, "ItemLegs", {}], () => expect(remove([tied])).toHaveBeenCalledOnce());
+            hooks.get("CharacterAppearanceSetItem")!([player, "ItemLegs", null], () => expect(remove([tied])).not.toHaveBeenCalled());
+            hooks.get("DialogStruggleStop")!([], () => expect(remove([cuffs])).not.toHaveBeenCalled());
+        });
+
+        it("only applies while bound", () => {
+            player.CanInteract = () => true;
+            expect(remove([tied])).toHaveBeenCalledOnce();
+            player.CanInteract = () => false;
+        });
     });
 
     it("keeps the d-locked item from being replaced", () => {

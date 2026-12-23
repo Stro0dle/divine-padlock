@@ -212,6 +212,7 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     if (padlock.bcxOff !== true) delete padlock.bcxOff;
     if (!isPutRole(padlock.bcxRole)) delete padlock.bcxRole;
     if (padlock.itemChangesOff !== true) delete padlock.itemChangesOff;
+    if (padlock.itemRemovalOff !== true) delete padlock.itemRemovalOff;
     if (padlock.clothChangesOff !== true) delete padlock.clothChangesOff;
     if (!isPutRole(padlock.changesRole)) delete padlock.changesRole;
     const blockedBy = sanitizeBlockedBy(padlock.blockedBy, (kind) => padlock[BLOCK_FLAGS[kind]] === true);

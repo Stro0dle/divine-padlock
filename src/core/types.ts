@@ -68,6 +68,7 @@ export interface ModStorage {
         bcxOff?: boolean
         bcxRole?: PutRole
         itemChangesOff?: boolean
+        itemRemovalOff?: boolean
         clothChangesOff?: boolean
         changesRole?: PutRole
         blockedBy?: BlockedBy
