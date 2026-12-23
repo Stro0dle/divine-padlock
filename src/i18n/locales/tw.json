@@ -490,24 +490,16 @@
         "changed_on": "$name 允許了你的 BCX 設定。",
         "description": "BCX 全域設定、模組和資料清除變為灰色。"
     },
-    "block_item_changes": {
-        "title": "被束縛時的更換",
-        "block": "阻止更換束縛",
-        "request_off": "$name 想在你被束縛時阻止你更換束縛。",
-        "changed_off": "$name 阻止了你被束縛時更換束縛。",
-        "changed_on": "$name 允許了你被束縛時更換束縛。",
-        "description": "被 Divine Padlock 束縛時，其他模組無法更換你的束縛。"
-    },
     "block_item_removal": {
-        "title": "被束縛時的更換",
-        "block": "阻止移除束縛",
+        "title": "束縛和衣服",
+        "block": "阻止移除和更換束縛",
         "request_off": "$name 想阻止你移除自己的束縛。",
         "changed_off": "$name 阻止了你移除自己的束縛。",
         "changed_on": "$name 允許了你移除自己的束縛。",
         "description": "佩戴 Divine Padlock 時，你無法自己移除或更換束縛，掙扎也不行。"
     },
     "block_cloth_changes": {
-        "title": "被束縛時的更換",
+        "title": "束縛和衣服",
         "block": "阻止更換衣服",
         "request_off": "$name 想在你被束縛時阻止你更換衣服。",
         "changed_off": "$name 阻止了你被束縛時更換衣服。",

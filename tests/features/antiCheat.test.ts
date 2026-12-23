@@ -159,6 +159,9 @@ describe("restraint guards", () => {
         });
 
         it("refuses swaps made by other mods", () => {
+            expect(call("InventoryWear", [player, "Ribbon", "ItemLegs"])).not.toHaveBeenCalled();
+            expect(call("InventoryWear", [player, "Previous", "ItemLegs"])).toHaveBeenCalledOnce();
+            expect(call("InventoryWear", [player, "Rope", "ItemFeet"])).toHaveBeenCalledOnce();
             expect(call("CharacterAppearanceSetItem", [player, "ItemLegs", weaker.Asset])).not.toHaveBeenCalled();
             expect(call("InventoryWearItems", [player, [weaker, shirt]])).toHaveBeenCalledWith([player, [shirt]]);
         });
@@ -197,15 +200,6 @@ describe("restraint guards", () => {
         expect(wear("Cloth")).toHaveBeenCalledOnce();
         expect(wear("ItemDevices")).toHaveBeenCalledOnce();
         expect(notifyBypassAttempt).not.toHaveBeenCalled();
-    });
-
-    it("blocks restraint changes while bound when asked", () => {
-        modStorage.padlock.itemChangesOff = true;
-        expect(wear("ItemDevices")).not.toHaveBeenCalled();
-        expect(notifyBypassAttempt).toHaveBeenCalledWith("external wardrobe button", player);
-        expect(wear("ItemMisc")).toHaveBeenCalledOnce();
-        expect(wear("Cloth")).toHaveBeenCalledOnce();
-        delete modStorage.padlock.itemChangesOff;
     });
 
     it("blocks clothes changes while bound when asked", () => {

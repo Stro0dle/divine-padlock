@@ -490,24 +490,16 @@
         "changed_on": "$name a autorisé tes réglages BCX.",
         "description": "Les réglages globaux, les modules et la remise à zéro de BCX sont grisés."
     },
-    "block_item_changes": {
-        "title": "Changements quand attachée",
-        "block": "Bloquer le changement d'entraves",
-        "request_off": "$name veut bloquer tes changements d'entraves quand tu es attachée.",
-        "changed_off": "$name a bloqué tes changements d'entraves quand tu es attachée.",
-        "changed_on": "$name a autorisé tes changements d'entraves quand tu es attachée.",
-        "description": "Attachée sous un Divine Padlock, les autres mods ne peuvent pas changer tes entraves."
-    },
     "block_item_removal": {
-        "title": "Changements quand attachée",
-        "block": "Bloquer le retrait d'entraves",
+        "title": "Entraves et vêtements",
+        "block": "Bloquer le retrait et le changement d'entraves",
         "request_off": "$name veut t'empêcher de retirer tes entraves.",
         "changed_off": "$name t'empêche de retirer tes entraves.",
         "changed_on": "$name t'autorise à retirer tes entraves.",
         "description": "Sous un Divine Padlock, tu ne peux pas retirer ni échanger tes entraves toi-même, même en te débattant."
     },
     "block_cloth_changes": {
-        "title": "Changements quand attachée",
+        "title": "Entraves et vêtements",
         "block": "Bloquer le changement de vêtements",
         "request_off": "$name veut bloquer tes changements de vêtements quand tu es attachée.",
         "changed_off": "$name a bloqué tes changements de vêtements quand tu es attachée.",

@@ -14,7 +14,7 @@ import { findRoomCharacter, nickname } from "@/sdk/characters";
 import { isGroupProtected, hasProtectedPadlock, stripsProtectedLockInBundle, block, ownerRuleMessage, bcExit, consoleCheat, refuseForPadlock, removesOwnerCollar, keepDifficulty } from "./protection";
 import { registerUpdateGuards, guardSocket } from "./socketGuards";
 import { boundUnderPadlock, registerSenseGuards } from "./senseGuards";
-import { keepsRestraints, registerRestraintRemovalGuards } from "./restraintRemoval";
+import { keepsRestraints, registerRestraintRemovalGuards, swapsRestraint } from "./restraintRemoval";
 
 function registerRemovalGuards(): void {
     hook("InventoryUnlock", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
@@ -44,22 +44,23 @@ function registerRemovalGuards(): void {
     }
 }
 
-function changeBlockedWhileBound(group: string): boolean {
-    if (WARDROBE_GUARD_IGNORED_GROUPS.includes(group) || !boundUnderPadlock()) return false;
-    const restraint = group.startsWith("Item");
-    if (restraint && !InventoryGet(Player, group as AssetGroupName)) return false;
-    return modStorage.padlock[restraint ? "itemChangesOff" : "clothChangesOff"] === true;
+function clothesKept(group: string): boolean {
+    return modStorage.padlock.clothChangesOff === true && !group.startsWith("Item") && !WARDROBE_GUARD_IGNORED_GROUPS.includes(group) && boundUnderPadlock();
 }
 
 function registerWearGuards(): void {
     hook("InventoryWear", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
-        const [target, , group] = args;
+        const [target, assetName, group] = args;
         if (!target || !isExternalContext()) return next(args);
         if (isGroupProtected(group, target)) {
             block("replace locked item", target);
             return InventoryGet(target, group);
         }
-        if (target.IsPlayer() && ServerPlayerIsInChatRoom() && !remoteControlState.interacting && hadRecentTrustedClick() && changeBlockedWhileBound(group)) {
+        if (swapsRestraint(target, group, assetName)) {
+            block("replace restraint", target, false);
+            return InventoryGet(target, group);
+        }
+        if (target.IsPlayer() && ServerPlayerIsInChatRoom() && !remoteControlState.interacting && hadRecentTrustedClick() && clothesKept(group)) {
             block("external wardrobe button", Player, false);
             return InventoryGet(Player, group);
         }

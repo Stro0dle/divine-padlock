@@ -490,24 +490,16 @@
         "changed_on": "$name zezwolił(a) na twoje ustawienia BCX.",
         "description": "Globalne ustawienia, moduły i czyszczenie danych BCX są wyszarzone."
     },
-    "block_item_changes": {
-        "title": "Zmiany podczas związania",
-        "block": "Blokuj zmianę więzów",
-        "request_off": "$name chce zablokować zmiany twoich więzów, gdy jesteś związana.",
-        "changed_off": "$name zablokował(a) zmiany twoich więzów podczas związania.",
-        "changed_on": "$name zezwolił(a) na zmiany twoich więzów podczas związania.",
-        "description": "Gdy jesteś związana pod Divine Padlock, inne mody nie mogą zmieniać twoich więzów."
-    },
     "block_item_removal": {
-        "title": "Zmiany podczas związania",
-        "block": "Blokuj zdejmowanie więzów",
+        "title": "Więzy i ubrania",
+        "block": "Blokuj zdejmowanie i zmianę więzów",
         "request_off": "$name chce zablokować ci zdejmowanie więzów.",
         "changed_off": "$name zablokował(a) ci zdejmowanie więzów.",
         "changed_on": "$name zezwolił(a) ci na zdejmowanie więzów.",
         "description": "Pod Divine Padlock nie możesz sama zdjąć ani zamienić swoich więzów, nawet szarpiąc się."
     },
     "block_cloth_changes": {
-        "title": "Zmiany podczas związania",
+        "title": "Więzy i ubrania",
         "block": "Blokuj zmianę ubrań",
         "request_off": "$name chce zablokować zmiany twoich ubrań, gdy jesteś związana.",
         "changed_off": "$name zablokował(a) zmiany twoich ubrań podczas związania.",

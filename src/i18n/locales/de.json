@@ -490,24 +490,16 @@
         "changed_on": "$name hat deine BCX-Einstellungen erlaubt.",
         "description": "Globale BCX-Einstellungen, Module und Datenlöschung sind ausgegraut."
     },
-    "block_item_changes": {
-        "title": "Änderungen im gefesselten Zustand",
-        "block": "Fesseln wechseln sperren",
-        "request_off": "$name möchte deine Fesselwechsel sperren, solange du gefesselt bist.",
-        "changed_off": "$name hat deine Fesselwechsel im gefesselten Zustand gesperrt.",
-        "changed_on": "$name hat deine Fesselwechsel im gefesselten Zustand erlaubt.",
-        "description": "Gefesselt unter einem Divine Padlock können andere Mods deine Fesseln nicht ändern."
-    },
     "block_item_removal": {
-        "title": "Änderungen im gefesselten Zustand",
-        "block": "Fesseln entfernen sperren",
+        "title": "Fesseln und Kleidung",
+        "block": "Fesseln entfernen und wechseln sperren",
         "request_off": "$name möchte verhindern, dass du deine Fesseln abnimmst.",
         "changed_off": "$name hat dir das Abnehmen deiner Fesseln gesperrt.",
         "changed_on": "$name hat dir das Abnehmen deiner Fesseln erlaubt.",
         "description": "Unter einem Divine Padlock kannst du deine Fesseln nicht selbst abnehmen oder tauschen, auch nicht durch Befreiungsversuche."
     },
     "block_cloth_changes": {
-        "title": "Änderungen im gefesselten Zustand",
+        "title": "Fesseln und Kleidung",
         "block": "Kleidung wechseln sperren",
         "request_off": "$name möchte deine Kleiderwechsel sperren, solange du gefesselt bist.",
         "changed_off": "$name hat deine Kleiderwechsel im gefesselten Zustand gesperrt.",

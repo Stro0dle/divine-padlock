@@ -490,24 +490,16 @@
         "changed_on": "$name permitió tus ajustes de BCX.",
         "description": "Los ajustes globales, los módulos y el borrado de datos de BCX quedan en gris."
     },
-    "block_item_changes": {
-        "title": "Cambios mientras estás atada",
-        "block": "Bloquear cambiar ataduras",
-        "request_off": "$name quiere bloquear tus cambios de ataduras mientras estás atada.",
-        "changed_off": "$name bloqueó tus cambios de ataduras mientras estás atada.",
-        "changed_on": "$name permitió tus cambios de ataduras mientras estás atada.",
-        "description": "Atada bajo un Divine Padlock, otros mods no pueden cambiar tus ataduras."
-    },
     "block_item_removal": {
-        "title": "Cambios mientras estás atada",
-        "block": "Bloquear quitar ataduras",
+        "title": "Ataduras y ropa",
+        "block": "Bloquear quitar y cambiar ataduras",
         "request_off": "$name quiere impedir que te quites las ataduras.",
         "changed_off": "$name te impidió quitarte las ataduras.",
         "changed_on": "$name te permitió quitarte las ataduras.",
         "description": "Bajo un Divine Padlock, no puedes quitarte ni cambiarte las ataduras, ni siquiera forcejeando."
     },
     "block_cloth_changes": {
-        "title": "Cambios mientras estás atada",
+        "title": "Ataduras y ropa",
         "block": "Bloquear cambiar ropa",
         "request_off": "$name quiere bloquear tus cambios de ropa mientras estás atada.",
         "changed_off": "$name bloqueó tus cambios de ropa mientras estás atada.",

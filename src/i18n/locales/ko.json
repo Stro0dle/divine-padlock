@@ -490,24 +490,16 @@
         "changed_on": "$name님이 당신의 BCX 설정을 허용했습니다.",
         "description": "BCX 전역 설정, 모듈, 데이터 초기화가 비활성화됩니다."
     },
-    "block_item_changes": {
-        "title": "묶인 동안의 변경",
-        "block": "구속구 변경 차단",
-        "request_off": "$name님이 묶인 동안 당신의 구속구 변경을 차단하려고 합니다.",
-        "changed_off": "$name님이 묶인 동안 당신의 구속구 변경을 차단했습니다.",
-        "changed_on": "$name님이 묶인 동안 당신의 구속구 변경을 허용했습니다.",
-        "description": "Divine Padlock으로 묶인 동안 다른 모드가 구속구를 바꿀 수 없습니다."
-    },
     "block_item_removal": {
-        "title": "묶인 동안의 변경",
-        "block": "구속구 제거 차단",
+        "title": "구속구와 옷",
+        "block": "구속구 제거 및 변경 차단",
         "request_off": "$name님이 당신이 구속구를 벗는 것을 차단하려고 합니다.",
         "changed_off": "$name님이 당신이 구속구를 벗는 것을 차단했습니다.",
         "changed_on": "$name님이 당신이 구속구를 벗는 것을 허용했습니다.",
         "description": "Divine Padlock을 착용한 동안에는 몸부림쳐도 스스로 구속구를 벗거나 바꿀 수 없습니다."
     },
     "block_cloth_changes": {
-        "title": "묶인 동안의 변경",
+        "title": "구속구와 옷",
         "block": "옷 변경 차단",
         "request_off": "$name님이 묶인 동안 당신의 옷 변경을 차단하려고 합니다.",
         "changed_off": "$name님이 묶인 동안 당신의 옷 변경을 차단했습니다.",

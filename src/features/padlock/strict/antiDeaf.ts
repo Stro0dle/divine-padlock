@@ -14,7 +14,6 @@ const KINDS = {
     deaf: { request: "antiDeaf", answer: "antiDeafAnswer", flag: "antiDeafOff", role: "antiDeafRole", texts: "anti_deaf" },
     deafOoc: { request: "deafOoc", answer: "deafOocAnswer", flag: "deafOocOff", role: "antiDeafRole", texts: "deaf_ooc" },
     bcx: { request: "blockBcx", answer: "blockBcxAnswer", flag: "bcxOff", role: "bcxRole", texts: "block_bcx" },
-    items: { request: "blockItemChanges", answer: "blockItemChangesAnswer", flag: "itemChangesOff", role: "changesRole", texts: "block_item_changes" },
     removal: { request: "blockItemRemoval", answer: "blockItemRemovalAnswer", flag: "itemRemovalOff", role: "changesRole", texts: "block_item_removal" },
     cloth: { request: "blockClothChanges", answer: "blockClothChangesAnswer", flag: "clothChangesOff", role: "changesRole", texts: "block_cloth_changes" }
 } as const;

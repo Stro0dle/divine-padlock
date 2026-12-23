@@ -84,7 +84,7 @@ const OPTION_LABELS: Record<OwnerSetting, () => string> = {
     antiGarbleRole: () => `${t("anti_garble.title")} · ${t("anti_deaf.role")}`,
     antiDeafRole: () => `${t("anti_deaf.title")} · ${t("anti_deaf.role")}`,
     bcxRole: () => `${t("block_bcx.title")} · ${t("anti_deaf.role")}`,
-    changesRole: () => `${t("block_item_changes.title")} · ${t("anti_deaf.role")}`
+    changesRole: () => `${t("block_item_removal.title")} · ${t("anti_deaf.role")}`
 };
 
 const optionLabel = (key: OwnerSetting) => OPTION_LABELS[key]();

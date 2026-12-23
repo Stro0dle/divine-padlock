@@ -490,24 +490,16 @@
         "changed_on": "$name ha consentito le tue impostazioni BCX.",
         "description": "Impostazioni globali, moduli e cancellazione dati di BCX sono disattivati."
     },
-    "block_item_changes": {
-        "title": "Modifiche da legata",
-        "block": "Blocca il cambio di restrizioni",
-        "request_off": "$name vuole bloccare i tuoi cambi di restrizioni mentre sei legata.",
-        "changed_off": "$name ha bloccato i tuoi cambi di restrizioni da legata.",
-        "changed_on": "$name ha permesso i tuoi cambi di restrizioni da legata.",
-        "description": "Da legata sotto un Divine Padlock, altre mod non possono cambiare le tue restrizioni."
-    },
     "block_item_removal": {
-        "title": "Modifiche da legata",
-        "block": "Blocca la rimozione di restrizioni",
+        "title": "Restrizioni e vestiti",
+        "block": "Blocca la rimozione e il cambio di restrizioni",
         "request_off": "$name vuole impedirti di toglierti le restrizioni.",
         "changed_off": "$name ti ha impedito di toglierti le restrizioni.",
         "changed_on": "$name ti ha permesso di toglierti le restrizioni.",
         "description": "Sotto un Divine Padlock, non puoi toglierti né cambiarti le restrizioni, nemmeno divincolandoti."
     },
     "block_cloth_changes": {
-        "title": "Modifiche da legata",
+        "title": "Restrizioni e vestiti",
         "block": "Blocca il cambio di vestiti",
         "request_off": "$name vuole bloccare i tuoi cambi di vestiti mentre sei legata.",
         "changed_off": "$name ha bloccato i tuoi cambi di vestiti da legata.",

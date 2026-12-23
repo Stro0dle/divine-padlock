@@ -157,10 +157,8 @@ export class MainScreen extends StrictPage {
             if (modStorage.padlock.antiDeafOff) this.blockToggle(section, "deafOoc", "deaf_ooc", deafenedUnderPadlock);
         });
         this.restriction(page, "bcx", "block_bcx", "bcxRole", () => false);
-        this.restriction(page, "items", "block_item_changes", "changesRole", boundUnderPadlock, (section) => {
-            this.blockToggle(section, "removal", "block_item_removal", selfRemovalBlocked);
-            this.blockToggle(section, "cloth", "block_cloth_changes", boundUnderPadlock);
-        });
+        this.restriction(page, "removal", "block_item_removal", "changesRole", selfRemovalBlocked,
+            (section) => this.blockToggle(section, "cloth", "block_cloth_changes", boundUnderPadlock));
     }
 
     private blockToggle(section: HTMLElement, kind: BlockKind, texts: string, binds: () => boolean): void {
@@ -187,8 +185,7 @@ export class MainScreen extends StrictPage {
 
     private restriction(page: HTMLElement, kind: BlockKind, texts: string, role: "antiGarbleRole" | "antiDeafRole" | "bcxRole" | "changesRole", binds: () => boolean, extra?: (section: HTMLElement) => void): void {
         const padlock = modStorage.padlock;
-        const flag = BLOCK_FLAGS[kind];
-        const roleLocked = () => playerSettingsLocked() || !!padlock[flag];
+        const roleLocked = () => playerSettingsLocked() || !!padlock[BLOCK_FLAGS[kind]] || (role === "changesRole" && !!padlock.clothChangesOff);
         const section = this.section({ parent: page, title: t(`${texts}.title`) });
         this.blockToggle(section, kind, texts, binds);
         extra?.(section);

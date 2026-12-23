@@ -490,24 +490,16 @@
         "changed_on": "$name permitiu suas configurações do BCX.",
         "description": "Configurações globais, módulos e limpeza de dados do BCX ficam desativados."
     },
-    "block_item_changes": {
-        "title": "Mudanças enquanto presa",
-        "block": "Bloquear troca de amarras",
-        "request_off": "$name quer bloquear suas trocas de amarras enquanto você está presa.",
-        "changed_off": "$name bloqueou suas trocas de amarras enquanto presa.",
-        "changed_on": "$name permitiu suas trocas de amarras enquanto presa.",
-        "description": "Presa sob um Divine Padlock, outros mods não podem trocar suas amarras."
-    },
     "block_item_removal": {
-        "title": "Mudanças enquanto presa",
-        "block": "Bloquear remoção de amarras",
+        "title": "Amarras e roupas",
+        "block": "Bloquear remoção e troca de amarras",
         "request_off": "$name quer impedir você de tirar suas amarras.",
         "changed_off": "$name impediu você de tirar suas amarras.",
         "changed_on": "$name permitiu que você tire suas amarras.",
         "description": "Sob um Divine Padlock, você não pode tirar nem trocar suas amarras, nem se debatendo."
     },
     "block_cloth_changes": {
-        "title": "Mudanças enquanto presa",
+        "title": "Amarras e roupas",
         "block": "Bloquear troca de roupas",
         "request_off": "$name quer bloquear suas trocas de roupas enquanto você está presa.",
         "changed_off": "$name bloqueou suas trocas de roupas enquanto presa.",

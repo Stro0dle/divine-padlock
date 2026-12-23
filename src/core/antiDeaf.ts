@@ -10,9 +10,9 @@ export function antiDeafPermission(role: PutRole | undefined, rel: Relationship)
     return meetsRole(role ?? DEFAULT_ANTI_DEAF_ROLE, rel) ? "consent" : "denied";
 }
 
-export type BlockKind = "garble" | "deaf" | "deafOoc" | "bcx" | "items" | "removal" | "cloth";
-const BLOCK_KINDS: readonly BlockKind[] = ["garble", "deaf", "deafOoc", "bcx", "items", "removal", "cloth"];
-export const BLOCK_FLAGS = { garble: "antiGarbleOff", deaf: "antiDeafOff", deafOoc: "deafOocOff", bcx: "bcxOff", items: "itemChangesOff", removal: "itemRemovalOff", cloth: "clothChangesOff" } as const;
+export type BlockKind = "garble" | "deaf" | "deafOoc" | "bcx" | "removal" | "cloth";
+const BLOCK_KINDS: readonly BlockKind[] = ["garble", "deaf", "deafOoc", "bcx", "removal", "cloth"];
+export const BLOCK_FLAGS = { garble: "antiGarbleOff", deaf: "antiDeafOff", deafOoc: "deafOocOff", bcx: "bcxOff", removal: "itemRemovalOff", cloth: "clothChangesOff" } as const;
 export interface Blocker { member: number; name: string }
 export type BlockedBy = Partial<Record<BlockKind, Blocker>>;
 

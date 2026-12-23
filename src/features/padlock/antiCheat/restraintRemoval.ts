@@ -12,7 +12,7 @@ export function keepsRestraints(target: Character): boolean {
         (ServerPlayerIsInChatRoom() || SCREENS.includes(CurrentScreen)) && selfRemovalBlocked();
 }
 
-function swapsRestraint(target: Character, group: AssetGroupName, assetName: string): boolean {
+export function swapsRestraint(target: Character, group: AssetGroupName, assetName: string): boolean {
     const worn = InventoryGet(target, group);
     return !!worn?.Asset.IsRestraint && worn.Asset.Name !== assetName && keepsRestraints(target);
 }
