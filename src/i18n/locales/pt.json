@@ -501,10 +501,10 @@
     "block_item_removal": {
         "title": "Mudanças enquanto presa",
         "block": "Bloquear remoção de amarras",
-        "request_off": "$name quer bloquear a remoção das suas amarras enquanto você está presa.",
-        "changed_off": "$name bloqueou a remoção das suas amarras enquanto presa.",
-        "changed_on": "$name permitiu a remoção das suas amarras enquanto presa.",
-        "description": "Presa sob um Divine Padlock, outros mods não podem remover suas amarras, trancadas ou não."
+        "request_off": "$name quer impedir você de tirar suas amarras.",
+        "changed_off": "$name impediu você de tirar suas amarras.",
+        "changed_on": "$name permitiu que você tire suas amarras.",
+        "description": "Sob um Divine Padlock, você não pode tirar nem trocar suas amarras, nem se debatendo."
     },
     "block_cloth_changes": {
         "title": "Mudanças enquanto presa",

@@ -1,7 +1,7 @@
 import { BLOCKED_CHEAT_COMMANDS, WARDROBE_GUARD_IGNORED_GROUPS } from "@/config";
 import { remoteControlState } from "@/features/remoteControl/state";
 import { modStorage, repairSave, saveWasEdited } from "@/storage";
-import { createScopeFlag, hook, hookOptional, HookPriority } from "@/sdk/hooks";
+import { hook, hookOptional, HookPriority } from "@/sdk/hooks";
 import { pulse } from "@/sdk/pulse";
 import { announce, repeated } from "../announce";
 import { logPadlockEvent } from "../eventLog";
@@ -13,24 +13,10 @@ import { t } from "@/i18n";
 import { findRoomCharacter, nickname } from "@/sdk/characters";
 import { isGroupProtected, hasProtectedPadlock, stripsProtectedLockInBundle, block, ownerRuleMessage, bcExit, consoleCheat, refuseForPadlock, removesOwnerCollar, keepDifficulty } from "./protection";
 import { registerUpdateGuards, guardSocket } from "./socketGuards";
-import { boundUnderPadlock, registerSenseGuards, removalBlockedWhileBound } from "./senseGuards";
-
-const bcRemoval = createScopeFlag();
-
-// Struggling out, expired timers and item swaps also end in InventoryRemoveItems.
-function registerBcRemovals(): void {
-    for (const fn of ["DialogStruggleStop", "StruggleChatRoomSuccess", "TimerInventoryRemove", "InventoryWearItems"]) {
-        hookOptional(fn, HookPriority.TOP, (args, next) => bcRemoval.run(() => next(args)));
-    }
-    hook("CharacterAppearanceSetItem", HookPriority.TOP, (args, next) => (args[2] ? bcRemoval.run(() => next(args)) : next(args)));
-}
-
-function keepsRestraints(target: Character): boolean {
-    return target.IsPlayer() && ServerPlayerIsInChatRoom() && !bcRemoval.active && !ownerRuleMessage.active && removalBlockedWhileBound();
-}
+import { boundUnderPadlock, registerSenseGuards } from "./senseGuards";
+import { keepsRestraints, registerRestraintRemovalGuards } from "./restraintRemoval";
 
 function registerRemovalGuards(): void {
-    registerBcRemovals();
     hook("InventoryUnlock", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         const [target, itemOrGroup] = args;
         const group = typeof itemOrGroup === "string" ? itemOrGroup : itemOrGroup?.Asset?.Group?.Name;
@@ -179,6 +165,7 @@ export function registerAntiCheat(): void {
         hookOptional(fn, HookPriority.TOP, (args, next) => safewordAction.run(() => next(args)));
     }
     registerRemovalGuards();
+    registerRestraintRemovalGuards();
     registerWearGuards();
     registerExitGuards();
     registerUpdateGuards();

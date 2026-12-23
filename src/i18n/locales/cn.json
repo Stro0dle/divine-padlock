@@ -501,10 +501,10 @@
     "block_item_removal": {
         "title": "被束缚时的更换",
         "block": "阻止移除束缚",
-        "request_off": "$name 想在你被束缚时阻止移除你的束缚。",
-        "changed_off": "$name 阻止了在你被束缚时移除你的束缚。",
-        "changed_on": "$name 允许了在你被束缚时移除你的束缚。",
-        "description": "被 Divine Padlock 束缚时，其他模组无法移除你的束缚，无论是否上锁。"
+        "request_off": "$name 想阻止你移除自己的束缚。",
+        "changed_off": "$name 阻止了你移除自己的束缚。",
+        "changed_on": "$name 允许了你移除自己的束缚。",
+        "description": "佩戴 Divine Padlock 时，你无法自己移除或更换束缚，挣扎也不行。"
     },
     "block_cloth_changes": {
         "title": "被束缚时的更换",

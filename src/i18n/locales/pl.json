@@ -501,10 +501,10 @@
     "block_item_removal": {
         "title": "Zmiany podczas związania",
         "block": "Blokuj zdejmowanie więzów",
-        "request_off": "$name chce zablokować zdejmowanie twoich więzów, gdy jesteś związana.",
-        "changed_off": "$name zablokował(a) zdejmowanie twoich więzów podczas związania.",
-        "changed_on": "$name zezwolił(a) na zdejmowanie twoich więzów podczas związania.",
-        "description": "Gdy jesteś związana pod Divine Padlock, inne mody nie mogą zdejmować twoich więzów, zamkniętych czy nie."
+        "request_off": "$name chce zablokować ci zdejmowanie więzów.",
+        "changed_off": "$name zablokował(a) ci zdejmowanie więzów.",
+        "changed_on": "$name zezwolił(a) ci na zdejmowanie więzów.",
+        "description": "Pod Divine Padlock nie możesz sama zdjąć ani zamienić swoich więzów, nawet szarpiąc się."
     },
     "block_cloth_changes": {
         "title": "Zmiany podczas związania",

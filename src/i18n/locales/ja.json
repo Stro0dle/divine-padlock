@@ -501,10 +501,10 @@
     "block_item_removal": {
         "title": "拘束中の変更",
         "block": "拘束具の取り外しをブロック",
-        "request_off": "$nameが拘束中のあなたの拘束具の取り外しをブロックしようとしています。",
-        "changed_off": "$nameが拘束中のあなたの拘束具の取り外しをブロックしました。",
-        "changed_on": "$nameが拘束中のあなたの拘束具の取り外しを許可しました。",
-        "description": "Divine Padlockで拘束中は、鍵の有無にかかわらず、他のMODで拘束具を外せません。"
+        "request_off": "$nameがあなたが拘束具を外すのをブロックしようとしています。",
+        "changed_off": "$nameがあなたが拘束具を外すのをブロックしました。",
+        "changed_on": "$nameがあなたが拘束具を外すのを許可しました。",
+        "description": "Divine Padlockの装着中は、もがいても自分で拘束具を外したり交換したりできません。"
     },
     "block_cloth_changes": {
         "title": "拘束中の変更",

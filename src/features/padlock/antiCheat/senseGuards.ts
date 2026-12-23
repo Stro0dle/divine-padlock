@@ -14,7 +14,7 @@ export function boundUnderPadlock(): boolean {
     return !Player.CanInteract() && keylessPlayerGroups().length > 0;
 }
 
-export const removalBlockedWhileBound = () => modStorage.padlock.itemRemovalOff === true && boundUnderPadlock();
+export const selfRemovalBlocked = () => modStorage.padlock.itemRemovalOff === true && keylessPlayerGroups().length > 0;
 
 export function gaggedUnderPadlock(): boolean {
     if (SpeechTransformGagGarbleIntensity(Player) <= 0) return false;

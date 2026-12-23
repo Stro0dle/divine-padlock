@@ -121,34 +121,63 @@ describe("restraint guards", () => {
     });
 
     describe("when removing restraints is blocked", () => {
-        const tied = { Asset: { Group: { Name: "ItemLegs" }, IsRestraint: true } };
-        const shirt = { Asset: { Group: { Name: "Cloth" }, IsRestraint: false } };
-        const remove = (items: unknown[]) => {
-            const next = vi.fn(() => items);
-            hooks.get("InventoryRemoveItems")!([player, items], next);
+        const legs = { Name: "ItemLegs" };
+        const worn = { Asset: { Name: "Previous", Group: legs, IsRestraint: true } };
+        const weaker = { Asset: { Name: "Ribbon", Group: legs, IsRestraint: true } };
+        const shirt = { Asset: { Name: "Shirt", Group: { Name: "Cloth" }, IsRestraint: false } };
+        const wearer = Object.assign(player, { Appearance: [worn] });
+        let inventoryGet: unknown;
+        const call = (fn: string, args: unknown[]) => {
+            const next = vi.fn();
+            hooks.get(fn)!(args, next);
             return next;
         };
-        beforeEach(() => { modStorage.padlock.itemRemovalOff = true; });
-        afterEach(() => { delete modStorage.padlock.itemRemovalOff; });
-
-        it("keeps every restraint on, clothes still come off", () => {
-            expect(remove([cuffs, tied])).not.toHaveBeenCalled();
-            expect(remove([tied, shirt])).toHaveBeenCalledWith([player, [shirt]]);
+        beforeEach(() => {
+            modStorage.padlock.itemRemovalOff = true;
+            inventoryGet = globalThis.InventoryGet;
+            Object.assign(globalThis, { InventoryGet: (_c: unknown, group: string) => (group === "ItemLegs" ? worn : null) });
         });
-
-        it("lets struggling, timers and swaps through, but not the d-locked item", () => {
-            for (const fn of ["DialogStruggleStop", "StruggleChatRoomSuccess", "TimerInventoryRemove", "InventoryWearItems"]) {
-                hooks.get(fn)!([], () => expect(remove([tied])).toHaveBeenCalledOnce());
-            }
-            hooks.get("CharacterAppearanceSetItem")!([player, "ItemLegs", {}], () => expect(remove([tied])).toHaveBeenCalledOnce());
-            hooks.get("CharacterAppearanceSetItem")!([player, "ItemLegs", null], () => expect(remove([tied])).not.toHaveBeenCalled());
-            hooks.get("DialogStruggleStop")!([], () => expect(remove([cuffs])).not.toHaveBeenCalled());
-        });
-
-        it("only applies while bound", () => {
-            player.CanInteract = () => true;
-            expect(remove([tied])).toHaveBeenCalledOnce();
+        afterEach(() => {
+            delete modStorage.padlock.itemRemovalOff;
             player.CanInteract = () => false;
+            Object.assign(globalThis, { InventoryGet: inventoryGet });
+        });
+
+        it("keeps every restraint on, hands free too, clothes still come off", () => {
+            expect(call("InventoryRemoveItems", [player, [cuffs, worn]])).not.toHaveBeenCalled();
+            player.CanInteract = () => true;
+            expect(call("InventoryRemoveItems", [player, [worn, shirt]])).toHaveBeenCalledWith([player, [shirt]]);
+        });
+
+        it("refuses to struggle out or swap, but lets new items and locks on", () => {
+            expect(call("DialogStruggleStart", [player, "ActionRemove", worn, null])).not.toHaveBeenCalled();
+            expect(call("StruggleMinigameStart", [player, "Strength", worn, weaker])).not.toHaveBeenCalled();
+            expect(call("StruggleChatRoomStart", [worn])).not.toHaveBeenCalled();
+            expect(call("DialogStruggleStart", [player, "ActionUse", null, weaker])).toHaveBeenCalledOnce();
+            expect(call("DialogStruggleStart", [player, "ActionAddLock", worn, { Asset: { IsLock: true } }])).toHaveBeenCalledOnce();
+            expect(call("DialogStruggleStart", [{ IsPlayer: () => false }, "ActionRemove", worn, null])).toHaveBeenCalledOnce();
+        });
+
+        it("refuses swaps made by other mods", () => {
+            expect(call("CharacterAppearanceSetItem", [player, "ItemLegs", weaker.Asset])).not.toHaveBeenCalled();
+            expect(call("InventoryWearItems", [player, [weaker, shirt]])).toHaveBeenCalledWith([player, [shirt]]);
+        });
+
+        it("puts restraints back into a replaced appearance", () => {
+            expect(call("InventoryReplaceAppearance", [wearer, [weaker, shirt]])).toHaveBeenCalledWith([player, [shirt, worn]]);
+            expect(call("InventoryReplaceAppearance", [wearer, [worn, shirt]])).toHaveBeenCalledWith([player, [worn, shirt]]);
+        });
+
+        it("lets timers and same-item refreshes through", () => {
+            const removed = () => expect(call("InventoryRemoveItems", [player, [worn]])).toHaveBeenCalledOnce();
+            hooks.get("TimerInventoryRemove")!([], removed);
+            hooks.get("CharacterAppearanceSetItem")!([player, "ItemLegs", worn.Asset], removed);
+        });
+
+        it("does nothing when off", () => {
+            delete modStorage.padlock.itemRemovalOff;
+            expect(call("DialogStruggleStart", [player, "ActionRemove", worn, null])).toHaveBeenCalledOnce();
+            expect(call("InventoryRemoveItems", [player, [worn]])).toHaveBeenCalledOnce();
         });
     });
 

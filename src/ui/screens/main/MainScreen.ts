@@ -17,7 +17,7 @@ import { askProfileName, duplicateProfile, playerProfiles, profilesFull, renameP
 import { PadlockEditorScreen } from "../padlockEditor/PadlockEditorScreen";
 import { playerRemoteLocked } from "@/features/remoteControl/ownerLock";
 import { playerSettingsLocked } from "@/features/padlock/strict/ownerSettings";
-import { boundUnderPadlock, deafenedUnderPadlock, gaggedUnderPadlock } from "@/features/padlock/antiCheat/senseGuards";
+import { boundUnderPadlock, deafenedUnderPadlock, gaggedUnderPadlock, selfRemovalBlocked } from "@/features/padlock/antiCheat/senseGuards";
 import { BLOCK_FLAGS, blockedByOther, DEFAULT_ANTI_DEAF_ROLE, setBlock, type BlockKind } from "@/core/antiDeaf";
 import { wearsPadlocks, tp, tx, settingsLockedByLabel, settingsLockedBy, remoteLockedByLabel, remoteLockedBy } from "./shared";
 import { StrictPage } from "./StrictPage";
@@ -158,7 +158,7 @@ export class MainScreen extends StrictPage {
         });
         this.restriction(page, "bcx", "block_bcx", "bcxRole", () => false);
         this.restriction(page, "items", "block_item_changes", "changesRole", boundUnderPadlock, (section) => {
-            this.blockToggle(section, "removal", "block_item_removal", boundUnderPadlock);
+            this.blockToggle(section, "removal", "block_item_removal", selfRemovalBlocked);
             this.blockToggle(section, "cloth", "block_cloth_changes", boundUnderPadlock);
         });
     }

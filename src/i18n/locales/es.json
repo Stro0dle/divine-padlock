@@ -501,10 +501,10 @@
     "block_item_removal": {
         "title": "Cambios mientras estás atada",
         "block": "Bloquear quitar ataduras",
-        "request_off": "$name quiere bloquear que se quiten tus ataduras mientras estás atada.",
-        "changed_off": "$name bloqueó que se quiten tus ataduras mientras estás atada.",
-        "changed_on": "$name permitió que se quiten tus ataduras mientras estás atada.",
-        "description": "Atada bajo un Divine Padlock, otros mods no pueden quitar tus ataduras, con candado o sin él."
+        "request_off": "$name quiere impedir que te quites las ataduras.",
+        "changed_off": "$name te impidió quitarte las ataduras.",
+        "changed_on": "$name te permitió quitarte las ataduras.",
+        "description": "Bajo un Divine Padlock, no puedes quitarte ni cambiarte las ataduras, ni siquiera forcejeando."
     },
     "block_cloth_changes": {
         "title": "Cambios mientras estás atada",
