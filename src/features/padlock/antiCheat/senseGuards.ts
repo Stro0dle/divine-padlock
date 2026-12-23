@@ -40,6 +40,12 @@ function deafIsLocked(): boolean {
 
 const deafOocIsLocked = () => modStorage.padlock.deafOocOff === true && deafIsLocked();
 
+const OOC_PARTS = /\([^)]*|（[^）]*/g;
+const LETTERS_BC_CANNOT_GARBLE = /(?![\p{Script=Latin}\p{Script=Cyrillic}])[\p{L}\p{M}]/gu;
+
+// BC drops these letters or leaves some Chinese readable; "m" stays "m" at every deafness level.
+const muffleOoc = (text: string) => text.replace(OOC_PARTS, (part) => part.replace(LETTERS_BC_CANNOT_GARBLE, "m"));
+
 interface ImmersionCheckbox { label: string; check: () => boolean; disabled?: (disableButtons: boolean) => boolean }
 declare const PreferenceSubscreenImmersionCheckboxes: ImmersionCheckbox[] | undefined;
 
@@ -66,9 +72,9 @@ export function registerSenseGuards(): void {
     lockUngarbledSetting();
     // MPA removes "deafen" from the effects at priority 10 and garbles with the original ignoreOOC.
     hookOptional("SpeechTransformProcess", HookPriority.TOP, (args, next) => {
-        const effects = args[2] as readonly string[] | undefined;
-        if (Array.isArray(effects) && effects.includes("deafen") && deafOocIsLocked()) (args as unknown[])[3] = true;
-        return next(args);
+        const [character, text, effects] = args as [Character, unknown, unknown];
+        if (typeof text !== "string" || !Array.isArray(effects) || !effects.includes("deafen") || !deafOocIsLocked()) return next(args);
+        return next([character, muffleOoc(text), effects, true]);
     });
     hook("ServerSend", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         const [command, data] = args as [string, { Type?: string; Dictionary?: unknown[] } | undefined];
