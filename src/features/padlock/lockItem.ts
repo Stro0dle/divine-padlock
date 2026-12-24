@@ -93,14 +93,25 @@ export function removeGroupFromAppearance(group: Group): void {
     }
 }
 
+const changedGroups = new Set<Group>();
+let wholeLook = false;
+
 const appearancePush = debounce(() => {
+    const groups = [...changedGroups];
+    const whole = wholeLook;
+    changedGroups.clear();
+    wholeLook = false;
     suppressSelfSync();
     runInternal(() => {
-        if (ServerPlayerIsInChatRoom()) ChatRoomCharacterUpdate(Player);
-        else ServerPlayerAppearanceSync();
+        if (whole && ServerPlayerIsInChatRoom()) return ChatRoomCharacterUpdate(Player);
+        for (const group of groups) ChatRoomCharacterItemUpdate(Player, group);
+        ServerPlayerAppearanceSync();
     });
 }, 800);
 
-export function scheduleAppearancePush(delayMs?: number): void {
+// A whole look overwrites what others changed on the wearer meanwhile: send only the changed groups when they are known.
+export function scheduleAppearancePush(delayMs: number, groups: readonly Group[] | "all"): void {
+    if (groups === "all") wholeLook = true;
+    else for (const group of groups) changedGroups.add(group);
     appearancePush.schedule(delayMs);
 }

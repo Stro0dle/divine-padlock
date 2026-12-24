@@ -32,7 +32,7 @@ function announceUnlocked(name: string, removed: boolean): void {
 export function expireTimers(onExpire: (group: Group) => void): void {
     const now = trustedNow();
     if (now === null) return;
-    let unlocked = false;
+    const unlocked: Group[] = [];
     for (const group of playerLockGroups()) {
         const settings = getPadlockSettings(Player, group);
         const unlockTime = settings?.unlockTime;
@@ -44,10 +44,10 @@ export function expireTimers(onExpire: (group: Group) => void): void {
         removePadlockEntry(group, { kind: "unlocked_timer" });
         onExpire(group);
         runInternal(() => remove ? InventoryRemove(Player, group, false) : InventoryUnlock(Player, group));
-        unlocked = true;
+        unlocked.push(group);
     }
-    if (unlocked) {
+    if (unlocked.length > 0) {
         scheduleSave(250);
-        scheduleAppearancePush(250);
+        scheduleAppearancePush(250, unlocked);
     }
 }

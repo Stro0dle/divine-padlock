@@ -36,5 +36,5 @@ export function restoreLockedOutfit(): void {
     if (!Array.isArray(saved) || !outfitLockActive()) return;
     if (!runInternal(() => putMissingClothesBack(saved))) return;
     CharacterRefresh(Player, false);
-    scheduleAppearancePush(900);
+    scheduleAppearancePush(900, "all");
 }

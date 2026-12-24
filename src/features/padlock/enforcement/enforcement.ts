@@ -154,8 +154,8 @@ function reclaimable(group: Group, lockMember: number): boolean {
         canPutPadlock(modStorage.padlock.putMinimumRole, relationshipWithPlayer(lockMember));
 }
 
-function handleUnregisteredLocks(source: Character | null): { appearanceChanged: boolean; storageChanged: boolean } {
-    let appearanceChanged = false;
+function handleUnregisteredLocks(source: Character | null): { changed: Group[]; storageChanged: boolean } {
+    const changed: Group[] = [];
     let storageChanged = false;
     const locks = playerLocks();
     for (const item of Player.Appearance) {
@@ -175,7 +175,7 @@ function handleUnregisteredLocks(source: Character | null): { appearanceChanged:
             (!source.IsPlayer() && !mayChangeLockedItem(Player, sourceNumber!, item))) {
             unmark(item);
             if (lockedBy(item) === BaseLock.EXCLUSIVE) runInternal(() => InventoryUnlock(Player, group));
-            appearanceChanged = true;
+            changed.push(group);
         } else if (source.IsPlayer()) {
             registerPadlock(group, sourceNumber!);
             const entry = playerLocks()[group];
@@ -183,14 +183,14 @@ function handleUnregisteredLocks(source: Character | null): { appearanceChanged:
                 delete entry.baseLock;
                 delete entry.minimumRole;
             }
-            if (applyEffectiveBaseLock(group)) appearanceChanged = true;
+            if (applyEffectiveBaseLock(group)) changed.push(group);
             storageChanged = true;
         } else {
             registerPadlock(group, Number.isInteger(lockMember) ? lockMember : sourceNumber!);
             storageChanged = true;
         }
     }
-    return { appearanceChanged, storageChanged };
+    return { changed, storageChanged };
 }
 
 type SentOpens = (group: Group, itemName: string, lock: BaseLock) => boolean;
@@ -203,7 +203,6 @@ interface CheckRun {
     locks: ReturnType<typeof playerLocks>
     restored: Group[]
     reappeared: string[]
-    appearanceChanged: boolean
     storageChanged: boolean
 }
 
@@ -250,7 +249,6 @@ function checkSlot(group: Group, run: CheckRun): void {
     changedByOthers.delete(group);
     run.restored.push(group);
     if (!lockIntact) run.reappeared.push(restored.Craft?.Name || restored.Asset.Description);
-    run.appearanceChanged = true;
     run.storageChanged = true;
 }
 
@@ -267,7 +265,7 @@ export function checkPadlocks(source: Character | null, forceRestore = false, se
 function runCheck(source: Character | null, forceRestore: boolean, selfChange: boolean, opens?: SentOpens): void {
     registerPendingPadlocks();
 
-    const run: CheckRun = { source, forceRestore, selfChange, opens, locks: playerLocks(), restored: [], reappeared: [], appearanceChanged: false, storageChanged: false };
+    const run: CheckRun = { source, forceRestore, selfChange, opens, locks: playerLocks(), restored: [], reappeared: [], storageChanged: false };
 
     for (const group of playerLockGroups()) {
         try {
@@ -278,7 +276,8 @@ function runCheck(source: Character | null, forceRestore: boolean, selfChange: b
     }
 
     const { restored: restoredGroups, reappeared, locks } = run;
-    let { appearanceChanged, storageChanged } = run;
+    const changedGroups = [...restoredGroups];
+    let { storageChanged } = run;
     if (restoredGroups.length > 0 && !forceRestore && ServerPlayerIsInChatRoom()) {
         announceRestores(reappeared);
         recordRestoreTrigger();
@@ -286,17 +285,17 @@ function runCheck(source: Character | null, forceRestore: boolean, selfChange: b
 
     if (!forceRestore) {
         const result = handleUnregisteredLocks(source);
-        appearanceChanged ||= result.appearanceChanged;
+        changedGroups.push(...result.changed);
         storageChanged ||= result.storageChanged;
     }
 
-    if (appearanceChanged) {
+    if (changedGroups.length > 0) {
         CharacterRefresh(Player, false);
         for (const group of restoredGroups) {
             const refreshed = InventoryGet(Player, group);
             if (refreshed && locks[group]) locks[group]!.item = getSavedItemData(refreshed);
         }
-        scheduleAppearancePush(forceRestore ? 900 : 350);
+        scheduleAppearancePush(forceRestore ? 900 : 350, changedGroups);
     }
     if (storageChanged) scheduleSave(forceRestore ? 900 : 350);
 }
@@ -314,7 +313,7 @@ export function restoreOutfit(state: WornState): boolean {
     if (!clothesChangedSince(state)) return false;
     runInternal(() => putClothesBack(state));
     CharacterRefresh(Player, false);
-    scheduleAppearancePush(350);
+    scheduleAppearancePush(350, "all");
     if (!ServerPlayerIsInChatRoom()) return true;
     announce("outfit", (times) => t("room.outfit_locked", { name: nickname(Player) }) + repeated(times));
     recordRestoreTrigger();
@@ -367,7 +366,7 @@ export function startWatchdog(): void {
         if (document.hidden || !restoredWhileAway || !ServerPlayerIsInChatRoom()) return;
         restoredWhileAway = false;
         checkPadlocks(null, true);
-        scheduleAppearancePush(500);
+        scheduleAppearancePush(500, "all");
     });
     pulse(() => {
         trackOnlineTime();

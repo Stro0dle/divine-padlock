@@ -63,7 +63,7 @@ export async function loadPadlockFeature(): Promise<boolean> {
 
     ok = runStep(function reconcile() {
         const { storageChanged, appearanceChanged } = reconcileSavedPadlocks();
-        if (appearanceChanged) scheduleAppearancePush(900);
+        if (appearanceChanged) scheduleAppearancePush(900, "all");
         if (storageChanged) scheduleSave(900);
     }) && ok;
 

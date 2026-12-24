@@ -146,7 +146,7 @@ export async function applyPlayerUpdate(group: Group, update: SanitizedUpdate): 
             const before = [item.Property?.LockedBy, item.Property?.LockMemberNumber];
             entry.baseLock = ensureValidatedLock(item, group, entry.owner, update.baseLock);
             entry.item = getSavedItemData(item);
-            if (before[0] !== item.Property?.LockedBy || before[1] !== item.Property?.LockMemberNumber) scheduleAppearancePush(100);
+            if (before[0] !== item.Property?.LockedBy || before[1] !== item.Property?.LockMemberNumber) scheduleAppearancePush(100, [group]);
         }
     }
     saveStorage();
