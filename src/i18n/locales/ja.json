@@ -218,7 +218,7 @@
             "opaque_description": "着用者にはどの南京錠かだけ見える。",
             "opaque_label": "着用者に設定を隠す",
             "lock_outfit_label": "服装をロック",
-            "lock_outfit_description": "着用者の服を変えられるのは鍵の持ち主だけ。",
+            "lock_outfit_description": "この錠の鍵がなければ、着用者本人も含め、誰も着用者の服を変えられません。",
             "strict_locked_by": "$name がロック中",
             "strict_by": "オンにした人",
             "strict_since": "開始",
@@ -504,6 +504,6 @@
         "request_off": "$nameが拘束中のあなたの服の変更をブロックしようとしています。",
         "changed_off": "$nameが拘束中のあなたの服の変更をブロックしました。",
         "changed_on": "$nameが拘束中のあなたの服の変更を許可しました。",
-        "description": "Divine Padlockで拘束中は、他のMODで服を変更できません。"
+        "description": "Divine Padlockで拘束中は、他のMODで自分の服を変更できません。他の人は変更できます。"
     }
 }

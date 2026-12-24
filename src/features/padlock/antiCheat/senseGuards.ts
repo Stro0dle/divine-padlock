@@ -1,6 +1,7 @@
+import { WARDROBE_GUARD_IGNORED_GROUPS } from "@/config";
 import { modStorage } from "@/storage";
 import { hook, hookOptional, HookPriority } from "@/sdk/hooks";
-import { hasKeyToPadlock } from "../registry";
+import { hasKeyToPadlock, outfitLockedFor } from "../registry";
 import { Group, protectedGroups } from "./protection";
 
 const GAG_GROUPS: readonly Group[] = ["ItemMouth", "ItemMouth2", "ItemMouth3", "ItemHead", "ItemHood", "ItemNeck", "ItemDevices"];
@@ -15,6 +16,10 @@ export function boundUnderPadlock(): boolean {
 }
 
 export const selfRemovalBlocked = () => modStorage.padlock.itemRemovalOff === true && keylessPlayerGroups().length > 0;
+
+export const isClothesGroup = (group: string) => !group.startsWith("Item") && !WARDROBE_GUARD_IGNORED_GROUPS.includes(group);
+
+export const clothesBlocked = () => outfitLockedFor(Player, Player) || (modStorage.padlock.clothChangesOff === true && boundUnderPadlock());
 
 export function gaggedUnderPadlock(): boolean {
     if (SpeechTransformGagGarbleIntensity(Player) <= 0) return false;

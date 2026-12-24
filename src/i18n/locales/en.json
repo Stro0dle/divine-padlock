@@ -218,7 +218,7 @@
             "opaque_description": "The wearer can only sees which padlock it is.",
             "opaque_label": "Hide the settings from the wearer",
             "lock_outfit_label": "Lock the outfit",
-            "lock_outfit_description": "Only keyholders can change the wearer's clothes.",
+            "lock_outfit_description": "Without this padlock's key, nobody can change the wearer's clothes, the wearer included.",
             "strict_locked_by": "Locked by $name",
             "strict_by": "Turned on by",
             "strict_since": "Since",
@@ -504,6 +504,6 @@
         "request_off": "$name wants to block your clothes changes while you're bound.",
         "changed_off": "$name blocked your clothes changes while bound.",
         "changed_on": "$name allowed your clothes changes while bound.",
-        "description": "While bound under a Divine Padlock, other mods can't change your clothes."
+        "description": "While bound under a Divine Padlock, you can't change your own clothes with another mod. Others still can."
     }
 }

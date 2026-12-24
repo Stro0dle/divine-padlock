@@ -218,7 +218,7 @@
             "opaque_description": "Quien lo lleva solo puede ver qué candado es.",
             "opaque_label": "Ocultar los ajustes a quien lo lleva",
             "lock_outfit_label": "Bloquear el atuendo",
-            "lock_outfit_description": "Solo los portadores de llave pueden cambiar la ropa de quien lo lleva.",
+            "lock_outfit_description": "Sin la llave de este candado, nadie puede cambiar la ropa de quien lo lleva, ni siquiera quien lo lleva.",
             "strict_locked_by": "Bloqueado por $name",
             "strict_by": "Activado por",
             "strict_since": "Desde",
@@ -504,6 +504,6 @@
         "request_off": "$name quiere bloquear tus cambios de ropa mientras estás atada.",
         "changed_off": "$name bloqueó tus cambios de ropa mientras estás atada.",
         "changed_on": "$name permitió tus cambios de ropa mientras estás atada.",
-        "description": "Atada bajo un Divine Padlock, otros mods no pueden cambiar tu ropa."
+        "description": "Atada bajo un Divine Padlock, no puedes cambiar tu propia ropa con otro mod. Los demás sí pueden."
     }
 }

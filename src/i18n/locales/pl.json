@@ -218,7 +218,7 @@
             "opaque_description": "Osoba nosząca widzi tylko, jaka to kłódka.",
             "opaque_label": "Ukryj ustawienia przed osobą noszącą",
             "lock_outfit_label": "Zablokuj strój",
-            "lock_outfit_description": "Tylko posiadacze klucza mogą zmieniać ubrania osoby noszącej.",
+            "lock_outfit_description": "Bez klucza do tej kłódki nikt nie może zmieniać ubrań osoby noszącej, nawet ona sama.",
             "strict_locked_by": "Zablokowany przez $name",
             "strict_by": "Włączony przez",
             "strict_since": "Od",
@@ -504,6 +504,6 @@
         "request_off": "$name chce zablokować zmiany twoich ubrań, gdy jesteś związana.",
         "changed_off": "$name zablokował(a) zmiany twoich ubrań podczas związania.",
         "changed_on": "$name zezwolił(a) na zmiany twoich ubrań podczas związania.",
-        "description": "Gdy jesteś związana pod Divine Padlock, inne mody nie mogą zmieniać twoich ubrań."
+        "description": "Gdy jesteś związana pod Divine Padlock, nie możesz zmieniać własnych ubrań innym modem. Inni nadal mogą."
     }
 }

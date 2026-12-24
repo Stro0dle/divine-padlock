@@ -1,5 +1,4 @@
-import { BLOCKED_CHEAT_COMMANDS, WARDROBE_GUARD_IGNORED_GROUPS } from "@/config";
-import { remoteControlState } from "@/features/remoteControl/state";
+import { BLOCKED_CHEAT_COMMANDS } from "@/config";
 import { modStorage, repairSave, saveWasEdited } from "@/storage";
 import { hook, hookOptional, HookPriority } from "@/sdk/hooks";
 import { pulse } from "@/sdk/pulse";
@@ -13,8 +12,8 @@ import { t } from "@/i18n";
 import { findRoomCharacter, nickname } from "@/sdk/characters";
 import { isGroupProtected, hasProtectedPadlock, stripsProtectedLockInBundle, block, ownerRuleMessage, bcExit, consoleCheat, refuseForPadlock, removesOwnerCollar, keepDifficulty } from "./protection";
 import { registerUpdateGuards, guardSocket } from "./socketGuards";
-import { boundUnderPadlock, registerSenseGuards } from "./senseGuards";
-import { keepsRestraints, registerRestraintRemovalGuards, swapsRestraint } from "./restraintRemoval";
+import { isClothesGroup, registerSenseGuards } from "./senseGuards";
+import { keepsClothes, keepsRestraints, registerRestraintRemovalGuards, swapsRestraint } from "./restraintRemoval";
 
 function registerRemovalGuards(): void {
     hook("InventoryUnlock", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
@@ -33,8 +32,10 @@ function registerRemovalGuards(): void {
             consoleCheat("SlaveCollar");
             return [];
         }
-        const unlocked = items.filter((entry) => !isGroupProtected(typeof entry === "string" ? entry : entry?.Asset?.Group?.Name, target));
-        const removable = keepsRestraints(target) ? unlocked.filter((entry) => !(typeof entry === "string" ? InventoryGet(target, entry as AssetGroupName) : entry)?.Asset?.IsRestraint) : unlocked;
+        const groupOf = (entry: Item | string) => (typeof entry === "string" ? entry : entry?.Asset?.Group?.Name);
+        const unlocked = items.filter((entry) => !isGroupProtected(groupOf(entry), target));
+        const loose = keepsRestraints(target) ? unlocked.filter((entry) => !(typeof entry === "string" ? InventoryGet(target, entry as AssetGroupName) : entry)?.Asset?.IsRestraint) : unlocked;
+        const removable = keepsClothes(target) ? loose.filter((entry) => !isClothesGroup(groupOf(entry) ?? "")) : loose;
         if (removable.length === items.length) return next(args);
         block("remove item button", target, unlocked.length < items.length);
         return removable.length ? next([target, removable, ...args.slice(2)]) : [];
@@ -42,10 +43,6 @@ function registerRemovalGuards(): void {
     if (!hookOptional("InventoryRemoveItems", HookPriority.OVERRIDE_BEHAVIOR, removalHook)) {
         hookOptional("InventoryRemove", HookPriority.OVERRIDE_BEHAVIOR, removalHook);
     }
-}
-
-function clothesKept(group: string): boolean {
-    return modStorage.padlock.clothChangesOff === true && !group.startsWith("Item") && !WARDROBE_GUARD_IGNORED_GROUPS.includes(group) && boundUnderPadlock();
 }
 
 function registerWearGuards(): void {
@@ -60,7 +57,7 @@ function registerWearGuards(): void {
             block("replace restraint", target, false);
             return InventoryGet(target, group);
         }
-        if (target.IsPlayer() && ServerPlayerIsInChatRoom() && !remoteControlState.interacting && hadRecentTrustedClick() && clothesKept(group)) {
+        if (isClothesGroup(group) && keepsClothes(target)) {
             block("external wardrobe button", Player, false);
             return InventoryGet(Player, group);
         }

@@ -218,7 +218,7 @@
             "opaque_description": "Quem usa só consegue ver qual cadeado é.",
             "opaque_label": "Esconder as configurações de quem usa",
             "lock_outfit_label": "Travar a roupa",
-            "lock_outfit_description": "Só portadores da chave podem trocar as roupas de quem usa.",
+            "lock_outfit_description": "Sem a chave deste cadeado, ninguém pode trocar as roupas de quem usa, nem a própria pessoa.",
             "strict_locked_by": "Travado por $name",
             "strict_by": "Ligado por",
             "strict_since": "Desde",
@@ -504,6 +504,6 @@
         "request_off": "$name quer bloquear suas trocas de roupas enquanto você está presa.",
         "changed_off": "$name bloqueou suas trocas de roupas enquanto presa.",
         "changed_on": "$name permitiu suas trocas de roupas enquanto presa.",
-        "description": "Presa sob um Divine Padlock, outros mods não podem trocar suas roupas."
+        "description": "Presa sob um Divine Padlock, você não pode trocar suas próprias roupas com outro mod. Os outros ainda podem."
     }
 }

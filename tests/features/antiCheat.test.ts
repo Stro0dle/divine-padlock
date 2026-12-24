@@ -5,6 +5,7 @@ const hooks = new Map<string, Hook>();
 const priorities = new Map<string, number>();
 const approveHooks: Hook[] = [];
 const save = vi.hoisted(() => ({ value: null as string | null }));
+const outfit = vi.hoisted(() => ({ locked: false, clicked: true }));
 
 vi.mock("@/sdk/hooks", () => ({
     HookPriority: { TOP: 0, OVERRIDE_BEHAVIOR: 1, ADD_BEHAVIOR: 2 },
@@ -38,7 +39,7 @@ vi.mock("@/storage", () => ({
 vi.mock("@/features/padlock/enforcement/enforcement", () => ({ scheduleRestore: vi.fn() }));
 vi.mock("@/features/padlock/eventLog", () => ({ logPadlockEvent: vi.fn() }));
 vi.mock("@/features/padlock/guards", () => ({
-    hadRecentTrustedClick: () => true,
+    hadRecentTrustedClick: () => outfit.clicked,
     installTrustedClickTracker: vi.fn(),
     isExternalContext: () => true,
     notifyBypassAttempt: vi.fn(),
@@ -48,6 +49,7 @@ vi.mock("@/features/padlock/guards", () => ({
 vi.mock("@/features/padlock/registry", () => ({
     getPadlockSettings: () => ({ preventCheatButtons: true, item: { name: "LeatherCuffs" } }),
     hasKeyToPadlock: () => false,
+    outfitLockedFor: () => outfit.locked,
     playerLockGroups: () => ["ItemArms"],
     playerCheatsBlocked: () => false,
     storedTimerConfig: () => null
@@ -87,6 +89,7 @@ beforeAll(() => {
     Object.assign(globalThis, {
         PreferenceSubscreenImmersionCheckboxes: [ungarbledBox],
         Player: player,
+        CurrentScreen: "ChatRoom",
         ServerPlayerIsInChatRoom: () => true,
         ChatRoomCanLeave: () => false,
         InventoryGet: (_c: unknown, group: string) => (group === "ItemMisc" ? null : { Asset: { Name: "Previous" }, group }),
@@ -208,6 +211,73 @@ describe("restraint guards", () => {
         expect(wear("TailStraps")).toHaveBeenCalledOnce();
         expect(wear("ItemDevices")).toHaveBeenCalledOnce();
         delete modStorage.padlock.clothChangesOff;
+    });
+
+    describe.each([["clothes changes blocked", true, false], ["outfit locked", false, true], ["both", true, true]])("clothes: %s", (_name, clothChangesOff, locked) => {
+        const garment = (name: string, group: string, color = "#fff") => ({ Asset: { Name: name, Group: { Name: group } }, Color: [color] });
+        const body = garment("Large", "BodyUpper");
+        const shirt = garment("Shirt", "Cloth");
+        const tail = garment("Fox", "TailStraps");
+        const dress = garment("Dress", "Cloth");
+        const belt = garment("Belt", "ItemTorso");
+        const wearer = player as unknown as { Appearance: unknown[]; CanInteract: () => boolean };
+        const call = (fn: string, args: unknown[], next = vi.fn()) => {
+            hooks.get(fn)!(args, next);
+            return next;
+        };
+        beforeEach(() => {
+            wearer.Appearance = [body, shirt, tail];
+            outfit.locked = locked;
+            if (clothChangesOff) modStorage.padlock.clothChangesOff = true;
+            Object.assign(globalThis, { CurrentScreen: "ChatRoom" });
+        });
+        afterEach(() => {
+            outfit.locked = false;
+            outfit.clicked = true;
+            delete modStorage.padlock.clothChangesOff;
+            wearer.CanInteract = () => false;
+        });
+
+        it("keeps clothes on, tails and items still come off", () => {
+            expect(call("InventoryRemoveItems", [player, [shirt, tail, belt]])).toHaveBeenCalledWith([player, [tail, belt]]);
+            expect(call("InventoryRemoveItems", [player, shirt])).not.toHaveBeenCalled();
+            expect(notifyBypassAttempt).toHaveBeenCalled();
+        });
+
+        it("refuses new clothes on every path", () => {
+            expect(call("InventoryWear", [player, "Dress", "Cloth"])).not.toHaveBeenCalled();
+            expect(call("CharacterAppearanceSetItem", [player, "Cloth", dress.Asset])).not.toHaveBeenCalled();
+            expect(call("InventoryWearItems", [player, [dress, belt]])).toHaveBeenCalledWith([player, [belt]]);
+        });
+
+        it("puts the worn clothes back into a loaded outfit, body included", () => {
+            const put = vi.fn();
+            call("InventoryReplaceAppearance", [player, [garment("Small", "BodyUpper"), dress, belt]], vi.fn(([, items]) => {
+                wearer.Appearance = [];
+                call("InventoryWearItems", [player, items], put);
+            }));
+            expect(put).toHaveBeenCalledWith([player, [belt, body, shirt]]);
+        });
+
+        it("lets an outfit with the same clothes load", () => {
+            const same = [body, garment("Shirt", "Cloth"), belt].map((item, index) => (index === 1 ? { ...item, Asset: shirt.Asset } : item));
+            expect(call("InventoryReplaceAppearance", [player, same])).toHaveBeenCalledWith([player, same]);
+            expect(notifyBypassAttempt).not.toHaveBeenCalled();
+        });
+
+        it("leaves an open wardrobe, animations and other characters alone", () => {
+            expect(call("InventoryRemoveItems", [{ IsPlayer: () => false }, [shirt]])).toHaveBeenCalledOnce();
+            Object.assign(globalThis, { CurrentScreen: "Appearance" });
+            expect(call("InventoryRemoveItems", [player, [shirt]])).toHaveBeenCalledOnce();
+            Object.assign(globalThis, { CurrentScreen: "ChatRoom" });
+            outfit.clicked = false;
+            expect(call("InventoryRemoveItems", [player, [shirt]])).toHaveBeenCalledOnce();
+        });
+
+        it("with free hands, only the locked outfit holds", () => {
+            wearer.CanInteract = () => true;
+            expect(call("InventoryRemoveItems", [player, [shirt]])).toHaveBeenCalledTimes(locked ? 0 : 1);
+        });
     });
 });
 

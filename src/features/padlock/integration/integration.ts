@@ -6,6 +6,8 @@ import { sentOpens, type SentItem } from "@/core/sent";
 import { isPadlockAsset, PADLOCK_IMAGE } from "../asset";
 import { checkPadlocks, onPlayerAppearanceChange, restoreOutfit } from "../enforcement/enforcement";
 import { outfitBeforeChange } from "../enforcement/outfitLock";
+import { refuseForPadlock } from "../antiCheat/protection";
+import { clothesBlocked } from "../antiCheat/senseGuards";
 import { batchLock, internalAction, serverSync } from "../guards";
 import { groupOf, hasBaseLock, isMarked, mark, unmark } from "../marker";
 import { canPutPadlockOn, getPadlockSettings, hasKeyToPadlock, isUltimatePadlock, outfitLockedFor, playerLocks, registerPadlock, removePadlockEntry } from "../registry";
@@ -224,7 +226,9 @@ function registerOutfitHooks(): void {
     });
 
     hook("CharacterAppearanceLoadCharacter", HookPriority.ADD_BEHAVIOR, (args, next) => {
-        if (args[0]?.IsPlayer() && outfitLocked(Player)) return refuseOwnWardrobe();
+        if (!args[0]?.IsPlayer()) return next(args);
+        if (outfitLocked(Player)) return refuseOwnWardrobe();
+        if (clothesBlocked()) return refuseForPadlock();
         return next(args);
     });
 }

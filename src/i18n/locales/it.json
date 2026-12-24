@@ -218,7 +218,7 @@
             "opaque_description": "Chi lo indossa può vedere solo che lucchetto è.",
             "opaque_label": "Nascondi le impostazioni a chi lo indossa",
             "lock_outfit_label": "Blocca l'outfit",
-            "lock_outfit_description": "Solo i keyholder possono cambiare i vestiti di chi lo indossa.",
+            "lock_outfit_description": "Senza la chiave di questo lucchetto, nessuno può cambiare i vestiti di chi lo indossa, nemmeno chi lo indossa.",
             "strict_locked_by": "Bloccata da $name",
             "strict_by": "Attivata da",
             "strict_since": "Dal",
@@ -504,6 +504,6 @@
         "request_off": "$name vuole bloccare i tuoi cambi di vestiti mentre sei legata.",
         "changed_off": "$name ha bloccato i tuoi cambi di vestiti da legata.",
         "changed_on": "$name ha permesso i tuoi cambi di vestiti da legata.",
-        "description": "Da legata sotto un Divine Padlock, altre mod non possono cambiare i tuoi vestiti."
+        "description": "Da legata sotto un Divine Padlock, non puoi cambiare i tuoi vestiti con un'altra mod. Gli altri possono ancora."
     }
 }

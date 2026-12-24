@@ -218,7 +218,7 @@
             "opaque_description": "Le porteur voit seulement de quel cadenas il s'agit.",
             "opaque_label": "Cacher les réglages au porteur",
             "lock_outfit_label": "Verrouiller la tenue",
-            "lock_outfit_description": "Seuls les détenteurs de clé peuvent changer les vêtements du porteur.",
+            "lock_outfit_description": "Sans la clé de ce cadenas, personne ne peut changer les vêtements du porteur, lui compris.",
             "strict_locked_by": "Verrouillé par $name",
             "strict_by": "Activé par",
             "strict_since": "Depuis",
@@ -504,6 +504,6 @@
         "request_off": "$name veut bloquer tes changements de vêtements quand tu es attachée.",
         "changed_off": "$name a bloqué tes changements de vêtements quand tu es attachée.",
         "changed_on": "$name a autorisé tes changements de vêtements quand tu es attachée.",
-        "description": "Attachée sous un Divine Padlock, les autres mods ne peuvent pas changer tes vêtements."
+        "description": "Attachée sous un Divine Padlock, tu ne peux pas changer tes propres vêtements avec un autre mod. Les autres le peuvent toujours."
     }
 }

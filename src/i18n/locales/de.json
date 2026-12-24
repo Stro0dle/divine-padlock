@@ -218,7 +218,7 @@
             "opaque_description": "Der Träger kann nur sehen, welches Schloss es ist.",
             "opaque_label": "Einstellungen vor dem Träger verbergen",
             "lock_outfit_label": "Outfit sperren",
-            "lock_outfit_description": "Nur Schlüsselhalter können die Kleidung des Trägers ändern.",
+            "lock_outfit_description": "Ohne den Schlüssel dieses Schlosses kann niemand die Kleidung des Trägers ändern, auch der Träger nicht.",
             "strict_locked_by": "Gesperrt von $name",
             "strict_by": "Eingeschaltet von",
             "strict_since": "Seit",
@@ -504,6 +504,6 @@
         "request_off": "$name möchte deine Kleiderwechsel sperren, solange du gefesselt bist.",
         "changed_off": "$name hat deine Kleiderwechsel im gefesselten Zustand gesperrt.",
         "changed_on": "$name hat deine Kleiderwechsel im gefesselten Zustand erlaubt.",
-        "description": "Gefesselt unter einem Divine Padlock können andere Mods deine Kleidung nicht ändern."
+        "description": "Gefesselt unter einem Divine Padlock kannst du deine eigene Kleidung nicht mit einer anderen Mod ändern. Andere können es weiterhin."
     }
 }

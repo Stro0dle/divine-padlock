@@ -218,7 +218,7 @@
             "opaque_description": "Người đeo chỉ thấy được đây là ổ khóa nào.",
             "opaque_label": "Ẩn cài đặt với người đeo",
             "lock_outfit_label": "Khóa trang phục",
-            "lock_outfit_description": "Chỉ người giữ chìa khóa mới thay được quần áo của người đeo.",
+            "lock_outfit_description": "Không có chìa của ổ khóa này, không ai thay được quần áo của người đeo, kể cả chính họ.",
             "strict_locked_by": "Bị khóa bởi $name",
             "strict_by": "Bật bởi",
             "strict_since": "Từ",
@@ -504,6 +504,6 @@
         "request_off": "$name muốn chặn việc thay quần áo của bạn khi bạn bị trói.",
         "changed_off": "$name đã chặn việc thay quần áo của bạn khi bị trói.",
         "changed_on": "$name đã cho phép bạn thay quần áo khi bị trói.",
-        "description": "Khi bị trói dưới Divine Padlock, các mod khác không thể thay quần áo của bạn."
+        "description": "Khi bị trói dưới Divine Padlock, bạn không thể tự thay quần áo của mình bằng mod khác. Người khác vẫn có thể."
     }
 }

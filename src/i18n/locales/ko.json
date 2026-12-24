@@ -218,7 +218,7 @@
             "opaque_description": "착용자는 어떤 자물쇠인지만 볼 수 있어.",
             "opaque_label": "착용자에게 설정 숨기기",
             "lock_outfit_label": "옷차림 잠그기",
-            "lock_outfit_description": "열쇠 보유자만 착용자의 옷을 바꿀 수 있어.",
+            "lock_outfit_description": "이 자물쇠의 열쇠가 없으면 착용자 본인을 포함해 아무도 착용자의 옷을 바꿀 수 없어.",
             "strict_locked_by": "$name 님이 잠금",
             "strict_by": "켠 사람",
             "strict_since": "시작",
@@ -504,6 +504,6 @@
         "request_off": "$name님이 묶인 동안 당신의 옷 변경을 차단하려고 합니다.",
         "changed_off": "$name님이 묶인 동안 당신의 옷 변경을 차단했습니다.",
         "changed_on": "$name님이 묶인 동안 당신의 옷 변경을 허용했습니다.",
-        "description": "Divine Padlock으로 묶인 동안 다른 모드가 옷을 바꿀 수 없습니다."
+        "description": "Divine Padlock으로 묶인 동안 다른 모드로 자신의 옷을 바꿀 수 없습니다. 다른 사람은 바꿀 수 있습니다."
     }
 }
