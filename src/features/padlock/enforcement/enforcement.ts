@@ -20,7 +20,7 @@ import { sendAction } from "@/sdk/messaging";
 import { t } from "@/i18n";
 import { acceptRemotePadlocks, forgetPendingPadlock, isPendingPadlock, registerPendingPadlocks } from "./pendingPadlocks";
 import { expireTimers } from "./padlockTimers";
-import { rememberLockedOutfit, restoreLockedOutfit } from "./outfitLock";
+import { rememberProtectedClothes, restoreProtectedClothes } from "./outfitLock";
 
 type Group = AssetGroupItemName;
 
@@ -370,7 +370,7 @@ export function startWatchdog(): void {
     });
     pulse(() => {
         trackOnlineTime();
-        if (!restoreCooldown.active) rememberLockedOutfit();
+        rememberProtectedClothes();
         if (playerLockGroups().length === 0) return;
         expireTimers((group) => {
             tamperedSince.delete(group);
@@ -380,7 +380,7 @@ export function startWatchdog(): void {
         if (reapplyAfterPause && !restoreCooldown.active && !checking) {
             reapplyAfterPause = false;
             checkPadlocks(null, true);
-            restoreLockedOutfit();
+            restoreProtectedClothes();
         }
         watchTampering();
     }, TIMING.watchdogInterval);

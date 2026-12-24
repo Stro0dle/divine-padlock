@@ -13,13 +13,17 @@ export function outfitBeforeChange(sourceNumber: unknown, group?: string): WornS
     return playerOutfitLockedFor(sourceNumber) ? wornState() : null;
 }
 
-function outfitLockActive(): boolean {
-    return !!modStorage.padlock.enabled && playerLockGroups().some((group) => !!getPadlockSettings(Player, group)?.lockOutfit);
+const outfitLockActive = () => playerLockGroups().some((group) => !!getPadlockSettings(Player, group)?.lockOutfit);
+
+function clothesProtected(): boolean {
+    const { enabled, clothChangesOff } = modStorage.padlock;
+    return !!enabled && (outfitLockActive() || (clothChangesOff === true && playerLockGroups().length > 0));
 }
 
-export function rememberLockedOutfit(): void {
+export function rememberProtectedClothes(): void {
+    if (restoreCooldown.active && outfitLockActive()) return;
     const padlock = modStorage.padlock;
-    if (!outfitLockActive()) {
+    if (!clothesProtected()) {
         if (!padlock.outfit) return;
         delete padlock.outfit;
         schedulePersist();
@@ -31,10 +35,11 @@ export function rememberLockedOutfit(): void {
     schedulePersist();
 }
 
-export function restoreLockedOutfit(): void {
+// BC drops clothes the player does not own at login. Sent at once: joining a room loads the server's copy.
+export function restoreProtectedClothes(): void {
     const saved = modStorage.padlock.outfit;
-    if (!Array.isArray(saved) || !outfitLockActive()) return;
+    if (!Array.isArray(saved) || !clothesProtected()) return;
     if (!runInternal(() => putMissingClothesBack(saved))) return;
     CharacterRefresh(Player, false);
-    scheduleAppearancePush(900, "all");
+    scheduleAppearancePush(0, "all");
 }

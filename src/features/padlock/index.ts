@@ -6,7 +6,7 @@ import { registerBcxBlock } from "./antiCheat/bcx";
 import { registerPadlockAsset } from "./asset";
 import { startTrustedClock } from "./clock";
 import { checkPadlocks, startWatchdog } from "./enforcement/enforcement";
-import { restoreLockedOutfit } from "./enforcement/outfitLock";
+import { restoreProtectedClothes } from "./enforcement/outfitLock";
 import { registerInspectScreen } from "./integration/inspect";
 import { registerIntegrationHooks } from "./integration/integration";
 import { startKeyholderProtection } from "./keys/keyholders";
@@ -89,7 +89,7 @@ export async function loadPadlockFeature(): Promise<boolean> {
     ]) ok = runStep(step) && ok;
 
     ok = runStep(function firstCheck() { checkPadlocks(Player, true); }) && ok;
-    ok = runStep(restoreLockedOutfit) && ok;
+    ok = runStep(restoreProtectedClothes) && ok;
     return runStep(startWatchdog) && ok;
 }
 

@@ -5,7 +5,7 @@ import { BaseLock } from "@/core/roles";
 import { sentOpens, type SentItem } from "@/core/sent";
 import { isPadlockAsset, PADLOCK_IMAGE } from "../asset";
 import { checkPadlocks, onPlayerAppearanceChange, restoreOutfit } from "../enforcement/enforcement";
-import { outfitBeforeChange } from "../enforcement/outfitLock";
+import { outfitBeforeChange, restoreProtectedClothes } from "../enforcement/outfitLock";
 import { refuseForPadlock } from "../antiCheat/protection";
 import { clothesBlocked } from "../antiCheat/senseGuards";
 import { batchLock, internalAction, serverSync } from "../guards";
@@ -289,6 +289,7 @@ function registerSyncHooks(): void {
         return Promise.resolve(result).then(() => {
             markAllRemoteLocks();
             checkPadlocks(Player, true);
+            restoreProtectedClothes();
         });
     });
 
