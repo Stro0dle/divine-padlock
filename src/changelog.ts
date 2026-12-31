@@ -11,6 +11,18 @@ interface ChangelogEntry {
 
 const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        version: "1.31.0",
+        changes: [
+            "The clothes lock is no longer set on each padlock: \"Lock the outfit\" is now the general \"Block changing clothes\" option. While you wear a Divine Padlock, you can't change your clothes, and a menu sets who else can. Padlocks that had it on are converted.",
+            "\"Block changing clothes\" also covers the wardrobe, whole outfits and undo.",
+            "New \"Allowed interactions\" menu: the game's own setting, in the padlock settings. Your owner can change it, and it can't be changed while your settings are locked.",
+            "New \"Hide online friends when blind\" option, off by default: when fully blind, you only see and beep the friends you listed, WCE included. You can still answer beeps. Thanks to Bawoo.",
+            "Fix: someone who was untied while you were away is no longer tied up again when you see them.",
+            "Fix: repairing a padlocked item no longer undoes clothes changed by someone else.",
+            "Fix: clothes you don't own are kept at login when your clothes are locked."
+        ]
+    },
+    {
         version: "1.30.0",
         changes: [
             "New look: the settings open as a book. Each section turns a page; close it with the padlock clasp or Escape. On small screens it switches to a compact layout.",
@@ -26,9 +38,7 @@ const CHANGELOG: readonly ChangelogEntry[] = [
             "New \"Erase all my data\" button (Overview > Data), only when you wear no Divine Padlock.",
             "Much smaller save: you only keep track of the padlocks you placed, one backup copy instead of three, and a shorter log.",
             "The log keeps the last 30 events: padlocks placed and opened, strict mode changes and cheat attempts. Settings changes are no longer logged.",
-            "New \"Hide online friends when blind\" option, off by default: when fully blind, you only see and beep the friends you listed, WCE included. You can still answer beeps. Thanks to Bawoo.",
-            "Fix: AFC lovers count as lovers when a padlock is removed.",
-            "Fix: someone who was untied while you were away is no longer tied up again when you see them."
+            "Fix: AFC lovers count as lovers when a padlock is removed."
         ]
     },
     {
