@@ -465,6 +465,18 @@
         "combination_unlock": "$name 님이 $wearer 님의 $items 잠금을 해제. 자유의 맛은 어때?",
         "dlock_swap": "$name 님이 $target 님의 자물쇠를 Divine Padlock으로 바꿈 ($count)"
     },
+    "hide_friends": {
+        "title": "온라인 친구",
+        "block": "눈이 가려지면 온라인 친구 숨기기",
+        "description": "완전히 눈이 가려지면 아래 친구만 보입니다.",
+        "request_off": "$name님이 눈이 가려진 동안 당신의 온라인 친구를 숨기려고 합니다.",
+        "changed_off": "$name님이 눈이 가려진 동안 당신의 온라인 친구를 숨겼습니다.",
+        "changed_on": "$name님이 눈이 가려진 동안 당신의 온라인 친구를 허용했습니다.",
+        "exceptions": "항상 보이는 친구",
+        "exceptions_locked": "잠김",
+        "someone": "누군가",
+        "beep_blocked": "누구에게 beep을 보낼지 보이지 않습니다."
+    },
     "anti_garble": {
         "title": "안티 가블",
         "block": "안티 가블 금지",

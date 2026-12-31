@@ -465,6 +465,18 @@
         "combination_unlock": "$name mở khóa $items của $wearer, tự do thấy sao nào?",
         "dlock_swap": "$name đổi khóa của $target thành Divine Padlock ($count)"
     },
+    "hide_friends": {
+        "title": "Bạn bè trực tuyến",
+        "block": "Ẩn bạn bè trực tuyến khi bị mù",
+        "description": "Khi mù hoàn toàn, chỉ thấy bạn bè bên dưới.",
+        "request_off": "$name muốn ẩn bạn bè trực tuyến của bạn khi bạn bị mù.",
+        "changed_off": "$name đã ẩn bạn bè trực tuyến của bạn khi bạn bị mù.",
+        "changed_on": "$name đã cho phép bạn bè trực tuyến của bạn khi bạn bị mù.",
+        "exceptions": "Bạn bè luôn hiển thị",
+        "exceptions_locked": "Đã khóa",
+        "someone": "Ai đó",
+        "beep_blocked": "Bạn không thấy để gửi beep cho ai."
+    },
     "anti_garble": {
         "title": "Anti garble",
         "block": "Chặn anti garble",

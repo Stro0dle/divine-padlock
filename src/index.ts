@@ -1,5 +1,6 @@
 import { MOD_KEY, MOD_NAME, MOD_REPOSITORY_URL, MOD_VERSION } from "@/config";
 import { announceSaveResetIfNeeded, announceUpdateIfNeeded } from "@/changelog";
+import { registerFriendPresence } from "@/features/padlock/integration/wceFriends";
 import { loadPadlockFeature } from "@/features/padlock";
 import { loadRemoteControl } from "@/features/remoteControl";
 import { t } from "@/i18n";
@@ -16,6 +17,7 @@ import { registerCommandHelp } from "@/features/commandHelp";
 
 async function initialize(): Promise<void> {
     let ok = runStep(loadStorage);
+    ok = runStep(registerFriendPresence) && ok;
     runStep(function texts() {
         setUiTexts({
             confirm: () => t("common.confirm"),

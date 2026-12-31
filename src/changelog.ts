@@ -26,6 +26,7 @@ const CHANGELOG: readonly ChangelogEntry[] = [
             "New \"Erase all my data\" button (Overview > Data), only when you wear no Divine Padlock.",
             "Much smaller save: you only keep track of the padlocks you placed, one backup copy instead of three, and a shorter log.",
             "The log keeps the last 30 events: padlocks placed and opened, strict mode changes and cheat attempts. Settings changes are no longer logged.",
+            "New \"Hide online friends when blind\" option, off by default: when fully blind, you only see and beep the friends you listed, WCE included. You can still answer beeps. Thanks to Bawoo.",
             "Fix: AFC lovers count as lovers when a padlock is removed.",
             "Fix: someone who was untied while you were away is no longer tied up again when you see them."
         ]

@@ -465,6 +465,18 @@
         "combination_unlock": "$name destranca $items de $wearer, que tal a liberdade?",
         "dlock_swap": "$name troca $count cadeados de $target por Divine Padlocks"
     },
+    "hide_friends": {
+        "title": "Amigos online",
+        "block": "Ocultar amigos online às cegas",
+        "description": "Totalmente às cegas, só os amigos abaixo ficam visíveis.",
+        "request_off": "$name quer ocultar seus amigos online quando você não enxerga.",
+        "changed_off": "$name ocultou seus amigos online quando você não enxerga.",
+        "changed_on": "$name permitiu seus amigos online quando você não enxerga.",
+        "exceptions": "Amigos sempre visíveis",
+        "exceptions_locked": "Bloqueado",
+        "someone": "Alguém",
+        "beep_blocked": "Você não vê para quem enviar o beep."
+    },
     "anti_garble": {
         "title": "Anti garble",
         "block": "Bloquear anti garble",

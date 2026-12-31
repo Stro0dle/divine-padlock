@@ -4,6 +4,7 @@ import { callOriginal } from "@/sdk/mod";
 import { modStorage } from "@/storage";
 import { toasts } from "@/sdk/ui/toasts";
 import { hook, hookOptional, HookPriority } from "@/sdk/hooks";
+import { hideMessengerFriends } from "../integration/wceFriends";
 import { hasProtectedPadlock, isGroupProtected } from "./protection";
 
 type BcxRule = "speech_restrict_beep_send" | "speech_restrict_beep_receive" | "alt_hide_friends";
@@ -96,6 +97,7 @@ function registerMessengerGuards(): void {
         if (now - checkedAt > 250) {
             checkedAt = now;
             hidden = imViewBlocked();
+            hideMessengerFriends();
         }
         if (hidden) root.classList.add("bce-hidden");
         return result;

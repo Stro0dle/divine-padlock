@@ -4,7 +4,7 @@ import { PADLOCK_IMAGE } from "@/features/padlock/asset";
 import { sendStrictRequest, strictOptions, type StrictAction, type StrictOptionLabel } from "@/features/padlock/strict/strict";
 import { proposeCollarLock } from "@/features/padlock/strict/collarLock";
 import { swapLocks, swappableLocks } from "@/features/padlock/integration/dlock";
-import { readOwnerSetting, sendOwnerSetting } from "@/features/padlock/strict/ownerSettings";
+import { readOwnerSetting, sendOwnerSetting, type OwnerSettingValue } from "@/features/padlock/strict/ownerSettings";
 import type { OwnerSetting, StoredOwnerSetting } from "@/core/ownerSettings";
 import { sendRemoteLockRequest } from "@/features/remoteControl/ownerLock";
 import { sendAntiSwitch } from "@/features/padlock/strict/antiDeaf";
@@ -19,6 +19,7 @@ import { el } from "@/sdk/ui/dom";
 import { Screen } from "@/sdk/ui/screen";
 import { storageOf } from "@/storage";
 import { formatDateTime, interactionLevels, memberLabel, roleLabel, strictLabel } from "@/ui/components/labels";
+import { renderMemberNumbersEditor } from "@/ui/components/memberNumbersEditor";
 
 const tx = (key: string, params?: Record<string, string | number>) => t(`settings.padlock_editor.${key}`, params);
 const tr = (key: string) => t(`settings.remote_control.${key}`);
@@ -56,10 +57,10 @@ export class StrictRemoteScreen extends Screen {
         const storage = target ? storageOf(target) : undefined;
         if (!target || !storage) return "";
         const { strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, collarLockedTo } = storage.padlock;
-        const { enabled: padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, deafOocOff, bcxOff, bcxRole, itemRemovalOff, clothChangesOff, clothesRole, changesRole, blockedBy } = storage.padlock;
+        const { enabled: padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, deafOocOff, bcxOff, bcxRole, itemRemovalOff, clothChangesOff, clothesRole, changesRole, hideFriends, hideFriendsRole, visibleFriends, blockedBy } = storage.padlock;
         const { enabled, lockedBy, connectMinimumRole, notifyOthers } = storage.remoteControl;
         return JSON.stringify([strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, collarLockedTo,
-            padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, deafOocOff, bcxOff, bcxRole, itemRemovalOff, clothChangesOff, clothesRole, changesRole, blockedBy, enabled, lockedBy, connectMinimumRole, notifyOthers,
+            padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, deafOocOff, bcxOff, bcxRole, itemRemovalOff, clothChangesOff, clothesRole, changesRole, hideFriends, hideFriendsRole, visibleFriends, blockedBy, enabled, lockedBy, connectMinimumRole, notifyOthers,
             target.IsOwnedByCharacter(Player), target.IsFullyOwned(), target.AllowedInteractions]);
     }
 
@@ -236,11 +237,6 @@ export class StrictRemoteScreen extends Screen {
         setting.toggle(remote, "notifyOthers", t("settings.remote_control.notify_others"), isOwner);
 
         this.loadBlockSections(page, target, storage, isOwner, setting);
-
-        this.actions(page, t("owner_settings.lock_description"), [
-            [t(lockedBy !== undefined ? "owner_settings.unlock" : "owner_settings.lock"),
-                isOwner ? () => sendOwnerSetting(this.member, { lock: lockedBy === undefined }) : null]
-        ]);
     }
 
     private settingsLockNote(target: Character, storage: ModStorage): string | undefined {
@@ -249,7 +245,7 @@ export class StrictRemoteScreen extends Screen {
     }
 
     private settingControls(target: Character, storage: ModStorage, isOwner: boolean) {
-        const send = (key: OwnerSetting, value: boolean | PutRole | AllowedInteractions) => {
+        const send = (key: OwnerSetting, value: OwnerSettingValue) => {
             void sendOwnerSetting(this.member, { key, value }).then((ok) => this.reloadIfFailed(ok));
         };
         return {
@@ -320,6 +316,24 @@ export class StrictRemoteScreen extends Screen {
         changes.toggle("cloth", "block_cloth_changes", !!padlock.clothChangesOff, switchBlock("cloth"));
         setting.roleMenu(changes.section, t("block_cloth_changes.who"), "clothesRole");
         setting.roleMenu(changes.section, t("anti_deaf.role"), "changesRole");
+
+        const friends = block("hide_friends", padlock.hideFriendsRole);
+        friends.toggle("friends", "hide_friends", !!padlock.hideFriends, switchBlock("friends"));
+        setting.roleMenu(friends.section, t("anti_deaf.role"), "hideFriendsRole");
+        if (isOwner) this.visibleFriendsEditor(friends.section, padlock.visibleFriends ?? [], (numbers) => setting.send("visibleFriends", numbers));
+    }
+
+    private visibleFriendsEditor(section: HTMLElement, numbers: number[], onChange: (numbers: number[]) => void): void {
+        this.text({ parent: section, text: t("hide_friends.exceptions") });
+        renderMemberNumbersEditor(this.container({ parent: section }), {
+            getNumbers: () => numbers,
+            setNumbers: (next) => {
+                numbers = next;
+                onChange(next);
+            },
+            disabled: false,
+            disabledReason: ""
+        });
     }
 
     protected override onExit(): void {

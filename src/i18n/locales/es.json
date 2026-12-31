@@ -465,6 +465,18 @@
         "combination_unlock": "$name desbloquea $items de $wearer, ¿qué tal sienta la libertad?",
         "dlock_swap": "$name cambia $count candados de $target por Divine Padlocks"
     },
+    "hide_friends": {
+        "title": "Amigos en línea",
+        "block": "Ocultar amigos en línea a ciegas",
+        "description": "A ciegas por completo, solo se ven los amigos de abajo.",
+        "request_off": "$name quiere ocultar tus amigos en línea cuando estés a ciegas.",
+        "changed_off": "$name ocultó tus amigos en línea cuando estés a ciegas.",
+        "changed_on": "$name permitió tus amigos en línea cuando estés a ciegas.",
+        "exceptions": "Amigos siempre visibles",
+        "exceptions_locked": "Bloqueado",
+        "someone": "Alguien",
+        "beep_blocked": "No ves a quién enviar el beep."
+    },
     "anti_garble": {
         "title": "Anti garble",
         "block": "Bloquear anti garble",

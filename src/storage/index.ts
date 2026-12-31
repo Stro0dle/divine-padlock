@@ -207,6 +207,11 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     delete padlock.ownerSeenAt;
     delete padlock.ownerSeenBy;
     Object.assign(padlock, absence);
+    if (padlock.hideFriends !== true) delete padlock.hideFriends;
+    if (!isPutRole(padlock.hideFriendsRole)) delete padlock.hideFriendsRole;
+    const visibleFriends = sanitizeMemberNumbers(padlock.visibleFriends);
+    if (visibleFriends.length) padlock.visibleFriends = visibleFriends;
+    else delete padlock.visibleFriends;
     if (padlock.antiGarbleOff !== true) delete padlock.antiGarbleOff;
     if (padlock.antiDeafOff !== true) delete padlock.antiDeafOff;
     if (padlock.deafOocOff !== true) delete padlock.deafOocOff;
@@ -237,13 +242,15 @@ let lastBroadcast: string | null = null;
 
 function sendSnapshot(target?: number): void {
     if (!ServerPlayerIsInChatRoom()) return;
-    const storage = buildPublicSnapshot(modStorage, MOD_VERSION);
-    if (target === undefined) {
-        const json = JSON.stringify(storage);
-        if (json === lastBroadcast) return;
-        lastBroadcast = json;
-    }
-    sendPacket(SYNC_PACKET, { storage }, target);
+    const storage = buildPublicSnapshot(modStorage, MOD_VERSION, target !== undefined && Player.IsOwnedByMemberNumber(target));
+    if (target !== undefined) return void sendPacket(SYNC_PACKET, { storage }, target);
+    const owner = Player.Ownership?.MemberNumber;
+    const { visibleFriends } = modStorage.padlock;
+    const json = JSON.stringify([storage, owner, visibleFriends]);
+    if (json === lastBroadcast) return;
+    lastBroadcast = json;
+    sendPacket(SYNC_PACKET, { storage });
+    if (visibleFriends?.length && owner !== undefined && ChatRoomCharacter.some((c) => c.MemberNumber === owner)) sendSnapshot(owner);
 }
 
 const broadcast = debounce(() => sendSnapshot(), 250);

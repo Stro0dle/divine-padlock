@@ -16,6 +16,7 @@ import { renderMemberNumbersEditor, type MemberNumbersEditor } from "@/ui/compon
 import { askProfileName, duplicateProfile, playerProfiles, profilesFull, renameProfile } from "@/ui/components/profiles";
 import { PadlockEditorScreen } from "../padlockEditor/PadlockEditorScreen";
 import { setAllowedInteractions } from "@/features/allowedInteractions";
+import { fullyBlind } from "@/features/padlock/integration/hideFriends";
 import { playerRemoteLocked } from "@/features/remoteControl/ownerLock";
 import { playerSettingsLocked } from "@/features/padlock/strict/ownerSettings";
 import { deafenedUnderPadlock, gaggedUnderPadlock, selfRemovalBlocked } from "@/features/padlock/antiCheat/senseGuards";
@@ -24,7 +25,7 @@ import { wearsPadlocks, tp, tx, settingsLockedByLabel, settingsLockedBy, remoteL
 import { StrictPage } from "./StrictPage";
 
 
-type BlockRole = "antiGarbleRole" | "antiDeafRole" | "bcxRole" | "changesRole";
+type BlockRole = "antiGarbleRole" | "antiDeafRole" | "bcxRole" | "changesRole" | "hideFriendsRole";
 
 const canEraseData = () => !wearsPadlocks();
 
@@ -41,6 +42,7 @@ export class MainScreen extends StrictPage {
         return `${t("settings.main.subtitle")} · v${MOD_VERSION}`;
     }
 
+    private visibleMembers: MemberNumbersEditor | null = null;
     private remoteMembers: MemberNumbersEditor | null = null;
     private page = 0;
 
@@ -52,7 +54,14 @@ export class MainScreen extends StrictPage {
             },
             items: [
                 { label: t("settings.main.overview"), load: (page) => this.loadOverview(page) },
-                { label: t("settings.padlock.name"), load: (page) => this.loadPadlock(page) },
+                {
+                    label: t("settings.padlock.name"),
+                    load: (page) => this.loadPadlock(page),
+                    unload: () => {
+                        this.visibleMembers?.commitPending();
+                        this.visibleMembers = null;
+                    }
+                },
                 { label: tp("strict_title"), load: (page) => this.loadStrict(page) },
                 { label: t("settings.profiles.name"), load: (page) => this.loadProfiles(page) },
                 {
@@ -176,6 +185,23 @@ export class MainScreen extends StrictPage {
                 this.blockToggle(section, "cloth", "block_cloth_changes", wearsPadlocks);
                 this.roleMenu(section, t("block_cloth_changes.who"), "clothesRole", PutRole.PUBLIC, () => playerSettingsLocked() || !!modStorage.padlock.clothChangesOff);
             });
+        this.restriction(page, "friends", "hide_friends", "hideFriendsRole", fullyBlind, (section) => this.visibleFriendsEditor(section));
+    }
+
+    private visibleFriendsEditor(section: HTMLElement): void {
+        const padlock = modStorage.padlock;
+        const locked = () => playerSettingsLocked() || !!padlock.hideFriends;
+        this.text({ parent: section, text: t("hide_friends.exceptions") });
+        this.visibleMembers = renderMemberNumbersEditor(this.container({ parent: section }), {
+            getNumbers: () => padlock.visibleFriends ?? [],
+            setNumbers: (numbers) => {
+                if (locked()) return;
+                padlock.visibleFriends = numbers;
+                saveStorage();
+            },
+            disabled: locked(),
+            disabledReason: t("hide_friends.exceptions_locked")
+        });
     }
 
     private blockToggle(section: HTMLElement, kind: BlockKind, texts: string, binds: () => boolean): void {
@@ -195,7 +221,7 @@ export class MainScreen extends StrictPage {
                 if (locked()) return;
                 setBlock(padlock, kind, checked);
                 saveStorage();
-                if (kind === "deaf") this.reload();
+                if (kind === "deaf" || kind === "friends") this.reload();
             }
         });
     }
@@ -341,6 +367,7 @@ export class MainScreen extends StrictPage {
     }
 
     public override exit(): void {
+        this.visibleMembers?.commitPending();
         this.remoteMembers?.commitPending();
         closeModal();
         saveStorage();

@@ -34,6 +34,7 @@
     "@types/node": "^22.20.7",
     "chalk": "^6.0.0",
     "esbuild": "^0.28.1",
+    "jsdom": "^31.3.0",
     "open": "^11.0.4",
     "typescript": "^7.0.2",
     "vitest": "^3.2.7"

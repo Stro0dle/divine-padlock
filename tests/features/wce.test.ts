@@ -23,6 +23,8 @@ vi.mock("@/features/padlock/antiCheat/protection", () => ({
 const padlock = { strict: true };
 vi.mock("@/storage", () => ({ modStorage: { padlock } }));
 
+vi.mock("@/features/padlock/integration/wceFriends", () => ({ hideMessengerFriends: vi.fn() }));
+
 const { registerWceGuards } = await import("@/features/padlock/antiCheat/wce");
 const { callOriginal } = await import("@/sdk/mod");
 

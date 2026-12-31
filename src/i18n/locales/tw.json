@@ -465,6 +465,18 @@
         "combination_unlock": "$name 解鎖了 $wearer 的 $items，自由的感覺如何？",
         "dlock_swap": "$name 把 $target 的鎖換成了 Divine Padlock（$count）"
     },
+    "hide_friends": {
+        "title": "線上好友",
+        "block": "失明時隱藏線上好友",
+        "description": "完全失明時，只顯示下面的好友。",
+        "request_off": "$name 想要在你失明時隱藏你的線上好友。",
+        "changed_off": "$name 在你失明時隱藏了你的線上好友。",
+        "changed_on": "$name 允許你在失明時查看線上好友。",
+        "exceptions": "始終顯示的好友",
+        "exceptions_locked": "已鎖定",
+        "someone": "某人",
+        "beep_blocked": "你看不見要給誰發送 beep。"
+    },
     "anti_garble": {
         "title": "反口塞",
         "block": "禁止反口塞",

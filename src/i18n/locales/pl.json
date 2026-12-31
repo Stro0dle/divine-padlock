@@ -465,6 +465,18 @@
         "combination_unlock": "$name odblokowuje $items ($wearer), jak smakuje wolność?",
         "dlock_swap": "$name zamienia zamki na $target na Divine Padlocki ($count)"
     },
+    "hide_friends": {
+        "title": "Znajomi online",
+        "block": "Ukryj znajomych online przy ślepocie",
+        "description": "Przy pełnej ślepocie widać tylko znajomych poniżej.",
+        "request_off": "$name chce ukryć twoich znajomych online, gdy nic nie widzisz.",
+        "changed_off": "$name ukrył(a) twoich znajomych online, gdy nic nie widzisz.",
+        "changed_on": "$name zezwolił(a) na twoich znajomych online, gdy nic nie widzisz.",
+        "exceptions": "Znajomi zawsze widoczni",
+        "exceptions_locked": "Zablokowane",
+        "someone": "Ktoś",
+        "beep_blocked": "Nie widzisz, do kogo wysłać beep."
+    },
     "anti_garble": {
         "title": "Anti garble",
         "block": "Blokuj anti garble",

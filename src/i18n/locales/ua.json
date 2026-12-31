@@ -465,6 +465,18 @@
         "combination_unlock": "$name розблоковує $items ($wearer), ну як смакує свобода?",
         "dlock_swap": "$name замінює замки на $target на Divine Padlock ($count)"
     },
+    "hide_friends": {
+        "title": "Друзі онлайн",
+        "block": "Приховувати друзів онлайн при сліпоті",
+        "description": "При повній сліпоті видно лише друзів нижче.",
+        "request_off": "$name хоче приховати твоїх друзів онлайн при сліпоті.",
+        "changed_off": "$name приховав(ла) твоїх друзів онлайн при сліпоті.",
+        "changed_on": "$name дозволив(ла) твоїх друзів онлайн при сліпоті.",
+        "exceptions": "Завжди видимі друзі",
+        "exceptions_locked": "Заблоковано",
+        "someone": "Хтось",
+        "beep_blocked": "Ти не бачиш, кому надіслати beep."
+    },
     "anti_garble": {
         "title": "Анти-гарбл",
         "block": "Блокувати анти-гарбл",

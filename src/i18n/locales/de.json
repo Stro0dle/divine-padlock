@@ -465,6 +465,18 @@
         "combination_unlock": "$name entsperrt $items von $wearer, wie fühlt sich die Freiheit an?",
         "dlock_swap": "$name wandelt $count Schlösser an $target in Divine Padlocks um"
     },
+    "hide_friends": {
+        "title": "Online-Freunde",
+        "block": "Online-Freunde bei Blindheit ausblenden",
+        "description": "Bei völliger Blindheit bleiben nur die Freunde unten sichtbar.",
+        "request_off": "$name möchte deine Online-Freunde bei Blindheit ausblenden.",
+        "changed_off": "$name hat deine Online-Freunde bei Blindheit ausgeblendet.",
+        "changed_on": "$name hat deine Online-Freunde bei Blindheit erlaubt.",
+        "exceptions": "Immer sichtbare Freunde",
+        "exceptions_locked": "Gesperrt",
+        "someone": "Jemand",
+        "beep_blocked": "Du siehst nicht, wen du anpiepst."
+    },
     "anti_garble": {
         "title": "Anti-Garble",
         "block": "Anti-Garble sperren",

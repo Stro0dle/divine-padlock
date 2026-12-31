@@ -465,6 +465,18 @@
         "combination_unlock": "$name déverrouille $items de $wearer, alors, ça fait quoi la liberté ?",
         "dlock_swap": "$name change $count cadenas de $target en Divine Padlocks"
     },
+    "hide_friends": {
+        "title": "Amis en ligne",
+        "block": "Cacher les amis en ligne si aveugle",
+        "description": "Totalement aveugle, seuls les amis ci-dessous restent visibles.",
+        "request_off": "$name veut cacher tes amis en ligne quand tu es aveugle.",
+        "changed_off": "$name a caché tes amis en ligne quand tu es aveugle.",
+        "changed_on": "$name a autorisé tes amis en ligne quand tu es aveugle.",
+        "exceptions": "Amis toujours visibles",
+        "exceptions_locked": "Verrouillé",
+        "someone": "Quelqu'un",
+        "beep_blocked": "Tu ne vois pas à qui envoyer un beep."
+    },
     "anti_garble": {
         "title": "Anti garble",
         "block": "Bloquer l'anti garble",

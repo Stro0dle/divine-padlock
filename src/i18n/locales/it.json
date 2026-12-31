@@ -465,6 +465,18 @@
         "combination_unlock": "$name sblocca $items di $wearer, che effetto fa la libertà?",
         "dlock_swap": "$name trasforma $count lucchetti di $target in Divine Padlock"
     },
+    "hide_friends": {
+        "title": "Amici online",
+        "block": "Nascondi gli amici online da bendati",
+        "description": "Senza alcuna vista, restano visibili solo gli amici qui sotto.",
+        "request_off": "$name vuole nascondere i tuoi amici online quando non vedi.",
+        "changed_off": "$name ha nascosto i tuoi amici online quando non vedi.",
+        "changed_on": "$name ha consentito i tuoi amici online quando non vedi.",
+        "exceptions": "Amici sempre visibili",
+        "exceptions_locked": "Bloccato",
+        "someone": "Qualcuno",
+        "beep_blocked": "Non vedi a chi mandare il beep."
+    },
     "anti_garble": {
         "title": "Anti garble",
         "block": "Blocca anti garble",

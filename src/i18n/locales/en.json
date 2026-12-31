@@ -465,6 +465,18 @@
         "combination_unlock": "$name unlocks $wearer's $items, how's the freedom feels?",
         "dlock_swap": "$name turns $count locks on $target into Divine Padlocks"
     },
+    "hide_friends": {
+        "title": "Online friends",
+        "block": "Hide online friends when blind",
+        "description": "When fully blind, only the friends below stay visible.",
+        "request_off": "$name wants to hide your online friends when you are blind.",
+        "changed_off": "$name hid your online friends when you are blind.",
+        "changed_on": "$name allowed your online friends when you are blind.",
+        "exceptions": "Always visible friends",
+        "exceptions_locked": "Locked",
+        "someone": "Someone",
+        "beep_blocked": "You can't see who to beep."
+    },
     "anti_garble": {
         "title": "Anti garble",
         "block": "Block anti garble",

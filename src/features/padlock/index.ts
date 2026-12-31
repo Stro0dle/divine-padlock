@@ -1,6 +1,7 @@
 import { runStep } from "@/sdk/log";
 import { modStorage, scheduleSave } from "@/storage";
 import { registerAntiCheat } from "./antiCheat/antiCheat";
+import { registerHideFriends } from "./integration/hideFriends";
 import { registerWceGuards } from "./antiCheat/wce";
 import { registerBcxBlock } from "./antiCheat/bcx";
 import { registerPadlockAsset } from "./asset";
@@ -86,6 +87,7 @@ export async function loadPadlockFeature(): Promise<boolean> {
         registerOwnerSettings,
         registerInteractionsLock,
         registerAntiSwitches,
+        registerHideFriends,
         registerCleanseCheck,
         startKeyholderProtection
     ]) ok = runStep(step) && ok;

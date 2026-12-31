@@ -1,10 +1,11 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { NO_RELATIONSHIP, PutRole, type Relationship } from "@/core/roles";
+import type { ModStorage } from "@/core/types";
 
 type Handler = (data: unknown, sender: { memberNumber: number; name: string; character?: unknown }) => unknown;
 const handlers = new Map<string, Handler>();
 const modal = { buttons: [] as { onClick: () => void }[] };
-const padlock: { antiDeafOff?: boolean; antiDeafRole?: PutRole; antiGarbleOff?: boolean; antiGarbleRole?: PutRole; bcxOff?: boolean; bcxRole?: PutRole; blockedBy?: object } = {};
+const padlock: ModStorage["padlock"] = {};
 const relations = new Map<number, Relationship>();
 let locked = false;
 
@@ -33,6 +34,7 @@ const askFor = (request: string) => (member: number, off: boolean) => handlers.g
 const ask = askFor("antiDeaf");
 const askGarble = askFor("antiGarble");
 const askBcx = askFor("blockBcx");
+const askFriends = askFor("hideFriends");
 
 beforeAll(() => {
     relations.set(OWNER, { ...NO_RELATIONSHIP, isOwner: true });
@@ -49,6 +51,8 @@ beforeEach(() => {
     delete padlock.bcxOff;
     delete padlock.bcxRole;
     delete padlock.blockedBy;
+    delete padlock.hideFriends;
+    delete padlock.hideFriendsRole;
     locked = false;
     modal.buttons = [];
     vi.mocked(sendPacket).mockClear();
@@ -145,5 +149,48 @@ describe("lifting a block", () => {
         locked = true;
         expect(askBcx(LOVER, false)).toEqual({ result: "refused" });
         expect(padlock.bcxOff).toBe(true);
+    });
+});
+
+describe("hide friends requests", () => {
+    it("lets the owner toggle it without changing anti garble", () => {
+        expect(askFriends(OWNER, true)).toEqual({ result: "ok" });
+        expect(padlock.hideFriends).toBe(true);
+        expect(padlock.blockedBy?.friends).toEqual({ member: OWNER, name: "X" });
+        expect(padlock.antiGarbleOff).toBeUndefined();
+        expect(askFriends(OWNER, false)).toEqual({ result: "ok" });
+        expect(padlock.hideFriends).toBeUndefined();
+        expect(padlock.blockedBy).toBeUndefined();
+    });
+    it("requires consent within the configured role", async () => {
+        padlock.hideFriendsRole = PutRole.LOVER;
+        expect(askFriends(LOVER, true)).toEqual({ result: "pending" });
+        expect(padlock.hideFriends).toBeUndefined();
+        modal.buttons[1].onClick();
+        await vi.waitFor(() => expect(sendPacket).toHaveBeenCalledWith("hideFriendsAnswer", { off: true, accepted: true }, LOVER));
+        expect(padlock.hideFriends).toBe(true);
+    });
+    it("honors refusal and settings locks", async () => {
+        padlock.hideFriendsRole = PutRole.LOVER;
+        askFriends(LOVER, true);
+        modal.buttons[0].onClick();
+        await vi.waitFor(() => expect(sendPacket).toHaveBeenCalledWith("hideFriendsAnswer", { off: true, accepted: false }, LOVER));
+        expect(padlock.hideFriends).toBeUndefined();
+        locked = true;
+        expect(askFriends(LOVER, true)).toEqual({ result: "refused" });
+        expect(askFriends(OWNER, true)).toEqual({ result: "ok" });
+    });
+    it("refuses unknown senders and malformed data", () => {
+        expect(askFriends(FRIEND, true)).toEqual({ result: "refused" });
+        expect(handlers.get("hideFriends")!({ off: "true" }, { memberNumber: OWNER, name: "X" })).toEqual({ result: "refused" });
+        expect(padlock.hideFriends).toBeUndefined();
+    });
+    it("rechecks authorization when consent arrives", async () => {
+        padlock.hideFriendsRole = PutRole.LOVER;
+        askFriends(LOVER, true);
+        locked = true;
+        modal.buttons[1].onClick();
+        await vi.waitFor(() => expect(sendPacket).toHaveBeenCalledWith("hideFriendsAnswer", { off: true, accepted: false }, LOVER));
+        expect(padlock.hideFriends).toBeUndefined();
     });
 });

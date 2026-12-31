@@ -465,6 +465,18 @@
         "combination_unlock": "$name が $wearer の $items のロックを外す。自由の味はどう？",
         "dlock_swap": "$name が $target のロックを Divine Padlock に変えた（$count）"
     },
+    "hide_friends": {
+        "title": "オンラインのフレンド",
+        "block": "盲目時にオンラインのフレンドを隠す",
+        "description": "完全に盲目の間は、下のフレンドだけが見えます。",
+        "request_off": "$nameが盲目時にあなたのオンラインのフレンドを隠そうとしています。",
+        "changed_off": "$nameが盲目時にあなたのオンラインのフレンドを隠しました。",
+        "changed_on": "$nameが盲目時にあなたのオンラインのフレンドを許可しました。",
+        "exceptions": "常に見えるフレンド",
+        "exceptions_locked": "ロック中",
+        "someone": "誰か",
+        "beep_blocked": "誰にbeepを送るのか見えません。"
+    },
     "anti_garble": {
         "title": "アンチガーブル",
         "block": "アンチガーブルをブロック",
