@@ -23,6 +23,8 @@ export function strictLabel(state: StrictState): string {
     return state.strictPermanent ? t("settings.padlock.strict_permanent_short") : t("common.on");
 }
 
+export const interactionLevels = () => Object.values(AllowedInteractions).map((level) => ({ label: t(`settings.allowed_interactions.levels.${level}`), value: level }));
+
 export function memberLabel(member: number | undefined, keptName?: string): string {
     const character = findCharacter(member);
     const name = character ? nickname(character) : keptName;

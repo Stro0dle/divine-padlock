@@ -11,7 +11,7 @@ import { closeModal } from "@/sdk/ui/modal";
 import { closeScreens } from "@/sdk/ui/host";
 import { eraseStorage, modStorage, saveStorage } from "@/storage";
 import { toasts } from "@/sdk/ui/toasts";
-import { baseLockLabel, formatDateTime, memberLabel, roleLabel, strictLabel } from "@/ui/components/labels";
+import { baseLockLabel, formatDateTime, interactionLevels, memberLabel, roleLabel, strictLabel } from "@/ui/components/labels";
 import { renderMemberNumbersEditor, type MemberNumbersEditor } from "@/ui/components/memberNumbersEditor";
 import { askProfileName, duplicateProfile, playerProfiles, profilesFull, renameProfile } from "@/ui/components/profiles";
 import { PadlockEditorScreen } from "../padlockEditor/PadlockEditorScreen";
@@ -140,12 +140,15 @@ export class MainScreen extends StrictPage {
             }
         });
         this.segmented({
-            parent: this.row({ parent: access, label: t("settings.allowed_interactions.name"), description: t("settings.allowed_interactions.description") }),
+            parent: this.row({ parent: access, label: t("settings.allowed_interactions.name"), description: playerSettingsLocked() ? settingsLockedBy() : t("settings.allowed_interactions.description") }),
             menu: true,
             label: t("settings.allowed_interactions.name"),
-            items: Object.values(AllowedInteractions).map((level) => ({ label: t(`settings.allowed_interactions.levels.${level}`), value: level })),
+            items: interactionLevels(),
             value: () => Player.AllowedInteractions,
-            onChange: setAllowedInteractions
+            isDisabled: playerSettingsLocked,
+            onChange: (level) => {
+                if (!playerSettingsLocked()) setAllowedInteractions(level);
+            }
         });
         this.segmented({
             parent: this.row({ parent: access, label: t("settings.padlock.minimum_role_to_put_padlock") }),

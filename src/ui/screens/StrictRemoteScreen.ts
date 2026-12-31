@@ -5,7 +5,7 @@ import { sendStrictRequest, strictOptions, type StrictAction, type StrictOptionL
 import { proposeCollarLock } from "@/features/padlock/strict/collarLock";
 import { swapLocks, swappableLocks } from "@/features/padlock/integration/dlock";
 import { readOwnerSetting, sendOwnerSetting } from "@/features/padlock/strict/ownerSettings";
-import type { OwnerSetting } from "@/core/ownerSettings";
+import type { OwnerSetting, StoredOwnerSetting } from "@/core/ownerSettings";
 import { sendRemoteLockRequest } from "@/features/remoteControl/ownerLock";
 import { sendAntiSwitch } from "@/features/padlock/strict/antiDeaf";
 import { relationshipBetween } from "@/features/padlock/relations";
@@ -18,7 +18,7 @@ import { findCharacter, nickname } from "@/sdk/characters";
 import { el } from "@/sdk/ui/dom";
 import { Screen } from "@/sdk/ui/screen";
 import { storageOf } from "@/storage";
-import { formatDateTime, memberLabel, roleLabel, strictLabel } from "@/ui/components/labels";
+import { formatDateTime, interactionLevels, memberLabel, roleLabel, strictLabel } from "@/ui/components/labels";
 
 const tx = (key: string, params?: Record<string, string | number>) => t(`settings.padlock_editor.${key}`, params);
 const tr = (key: string) => t(`settings.remote_control.${key}`);
@@ -60,7 +60,7 @@ export class StrictRemoteScreen extends Screen {
         const { enabled, lockedBy, connectMinimumRole, notifyOthers } = storage.remoteControl;
         return JSON.stringify([strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, collarLockedTo,
             padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, deafOocOff, bcxOff, bcxRole, itemRemovalOff, clothChangesOff, clothesRole, changesRole, blockedBy, enabled, lockedBy, connectMinimumRole, notifyOthers,
-            target.IsOwnedByCharacter(Player), target.IsFullyOwned()]);
+            target.IsOwnedByCharacter(Player), target.IsFullyOwned(), target.AllowedInteractions]);
     }
 
     protected override onLoad(): void {
@@ -83,11 +83,13 @@ export class StrictRemoteScreen extends Screen {
         const shown = this.signature();
         let seen: unknown = this.target ? storageOf(this.target) : undefined;
         let owned = this.target?.IsOwnedByCharacter(Player);
+        let level = this.target?.AllowedInteractions;
         this.onRefresh(() => {
             const storage = this.target ? storageOf(this.target) : undefined;
             const nowOwned = this.target?.IsOwnedByCharacter(Player);
-            if (storage && storage === seen && nowOwned === owned) return;
+            if (storage && storage === seen && nowOwned === owned && this.target?.AllowedInteractions === level) return;
             seen = storage;
+            level = this.target?.AllowedInteractions;
             owned = nowOwned;
             const now = this.signature();
             if (!now) this.exit();
@@ -210,6 +212,15 @@ export class StrictRemoteScreen extends Screen {
         const setting = this.settingControls(target, storage, isOwner);
         const padlocks = this.section({ parent: page, title: t("settings.padlock.name") });
         setting.toggle(padlocks, "padlocksEnabled", t("settings.enabled"), isOwner);
+        this.segmented({
+            parent: this.row({ parent: padlocks, label: t("settings.allowed_interactions.name") }),
+            menu: true,
+            label: t("settings.allowed_interactions.name"),
+            items: interactionLevels(),
+            value: target.AllowedInteractions,
+            isDisabled: () => !isOwner,
+            onChange: (level) => setting.send("allowedInteractions", level)
+        });
         setting.roleMenu(padlocks, t("settings.padlock.minimum_role_to_put_padlock"), "putMinimumRole");
         setting.toggle(padlocks, "allowStrictLock", t("settings.padlock.strict_allow_lock"), isOwner);
         setting.toggle(padlocks, "remoteUndo", t("settings.padlock.strict_remote_undo"), isOwner || isLocker);
@@ -238,19 +249,19 @@ export class StrictRemoteScreen extends Screen {
     }
 
     private settingControls(target: Character, storage: ModStorage, isOwner: boolean) {
-        const send = (key: OwnerSetting, value: boolean | PutRole) => {
+        const send = (key: OwnerSetting, value: boolean | PutRole | AllowedInteractions) => {
             void sendOwnerSetting(this.member, { key, value }).then((ok) => this.reloadIfFailed(ok));
         };
         return {
             send,
-            toggle: (parent: HTMLElement, key: OwnerSetting, label: string, allowed: boolean) => this.toggle({
+            toggle: (parent: HTMLElement, key: StoredOwnerSetting, label: string, allowed: boolean) => this.toggle({
                 parent, label,
                 description: this.settingsLockNote(target, storage),
                 checked: readOwnerSetting(storage, key) === true,
                 disabled: () => !allowed,
                 onChange: (checked) => send(key, checked)
             }),
-            roleMenu: (parent: HTMLElement, label: string, key: OwnerSetting) => this.segmented({
+            roleMenu: (parent: HTMLElement, label: string, key: StoredOwnerSetting) => this.segmented({
                 parent: this.row({ parent, label }),
                 menu: true,
                 label,

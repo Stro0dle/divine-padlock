@@ -8,7 +8,7 @@ import { isRecord } from "./guards";
 const BACKUP_KEYS = [
     "enabled", "putMinimumRole", "locks", "synced", "outfit",
     "strict", "strictSince", "strictBy", "strictByName", "strictPermanent", "strictLockedBy", "strictLockedByName", "allowStrictLock",
-    "collarLockedTo", "collarLockedToName", "settingsLockedBy", "settingsLockedByName", "ownerSeenAt", "ownerSeenBy"
+    "collarLockedTo", "collarLockedToName", "settingsLockedBy", "settingsLockedByName", "lockedInteractions", "ownerSeenAt", "ownerSeenBy"
 ] as const;
 
 const FLAGS = ["enabled", "strict", "strictPermanent"] as const;
@@ -86,7 +86,7 @@ function mergeCopy(padlock: Record<string, unknown>, copy: Record<string, unknow
         padlock[key] = copy[key];
         if (copy[name] !== undefined) padlock[name] = copy[name];
     }
-    for (const key of ["synced", "outfit"] as const) {
+    for (const key of ["synced", "outfit", "lockedInteractions"] as const) {
         if (padlock[key] === undefined && copy[key] !== undefined) padlock[key] = copy[key];
     }
     if (copy.putMinimumRole !== undefined && rank(copy.putMinimumRole) !== -1 &&

@@ -1,4 +1,4 @@
-import { canSetOwnerSetting, isOwnerSetting, isOwnerSettingValue, settingsLockBinds, type OwnerSetting } from "@/core/ownerSettings";
+import { canSetOwnerSetting, isOwnerSetting, isOwnerSettingValue, settingsLockBinds, type OwnerSetting, type StoredOwnerSetting } from "@/core/ownerSettings";
 import { PutRole } from "@/core/roles";
 import { DEFAULT_ANTI_DEAF_ROLE, setBlock, type Blocker } from "@/core/antiDeaf";
 import type { ModStorage } from "@/core/types";
@@ -7,11 +7,12 @@ import { findCharacter, nickname } from "@/sdk/characters";
 import { onRequest, request } from "@/sdk/messaging";
 import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, saveStorage } from "@/storage";
+import { setAllowedInteractions } from "@/features/allowedInteractions";
 import { chatNotice } from "../chatNotice";
 
 const REQUEST = "ownerSettings";
 
-type OwnerSettingValue = boolean | PutRole;
+type OwnerSettingValue = boolean | PutRole | AllowedInteractions;
 type SettingsRequest = { key: OwnerSetting; value: OwnerSettingValue } | { lock: boolean };
 
 const isOwner = (member: number) => Player.IsOwnedByMemberNumber(member);
@@ -20,7 +21,7 @@ export function playerSettingsLocked(): boolean {
     return settingsLockBinds(modStorage.padlock, isOwner);
 }
 
-export function readOwnerSetting(storage: ModStorage, key: OwnerSetting): OwnerSettingValue {
+export function readOwnerSetting(storage: ModStorage, key: StoredOwnerSetting): boolean | PutRole {
     const { padlock, remoteControl } = storage;
     switch (key) {
         case "padlocksEnabled": return !!padlock.enabled;
@@ -75,6 +76,10 @@ function writeOwnerSetting(key: OwnerSetting, value: OwnerSettingValue, by: Bloc
         case "notifyOthers":
             remoteControl.notifyOthers = value === true;
             break;
+        case "allowedInteractions":
+            if (padlock.lockedInteractions !== undefined) padlock.lockedInteractions = value as AllowedInteractions;
+            setAllowedInteractions(value as AllowedInteractions);
+            break;
     }
 }
 
@@ -84,6 +89,7 @@ const OPTION_LABELS: Record<OwnerSetting, () => string> = {
     allowStrictLock: () => t("settings.padlock.strict_allow_lock"),
     remoteUndo: () => t("settings.padlock.strict_remote_undo"),
     notifyOthers: () => t("settings.remote_control.notify_others"),
+    allowedInteractions: () => t("settings.allowed_interactions.name"),
     antiGarble: () => t("anti_garble.block"),
     antiGarbleRole: () => `${t("anti_garble.title")} · ${t("anti_deaf.role")}`,
     antiDeafRole: () => `${t("anti_deaf.title")} · ${t("anti_deaf.role")}`,
@@ -95,6 +101,7 @@ const OPTION_LABELS: Record<OwnerSetting, () => string> = {
 const optionLabel = (key: OwnerSetting) => OPTION_LABELS[key]();
 
 function valueLabel(key: OwnerSetting, value: OwnerSettingValue): string {
+    if (typeof value === "number") return t(`settings.allowed_interactions.levels.${value}`);
     if (typeof value !== "boolean") return t(`common.minimum_roles.${value}`);
     return t(value !== (key === "antiGarble") ? "common.on" : "common.off");
 }

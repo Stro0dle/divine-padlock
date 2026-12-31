@@ -201,6 +201,7 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     const settingsLock = sanitizeSettingsLock(padlock as Record<string, unknown>);
     delete padlock.settingsLockedBy;
     delete padlock.settingsLockedByName;
+    delete padlock.lockedInteractions;
     Object.assign(padlock, settingsLock);
     const absence = sanitizeOwnerAbsence(padlock as Record<string, unknown>);
     delete padlock.ownerSeenAt;
