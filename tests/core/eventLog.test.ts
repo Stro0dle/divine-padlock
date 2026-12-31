@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { appendEvent, findPossibleRemoval, packEventLog, sanitizeEventLog, sanitizeOwnEventLog, type PadlockEvent, type RemovalCheck } from "@/core/eventLog";
-import { BaseLock, KeyHolderRole } from "@/core/roles";
+import { KeyHolderRole } from "@/core/roles";
 
 describe("appendEvent", () => {
     it("appends and keeps only the most recent events", () => {
@@ -62,6 +62,13 @@ describe("appendEvent eviction", () => {
         expect(log.map((e) => e.t)).toEqual([1, 9, 10]);
     });
 
+    it("keeps the last removal of each slot", () => {
+        const removal = (t: number, group: string): PadlockEvent & { kind: "unlocked_key" } => ({ t, kind: "unlocked_key", group });
+        let log: PadlockEvent[] = [];
+        for (const event of [removal(1, "ItemLegs"), removal(2, "ItemArms"), removal(3, "ItemFeet"), removal(4, "ItemArms")]) log = appendEvent(log, event, 3);
+        expect(log.map((e) => e.t)).toEqual([1, 3, 4]);
+    });
+
     it("drops the oldest event when everything is important", () => {
         let log: PadlockEvent[] = [];
         for (let t = 1; t <= 4; t++) log = appendEvent(log, { t, kind: "unlocked_timer", group: "ItemArms" }, 3);
@@ -96,30 +103,24 @@ describe("findPossibleRemoval", () => {
     const ME = 20;
     const OWNER = 30;
     const OTHER = 99;
-    const NOW = 10_000_000;
     const check = (extra: Partial<RemovalCheck> = {}): RemovalCheck => ({
-        wearer: WEARER, me: ME, now: NOW, lovers: [], assetExists: true, placedBy: ME, config: {}, ...extra
+        me: ME, assetExists: true, placedBy: ME, config: {}, ...extra
     });
     const find = (event: Omit<PadlockEvent, "group">, extra?: Partial<RemovalCheck>, before: PadlockEvent[] = []) =>
         findPossibleRemoval([...before, { group: "ItemArms", ...event }], "ItemArms", 0, check(extra));
 
     it("rejects a release the wearer wrote herself on a padlock that was valid", () => {
         expect(find({ t: 5, kind: "released_invalid", by: WEARER })).toBeNull();
-        expect(find({ t: 5, kind: "released_invalid" }, { baseLock: BaseLock.LOVERS, lovers: [OTHER] })).toBeNull();
-        expect(find({ t: 5, kind: "released_invalid" }, { baseLock: BaseLock.OWNER, owner: OWNER })).toBeNull();
+        expect(find({ t: 5, kind: "released_invalid" })).toBeNull();
     });
 
     it("accepts a release only once the item no longer exists", () => {
-        expect(find({ t: 5, kind: "released_invalid" }, { baseLock: BaseLock.LOVERS })).toBeNull();
-        expect(find({ t: 5, kind: "released_invalid" }, { baseLock: BaseLock.OWNER })).toBeNull();
         expect(find({ t: 5, kind: "released_invalid" }, { assetExists: false })).not.toBeNull();
     });
 
     it("accepts a key only from someone who could hold one", () => {
         expect(find({ t: 5, kind: "unlocked_key", by: OTHER })).not.toBeNull();
         expect(find({ t: 5, kind: "unlocked_key" })).toBeNull();
-        expect(find({ t: 5, kind: "unlocked_key", by: WEARER })).toBeNull();
-        expect(find({ t: 5, kind: "unlocked_key", by: WEARER }, { config: { memberNumbers: [WEARER] } })).not.toBeNull();
         expect(find({ t: 5, kind: "unlocked_key", by: OTHER }, { config: { soleKey: true } })).toBeNull();
         expect(find({ t: 5, kind: "unlocked_key", by: OWNER }, { owner: OWNER, config: { soleKey: true } })).not.toBeNull();
     });
@@ -133,41 +134,14 @@ describe("findPossibleRemoval", () => {
         expect(find({ t: 5_000, kind: "unlocked_combination", by: ME }, { config: { combination: { type: "pin" } } })).toBeNull();
     });
 
-    it("checks owner and lover keys against the server", () => {
-        const owner = { config: { minimumRole: KeyHolderRole.OWNER } };
-        expect(find({ t: 5, kind: "unlocked_key", by: OTHER }, owner)).toBeNull();
-        expect(find({ t: 5, kind: "unlocked_key", by: OWNER }, { ...owner, owner: OWNER })).not.toBeNull();
-        const lover = { config: { minimumRole: KeyHolderRole.LOVER } };
-        expect(find({ t: 5, kind: "unlocked_key", by: OTHER }, lover)).toBeNull();
-        expect(find({ t: 5, kind: "unlocked_key", by: OTHER }, { ...lover, lovers: [OTHER] })).not.toBeNull();
+    it("accepts keys, codes and timers changed while the placer was away", () => {
+        expect(find({ t: 5, kind: "unlocked_key", by: OTHER }, { config: { minimumRole: KeyHolderRole.OWNER } })).not.toBeNull();
+        expect(find({ t: 5, kind: "unlocked_key", by: WEARER })).not.toBeNull();
+        expect(find({ t: 5, kind: "unlocked_combination", by: WEARER })).not.toBeNull();
+        expect(find({ t: 5, kind: "unlocked_timer" }, { config: { unlockTime: new Date(1_000_000).toISOString() } })).not.toBeNull();
     });
 
-    it("accepts a combination only if the padlock had one that opens it", () => {
-        expect(find({ t: 5, kind: "unlocked_combination", by: WEARER })).toBeNull();
-        expect(find({ t: 5, kind: "unlocked_combination", by: WEARER }, { config: { combination: { type: "pin" } } })).not.toBeNull();
-        expect(find({ t: 5, kind: "unlocked_combination", by: WEARER }, { config: { combination: { type: "pin" }, soleKey: true } })).toBeNull();
-    });
-
-    it("accepts a timer only once it ran out, by both clocks", () => {
-        const unlockTime = new Date(1_000_000).toISOString();
-        expect(find({ t: 5, kind: "unlocked_timer" }, { config: { unlockTime } })).toBeNull();
-        expect(find({ t: 1_000_000, kind: "unlocked_timer" }, { config: { unlockTime } })).not.toBeNull();
-        expect(find({ t: 1_000_000, kind: "unlocked_timer" }, { config: { unlockTime }, now: 500_000 })).toBeNull();
-        expect(find({ t: 5, kind: "unlocked_timer" })).toBeNull();
-    });
-
-    it("keeps the known settings whatever setting changes the log shows", () => {
-        const forged = (by?: number, kind: PadlockEvent["kind"] = "config_changed"): PadlockEvent[] => [{ t: 1, kind, group: "ItemArms", by }];
-        const timer = { t: 5, kind: "unlocked_timer" } as const;
-        expect(find(timer, {}, forged(WEARER))).toBeNull();
-        expect(find(timer, {}, forged(undefined))).toBeNull();
-        expect(find(timer, {}, forged(ME))).toBeNull();
-        expect(find(timer, {}, forged(WEARER, "remote_changed"))).toBeNull();
-        expect(find(timer, {}, forged(OTHER))).toBeNull();
-        expect(find(timer, {}, forged(OWNER))).toBeNull();
-        expect(find({ t: 5, kind: "unlocked_combination", by: WEARER }, {}, forged(OTHER))).toBeNull();
-        const owner = { owner: OWNER, config: { minimumRole: KeyHolderRole.OWNER } };
-        expect(find({ t: 5, kind: "unlocked_key", by: OTHER }, owner, forged(OWNER))).toBeNull();
-        expect(find({ t: 5, kind: "unlocked_key", by: OTHER }, owner, forged(OWNER, "remote_changed"))).toBeNull();
+    it("rejects a code on a single-key padlock", () => {
+        expect(find({ t: 5, kind: "unlocked_combination", by: OTHER }, { config: { soleKey: true } })).toBeNull();
     });
 });

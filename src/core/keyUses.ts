@@ -29,6 +29,8 @@ export function addKeyUses(list: readonly KeyUse[] | undefined, wearer: number, 
     return kept.slice(-KEY_USES_MAX);
 }
 
-export function usedKeyAround(list: readonly KeyUse[] | undefined, wearer: number, group: string, t: number): boolean {
-    return (list ?? []).some((use) => use.m === wearer && use.g === group && Math.abs(use.t - t) <= CLOCK_MARGIN);
+export function usedKeyAround(list: readonly KeyUse[] | undefined, wearer: number, group: string, t: number): boolean | undefined {
+    const uses = list ?? [];
+    if (uses.some((use) => use.m === wearer && use.g === group && Math.abs(use.t - t) <= CLOCK_MARGIN)) return true;
+    return uses.length >= KEY_USES_MAX && t < uses[0].t ? undefined : false;
 }

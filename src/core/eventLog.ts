@@ -1,5 +1,4 @@
 import { LIMITS } from "@/config";
-import { BaseLock, KeyHolderRole } from "./roles";
 import type { PadlockConfig } from "./types";
 
 const REMOVAL_KINDS = [
@@ -58,10 +57,15 @@ export type LoggedEvent = PadlockEvent & { kind: (typeof LOGGED_KINDS)[number] }
 export function appendEvent(log: readonly PadlockEvent[] | undefined, event: LoggedEvent, max: number = LIMITS.eventLogMax): PadlockEvent[] {
     const next = [...(log ?? []), sanitizeEvent(event)].filter((e): e is PadlockEvent => e !== null);
     while (next.length > max) {
-        const kept = next.findIndex((e) => !REMOVAL_KIND_SET.has(e.kind));
-        next.splice(kept === -1 ? 0 : kept, 1);
+        const other = next.findIndex((e) => !REMOVAL_KIND_SET.has(e.kind));
+        next.splice(other === -1 ? oldestReplacedRemoval(next) : other, 1);
     }
     return next;
+}
+
+function oldestReplacedRemoval(removals: readonly PadlockEvent[]): number {
+    const replaced = removals.findIndex((event, i) => removals.slice(i + 1).some((later) => later.group === event.group));
+    return Math.max(replaced, 0);
 }
 
 function sanitizeEvent(raw: unknown): PadlockEvent | null {
@@ -120,13 +124,9 @@ export const sanitizeOwnEventLog = (raw: unknown): PadlockEvent[] =>
     Array.isArray(raw) ? sanitizeEntries(raw).filter((e) => LOGGED_KIND_SET.has(e.kind)).slice(-LIMITS.eventLogMax) : [];
 
 export interface RemovalCheck {
-    wearer: number
     me: number
-    now: number
     owner?: number
-    lovers: readonly number[]
     assetExists: boolean
-    baseLock?: BaseLock
     config?: PadlockConfig
     placedBy?: number
     touched?: readonly number[]
@@ -143,34 +143,23 @@ function openedByMe(event: PadlockEvent, check: RemovalCheck): boolean {
     return !!check.opened?.some((t) => Math.abs(t - event.t) <= CLOCK_MARGIN);
 }
 
-function couldHoldKey(event: PadlockEvent, check: RemovalCheck, config: PadlockConfig | undefined): boolean {
+function couldHoldKey(event: PadlockEvent, check: RemovalCheck): boolean {
     const by = event.by;
     if (by === undefined) return false;
-    if (by === check.me) return event.kind === "unlocked_key" ? openedByMe(event, check) : actedByMe(event, check);
-    if (!config) return true;
-    if (by === check.wearer) return !config.soleKey && !!config.memberNumbers?.includes(by);
-    if (config.soleKey) return by === check.placedBy || by === check.owner;
-    if (by === check.placedBy || config.memberNumbers?.includes(by)) return true;
-    if (config.minimumRole === KeyHolderRole.OWNER) return by === check.owner;
-    if (config.minimumRole === KeyHolderRole.LOVER) return by === check.owner || check.lovers.includes(by);
-    return true;
+    if (by === check.me) return openedByMe(event, check);
+    return !check.config?.soleKey || by === check.placedBy || by === check.owner;
 }
 
 function removalIsPossible(event: PadlockEvent, check: RemovalCheck): boolean {
-    const config = check.config;
     switch (event.kind) {
         case "released_invalid":
             return !check.assetExists;
         case "unlocked_key":
-            return couldHoldKey(event, check, config);
+            return couldHoldKey(event, check);
         case "unlocked_combination":
-            if (event.by === check.me && !actedByMe(event, check)) return false;
-            return !config || (!!config.combination && !config.soleKey);
-        case "unlocked_timer": {
-            if (!config) return true;
-            const end = config.unlockTime ? Date.parse(config.unlockTime) : NaN;
-            return Number.isFinite(end) && event.t >= end - CLOCK_MARGIN && check.now >= end - CLOCK_MARGIN;
-        }
+            return !check.config?.soleKey && (event.by !== check.me || actedByMe(event, check));
+        case "unlocked_timer":
+            return true;
         default:
             return false;
     }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { forgetPadlocks, keepPlacedBy, LEDGER_EXPIRY_MS, markLost, observeWearer, openWearer, pruneLedger, sanitizeLedger, SEEN_REFRESH_MS, touchWearer, type LedgerState } from "@/core/ledger";
+import { dropLost, keepPlacedBy, LEDGER_EXPIRY_MS, markLost, observeWearer, openWearer, pruneLedger, sanitizeLedger, SEEN_REFRESH_MS, touchWearer, type LedgerState } from "@/core/ledger";
 import { sentOpens } from "@/core/sent";
 import { BaseLock, KeyHolderRole } from "@/core/roles";
 import { CLOCK_MARGIN, findPossibleRemoval, type PadlockEvent } from "@/core/eventLog";
@@ -121,11 +121,18 @@ describe("observeWearer", () => {
     });
 });
 
-describe("forgetPadlocks", () => {
-    it("removes padlocks and empty wearers", () => {
-        const state = observeWearer({}, 7, "Bob", [arms], [{ group: arms, item: "Cuffs" }], 1).state;
-        expect(forgetPadlocks(state, 7, [arms])).toEqual({});
-        expect(forgetPadlocks(state, 8, [arms])).toBe(state);
+describe("dropLost", () => {
+    it("removes lost padlocks and empty wearers, keeps the rest", () => {
+        const padlock = { item: "Cuffs", seenAt: 1 };
+        const state = markLost({}, 7, "Bob", [{ group: arms, padlock }, { group: "ItemLegs", padlock }], 1);
+        const one = dropLost(state, 7, [arms]);
+        expect(one["7"].lost).toEqual({ ItemLegs: padlock });
+        expect(dropLost(one, 7, ["ItemLegs"])).toEqual({});
+        expect(dropLost(one, 7, [arms])).toBe(one);
+        expect(dropLost(state, 8, [arms])).toBe(state);
+        const worn = markLost(observeWearer({}, 7, "Bob", [arms], [{ group: arms, item: "Cuffs" }], 1).state, 7, "Bob", [{ group: "ItemLegs", padlock }], 1);
+        expect(dropLost(worn, 7, ["ItemLegs"])["7"]).toMatchObject({ padlocks: { ItemArms: { item: "Cuffs" } } });
+        expect(dropLost(worn, 7, ["ItemLegs"])["7"].lost).toBeUndefined();
     });
 });
 
@@ -207,25 +214,14 @@ describe("ledger storage savings", () => {
 });
 
 describe("ledger and log together", () => {
-    const check = (padlock: { seenAt: number; config?: object }) => ({
-        wearer: 42, me: 7, now: 6000, lovers: [], assetExists: true, placedBy: 7, config: padlock.config, touched: []
-    });
-    const timerEnd: PadlockEvent[] = [{ t: 5000, kind: "unlocked_timer", group: "ItemArms" }];
-    const unlockTime = new Date(5000).toISOString();
-
-    it("accepts the timer the player set after putting the padlock on", () => {
-        const first = observeWearer({}, 42, "Alice", [arms], [{ group: arms, item: "Cuffs", config: {}, placedBy: 7 }], 1000).state;
-        const padlock = observeWearer(first, 42, "Alice", [arms], [{ group: arms, item: "Cuffs", config: { unlockTime }, placedBy: 7 }], 2000).state["42"].padlocks.ItemArms!;
-        expect(findPossibleRemoval(timerEnd, arms, padlock.seenAt - CLOCK_MARGIN, check(padlock))).not.toBeNull();
-    });
-
-    it("accepts it on a sole-key padlock too, and refuses a timer the wearer added herself", () => {
-        const first = observeWearer({}, 42, "Alice", [arms], [{ group: arms, item: "Cuffs", config: { soleKey: true }, placedBy: 7 }], 1000, { me: 7 }).state;
-        const timed = [{ group: arms, item: "Cuffs", config: { soleKey: true, unlockTime }, placedBy: 7 }];
-        const set = observeWearer(touchWearer(first, 42, 1500, true), 42, "Alice", [arms], timed, 2000, { me: 7 }).state["42"].padlocks.ItemArms!;
-        expect(findPossibleRemoval(timerEnd, arms, set.seenAt - CLOCK_MARGIN, check(set))).not.toBeNull();
-        const forged = observeWearer(first, 42, "Alice", [arms], timed, 2000, { me: 7 }).state["42"].padlocks.ItemArms!;
-        expect(findPossibleRemoval(timerEnd, arms, forged.seenAt - CLOCK_MARGIN, check(forged))).toBeNull();
+    it("accepts a timer the placer never saw, sole-key padlock or not", () => {
+        for (const config of [{}, { soleKey: true }]) {
+            const { state } = observeWearer({}, 42, "Alice", [arms], [{ group: arms, item: "Cuffs", config, placedBy: 7 }], 1000);
+            const padlock = state["42"].padlocks.ItemArms!;
+            const timerEnd: PadlockEvent[] = [{ t: 5000, kind: "unlocked_timer", group: "ItemArms" }];
+            const check = { me: 7, assetExists: true, placedBy: 7, config: padlock.config };
+            expect(findPossibleRemoval(timerEnd, arms, padlock.seenAt - CLOCK_MARGIN, check)).not.toBeNull();
+        }
     });
 });
 

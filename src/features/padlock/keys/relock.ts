@@ -14,8 +14,8 @@ import { PADLOCK_FLAGS } from "@/core/types";
 
 type Group = AssetGroupItemName;
 
-function relockLockName(wearer: Character, padlock: LedgerPadlock, modAnswers: boolean): string | null {
-    if (modAnswers && wearer.UltimatePadlock?.padlock.enabled && canPutPadlockOn(Player, wearer)) return PADLOCK_ASSET_NAME;
+function relockLockName(wearer: Character, padlock: LedgerPadlock): string | null {
+    if (wearer.UltimatePadlock?.padlock.enabled && canPutPadlockOn(Player, wearer)) return PADLOCK_ASSET_NAME;
     const candidates: string[] = [];
     if (padlock.baseLock === BaseLock.OWNER && DialogCanUseOwnerLockOn(wearer)) candidates.push(BaseLock.OWNER);
     if (padlock.baseLock === BaseLock.LOVERS && DialogCanUseLoverLockOn(wearer)) candidates.push(BaseLock.LOVERS);
@@ -74,7 +74,7 @@ async function restoreSettings(wearer: Character, group: Group, padlock: LedgerP
 
 type RelockResult = "sent" | "not_allowed" | "slot_taken" | "already_locked";
 
-function relockItem(wearer: Character, group: Group, padlock: LedgerPadlock, modAnswers: boolean): RelockResult {
+function relockItem(wearer: Character, group: Group, padlock: LedgerPadlock): RelockResult {
     let item = InventoryGet(wearer, group);
     if (item && item.Asset.Name !== padlock.item) return "slot_taken";
     if (item?.Property?.LockedBy) return "already_locked";
@@ -82,7 +82,7 @@ function relockItem(wearer: Character, group: Group, padlock: LedgerPadlock, mod
         item = putItemBack(wearer, group, padlock);
         if (!item) return "not_allowed";
     }
-    const lockName = relockLockName(wearer, padlock, modAnswers);
+    const lockName = relockLockName(wearer, padlock);
     if (!lockName) return "not_allowed";
     InventoryLock(wearer, item, lockName as AssetLockType, Player);
     if (!InventoryGet(wearer, group)?.Property?.LockedBy) return "not_allowed";
@@ -92,11 +92,11 @@ function relockItem(wearer: Character, group: Group, padlock: LedgerPadlock, mod
     return "sent";
 }
 
-export function autoRelock(memberNumber: number, padlocks: { group: Group; padlock: LedgerPadlock }[], modAnswers: boolean): void {
+export function autoRelock(memberNumber: number, padlocks: { group: Group; padlock: LedgerPadlock }[]): void {
     if (padlocks.length === 0) return;
     const wearer = findCharacter(memberNumber);
     if (!wearer || !Player.CanInteract() || !ServerChatRoomGetAllowItem(Player, wearer)) return;
-    const sent = padlocks.filter(({ group, padlock }) => relockItem(wearer, group, padlock, modAnswers) === "sent").length;
+    const sent = padlocks.filter(({ group, padlock }) => relockItem(wearer, group, padlock) === "sent").length;
     if (sent === 0) return;
     ChatRoomCharacterUpdate(wearer);
     toasts.info({ message: t("ledger.auto_relocked", { name: nickname(wearer), count: String(sent) }) });

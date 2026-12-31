@@ -28,7 +28,7 @@ export function relationshipWithPlayer(memberNumber: number): Relationship {
     };
 }
 
-export function loverMemberNumbers(character: Character): number[] {
+function loverMemberNumbers(character: Character): number[] {
     const numbers = new Set<number>();
     try {
         for (const value of character.GetLoversNumbers?.() ?? []) {
@@ -42,10 +42,6 @@ export function loverMemberNumbers(character: Character): number[] {
         if (Number.isInteger(parsed)) numbers.add(parsed);
     }
     return [...numbers];
-}
-
-export function loverAndAfcNumbers(character: Character): number[] {
-    return [...new Set([...loverMemberNumbers(character), ...afcLoverNumbers(character.OnlineSharedSettings)])];
 }
 
 export function wearerLockState(wearer: Character): WearerLockState {

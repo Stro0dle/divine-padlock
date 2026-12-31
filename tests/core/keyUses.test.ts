@@ -27,6 +27,13 @@ describe("keyUses", () => {
         expect(usedKeyAround(undefined, 42, "ItemArms", 10_000_000)).toBe(false);
     });
 
+    it("doesn't deny an opening older than what a full list remembers", () => {
+        const full = Array.from({ length: KEY_USES_MAX }, (_, i) => ({ m: 1, g: "ItemArms", t: 10_000_000 + i }));
+        expect(usedKeyAround(full, 42, "ItemArms", 5_000_000)).toBeUndefined();
+        expect(usedKeyAround(full, 42, "ItemArms", 20_000_000)).toBe(false);
+        expect(usedKeyAround(full.slice(1), 42, "ItemArms", 5_000_000)).toBe(false);
+    });
+
     it("drops broken entries", () => {
         expect(sanitizeKeyUses([{ m: 1, g: "ItemArms", t: 5, x: 1 }, { m: -1, g: "ItemArms", t: 5 }, { m: 1, g: "Bad", t: 5 }, { m: 1, g: "ItemArms", t: "5" }, null]))
             .toEqual([{ m: 1, g: "ItemArms", t: 5 }]);

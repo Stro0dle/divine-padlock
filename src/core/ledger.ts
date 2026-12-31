@@ -219,15 +219,15 @@ export function sanitizeLook(raw: unknown): LedgerItemLook | undefined {
     }
 }
 
-export function forgetPadlocks(state: LedgerState, memberNumber: number, groups: readonly Group[]): LedgerState {
+export function dropLost(state: LedgerState, memberNumber: number, groups: readonly Group[]): LedgerState {
     const key = String(memberNumber);
-    const wearer = state[key];
-    if (!wearer) return state;
-    const padlocks = { ...wearer.padlocks };
-    for (const group of groups) delete padlocks[group];
+    const { lost, ...wearer } = state[key] ?? {};
+    if (!lost || !groups.some((group) => lost[group])) return state;
+    const kept = Object.fromEntries(Object.entries(lost).filter(([group]) => !groups.includes(group as Group)));
     const next = { ...state };
-    if (Object.keys(padlocks).length === 0) delete next[key];
-    else next[key] = { ...wearer, padlocks };
+    if (Object.keys(kept).length > 0) next[key] = { ...state[key], lost: kept };
+    else if (Object.keys(state[key].padlocks).length > 0 || state[key].strict) next[key] = wearer as LedgerWearer;
+    else delete next[key];
     return next;
 }
 
