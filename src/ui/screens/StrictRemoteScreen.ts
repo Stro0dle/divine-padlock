@@ -237,6 +237,11 @@ export class StrictRemoteScreen extends Screen {
         setting.toggle(remote, "notifyOthers", t("settings.remote_control.notify_others"), isOwner);
 
         this.loadBlockSections(page, target, storage, isOwner, setting);
+
+        this.actions(page, t("owner_settings.lock_description"), [
+            [t(lockedBy !== undefined ? "owner_settings.unlock" : "owner_settings.lock"),
+                isOwner ? () => sendOwnerSetting(this.member, { lock: lockedBy === undefined }) : null]
+        ]);
     }
 
     private settingsLockNote(target: Character, storage: ModStorage): string | undefined {
