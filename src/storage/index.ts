@@ -1,3 +1,4 @@
+import { sanitizeVisibleFriends } from "@/core/hideFriends";
 import { LEGACY_SAVE_KEYS, MOD_VERSION, SAVE_BACKUP_KEY, SAVE_KEY, STRICT_MARK_KEY } from "@/config";
 import { sanitizeAttemptState } from "@/core/combination";
 import { packEventLog, sanitizeOwnEventLog } from "@/core/eventLog";
@@ -204,6 +205,11 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     delete padlock.ownerSeenAt;
     delete padlock.ownerSeenBy;
     Object.assign(padlock, absence);
+    if (padlock.hideFriends !== true) delete padlock.hideFriends;
+    if (!isPutRole(padlock.hideFriendsRole)) delete padlock.hideFriendsRole;
+    const visibleFriends = sanitizeVisibleFriends(padlock.visibleFriends);
+    if (visibleFriends.length) padlock.visibleFriends = visibleFriends;
+    else delete padlock.visibleFriends;
     if (padlock.antiGarbleOff !== true) delete padlock.antiGarbleOff;
     if (padlock.antiDeafOff !== true) delete padlock.antiDeafOff;
     if (padlock.deafOocOff !== true) delete padlock.deafOocOff;
@@ -233,13 +239,20 @@ let lastBroadcast: string | null = null;
 
 function sendSnapshot(target?: number): void {
     if (!ServerPlayerIsInChatRoom()) return;
-    const storage = buildPublicSnapshot(modStorage, MOD_VERSION);
+    const owner = Player.Ownership?.MemberNumber;
+    const forOwner = typeof owner === "number" && Player.IsOwnedByMemberNumber(owner);
+    const storage = buildPublicSnapshot(modStorage, MOD_VERSION, forOwner && target === owner);
     if (target === undefined) {
-        const json = JSON.stringify(storage);
+        const json = JSON.stringify([storage, forOwner ? owner : null, modStorage.padlock.visibleFriends]);
         if (json === lastBroadcast) return;
         lastBroadcast = json;
     }
     sendPacket(SYNC_PACKET, { storage }, target);
+    // The room gets only the switch and role. Send exceptions privately to the owner.
+    if (target === undefined && forOwner && modStorage.padlock.visibleFriends?.length &&
+        ChatRoomCharacter.some(c => c.MemberNumber === owner)) {
+        sendPacket(SYNC_PACKET, { storage: buildPublicSnapshot(modStorage, MOD_VERSION, true) }, owner);
+    }
 }
 
 const broadcast = debounce(() => sendSnapshot(), 250);

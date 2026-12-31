@@ -1,3 +1,4 @@
+import { renderMemberNumbersEditor } from "@/ui/components/memberNumbersEditor";
 import { MOD_NAME } from "@/config";
 import { strictMinimumEndsAt } from "@/core/strict";
 import { PADLOCK_IMAGE } from "@/features/padlock/asset";
@@ -56,10 +57,10 @@ export class StrictRemoteScreen extends Screen {
         const storage = target ? storageOf(target) : undefined;
         if (!target || !storage) return "";
         const { strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, collarLockedTo } = storage.padlock;
-        const { enabled: padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, deafOocOff, bcxOff, bcxRole, itemRemovalOff, clothChangesOff, changesRole, blockedBy } = storage.padlock;
+        const { enabled: padlocksEnabled, putMinimumRole, settingsLockedBy, hideFriends, hideFriendsRole, visibleFriends, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, deafOocOff, bcxOff, bcxRole, itemRemovalOff, clothChangesOff, changesRole, blockedBy } = storage.padlock;
         const { enabled, lockedBy, connectMinimumRole, notifyOthers } = storage.remoteControl;
         return JSON.stringify([strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, collarLockedTo,
-            padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, deafOocOff, bcxOff, bcxRole, itemRemovalOff, clothChangesOff, changesRole, blockedBy, enabled, lockedBy, connectMinimumRole, notifyOthers,
+            padlocksEnabled, putMinimumRole, settingsLockedBy, hideFriends, hideFriendsRole, visibleFriends, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, deafOocOff, bcxOff, bcxRole, itemRemovalOff, clothChangesOff, changesRole, blockedBy, enabled, lockedBy, connectMinimumRole, notifyOthers,
             target.IsOwnedByCharacter(Player), target.IsFullyOwned()]);
     }
 
@@ -225,11 +226,6 @@ export class StrictRemoteScreen extends Screen {
         setting.toggle(remote, "notifyOthers", t("settings.remote_control.notify_others"), isOwner);
 
         this.loadBlockSections(page, target, storage, isOwner, setting);
-
-        this.actions(page, t("owner_settings.lock_description"), [
-            [t(lockedBy !== undefined ? "owner_settings.unlock" : "owner_settings.lock"),
-                isOwner ? () => sendOwnerSetting(this.member, { lock: lockedBy === undefined }) : null]
-        ]);
     }
 
     private settingsLockNote(target: Character, storage: ModStorage): string | undefined {
@@ -238,7 +234,7 @@ export class StrictRemoteScreen extends Screen {
     }
 
     private settingControls(target: Character, storage: ModStorage, isOwner: boolean) {
-        const send = (key: OwnerSetting, value: boolean | PutRole) => {
+        const send = (key: OwnerSetting, value: boolean | PutRole | number[]) => {
             void sendOwnerSetting(this.member, { key, value }).then((ok) => this.reloadIfFailed(ok));
         };
         return {
@@ -308,6 +304,26 @@ export class StrictRemoteScreen extends Screen {
         changes.toggle("removal", "block_item_removal", !!padlock.itemRemovalOff, switchBlock("removal"));
         changes.toggle("cloth", "block_cloth_changes", !!padlock.clothChangesOff, switchBlock("cloth"));
         setting.roleMenu(changes.section, t("anti_deaf.role"), "changesRole");
+
+        const lockedBy = padlock.settingsLockedBy;
+        this.actions(page, t("owner_settings.lock_description"), [
+            [t(lockedBy !== undefined ? "owner_settings.unlock" : "owner_settings.lock"),
+                isOwner ? () => sendOwnerSetting(this.member, { lock: lockedBy === undefined }) : null]
+        ]);
+
+        const friends = block("hide_friends", padlock.hideFriendsRole);
+        friends.toggle("friends", "hide_friends", !!padlock.hideFriends, switchBlock("friends"));
+        setting.roleMenu(friends.section, t("anti_deaf.role"), "hideFriendsRole");
+        this.text({ parent: friends.section, text: t("hide_friends.exceptions") });
+        renderMemberNumbersEditor(this.container({ parent: friends.section }), {
+            getNumbers: () => padlock.visibleFriends ?? [],
+            setNumbers: (numbers) => {
+                if (!isOwner) return;
+                void sendOwnerSetting(this.member, { key: "visibleFriends", value: numbers }).then(() => this.reload());
+            },
+            disabled: !isOwner,
+            disabledReason: t("hide_friends.exceptions_locked")
+        });
     }
 
     protected override onExit(): void {

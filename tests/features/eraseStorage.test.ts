@@ -50,6 +50,42 @@ describe("storage copies", () => {
         player.ExtensionSettings[SAVE_BACKUP_KEY] = null;
     });
 
+    it("preserves hidden-friend settings through an account save and reload", async () => {
+        const storage = await import("@/storage");
+        const options = { hideFriends: true, visibleFriends: [100, 200], blockedBy: { friends: { member: 300, name: "Owner" } } };
+        Object.assign(storage.modStorage.padlock, options);
+        storage.saveStorage();
+        await Promise.resolve();
+        storage.modStorage.padlock.visibleFriends = [];
+        delete storage.modStorage.padlock.hideFriends;
+        storage.loadStorage();
+        expect(storage.modStorage.padlock).toMatchObject(options);
+    });
+
+    it("targets the friend list exceptions to the owner, never the room", async () => {
+        const storage = await import("@/storage");
+        const { sendPacket } = await import("@/sdk/messaging");
+        const send = vi.mocked(sendPacket);
+        send.mockClear();
+        Object.assign(storage.modStorage.padlock, { visibleFriends: [100, 200] });
+        storage.saveStorage();
+        await Promise.resolve();
+        vi.stubGlobal("ServerPlayerIsInChatRoom", () => true);
+        vi.stubGlobal("ChatRoomCharacter", [{ MemberNumber: 300 }]);
+        vi.stubGlobal("Player", { ...player, Ownership: { MemberNumber: 300 }, IsOwnedByMemberNumber: (id: number) => id === 300 });
+        try {
+            storage.loadStorage();
+            const packets = send.mock.calls.filter(([name]) => name === "syncStorage");
+            expect(packets).toHaveLength(2);
+            expect(packets[0][2]).toBeUndefined();
+            expect(JSON.stringify(packets[0][1])).not.toContain("visibleFriends");
+            expect(packets[1][2]).toBe(300);
+            expect(packets[1][1]).toMatchObject({ storage: { padlock: { visibleFriends: [100, 200] } } });
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
     it("erase clears every copy and writes nothing afterwards", async () => {
         const storage = await import("@/storage");
         storage.modStorage.padlock.profiles = [{ name: "Night" }];

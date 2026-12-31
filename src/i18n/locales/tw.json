@@ -455,6 +455,17 @@
         "combination_unlock": "$name 解鎖了 $wearer 的 $items，自由的感覺如何？",
         "dlock_swap": "$name 把 $target 的鎖換成了 Divine Padlock（$count）"
     },
+    "hide_friends": {
+        "title": "Friends while blind",
+        "block": "Hide online friends if blind",
+        "description": "Good luck checking your phone through a blindfold. 😉 When you’re fully blind, only the friends listed below stay visible.",
+        "request_off": "$name wants to hide your friends while you are fully blind.",
+        "changed_off": "$name enabled hiding friends while you are fully blind.",
+        "changed_on": "$name disabled hiding friends while you are fully blind.",
+        "exceptions": "Always-visible member numbers",
+        "exceptions_locked": "Disable this option first, or ask your owner to edit the exceptions.",
+        "someone": "Someone"
+    },
     "anti_garble": {
         "title": "反口塞",
         "block": "禁止反口塞",

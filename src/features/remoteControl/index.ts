@@ -142,7 +142,7 @@ function registerRequestHandlers(): void {
         if (!ServerPlayerIsInChatRoom()) return { rejectReason: "room" };
         activeControllers.add(controller);
         sendLocal(noteFrom(sender, t("remote.connected_to_you")));
-        return { bundle: buildPlayerBundle(controller), storage: buildPublicSnapshot(modStorage, MOD_VERSION), padlocks: true, padlockSync: true };
+        return { bundle: buildPlayerBundle(controller), storage: buildPublicSnapshot(modStorage, MOD_VERSION, Player.IsOwnedByMemberNumber(controller)), padlocks: true, padlockSync: true };
     });
 
     onRequest<{ bundle?: AppearanceBundle; groups?: unknown; mode?: unknown; padlocks?: unknown; padlockSyncs?: unknown }>(REQUEST.update, null, async (data, sender) => {

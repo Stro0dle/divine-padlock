@@ -10,6 +10,7 @@ import { playerSettingsLocked } from "./ownerSettings";
 import { relationshipWithPlayer } from "../relations";
 
 const KINDS = {
+    friends: { request: "hideFriends", answer: "hideFriendsAnswer", flag: "hideFriends", role: "hideFriendsRole", texts: "hide_friends" },
     garble: { request: "antiGarble", answer: "antiGarbleAnswer", flag: "antiGarbleOff", role: "antiGarbleRole", texts: "anti_garble" },
     deaf: { request: "antiDeaf", answer: "antiDeafAnswer", flag: "antiDeafOff", role: "antiDeafRole", texts: "anti_deaf" },
     deafOoc: { request: "deafOoc", answer: "deafOocAnswer", flag: "deafOocOff", role: "antiDeafRole", texts: "deaf_ooc" },

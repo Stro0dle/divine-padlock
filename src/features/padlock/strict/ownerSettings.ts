@@ -1,3 +1,4 @@
+import { sanitizeVisibleFriends } from "@/core/hideFriends";
 import { canSetOwnerSetting, isOwnerSetting, isOwnerSettingValue, settingsLockBinds, type OwnerSetting } from "@/core/ownerSettings";
 import { PutRole } from "@/core/roles";
 import { DEFAULT_ANTI_DEAF_ROLE, setBlock, type Blocker } from "@/core/antiDeaf";
@@ -11,7 +12,7 @@ import { chatNotice } from "../chatNotice";
 
 const REQUEST = "ownerSettings";
 
-type OwnerSettingValue = boolean | PutRole;
+type OwnerSettingValue = boolean | PutRole | number[];
 type SettingsRequest = { key: OwnerSetting; value: OwnerSettingValue } | { lock: boolean };
 
 const isOwner = (member: number) => Player.IsOwnedByMemberNumber(member);
@@ -28,6 +29,8 @@ export function readOwnerSetting(storage: ModStorage, key: OwnerSetting): OwnerS
         case "allowStrictLock": return !!padlock.allowStrictLock;
         case "remoteUndo": return !padlock.remoteUndoOff;
         case "antiGarble": return !padlock.antiGarbleOff;
+        case "hideFriendsRole": return padlock.hideFriendsRole ?? DEFAULT_ANTI_DEAF_ROLE;
+        case "visibleFriends": return padlock.visibleFriends ?? [];
         case "antiGarbleRole": return padlock.antiGarbleRole ?? DEFAULT_ANTI_DEAF_ROLE;
         case "antiDeafRole": return padlock.antiDeafRole ?? DEFAULT_ANTI_DEAF_ROLE;
         case "bcxRole": return padlock.bcxRole ?? DEFAULT_ANTI_DEAF_ROLE;
@@ -56,6 +59,12 @@ function writeOwnerSetting(key: OwnerSetting, value: OwnerSettingValue, by: Bloc
         case "antiGarble":
             setBlock(padlock, "garble", value !== true, by);
             break;
+        case "hideFriendsRole":
+            padlock.hideFriendsRole = value as PutRole;
+            break;
+        case "visibleFriends":
+            padlock.visibleFriends = sanitizeVisibleFriends(value);
+            break;
         case "antiGarbleRole":
             padlock.antiGarbleRole = value as PutRole;
             break;
@@ -81,6 +90,8 @@ const OPTION_LABELS: Record<OwnerSetting, () => string> = {
     remoteUndo: () => t("settings.padlock.strict_remote_undo"),
     notifyOthers: () => t("settings.remote_control.notify_others"),
     antiGarble: () => t("anti_garble.block"),
+    hideFriendsRole: () => `${t("hide_friends.title")} · ${t("anti_deaf.role")}`,
+    visibleFriends: () => t("hide_friends.exceptions"),
     antiGarbleRole: () => `${t("anti_garble.title")} · ${t("anti_deaf.role")}`,
     antiDeafRole: () => `${t("anti_deaf.title")} · ${t("anti_deaf.role")}`,
     bcxRole: () => `${t("block_bcx.title")} · ${t("anti_deaf.role")}`,
@@ -90,6 +101,7 @@ const OPTION_LABELS: Record<OwnerSetting, () => string> = {
 const optionLabel = (key: OwnerSetting) => OPTION_LABELS[key]();
 
 function valueLabel(key: OwnerSetting, value: OwnerSettingValue): string {
+    if (Array.isArray(value)) return value.join(", ") || "—";
     if (typeof value !== "boolean") return t(`common.minimum_roles.${value}`);
     return t(value !== (key === "antiGarble") ? "common.on" : "common.off");
 }

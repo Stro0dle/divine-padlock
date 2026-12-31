@@ -455,6 +455,17 @@
         "combination_unlock": "$name destranca $items de $wearer, que tal a liberdade?",
         "dlock_swap": "$name troca $count cadeados de $target por Divine Padlocks"
     },
+    "hide_friends": {
+        "title": "Friends while blind",
+        "block": "Hide online friends if blind",
+        "description": "Good luck checking your phone through a blindfold. 😉 When you’re fully blind, only the friends listed below stay visible.",
+        "request_off": "$name wants to hide your friends while you are fully blind.",
+        "changed_off": "$name enabled hiding friends while you are fully blind.",
+        "changed_on": "$name disabled hiding friends while you are fully blind.",
+        "exceptions": "Always-visible member numbers",
+        "exceptions_locked": "Disable this option first, or ask your owner to edit the exceptions.",
+        "someone": "Someone"
+    },
     "anti_garble": {
         "title": "Anti garble",
         "block": "Bloquear anti garble",

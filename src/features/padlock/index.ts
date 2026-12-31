@@ -1,3 +1,4 @@
+import { registerHideFriends } from "./integration/hideFriends";
 import { runStep } from "@/sdk/log";
 import { modStorage, scheduleSave } from "@/storage";
 import { registerAntiCheat } from "./antiCheat/antiCheat";
@@ -84,6 +85,7 @@ export async function loadPadlockFeature(): Promise<boolean> {
         registerOwnerAbsence,
         registerOwnerSettings,
         registerAntiSwitches,
+        registerHideFriends,
         registerCleanseCheck,
         startKeyholderProtection
     ]) ok = runStep(step) && ok;

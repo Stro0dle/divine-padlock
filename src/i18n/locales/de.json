@@ -455,6 +455,17 @@
         "combination_unlock": "$name entsperrt $items von $wearer, wie fühlt sich die Freiheit an?",
         "dlock_swap": "$name wandelt $count Schlösser an $target in Divine Padlocks um"
     },
+    "hide_friends": {
+        "title": "Freunde bei Blindheit",
+        "block": "Online-Freunde bei Blindheit ausblenden",
+        "description": "Viel Glück beim Blick aufs Handy mit verbundenen Augen. 😉 Bei vollständiger Blindheit bleiben nur die unten aufgeführten Freunde sichtbar.",
+        "request_off": "$name möchte deine Freunde bei vollständiger Blindheit ausblenden.",
+        "changed_off": "$name hat das Ausblenden deiner Freunde bei vollständiger Blindheit aktiviert.",
+        "changed_on": "$name hat das Ausblenden deiner Freunde bei vollständiger Blindheit deaktiviert.",
+        "exceptions": "Immer sichtbare Mitgliedsnummern",
+        "exceptions_locked": "Deaktiviere zuerst diese Option oder bitte deinen Owner, die Ausnahmen zu ändern.",
+        "someone": "Jemand"
+    },
     "anti_garble": {
         "title": "Anti-Garble",
         "block": "Anti-Garble sperren",

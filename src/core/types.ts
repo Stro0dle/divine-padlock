@@ -60,6 +60,9 @@ export interface ModStorage {
     padlock: StrictState & CollarLockState & SettingsLockState & OwnerAbsenceState & {
         enabled?: boolean
         putMinimumRole?: PutRole
+        hideFriends?: boolean
+        hideFriendsRole?: PutRole
+        visibleFriends?: number[]
         antiGarbleOff?: boolean
         antiGarbleRole?: PutRole
         antiDeafOff?: boolean

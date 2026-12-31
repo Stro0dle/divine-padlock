@@ -1,3 +1,4 @@
+import { sanitizeVisibleFriends } from "./hideFriends";
 import { LIMITS } from "@/config";
 import { isPenaltyMinutes } from "./timerRules";
 import { isCombinationType } from "./combination";
@@ -27,7 +28,7 @@ function compactConfig(source: PadlockConfig): PadlockConfig {
     return config;
 }
 
-export function buildPublicSnapshot(storage: ModStorage, version: string): ModStorage {
+export function buildPublicSnapshot(storage: ModStorage, version: string, forOwner = false): ModStorage {
     const locks: Partial<Record<Group, PadlockEntry>> = {};
     for (const [group, entry] of Object.entries(storage.padlock.locks ?? {}) as [Group, PadlockEntry | undefined][]) {
         if (!entry?.item?.name) continue;
@@ -49,6 +50,9 @@ export function buildPublicSnapshot(storage: ModStorage, version: string): ModSt
             ...sanitizeCollarLock(storage.padlock as Record<string, unknown>),
             ...sanitizeSettingsLock(storage.padlock as Record<string, unknown>),
             putMinimumRole: storage.padlock.putMinimumRole,
+            hideFriends: storage.padlock.hideFriends === true || undefined,
+            hideFriendsRole: storage.padlock.hideFriendsRole,
+            visibleFriends: forOwner ? sanitizeVisibleFriends(storage.padlock.visibleFriends) : undefined,
             antiGarbleOff: storage.padlock.antiGarbleOff === true || undefined,
             antiGarbleRole: storage.padlock.antiGarbleRole,
             antiDeafOff: storage.padlock.antiDeafOff === true || undefined,
@@ -126,6 +130,9 @@ export function sanitizeRemoteStorage(raw: unknown): ModStorage | null {
             ...sanitizeCollarLock(padlock),
             ...sanitizeSettingsLock(padlock),
             putMinimumRole: isPutRole(padlock.putMinimumRole) ? padlock.putMinimumRole : undefined,
+            hideFriends: padlock.hideFriends === true || undefined,
+            hideFriendsRole: isPutRole(padlock.hideFriendsRole) ? padlock.hideFriendsRole : undefined,
+            visibleFriends: sanitizeVisibleFriends(padlock.visibleFriends),
             antiGarbleOff: padlock.antiGarbleOff === true || undefined,
             antiGarbleRole: isPutRole(padlock.antiGarbleRole) ? padlock.antiGarbleRole : undefined,
             antiDeafOff: padlock.antiDeafOff === true || undefined,
