@@ -280,6 +280,7 @@
             "changelog": "변경 내역",
             "source_code": "소스 코드",
             "report_bug": "버그 신고",
+            "new_version": "새 버전, 페이지를 새로고침해 줘",
             "language": "언어",
             "language_auto": "Bondage Club 언어와 같게",
             "data": "데이터",
@@ -299,6 +300,7 @@
     "changelog": {
         "title": "$name 변경 내역",
         "updated": "$name 방금 $version 버전으로 업데이트됐어 OwO. 뭐가 새로운지 여기를 눌러 봐 :3",
+        "available": "$name $version 버전이 나왔어. 페이지를 새로고침하면 업데이트돼.",
         "save_reset": "$name: 저장된 데이터가 손상되어 초기화됐어. 이 브라우저에 사본을 남겨 뒀어.",
         "close": "닫기",
         "added": "추가",

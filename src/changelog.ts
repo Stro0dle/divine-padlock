@@ -12,6 +12,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
             "New \"Allowed interactions\" section in the padlock settings: the game's own setting, which can now be locked. You choose who else can change or lock it: your owner directly, others if you accept. Nobody can choose a level that would shut themselves out, so only your owner can set \"Owner only\".",
             "New \"Hide online friends when blind\" option, off by default: when fully blind, you only see and beep the friends you listed, WCE included. You can still answer beeps. Thanks to Bawoo.",
             "\"Erase all my data\" now works with a Divine Padlock on, and opens your Divine Padlocks: at once on Regular difficulty or lower, after 3 days on Hardcore, after 7 days on Extreme or in strict mode. During the wait nothing opens, your owner and those who locked you are told, and only you can cancel.",
+            "New message in the chat when a new version is out while you are playing. It also shows on the Overview page until you reload.",
             "Fix: a strict mode you made permanent yourself no longer lifts when your owner is away for 30 days. Only the one your owner set does.",
             "Fix: AFC lovers can put on, change and remove Divine Padlocks set to the Lovers base lock.",
             "Fix: changes made while the connection drops are saved again once you are back online.",

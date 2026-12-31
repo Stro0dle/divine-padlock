@@ -280,6 +280,7 @@
             "changelog": "更新履歴",
             "source_code": "ソースコード",
             "report_bug": "バグを報告",
+            "new_version": "新しいバージョンあり、ページを再読み込みしてね",
             "language": "言語",
             "language_auto": "Bondage Club の言語と同じ",
             "data": "データ",
@@ -299,6 +300,7 @@
     "changelog": {
         "title": "$name 更新履歴",
         "updated": "$name がたった今 $version に更新されたよ OwO。ここをクリックして新しいところをチェックしてね :3",
+        "available": "$name $version が公開されたよ。ページを再読み込みすると更新されるよ。",
         "save_reset": "$name：保存データが破損していたためリセットされました。このブラウザにコピーを保存しています。",
         "close": "閉じる",
         "added": "新機能",

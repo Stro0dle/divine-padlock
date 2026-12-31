@@ -3,6 +3,7 @@ import { faCopy, faPen, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { icon } from "@/sdk/ui/icons";
 import { MOD_NAME, MOD_REPOSITORY_URL, MOD_VERSION } from "@/config";
 import { showChangelog } from "@/ui/components/changelogWindow";
+import { availableVersion } from "@/updateNotice";
 import { PUT_ROLES, PutRole, REMOTE_ROLES, RemoteRole } from "@/core/roles";
 import type { PadlockProfile } from "@/core/types";
 import { isLanguage, LANGUAGES, t } from "@/i18n";
@@ -81,6 +82,8 @@ export class MainScreen extends StrictPage {
         this.pageHead(t("settings.main.overview"));
         const padlock = modStorage.padlock;
         const status = this.section({ parent: page });
+        const update = availableVersion();
+        if (update) this.value(status, t("settings.main.new_version"), update);
         this.value(status, t("settings.main.worn_padlocks"), String(Object.keys(padlock.locks ?? {}).length));
         this.value(status, t("settings.main.padlocks_status"), padlock.enabled ? t("common.on") : t("common.off"));
         this.value(status, t("settings.padlock.strict_title"), strictLabel(modStorage.padlock));

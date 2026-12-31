@@ -1,8 +1,16 @@
-import { MOD_NAME, MOD_VERSION } from "@/config";
+import { LATEST_VERSION_URL, MOD_NAME, MOD_VERSION } from "@/config";
 import { t } from "@/i18n";
 import { modStorage, saveStorage, saveWasUnreadable } from "@/storage";
 import { showChangelog } from "@/ui/components/changelogWindow";
 import { sendLocal } from "@/sdk/messaging";
+
+const CHECK_EVERY_MS = 30 * 60_000;
+
+let newVersion: string | null = null;
+
+export function availableVersion(): string | null {
+    return newVersion;
+}
 
 function postWhenChatReady(text: string, onClick?: () => void): void {
     const timer = setInterval(() => {
@@ -30,4 +38,31 @@ export function announceUpdateIfNeeded(): void {
     saveStorage();
     if (!previous) return;
     postWhenChatReady(t("changelog.updated", { name: MOD_NAME, version: MOD_VERSION }), showChangelog);
+}
+
+function isNewer(version: string, than: string): boolean {
+    const [left, right] = [version, than].map((text) => text.split("-")[0].split(".").map(Number));
+    const index = left.findIndex((part, i) => part !== right[i]);
+    return index >= 0 && left[index] > right[index];
+}
+
+async function publishedVersion(): Promise<string | null> {
+    try {
+        const response = await fetch(LATEST_VERSION_URL, { cache: "no-store", credentials: "omit" });
+        const { version } = await response.json();
+        return typeof version === "string" && /^\d+\.\d+\.\d+(-dev)?$/.test(version) ? version : null;
+    } catch {
+        return null;
+    }
+}
+
+async function checkNewVersion(): Promise<void> {
+    const version = await publishedVersion();
+    if (!version || !isNewer(version, newVersion ?? MOD_VERSION)) return;
+    newVersion = version;
+    postWhenChatReady(t("changelog.available", { name: MOD_NAME, version }));
+}
+
+export function watchForNewVersion(): void {
+    setInterval(() => void checkNewVersion(), CHECK_EVERY_MS);
 }

@@ -280,6 +280,7 @@
             "changelog": "Novidades",
             "source_code": "Código-fonte",
             "report_bug": "Reportar um bug",
+            "new_version": "Nova versão, recarregue a página",
             "language": "Idioma",
             "language_auto": "Mesmo idioma do seu Bondage Club",
             "data": "Dados",
@@ -299,6 +300,7 @@
     "changelog": {
         "title": "Novidades do $name",
         "updated": "$name acabou de ser atualizado para $version OwO. Clique aqui pra ver as novidades :3",
+        "available": "$name $version já está disponível. Recarregue a página para atualizar.",
         "save_reset": "$name: seus dados salvos estavam corrompidos e foram redefinidos. Uma cópia fica guardada neste navegador.",
         "close": "Fechar",
         "added": "Novo",

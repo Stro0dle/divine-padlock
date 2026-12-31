@@ -8,6 +8,8 @@ export const MOD_VERSION: string = typeof __MOD_VERSION__ === "string" ? __MOD_V
 
 export const MOD_REPOSITORY_URL: string | null = "https://github.com/Stro0dle/divine-padlock";
 
+export const LATEST_VERSION_URL = `https://stro0dle.github.io/divine-padlock/${MOD_VERSION.endsWith("-dev") ? "dev/" : ""}version.json`;
+
 export const TELEMETRY_URL: string | null = "https://divine-padlock.goatcounter.com/count";
 
 export const PADLOCK_ASSET_NAME = "UltimatePadlock";

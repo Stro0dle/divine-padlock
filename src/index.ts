@@ -1,5 +1,5 @@
 import { MOD_KEY, MOD_NAME, MOD_REPOSITORY_URL, MOD_VERSION } from "@/config";
-import { announceSaveResetIfNeeded, announceUpdateIfNeeded } from "@/updateNotice";
+import { announceSaveResetIfNeeded, announceUpdateIfNeeded, watchForNewVersion } from "@/updateNotice";
 import { registerFriendPresence } from "@/features/padlock/integration/wceFriends";
 import { loadPadlockFeature } from "@/features/padlock";
 import { loadRemoteControl } from "@/features/remoteControl";
@@ -45,6 +45,7 @@ async function initialize(): Promise<void> {
     }
     runStep(announceUpdateIfNeeded);
     runStep(announceSaveResetIfNeeded);
+    runStep(watchForNewVersion);
     runStep(startTelemetry);
 }
 

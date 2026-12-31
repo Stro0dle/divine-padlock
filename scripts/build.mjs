@@ -90,6 +90,8 @@ fs.writeFileSync("dist/bundle.js", `// ${name} v${version} loader
 })();
 `);
 
+fs.writeFileSync("dist/version.json", JSON.stringify({ version }));
+
 console.log(chalk.green("Build completed:\n"));
 for (const file of fs.readdirSync("dist", { recursive: true, withFileTypes: true })) {
     if (!file.isFile()) continue;

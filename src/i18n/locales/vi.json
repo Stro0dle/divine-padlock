@@ -280,6 +280,7 @@
             "changelog": "Nhật ký thay đổi",
             "source_code": "Mã nguồn",
             "report_bug": "Báo lỗi",
+            "new_version": "Có bản mới, tải lại trang",
             "language": "Ngôn ngữ",
             "language_auto": "Giống ngôn ngữ Bondage Club của bạn",
             "data": "Dữ liệu",
@@ -299,6 +300,7 @@
     "changelog": {
         "title": "Nhật ký thay đổi $name",
         "updated": "$name vừa được cập nhật lên $version OwO. Bấm vào đây xem có gì mới nha :3",
+        "available": "$name $version đã có. Tải lại trang để cập nhật.",
         "save_reset": "$name: dữ liệu đã lưu của bạn bị hỏng và đã được đặt lại. Một bản sao được giữ trong trình duyệt này.",
         "close": "Đóng",
         "added": "Mới",

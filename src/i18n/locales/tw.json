@@ -280,6 +280,7 @@
             "changelog": "更新紀錄",
             "source_code": "原始碼",
             "report_bug": "回報問題",
+            "new_version": "有新版本，請重新整理頁面",
             "language": "語言",
             "language_auto": "跟你的 Bondage Club 語言相同",
             "data": "資料",
@@ -299,6 +300,7 @@
     "changelog": {
         "title": "$name 更新紀錄",
         "updated": "$name 剛剛更新到 $version 了 OwO。點這裡看看有什麼新東西 :3",
+        "available": "$name $version 已推出。重新整理頁面即可更新。",
         "save_reset": "$name：你儲存的資料已損壞，已被重設。此瀏覽器中保留了一份副本。",
         "close": "關閉",
         "added": "新增",
