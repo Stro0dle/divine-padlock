@@ -89,6 +89,8 @@ describe("storage copies", () => {
     it("erase clears every copy and writes nothing afterwards", async () => {
         const storage = await import("@/storage");
         storage.modStorage.padlock.profiles = [{ name: "Night" }];
+        storage.modStorage.padlock.log = [{ t: 1000, kind: "locked", group: "ItemArms", by: 7 }];
+        storage.modStorage.padlock.eraseAt = 5000;
         storage.saveStorage();
         await Promise.resolve();
         expect(typeof player.ExtensionSettings[SAVE_KEY]).toBe("string");

@@ -171,6 +171,7 @@ export function removePadlockEntry(group: Group, reason: RemovalReason): void {
     const entry = playerLocks()[group];
     delete playerLocks()[group];
     unsyncGroups([group]);
+    if (playerLockGroups().length === 0) delete modStorage.padlock.eraseAt;
     if (entry) logPadlockEvent({ kind: reason.kind, group, by: reason.by, detail: entry.item.name });
 }
 

@@ -14,8 +14,8 @@
         "name_of_profile": "Profile name",
         "confirm_profile_overwriting": "A profile already has this name. Do you want to replace it?",
         "confirm_padlock_removing": "Are you sure you want to unlock this item?",
-        "confirm_strict_mode": "Are you sure you want to enable strict mode? Cheat protections always on, passwords of 8+ characters only, and the safeword does nothing. Lasts at least 7 days and while padlocked. Your owner can turn it on or off.",
-        "confirm_strict_permanent": "Are you sure you want to make strict mode permanent? Only a full-collar owner can lift it, and the safeword will never free you. Keep the mod always loaded: if you play without it, whoever padlocked you is warned."
+        "confirm_strict_mode": "Are you sure you want to enable strict mode? Cheat protections always on, passwords of 8+ characters only, and the safeword does nothing. Lasts at least 7 days and while padlocked. Your owner can turn it on or off. You can still erase your data after a 7-day wait.",
+        "confirm_strict_permanent": "Are you sure you want to make strict mode permanent? Only a full-collar owner can lift it, and the safeword will never free you. Keep the mod always loaded: if you play without it, whoever padlocked you is warned. You can still erase your data after a 7-day wait."
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -285,7 +285,12 @@
             "data": "Data",
             "erase": "Erase all my data",
             "erase_ok": "Erase",
-            "erase_blocked": "Not possible while you wear a padlock.",
+            "erase_ask": "Ask",
+            "erase_wait": "With a padlock on: $days-day wait. Your owner and those who locked you are told.",
+            "erase_ask_confirm": "Everything can be erased in $days days, your Divine Padlocks included. Nothing opens before that, and only you can cancel. You then have 48 hours to confirm.",
+            "erase_waiting": "Possible from $date.",
+            "erase_ready": "Possible until $date.",
+            "erase_opens": "Your Divine Padlocks open too.",
             "erase_description": "Deletes everything the addon has saved. This can't be undone.",
             "erase_confirm": "Erases everything Divine Padlock saved on your account and in this browser: settings, profiles, log and the padlocks you placed on others. This cannot be undone.",
             "erase_done": "Data erased. Reload the page or uninstall the addon."
@@ -301,6 +306,7 @@
         "disabled": "$name turned padlocks off while wearing some. What a jerk.",
         "strict_mod_missing": "$name is in permanent strict mode with your padlocks, but their addon is off. Punishment time :D",
         "strict_removed": "$name's strict mode was lifted without you.",
+        "erase_asked": "$name asked to erase their data. Their Divine Padlocks can open from $date.",
         "strict_mod_off": "$name is in strict mode, but their addon is off.",
         "auto_relocked": "$name: $count items re-locked."
     },
@@ -441,6 +447,7 @@
         "unlocked_many": "The timer on $name's padlock ran out, so $name's $items are unlocked",
         "dlock": "$name puts Divine Padlocks on $target ($count)",
         "fell_off_one": "$name's $items falls off as the padlock on them is unlocked",
+        "erased": "$name erases their Divine Padlock data, all their Divine Padlocks open",
         "fell_off_many": "Several of $name's items fall off as the padlock on them are unlocked",
         "relocked_one": "$name's $items is locked again, they're helpless again :3",
         "relocked_many": "$name's $items are locked again, they're helpless again :3 ",

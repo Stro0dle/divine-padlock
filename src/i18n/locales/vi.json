@@ -14,8 +14,8 @@
         "name_of_profile": "Tên hồ sơ",
         "confirm_profile_overwriting": "Đã có hồ sơ trùng tên. Bạn muốn thay nó không?",
         "confirm_padlock_removing": "Bạn chắc muốn mở khóa món đồ này chứ?",
-        "confirm_strict_mode": "Bạn chắc muốn bật chế độ nghiêm ngặt chứ? Chống gian lận luôn bật, mật khẩu phải từ 8 ký tự trở lên, và safeword vô dụng. Kéo dài ít nhất 7 ngày và suốt lúc bị khóa. Chủ nhân của bạn có thể bật hoặc tắt nó.",
-        "confirm_strict_permanent": "Bạn chắc muốn bật chế độ nghiêm ngặt vĩnh viễn chứ? Chỉ chủ nhân đã đeo vòng cổ chính thức mới gỡ được, và safeword sẽ không bao giờ giải thoát bạn. Luôn bật mod nhé: nếu bạn chơi mà không có nó, người đã khóa bạn sẽ được báo."
+        "confirm_strict_mode": "Bạn chắc muốn bật chế độ nghiêm ngặt chứ? Chống gian lận luôn bật, mật khẩu phải từ 8 ký tự trở lên, và safeword vô dụng. Kéo dài ít nhất 7 ngày và suốt lúc bị khóa. Chủ nhân của bạn có thể bật hoặc tắt nó. Bạn vẫn có thể xóa dữ liệu sau 7 ngày chờ.",
+        "confirm_strict_permanent": "Bạn chắc muốn bật chế độ nghiêm ngặt vĩnh viễn chứ? Chỉ chủ nhân đã đeo vòng cổ chính thức mới gỡ được, và safeword sẽ không bao giờ giải thoát bạn. Luôn bật mod nhé: nếu bạn chơi mà không có nó, người đã khóa bạn sẽ được báo. Bạn vẫn có thể xóa dữ liệu sau 7 ngày chờ."
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -285,7 +285,12 @@
             "data": "Dữ liệu",
             "erase": "Xóa toàn bộ dữ liệu của tôi",
             "erase_ok": "Xóa",
-            "erase_blocked": "Không thể khi bạn đang đeo khóa.",
+            "erase_ask": "Yêu cầu",
+            "erase_wait": "Khi đang đeo khóa: chờ $days ngày. Chủ nhân và người đã khóa bạn sẽ được báo.",
+            "erase_ask_confirm": "Mọi thứ có thể được xóa sau $days ngày, kể cả các Divine Padlock của bạn. Trước đó không có gì mở ra, và chỉ bạn mới hủy được. Sau đó bạn có 48 giờ để xác nhận.",
+            "erase_waiting": "Có thể từ $date.",
+            "erase_ready": "Có thể đến $date.",
+            "erase_opens": "Các Divine Padlock của bạn cũng mở ra.",
             "erase_description": "Xóa mọi thứ tiện ích đã lưu. Không thể hoàn tác.",
             "erase_confirm": "Xóa mọi thứ Divine Padlock đã lưu trên tài khoản và trình duyệt này: cài đặt, hồ sơ, nhật ký và các khóa bạn đã đặt cho người khác. Không thể hoàn tác.",
             "erase_done": "Đã xóa dữ liệu. Tải lại trang hoặc gỡ addon."
@@ -301,6 +306,7 @@
         "disabled": "$name đã tắt ổ khóa khi đang đeo. Đồ tồi.",
         "strict_mod_missing": "$name đang ở chế độ nghiêm ngặt vĩnh viễn với ổ khóa của bạn, nhưng addon của họ đang tắt. Tới giờ phạt rồi :D",
         "strict_removed": "Chế độ nghiêm ngặt của $name đã bị gỡ mà không có bạn.",
+        "erase_asked": "$name đã yêu cầu xóa dữ liệu. Các Divine Padlock của họ có thể mở từ $date.",
         "strict_mod_off": "$name đang ở chế độ nghiêm ngặt, nhưng addon của họ đang tắt.",
         "auto_relocked": "$name: đã khóa lại $count món đồ."
     },
@@ -441,6 +447,7 @@
         "unlocked_many": "Hẹn giờ trên ổ khóa của $name đã hết, nên $items của $name đã được mở khóa",
         "dlock": "$name khóa $target bằng Divine Padlock ($count)",
         "fell_off_one": "$items của $name rơi ra vì ổ khóa trên đó đã được mở",
+        "erased": "$name xóa dữ liệu Divine Padlock của mình, mọi Divine Padlock đều mở ra",
         "fell_off_many": "Vài vật phẩm của $name rơi ra vì ổ khóa trên đó đã được mở",
         "relocked_one": "$items của $name bị khóa lại, lại bất lực rồi :3",
         "relocked_many": "$items của $name bị khóa lại, lại bất lực rồi :3",

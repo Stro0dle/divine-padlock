@@ -14,8 +14,8 @@
         "name_of_profile": "프로필 이름",
         "confirm_profile_overwriting": "같은 이름의 프로필이 있어. 덮어쓸래?",
         "confirm_padlock_removing": "이 아이템의 잠금을 정말 풀래?",
-        "confirm_strict_mode": "정말 엄격 모드를 켤래? 치트 방지는 항상 켜지고, 비밀번호는 8자 이상만 쓸 수 있고, 세이프워드는 아무 효과가 없어. 최소 7일, 그리고 자물쇠가 채워져 있는 동안 계속돼. 주인은 켜거나 끌 수 있어.",
-        "confirm_strict_permanent": "정말 엄격 모드를 영구로 할래? 정식 칼라를 채운 주인만 해제할 수 있고, 세이프워드로도 절대 풀려날 수 없어. 모드는 항상 켜 둬. 모드 없이 플레이하면 자물쇠를 채운 사람에게 경고가 가."
+        "confirm_strict_mode": "정말 엄격 모드를 켤래? 치트 방지는 항상 켜지고, 비밀번호는 8자 이상만 쓸 수 있고, 세이프워드는 아무 효과가 없어. 최소 7일, 그리고 자물쇠가 채워져 있는 동안 계속돼. 주인은 켜거나 끌 수 있어. 그래도 7일을 기다리면 데이터를 지울 수 있어.",
+        "confirm_strict_permanent": "정말 엄격 모드를 영구로 할래? 정식 칼라를 채운 주인만 해제할 수 있고, 세이프워드로도 절대 풀려날 수 없어. 모드는 항상 켜 둬. 모드 없이 플레이하면 자물쇠를 채운 사람에게 경고가 가. 그래도 7일을 기다리면 데이터를 지울 수 있어."
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -285,7 +285,12 @@
             "data": "데이터",
             "erase": "내 데이터 모두 지우기",
             "erase_ok": "지우기",
-            "erase_blocked": "자물쇠를 차고 있는 동안에는 할 수 없어요.",
+            "erase_ask": "요청",
+            "erase_wait": "자물쇠를 차고 있으면 $days일을 기다려야 해요. 주인과 자물쇠를 채운 사람에게 알려요.",
+            "erase_ask_confirm": "$days일 뒤에 Divine Padlock을 포함해 모두 지울 수 있어요. 그 전에는 아무것도 열리지 않고, 나만 취소할 수 있어요. 그 뒤 48시간 안에 확인해야 해요.",
+            "erase_waiting": "$date부터 가능해요.",
+            "erase_ready": "$date까지 가능해요.",
+            "erase_opens": "차고 있는 Divine Padlock도 열려요.",
             "erase_description": "애드온이 저장한 모든 것을 지워요. 되돌릴 수 없어요.",
             "erase_confirm": "Divine Padlock이 계정과 이 브라우저에 저장한 모든 것을 지워요: 설정, 프로필, 기록, 다른 사람에게 채운 자물쇠. 되돌릴 수 없어요.",
             "erase_done": "데이터를 지웠어요. 페이지를 새로고침하거나 애드온을 삭제하세요."
@@ -301,6 +306,7 @@
         "disabled": "$name 님이 자물쇠를 찬 채로 자물쇠를 꺼 버렸어. 못됐어 진짜.",
         "strict_mod_missing": "$name 님이 네 자물쇠를 찬 채로 영구 엄격 모드인데, 애드온이 꺼져 있어. 벌 받을 시간이야 :D",
         "strict_removed": "$name 님의 엄격 모드가 너 없이 해제됐어.",
+        "erase_asked": "$name 님이 데이터 삭제를 요청했어. $date부터 Divine Padlock이 열릴 수 있어.",
         "strict_mod_off": "$name 님이 엄격 모드인데, 애드온이 꺼져 있어.",
         "auto_relocked": "$name: 아이템 $count개를 다시 잠갔어."
     },
@@ -441,6 +447,7 @@
         "unlocked_many": "$name 님의 자물쇠 타이머가 끝나서 $name 님의 $items 잠금 해제",
         "dlock": "$name 님이 $target 님에게 Divine Padlock을 채움 ($count)",
         "fell_off_one": "자물쇠가 풀려서 $name 님의 $items 떨어짐",
+        "erased": "$name 님이 Divine Padlock 데이터를 지워서 모든 Divine Padlock이 열림",
         "fell_off_many": "자물쇠가 풀려서 $name 님의 아이템 여러 개가 떨어짐",
         "relocked_one": "$name 님의 $items 다시 잠김. 또 꼼짝 못 하네 :3",
         "relocked_many": "$name 님의 $items 다시 잠김. 또 꼼짝 못 하네 :3",

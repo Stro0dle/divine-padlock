@@ -82,6 +82,7 @@ export interface ModStorage {
         lastSeen?: number
         outfit?: ItemBundle[]
         collarLockedSubs?: number[]
+        eraseAt?: number
     }
     ledger?: LedgerState
     keyUses?: KeyUse[]

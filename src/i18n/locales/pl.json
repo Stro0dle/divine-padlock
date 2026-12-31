@@ -14,8 +14,8 @@
         "name_of_profile": "Nazwa profilu",
         "confirm_profile_overwriting": "Profil o tej nazwie już istnieje. Chcesz go zastąpić?",
         "confirm_padlock_removing": "Na pewno chcesz odblokować ten przedmiot?",
-        "confirm_strict_mode": "Na pewno chcesz włączyć tryb surowy? Ochrona przed cheatami zawsze włączona, tylko hasła od 8 znaków, a safeword nic nie robi. Trwa co najmniej 7 dni i dopóki nosisz kłódkę. Twój właściciel może go włączać i wyłączać.",
-        "confirm_strict_permanent": "Na pewno chcesz, żeby tryb surowy był na stałe? Tylko właściciel z pełną obrożą może to zdjąć, a safeword nigdy cię nie uwolni. Miej moda zawsze włączonego: jeśli zagrasz bez niego, osoba, która założyła ci kłódkę, dostanie ostrzeżenie."
+        "confirm_strict_mode": "Na pewno chcesz włączyć tryb surowy? Ochrona przed cheatami zawsze włączona, tylko hasła od 8 znaków, a safeword nic nie robi. Trwa co najmniej 7 dni i dopóki nosisz kłódkę. Twój właściciel może go włączać i wyłączać. Nadal możesz usunąć swoje dane po 7 dniach czekania.",
+        "confirm_strict_permanent": "Na pewno chcesz, żeby tryb surowy był na stałe? Tylko właściciel z pełną obrożą może to zdjąć, a safeword nigdy cię nie uwolni. Miej moda zawsze włączonego: jeśli zagrasz bez niego, osoba, która założyła ci kłódkę, dostanie ostrzeżenie. Nadal możesz usunąć swoje dane po 7 dniach czekania."
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -285,7 +285,12 @@
             "data": "Dane",
             "erase": "Usuń wszystkie moje dane",
             "erase_ok": "Usuń",
-            "erase_blocked": "Niemożliwe, gdy nosisz kłódkę.",
+            "erase_ask": "Poproś",
+            "erase_wait": "Z kłódką: $days dni czekania. Twój właściciel i osoby, które założyły ci kłódki, dostaną wiadomość.",
+            "erase_ask_confirm": "Za $days dni będzie można usunąć wszystko, także twoje Divine Padlocki. Wcześniej nic się nie otworzy i tylko ty możesz to anulować. Potem masz 48 godzin na potwierdzenie.",
+            "erase_waiting": "Możliwe od $date.",
+            "erase_ready": "Możliwe do $date.",
+            "erase_opens": "Twoje Divine Padlocki też się otworzą.",
             "erase_description": "Usuwa wszystko, co dodatek zapisał. Nie można tego cofnąć.",
             "erase_confirm": "Usuwa wszystko, co Divine Padlock zapisał na twoim koncie i w tej przeglądarce: ustawienia, profile, dziennik i kłódki założone innym. Nie można tego cofnąć.",
             "erase_done": "Dane usunięte. Odśwież stronę lub odinstaluj dodatek."
@@ -301,6 +306,7 @@
         "disabled": "$name wyłącza kłódki, mając je na sobie. Co za wredota.",
         "strict_mod_missing": "$name jest w stałym trybie surowym z twoimi kłódkami, ale dodatek jest wyłączony. Czas na karę :D",
         "strict_removed": "Tryb surowy $name został zdjęty bez ciebie.",
+        "erase_asked": "$name chce usunąć swoje dane. Divine Padlocki tej osoby mogą się otworzyć od $date.",
         "strict_mod_off": "$name jest w trybie surowym, ale dodatek jest wyłączony.",
         "auto_relocked": "$name: ponownie zablokowano $count przedmiotów."
     },
@@ -441,6 +447,7 @@
         "unlocked_many": "Timer kłódki $name się skończył, więc $items ($name) są odblokowane",
         "dlock": "$name zakłada Divine Padlocki na $target ($count)",
         "fell_off_one": "$items ($name) spada, bo kłódka została otwarta",
+        "erased": "$name usuwa swoje dane Divine Padlock, wszystkie Divine Padlocki się otwierają",
         "fell_off_many": "Kilka przedmiotów ($name) spada, bo kłódki zostały otwarte",
         "relocked_one": "$items ($name) znów jest zablokowany, znowu bez wyjścia :3",
         "relocked_many": "$items ($name) znów są zablokowane, znowu bez wyjścia :3",

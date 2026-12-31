@@ -14,8 +14,8 @@
         "name_of_profile": "Profilname",
         "confirm_profile_overwriting": "Ein Profil mit diesem Namen gibt es schon. Willst du es ersetzen?",
         "confirm_padlock_removing": "Willst du dieses Item wirklich aufschließen?",
-        "confirm_strict_mode": "Willst du den strengen Modus wirklich aktivieren? Schummelschutz immer an, nur Passwörter ab 8 Zeichen, und das Safeword bewirkt nichts. Gilt mindestens 7 Tage und solange du ein Schloss trägst. Dein Besitzer kann ihn an- oder ausschalten.",
-        "confirm_strict_permanent": "Willst du den strengen Modus wirklich dauerhaft machen? Nur ein Besitzer mit festem Halsband kann ihn aufheben, und das Safeword befreit dich nie. Lass die Mod immer geladen: Spielst du ohne sie, wird gewarnt, wer dich eingeschlossen hat."
+        "confirm_strict_mode": "Willst du den strengen Modus wirklich aktivieren? Schummelschutz immer an, nur Passwörter ab 8 Zeichen, und das Safeword bewirkt nichts. Gilt mindestens 7 Tage und solange du ein Schloss trägst. Dein Besitzer kann ihn an- oder ausschalten. Du kannst deine Daten trotzdem nach 7 Tagen Wartezeit löschen.",
+        "confirm_strict_permanent": "Willst du den strengen Modus wirklich dauerhaft machen? Nur ein Besitzer mit festem Halsband kann ihn aufheben, und das Safeword befreit dich nie. Lass die Mod immer geladen: Spielst du ohne sie, wird gewarnt, wer dich eingeschlossen hat. Du kannst deine Daten trotzdem nach 7 Tagen Wartezeit löschen."
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -285,7 +285,12 @@
             "data": "Daten",
             "erase": "Alle meine Daten löschen",
             "erase_ok": "Löschen",
-            "erase_blocked": "Nicht möglich, solange du ein Schloss trägst.",
+            "erase_ask": "Anfragen",
+            "erase_wait": "Mit Schloss: $days Tage Wartezeit. Dein Besitzer und wer dich eingeschlossen hat, werden informiert.",
+            "erase_ask_confirm": "In $days Tagen kann alles gelöscht werden, auch deine Divine Padlocks. Vorher öffnet sich nichts, und nur du kannst abbrechen. Danach hast du 48 Stunden zum Bestätigen.",
+            "erase_waiting": "Möglich ab $date.",
+            "erase_ready": "Möglich bis $date.",
+            "erase_opens": "Deine Divine Padlocks öffnen sich auch.",
             "erase_description": "Löscht alles, was das Add-on gespeichert hat. Endgültig.",
             "erase_confirm": "Löscht alles, was Divine Padlock auf deinem Konto und in diesem Browser gespeichert hat: Einstellungen, Profile, Protokoll und die Schlösser, die du anderen angelegt hast. Das lässt sich nicht rückgängig machen.",
             "erase_done": "Daten gelöscht. Lade die Seite neu oder deinstalliere das Addon."
@@ -301,6 +306,7 @@
         "disabled": "$name hat die Schlösser ausgeschaltet, obwohl welche angelegt waren. So fies.",
         "strict_mod_missing": "$name ist mit deinen Schlössern im dauerhaften strengen Modus, aber das Addon ist aus. Zeit für eine Strafe :D",
         "strict_removed": "Der strenge Modus von $name wurde ohne dich aufgehoben.",
+        "erase_asked": "$name will die eigenen Daten löschen. Die Divine Padlocks können sich ab $date öffnen.",
         "strict_mod_off": "$name ist im strengen Modus, aber das Addon ist aus.",
         "auto_relocked": "$name: $count Items neu gesperrt."
     },
@@ -441,6 +447,7 @@
         "unlocked_many": "Der Timer am Schloss von $name ist abgelaufen, also sind $items von $name entsperrt",
         "dlock": "$name legt Divine Padlocks an $target an ($count)",
         "fell_off_one": "$items von $name fällt ab, weil das Schloss daran entsperrt wurde",
+        "erased": "$name löscht die eigenen Divine-Padlock-Daten, alle Divine Padlocks öffnen sich",
         "fell_off_many": "Mehrere Gegenstände von $name fallen ab, weil ihre Schlösser entsperrt wurden",
         "relocked_one": "$items von $name ist wieder gesperrt, wieder völlig hilflos :3",
         "relocked_many": "$items von $name sind wieder gesperrt, wieder völlig hilflos :3",

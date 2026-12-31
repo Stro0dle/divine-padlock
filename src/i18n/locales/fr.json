@@ -14,8 +14,8 @@
         "name_of_profile": "Nom du profil",
         "confirm_profile_overwriting": "Un profil porte déjà ce nom. Tu veux le remplacer ?",
         "confirm_padlock_removing": "Tu veux vraiment déverrouiller cet objet ?",
-        "confirm_strict_mode": "Tu veux vraiment activer le mode strict ? Protections anti-triche toujours actives, mots de passe de 8 caractères minimum, et le safeword ne sert à rien. Dure au moins 7 jours et tant que tu portes un cadenas. Ton propriétaire peut l'activer ou le désactiver.",
-        "confirm_strict_permanent": "Tu veux vraiment rendre le mode strict permanent ? Seul un propriétaire en collier définitif pourra le retirer, et le safeword ne te libérera jamais. Garde toujours le mod chargé : si tu joues sans, la personne qui t'a mis tes cadenas est prévenue."
+        "confirm_strict_mode": "Tu veux vraiment activer le mode strict ? Protections anti-triche toujours actives, mots de passe de 8 caractères minimum, et le safeword ne sert à rien. Dure au moins 7 jours et tant que tu portes un cadenas. Ton propriétaire peut l'activer ou le désactiver. Tu peux quand même effacer tes données après 7 jours d'attente.",
+        "confirm_strict_permanent": "Tu veux vraiment rendre le mode strict permanent ? Seul un propriétaire en collier définitif pourra le retirer, et le safeword ne te libérera jamais. Garde toujours le mod chargé : si tu joues sans, la personne qui t'a mis tes cadenas est prévenue. Tu peux quand même effacer tes données après 7 jours d'attente."
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -285,7 +285,12 @@
             "data": "Données",
             "erase": "Effacer toutes mes données",
             "erase_ok": "Effacer",
-            "erase_blocked": "Impossible tant que tu portes un cadenas.",
+            "erase_ask": "Demander",
+            "erase_wait": "Avec un cadenas : $days jours d'attente. Ton propriétaire et ceux qui t'ont mis tes cadenas sont prévenus.",
+            "erase_ask_confirm": "Tout pourra être effacé dans $days jours, tes Divine Padlocks compris. Rien ne s'ouvre avant, et personne d'autre que toi ne peut annuler. Tu as ensuite 48 heures pour confirmer.",
+            "erase_waiting": "Possible à partir du $date.",
+            "erase_ready": "Possible jusqu'au $date.",
+            "erase_opens": "Tes Divine Padlocks s'ouvrent aussi.",
             "erase_description": "Efface tout ce que l'add-on a enregistré. C'est définitif.",
             "erase_confirm": "Efface tout ce que Divine Padlock a enregistré sur ton compte et dans ce navigateur : réglages, profils, journal et cadenas posés sur les autres. C'est définitif.",
             "erase_done": "Données effacées. Recharge la page ou désinstalle l'add-on."
@@ -301,6 +306,7 @@
         "disabled": "$name a désactivé les cadenas alors qu'il en portait. Quel culot.",
         "strict_mod_missing": "$name est en mode strict permanent avec tes cadenas, mais son addon est désactivé. C'est l'heure de la punition :D",
         "strict_removed": "Le mode strict de $name a été levé sans toi.",
+        "erase_asked": "$name a demandé à effacer ses données. Ses Divine Padlocks pourront s'ouvrir à partir du $date.",
         "strict_mod_off": "$name est en mode strict, mais son addon est désactivé.",
         "auto_relocked": "$name : $count objets reverrouillés."
     },
@@ -441,6 +447,7 @@
         "unlocked_many": "Le minuteur du cadenas de $name est fini, $items de $name sont déverrouillés",
         "dlock": "$name met des Divine Padlocks sur $target ($count)",
         "fell_off_one": "$items de $name tombe, son cadenas vient de s'ouvrir",
+        "erased": "$name efface ses données Divine Padlock, tous ses Divine Padlocks s'ouvrent",
         "fell_off_many": "Plusieurs objets de $name tombent, leurs cadenas viennent de s'ouvrir",
         "relocked_one": "$items de $name est de nouveau verrouillé, plus aucune défense :3",
         "relocked_many": "$items de $name sont de nouveau verrouillés, plus aucune défense :3",

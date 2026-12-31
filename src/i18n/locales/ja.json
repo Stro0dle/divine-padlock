@@ -14,8 +14,8 @@
         "name_of_profile": "プロファイル名",
         "confirm_profile_overwriting": "同じ名前のプロファイルがあるよ。置き換える？",
         "confirm_padlock_removing": "このアイテムの鍵を開ける？",
-        "confirm_strict_mode": "厳格モードをオンにする？チート対策は常にオン、パスワードは8文字以上のみ、セーフワードは効かなくなる。最低7日間、南京錠がある間はずっと続くよ。オーナーはオン・オフを切り替えられる。",
-        "confirm_strict_permanent": "厳格モードを永久にする？解除できるのは正式な首輪のオーナーだけで、セーフワードでも二度と解放されない。MODは常に読み込んでおいてね。MODなしで遊ぶと、南京錠をかけた人に警告が届くよ。"
+        "confirm_strict_mode": "厳格モードをオンにする？チート対策は常にオン、パスワードは8文字以上のみ、セーフワードは効かなくなる。最低7日間、南京錠がある間はずっと続くよ。オーナーはオン・オフを切り替えられる。それでも、7日間待てばデータを消去できるよ。",
+        "confirm_strict_permanent": "厳格モードを永久にする？解除できるのは正式な首輪のオーナーだけで、セーフワードでも二度と解放されない。MODは常に読み込んでおいてね。MODなしで遊ぶと、南京錠をかけた人に警告が届くよ。それでも、7日間待てばデータを消去できるよ。"
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -285,7 +285,12 @@
             "data": "データ",
             "erase": "すべてのデータを消去",
             "erase_ok": "消去",
-            "erase_blocked": "南京錠を着けている間はできません。",
+            "erase_ask": "申請",
+            "erase_wait": "南京錠を着けている間は $days 日待ちます。オーナーと南京錠をかけた人に通知されます。",
+            "erase_ask_confirm": "$days 日後にすべて消去できます。Divine Padlock も含みます。それまでは何も外れず、取り消せるのは自分だけです。その後 48 時間以内に確認してください。",
+            "erase_waiting": "$date から可能です。",
+            "erase_ready": "$date まで可能です。",
+            "erase_opens": "着けている Divine Padlock も外れます。",
             "erase_description": "アドオンが保存したものをすべて消去します。元に戻せません。",
             "erase_confirm": "Divine Padlock がアカウントとこのブラウザに保存したものをすべて消去します：設定、プロフィール、ログ、他の人に付けた南京錠。元に戻せません。",
             "erase_done": "データを消去しました。ページを再読み込みするか、アドオンをアンインストールしてください。"
@@ -301,6 +306,7 @@
         "disabled": "$name が南京錠を着けたまま南京錠をオフにした。ひどいやつ。",
         "strict_mod_missing": "$name はあなたの南京錠で永久厳格モード中なのに、アドオンがオフになってる。おしおきの時間だね :D",
         "strict_removed": "$name の厳格モードがあなた抜きで解除された。",
+        "erase_asked": "$name がデータの消去を申請しました。$date 以降、Divine Padlock が外れる可能性があります。",
         "strict_mod_off": "$name は厳格モード中なのに、アドオンがオフになってる。",
         "auto_relocked": "$name：$count 個のアイテムを再ロックしました。"
     },
@@ -441,6 +447,7 @@
         "unlocked_many": "$name の錠のタイマーが切れて、$name の $items のロックが外れた",
         "dlock": "$name が $target に Divine Padlock をかけた（$count）",
         "fell_off_one": "錠が解除されて、$name の $items が外れた",
+        "erased": "$name が Divine Padlock のデータを消去し、Divine Padlock がすべて外れた",
         "fell_off_many": "錠が解除されて、$name のアイテムがいくつか外れた",
         "relocked_one": "$name の $items が再びロックされた。また手も足も出ないね :3",
         "relocked_many": "$name の $items が再びロックされた。また手も足も出ないね :3",

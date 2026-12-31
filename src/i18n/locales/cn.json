@@ -14,8 +14,8 @@
         "name_of_profile": "配置名称",
         "confirm_profile_overwriting": "已有同名配置，要替换吗？",
         "confirm_padlock_removing": "确定要解锁这件物品吗？",
-        "confirm_strict_mode": "确定要开启严格模式吗？防作弊保护始终开启，只能用 8 个字符以上的密码，安全词无效。至少持续 7 天，上锁期间也一直有效。你的主人可以开启或关闭它。",
-        "confirm_strict_permanent": "确定要让严格模式永久生效吗？只有正式项圈的主人能解除，安全词也永远救不了你。请一直加载本模组：如果你不带它玩，给你上锁的人会收到警告。"
+        "confirm_strict_mode": "确定要开启严格模式吗？防作弊保护始终开启，只能用 8 个字符以上的密码，安全词无效。至少持续 7 天，上锁期间也一直有效。你的主人可以开启或关闭它。你仍然可以在等待 7 天后清除数据。",
+        "confirm_strict_permanent": "确定要让严格模式永久生效吗？只有正式项圈的主人能解除，安全词也永远救不了你。请一直加载本模组：如果你不带它玩，给你上锁的人会收到警告。你仍然可以在等待 7 天后清除数据。"
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -285,7 +285,12 @@
             "data": "数据",
             "erase": "清除我的所有数据",
             "erase_ok": "清除",
-            "erase_blocked": "佩戴挂锁时无法清除。",
+            "erase_ask": "申请",
+            "erase_wait": "佩戴挂锁时需等待 $days 天。你的主人和给你上锁的人会收到通知。",
+            "erase_ask_confirm": "$days 天后可以清除所有内容，包括你身上的 Divine Padlock。在此之前什么都不会打开，只有你能取消。之后你有 48 小时来确认。",
+            "erase_waiting": "$date 起可以清除。",
+            "erase_ready": "$date 前可以清除。",
+            "erase_opens": "你身上的 Divine Padlock 也会打开。",
             "erase_description": "删除本插件保存的所有内容。无法撤销。",
             "erase_confirm": "清除 Divine Padlock 在你的账号和此浏览器中保存的所有内容：设置、配置、日志以及你给别人上的挂锁。无法撤销。",
             "erase_done": "数据已清除。请刷新页面或卸载插件。"
@@ -301,6 +306,7 @@
         "disabled": "$name 戴着锁的时候把锁功能关掉了。真过分。",
         "strict_mod_missing": "$name 戴着你的锁处于永久严格模式，但对方的插件关掉了。惩罚时间到 :D",
         "strict_removed": "$name 的严格模式在你不在时被解除了。",
+        "erase_asked": "$name 申请清除自己的数据。其 Divine Padlock 从 $date 起可能会打开。",
         "strict_mod_off": "$name 处于严格模式，但对方的插件关掉了。",
         "auto_relocked": "$name：已重新锁上 $count 件物品。"
     },
@@ -441,6 +447,7 @@
         "unlocked_many": "$name 的锁计时结束，$name 的 $items 已解锁",
         "dlock": "$name 给 $target 上了 Divine Padlock（$count）",
         "fell_off_one": "$name 的 $items 上的锁解开了，掉了下来",
+        "erased": "$name 清除了自己的 Divine Padlock 数据，身上的 Divine Padlock 全部打开",
         "fell_off_many": "$name 身上的锁解开了，几件物品掉了下来",
         "relocked_one": "$name 的 $items 重新上锁，又变得无助了 :3",
         "relocked_many": "$name 的 $items 重新上锁，又变得无助了 :3",

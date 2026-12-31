@@ -57,6 +57,10 @@ Each padlock has its own settings:
 - **Owner absence**: if the owner isn't seen for 30 days, "Owner can't be changed" and a strict mode set by the owner lift until they come back.
 - The owner can change the wearer's padlock settings from the profile page and lock them.
 
+## Erase my data
+
+Erasing also opens the Divine Padlocks you wear. Without one, or on Regular difficulty or lower, it is immediate. With one, it takes 3 days on Hardcore and 7 days on Extreme or in strict mode. Your owner and those who locked you are told, nobody can refuse, and only you can cancel. Once the wait is over, you have 48 hours to confirm. Settings, padlocks and log are all deleted, nothing is kept.
+
 ## Remote wardrobe
 
 `/rdress <member number>` lets allowed players change your outfit or restraints from another room. They can put a Divine Padlock on, inspect it, and undo their changes. The owner can turn it on and lock it.

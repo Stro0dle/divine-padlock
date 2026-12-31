@@ -4,11 +4,12 @@ import { PUT_ROLES } from "./roles";
 import { repairLocks } from "./saveRepair";
 import type { PadlockConfig } from "./types";
 import { isRecord } from "./guards";
+import { isEraseTime } from "./eraseDelay";
 
 const BACKUP_KEYS = [
     "enabled", "putMinimumRole", "locks", "synced", "outfit",
     "strict", "strictSince", "strictBy", "strictByName", "strictPermanent", "strictLockedBy", "strictLockedByName", "allowStrictLock",
-    "collarLockedTo", "collarLockedToName", "settingsLockedBy", "settingsLockedByName", "lockedInteractions", "ownerSeenAt", "ownerSeenBy"
+    "collarLockedTo", "collarLockedToName", "settingsLockedBy", "settingsLockedByName", "lockedInteractions", "ownerSeenAt", "ownerSeenBy", "eraseAt"
 ] as const;
 
 const FLAGS = ["enabled", "strict", "strictPermanent"] as const;
@@ -75,6 +76,8 @@ function mergeLocks(padlock: Record<string, unknown>, copies: readonly Record<st
 
 function mergeCopy(padlock: Record<string, unknown>, copy: Record<string, unknown>): void {
     mergeOwnerAbsence(padlock, copy);
+    if (isEraseTime(padlock.eraseAt) && isEraseTime(copy.eraseAt)) padlock.eraseAt = Math.max(padlock.eraseAt, copy.eraseAt);
+    else delete padlock.eraseAt;
     for (const flag of FLAGS) if (copy[flag] === true) padlock[flag] = true;
     if (copy.strict === true) {
         for (const key of ["strictSince", "strictBy", "strictByName", "allowStrictLock"] as const) {

@@ -14,8 +14,8 @@
         "name_of_profile": "Nome del profilo",
         "confirm_profile_overwriting": "Esiste già un profilo con questo nome. Vuoi sostituirlo?",
         "confirm_padlock_removing": "Vuoi davvero sbloccare questo oggetto?",
-        "confirm_strict_mode": "Vuoi davvero attivare la modalità rigida? Protezioni anti-cheat sempre attive, solo password da 8+ caratteri e la safeword non fa nulla. Dura almeno 7 giorni e finché hai un lucchetto. Il tuo proprietario può attivarla o disattivarla.",
-        "confirm_strict_permanent": "Vuoi davvero rendere permanente la modalità rigida? Solo un proprietario con collare definitivo potrà toglierla, e la safeword non ti libererà mai. Tieni la mod sempre caricata: se giochi senza, chi ti ha messo il lucchetto viene avvisato."
+        "confirm_strict_mode": "Vuoi davvero attivare la modalità rigida? Protezioni anti-cheat sempre attive, solo password da 8+ caratteri e la safeword non fa nulla. Dura almeno 7 giorni e finché hai un lucchetto. Il tuo proprietario può attivarla o disattivarla. Puoi comunque cancellare i tuoi dati dopo 7 giorni di attesa.",
+        "confirm_strict_permanent": "Vuoi davvero rendere permanente la modalità rigida? Solo un proprietario con collare definitivo potrà toglierla, e la safeword non ti libererà mai. Tieni la mod sempre caricata: se giochi senza, chi ti ha messo il lucchetto viene avvisato. Puoi comunque cancellare i tuoi dati dopo 7 giorni di attesa."
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -285,7 +285,12 @@
             "data": "Dati",
             "erase": "Cancella tutti i miei dati",
             "erase_ok": "Cancella",
-            "erase_blocked": "Non è possibile mentre indossi un lucchetto.",
+            "erase_ask": "Chiedi",
+            "erase_wait": "Con un lucchetto: $days giorni di attesa. Il tuo proprietario e chi ti ha messo i lucchetti vengono avvisati.",
+            "erase_ask_confirm": "Tutto potrà essere cancellato tra $days giorni, compresi i tuoi Divine Padlock. Prima non si apre nulla, e solo tu puoi annullare. Poi hai 48 ore per confermare.",
+            "erase_waiting": "Possibile dal $date.",
+            "erase_ready": "Possibile fino al $date.",
+            "erase_opens": "Si aprono anche i tuoi Divine Padlock.",
             "erase_description": "Cancella tutto ciò che l'add-on ha salvato. È definitivo.",
             "erase_confirm": "Cancella tutto ciò che Divine Padlock ha salvato sul tuo account e in questo browser: impostazioni, profili, registro e i lucchetti che hai messo ad altri. Non si può annullare.",
             "erase_done": "Dati cancellati. Ricarica la pagina o disinstalla l'addon."
@@ -301,6 +306,7 @@
         "disabled": "$name ha disattivato i lucchetti mentre ne indossava. Che carogna.",
         "strict_mod_missing": "$name è in modalità rigida permanente con i tuoi lucchetti, ma il suo addon è spento. È ora di una punizione :D",
         "strict_removed": "La modalità rigida di $name è stata tolta senza di te.",
+        "erase_asked": "$name ha chiesto di cancellare i propri dati. I suoi Divine Padlock potranno aprirsi dal $date.",
         "strict_mod_off": "$name è in modalità rigida, ma il suo addon è spento.",
         "auto_relocked": "$name: $count oggetti ribloccati."
     },
@@ -441,6 +447,7 @@
         "unlocked_many": "Il timer del lucchetto di $name è scaduto, quindi $items di $name sono sbloccati",
         "dlock": "$name mette dei Divine Padlock a $target ($count)",
         "fell_off_one": "$items di $name cade perché il suo lucchetto è stato sbloccato",
+        "erased": "$name cancella i propri dati di Divine Padlock, tutti i suoi Divine Padlock si aprono",
         "fell_off_many": "Diversi oggetti di $name cadono perché i loro lucchetti sono stati sbloccati",
         "relocked_one": "$items di $name è di nuovo bloccato, di nuovo senza scampo :3",
         "relocked_many": "$items di $name sono di nuovo bloccati, di nuovo senza scampo :3",

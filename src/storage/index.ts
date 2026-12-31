@@ -17,6 +17,7 @@ import { moveOutfitLocks } from "@/core/outfitLockUpgrade";
 import { hideSave, revealSave } from "@/core/saveCodec";
 import { sanitizeKeyUses } from "@/core/keyUses";
 import { isPutRole } from "@/core/roles";
+import { isEraseTime } from "@/core/eraseDelay";
 import { BLOCK_FLAGS, sanitizeBlockedBy } from "@/core/antiDeaf";
 import { debounce, hook, HookPriority } from "@/sdk/hooks";
 import { logger } from "@/sdk/log";
@@ -226,6 +227,7 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     const blockedBy = sanitizeBlockedBy(padlock.blockedBy, (kind) => padlock[BLOCK_FLAGS[kind]] === true);
     if (blockedBy) padlock.blockedBy = blockedBy;
     else delete padlock.blockedBy;
+    if (!isEraseTime(padlock.eraseAt)) delete padlock.eraseAt;
     const subs = sanitizeMemberNumbers(padlock.collarLockedSubs);
     if (subs.length > 0) padlock.collarLockedSubs = subs;
     else delete padlock.collarLockedSubs;

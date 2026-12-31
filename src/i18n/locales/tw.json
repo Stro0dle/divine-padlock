@@ -14,8 +14,8 @@
         "name_of_profile": "設定檔名稱",
         "confirm_profile_overwriting": "已經有同名的設定檔了，要取代嗎？",
         "confirm_padlock_removing": "確定要解鎖這件物品嗎？",
-        "confirm_strict_mode": "確定要開啟嚴格模式嗎？防作弊保護會一直開著，只能用 8 個字元以上的密碼，安全詞也沒用。至少持續 7 天，上鎖期間也一直有效。你的主人可以開啟或關閉它。",
-        "confirm_strict_permanent": "確定要讓嚴格模式永久生效嗎？只有正式項圈的主人能解除，安全詞也永遠救不了你。請一直載入這個模組：如果你沒開它就跑去玩，幫你上鎖的人會收到警告。"
+        "confirm_strict_mode": "確定要開啟嚴格模式嗎？防作弊保護會一直開著，只能用 8 個字元以上的密碼，安全詞也沒用。至少持續 7 天，上鎖期間也一直有效。你的主人可以開啟或關閉它。你仍然可以在等待 7 天後清除資料。",
+        "confirm_strict_permanent": "確定要讓嚴格模式永久生效嗎？只有正式項圈的主人能解除，安全詞也永遠救不了你。請一直載入這個模組：如果你沒開它就跑去玩，幫你上鎖的人會收到警告。你仍然可以在等待 7 天後清除資料。"
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -285,7 +285,12 @@
             "data": "資料",
             "erase": "清除我的所有資料",
             "erase_ok": "清除",
-            "erase_blocked": "佩戴掛鎖時無法清除。",
+            "erase_ask": "申請",
+            "erase_wait": "佩戴掛鎖時需等待 $days 天。你的主人和幫你上鎖的人會收到通知。",
+            "erase_ask_confirm": "$days 天後可以清除所有內容，包括你身上的 Divine Padlock。在那之前什麼都不會打開，只有你能取消。之後你有 48 小時來確認。",
+            "erase_waiting": "$date 起可以清除。",
+            "erase_ready": "$date 前可以清除。",
+            "erase_opens": "你身上的 Divine Padlock 也會打開。",
             "erase_description": "刪除本插件儲存的所有內容。無法復原。",
             "erase_confirm": "清除 Divine Padlock 在你的帳號和此瀏覽器中儲存的所有內容：設定、設定檔、紀錄以及你替別人上的掛鎖。無法復原。",
             "erase_done": "資料已清除。請重新整理頁面或解除安裝插件。"
@@ -301,6 +306,7 @@
         "disabled": "$name 戴著鎖的時候把鎖功能關掉了。有夠過分。",
         "strict_mod_missing": "$name 戴著你的鎖處於永久嚴格模式，但對方的模組關掉了。懲罰時間到 :D",
         "strict_removed": "$name 的嚴格模式在你不在時被解除了。",
+        "erase_asked": "$name 申請清除自己的資料。其 Divine Padlock 從 $date 起可能會打開。",
         "strict_mod_off": "$name 處於嚴格模式，但對方的模組關掉了。",
         "auto_relocked": "$name：已重新鎖上 $count 件物品。"
     },
@@ -441,6 +447,7 @@
         "unlocked_many": "$name 的鎖計時結束了，$name 的 $items 已解鎖",
         "dlock": "$name 給 $target 上了 Divine Padlock（$count）",
         "fell_off_one": "$name 的 $items 上的鎖解開了，掉了下來",
+        "erased": "$name 清除了自己的 Divine Padlock 資料，身上的 Divine Padlock 全部打開",
         "fell_off_many": "$name 身上的鎖解開了，幾件物品掉了下來",
         "relocked_one": "$name 的 $items 重新上鎖，又變得無助了 :3",
         "relocked_many": "$name 的 $items 重新上鎖，又變得無助了 :3",

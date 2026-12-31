@@ -10,6 +10,7 @@ import { sanitizeCollarLock } from "./collarLock";
 import { sanitizeSettingsLock } from "./ownerSettings";
 import { PADLOCK_FLAGS, type ModStorage, type PadlockConfig, type PadlockEntry, type SyncedConfig } from "./types";
 import { isGroupName } from "./guards";
+import { isEraseTime } from "./eraseDelay";
 import { BLOCK_FLAGS, sanitizeBlockedBy } from "./antiDeaf";
 
 type Group = AssetGroupItemName;
@@ -64,6 +65,7 @@ export function buildPublicSnapshot(storage: ModStorage, version: string, forOwn
             clothesRole: storage.padlock.clothesRole,
             changesRole: storage.padlock.changesRole,
             blockedBy: storage.padlock.blockedBy,
+            eraseAt: storage.padlock.eraseAt,
             synced: (storage.padlock.synced ?? []).map((s) => ({ ...publicConfig(compactConfig(s)), groupNames: [...s.groupNames] })),
             locks
         }
@@ -145,6 +147,7 @@ export function sanitizeRemoteStorage(raw: unknown): ModStorage | null {
             clothesRole: isPutRole(padlock.clothesRole) ? padlock.clothesRole : undefined,
             changesRole: isPutRole(padlock.changesRole) ? padlock.changesRole : undefined,
             blockedBy: sanitizeBlockedBy(padlock.blockedBy, (kind) => padlock[BLOCK_FLAGS[kind]] === true),
+            eraseAt: isEraseTime(padlock.eraseAt) ? padlock.eraseAt : undefined,
             synced,
             locks
         }

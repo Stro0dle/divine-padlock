@@ -1,5 +1,6 @@
 import { loadedModNames } from "@/sdk/mod";
 import { nickname } from "@/sdk/characters";
+import { sendTextBeep } from "@/sdk/messaging";
 import { modStorage } from "@/storage";
 import { hook, HookPriority } from "@/sdk/hooks";
 import { pulse } from "@/sdk/pulse";
@@ -19,8 +20,7 @@ function beepOwner(): void {
     const owner = Player.Ownership?.MemberNumber;
     if (ownerBeeped || modStorage.padlock.strict !== true || typeof owner !== "number") return;
     ownerBeeped = true;
-    const send = ServerSend as (event: "AccountBeep", data: ServerAccountBeepRequest) => void;
-    send("AccountBeep", { MemberNumber: owner, BeepType: "", Message: t("cleanse.owner_beep", { name: nickname(Player) }) } as ServerAccountBeepRequest);
+    sendTextBeep(owner, t("cleanse.owner_beep", { name: nickname(Player) }));
 }
 
 export function checkCleanse(): void {

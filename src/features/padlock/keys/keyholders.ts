@@ -1,5 +1,6 @@
 import { TIMING } from "@/config";
-import { CLOCK_MARGIN, findPossibleRemoval, type PadlockEvent } from "@/core/eventLog";
+import { ERASE_WINDOW_MS } from "@/core/eraseDelay";
+import { CLOCK_MARGIN, erasedSince, findPossibleRemoval, type PadlockEvent } from "@/core/eventLog";
 import { dropLost, markLost, observeWearer, type LedgerPadlock, type LedgerStrict, type LedgerUpdate } from "@/core/ledger";
 import type { ModStorage } from "@/core/types";
 import { t } from "@/i18n";
@@ -8,11 +9,12 @@ import { request, sendLocal } from "@/sdk/messaging";
 import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, onRemoteStorage, schedulePersist } from "@/storage";
 import { hook, hookOptional, HookPriority } from "@/sdk/hooks";
+import { formatDateTime } from "@/ui/components/labels";
 import { eventTime } from "../clock";
 import { getPadlockSettings, holdsKeyTo } from "../registry";
 import { noteOpened } from "./receipts";
 import { hasPermanentStrictMark } from "../strict/strictMark";
-import { fetchEventLog, KEY_USE_REQUEST, PING_REQUEST, registerWearerRequests } from "./wearerRequests";
+import { fetchLogAnswer, KEY_USE_REQUEST, PING_REQUEST, registerWearerRequests } from "./wearerRequests";
 import { autoRelock, lookOf } from "./relock";
 
 type Group = AssetGroupItemName;
@@ -71,8 +73,9 @@ async function checkMissing(wearer: Character, missing: { group: Group; padlock:
     if (missing.length === 0) return;
     const memberNumber = wearer.MemberNumber!;
     const since = Math.min(...missing.map(({ padlock }) => padlock.seenAt)) - CLOCK_MARGIN;
-    const log = await fetchEventLog(wearer, { groups: missing.map(({ group }) => group), since });
-    if (!log) return storeLost(wearer, missing);
+    const answer = await fetchLogAnswer(wearer, { groups: missing.map(({ group }) => group), since });
+    if (!answer?.log) return storeLost(wearer, missing);
+    const { log, start } = answer;
     const owner = wearer.Ownership?.MemberNumber;
     const removals = missing.map(({ group, padlock }) => findPossibleRemoval(log, group, padlock.seenAt - CLOCK_MARGIN, {
         me: Player.MemberNumber!,
@@ -83,7 +86,7 @@ async function checkMissing(wearer: Character, missing: { group: Group; padlock:
         touched: receipts.touched,
         opened: receipts.opened[group]
     }));
-    const confirmed = await Promise.all(missing.map(({ group }, i) => removals[i] ? confirmRemoval(memberNumber, group, removals[i]) : false));
+    const confirmed = await Promise.all(missing.map(({ group, padlock }, i) => erasedSince(start, padlock.seenAt) || (removals[i] ? confirmRemoval(memberNumber, group, removals[i]) : false)));
     const lost = missing.filter((_, i) => !confirmed[i]);
     modStorage.ledger = dropLost(ledger(), memberNumber, missing.filter((_, i) => confirmed[i]).map(({ group }) => group));
     storeLost(wearer, lost);
@@ -123,11 +126,18 @@ async function checkStrict(wearer: Character, before: LedgerStrict | undefined, 
     const lostLock = before?.lockedBy === me && after?.lockedBy !== me && !permanent;
     if ((!lostPermanent && !lostLock) || touched.some((t) => t >= seenAt - CLOCK_MARGIN)) return;
     const owner = wearer.Ownership?.MemberNumber;
-    if (!lostPermanent && typeof owner === "number" && owner !== me) {
-        const log = await fetchEventLog(wearer);
-        if (log?.some((event) => event.t >= seenAt - CLOCK_MARGIN && event.by === owner && STRICT_LIFTS.includes(event.kind))) return;
-    }
+    const answer = await fetchLogAnswer(wearer);
+    if (answer && erasedSince(answer.start, seenAt)) return;
+    const liftedByOwner = answer?.log?.some((event) => event.t >= seenAt - CLOCK_MARGIN && event.by === owner && STRICT_LIFTS.includes(event.kind));
+    if (!lostPermanent && typeof owner === "number" && owner !== me && liftedByOwner) return;
     alertOnce(`${wearer.MemberNumber}:strict`, t("ledger.strict_removed", { name: nickname(wearer) }));
+}
+
+function eraseAlert(wearer: Character, placedByMe: boolean): void {
+    const eraseAt = wearer.UltimatePadlock?.padlock.eraseAt;
+    if (eraseAt === undefined || eventTime() >= eraseAt + ERASE_WINDOW_MS) return;
+    if (!placedByMe && !wearer.IsOwnedByCharacter(Player)) return;
+    alertOnce(`${wearer.MemberNumber}:erase:${eraseAt}`, t("ledger.erase_asked", { name: nickname(wearer), date: formatDateTime(eraseAt) }));
 }
 
 function observe(wearer: Character): void {
@@ -154,6 +164,7 @@ function observe(wearer: Character): void {
             };
         });
 
+    eraseAlert(wearer, keyed.length > 0);
     const known = ledger()[String(memberNumber)];
     const strict = strictWatch(wearer, storage);
     if (!known && keyed.length === 0 && !strict) return;

@@ -123,6 +123,14 @@ export const sanitizeEventLog = (raw: unknown): PadlockEvent[] => Array.isArray(
 export const sanitizeOwnEventLog = (raw: unknown): PadlockEvent[] =>
     Array.isArray(raw) ? sanitizeEntries(raw).filter((e) => LOGGED_KIND_SET.has(e.kind)).slice(-LIMITS.eventLogMax) : [];
 
+// A full log may have dropped its oldest events, so it proves nothing.
+export function logStart(log: readonly PadlockEvent[]): number {
+    if (log.length >= LIMITS.eventLogMax) return 0;
+    return log[0]?.t ?? Number.MAX_SAFE_INTEGER;
+}
+
+export const erasedSince = (start: number, seenAt: number): boolean => start > seenAt + CLOCK_MARGIN;
+
 export interface RemovalCheck {
     me: number
     owner?: number

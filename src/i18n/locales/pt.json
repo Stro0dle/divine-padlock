@@ -14,8 +14,8 @@
         "name_of_profile": "Nome do perfil",
         "confirm_profile_overwriting": "Já existe um perfil com esse nome. Quer substituir?",
         "confirm_padlock_removing": "Tem certeza de que quer destrancar este item?",
-        "confirm_strict_mode": "Tem certeza de que quer ativar o modo estrito? Proteções contra trapaça sempre ativas, só senhas de 8 caracteres ou mais, e a safeword não faz nada. Dura pelo menos 7 dias e enquanto você estiver com cadeado. Seu dono pode ligar ou desligar.",
-        "confirm_strict_permanent": "Tem certeza de que quer tornar o modo estrito permanente? Só um dono com coleira definitiva vai poder tirar, e a safeword nunca vai te libertar. Deixe o mod sempre carregado: se jogar sem ele, quem te trancou é avisado."
+        "confirm_strict_mode": "Tem certeza de que quer ativar o modo estrito? Proteções contra trapaça sempre ativas, só senhas de 8 caracteres ou mais, e a safeword não faz nada. Dura pelo menos 7 dias e enquanto você estiver com cadeado. Seu dono pode ligar ou desligar. Mesmo assim, você pode apagar seus dados após 7 dias de espera.",
+        "confirm_strict_permanent": "Tem certeza de que quer tornar o modo estrito permanente? Só um dono com coleira definitiva vai poder tirar, e a safeword nunca vai te libertar. Deixe o mod sempre carregado: se jogar sem ele, quem te trancou é avisado. Mesmo assim, você pode apagar seus dados após 7 dias de espera."
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -285,7 +285,12 @@
             "data": "Dados",
             "erase": "Apagar todos os meus dados",
             "erase_ok": "Apagar",
-            "erase_blocked": "Não é possível enquanto você usa um cadeado.",
+            "erase_ask": "Pedir",
+            "erase_wait": "Com um cadeado: $days dias de espera. Seu dono e quem te trancou são avisados.",
+            "erase_ask_confirm": "Tudo poderá ser apagado em $days dias, incluindo seus Divine Padlocks. Nada abre antes disso, e só você pode cancelar. Depois você tem 48 horas para confirmar.",
+            "erase_waiting": "Possível a partir de $date.",
+            "erase_ready": "Possível até $date.",
+            "erase_opens": "Seus Divine Padlocks também abrem.",
             "erase_description": "Apaga tudo o que o complemento salvou. É definitivo.",
             "erase_confirm": "Apaga tudo o que o Divine Padlock salvou na sua conta e neste navegador: ajustes, perfis, registro e os cadeados que você colocou em outros. Não pode ser desfeito.",
             "erase_done": "Dados apagados. Recarregue a página ou desinstale o addon."
@@ -301,6 +306,7 @@
         "disabled": "$name desligou os cadeados enquanto usava alguns. Que cara de pau.",
         "strict_mod_missing": "$name está no modo estrito permanente com seus cadeados, mas o addon está desligado. Hora do castigo :D",
         "strict_removed": "O modo estrito de $name foi tirado sem você.",
+        "erase_asked": "$name pediu para apagar os próprios dados. Seus Divine Padlocks poderão abrir a partir de $date.",
         "strict_mod_off": "$name está no modo estrito, mas o addon está desligado.",
         "auto_relocked": "$name: $count itens trancados de novo."
     },
@@ -441,6 +447,7 @@
         "unlocked_many": "O timer do cadeado de $name acabou, então $items de $name estão destrancados",
         "dlock": "$name põe Divine Padlocks em $target ($count)",
         "fell_off_one": "$items de $name cai, já que o cadeado foi destrancado",
+        "erased": "$name apaga seus dados do Divine Padlock, todos os seus Divine Padlocks se abrem",
         "fell_off_many": "Vários itens de $name caem, já que os cadeados foram destrancados",
         "relocked_one": "$items de $name está trancado de novo, sem saída outra vez :3",
         "relocked_many": "$items de $name estão trancados de novo, sem saída outra vez :3",

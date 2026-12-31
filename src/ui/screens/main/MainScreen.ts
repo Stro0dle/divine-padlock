@@ -9,12 +9,14 @@ import { isLanguage, LANGUAGES, t } from "@/i18n";
 import { confirmDialog } from "@/sdk/ui/dialogs";
 import { closeModal } from "@/sdk/ui/modal";
 import { closeScreens } from "@/sdk/ui/host";
-import { eraseStorage, modStorage, saveStorage } from "@/storage";
+import { modStorage, saveStorage } from "@/storage";
 import { toasts } from "@/sdk/ui/toasts";
 import { baseLockLabel, formatDateTime, interactionLevels, memberLabel, roleLabel, strictLabel } from "@/ui/components/labels";
 import { renderMemberNumbersEditor, type MemberNumbersEditor } from "@/ui/components/memberNumbersEditor";
 import { askProfileName, duplicateProfile, playerProfiles, profilesFull, renameProfile } from "@/ui/components/profiles";
 import { PadlockEditorScreen } from "../padlockEditor/PadlockEditorScreen";
+import { askErase, cancelErase, eraseData, playerEraseDays, playerEraseStep } from "@/features/padlock/eraseData";
+import { ERASE_WINDOW_MS } from "@/core/eraseDelay";
 import { setAllowedInteractions } from "@/features/allowedInteractions";
 import { fullyBlind } from "@/features/padlock/integration/hideFriends";
 import { playerRemoteLocked } from "@/features/remoteControl/ownerLock";
@@ -26,8 +28,6 @@ import { StrictPage } from "./StrictPage";
 
 
 type BlockRole = "antiGarbleRole" | "antiDeafRole" | "bcxRole" | "changesRole" | "hideFriendsRole";
-
-const canEraseData = () => !wearsPadlocks();
 
 export class MainScreen extends StrictPage {
     public get title(): string {
@@ -119,15 +119,40 @@ export class MainScreen extends StrictPage {
             this.link(links, t("settings.main.report_bug"), { href: `${MOD_REPOSITORY_URL}/issues` });
         }
 
-        const data = this.section({ parent: page, title: t("settings.main.data") });
-        const erase = this.row({ parent: data, label: t("settings.main.erase"), description: canEraseData() ? t("settings.main.erase_description") : t("settings.main.erase_blocked") });
-        this.button({ parent: erase, text: t("settings.main.erase_ok"), variant: "danger", disabled: () => !canEraseData(), onClick: () => void this.eraseData() });
+        this.eraseRow(this.section({ parent: page, title: t("settings.main.data") }));
     }
 
-    private async eraseData(): Promise<void> {
-        const confirmed = await confirmDialog(t("settings.main.erase_confirm"), { title: t("settings.main.erase"), ok: t("settings.main.erase_ok") });
-        if (!confirmed || !canEraseData()) return;
-        eraseStorage();
+    private eraseRow(section: HTMLElement): void {
+        const step = playerEraseStep();
+        const eraseAt = modStorage.padlock.eraseAt ?? 0;
+        const steps = {
+            free: { description: t("settings.main.erase_description"), text: t("settings.main.erase_ok"), onClick: () => this.confirmErase() },
+            ask: { description: t("settings.main.erase_wait", { days: playerEraseDays() }), text: t("settings.main.erase_ask"), onClick: () => this.confirmAskErase() },
+            waiting: { description: t("settings.main.erase_waiting", { date: formatDateTime(eraseAt) }), text: t("common.cancel"), onClick: () => this.stopErase() },
+            ready: { description: t("settings.main.erase_ready", { date: formatDateTime(eraseAt + ERASE_WINDOW_MS) }), text: t("settings.main.erase_ok"), onClick: () => this.confirmErase() }
+        };
+        const { description, text, onClick } = steps[step];
+        const row = this.row({ parent: section, label: t("settings.main.erase"), description });
+        this.button({ parent: row, text, variant: step === "waiting" ? undefined : "danger", onClick: () => void onClick() });
+    }
+
+    private stopErase(): void {
+        cancelErase();
+        this.reload();
+    }
+
+    private async confirmAskErase(): Promise<void> {
+        const text = t("settings.main.erase_ask_confirm", { days: playerEraseDays() });
+        if (!(await confirmDialog(text, { title: t("settings.main.erase"), ok: t("settings.main.erase_ask") }))) return;
+        askErase();
+        this.reload();
+    }
+
+    private async confirmErase(): Promise<void> {
+        const text = t("settings.main.erase_confirm") + (wearsPadlocks() ? ` ${t("settings.main.erase_opens")}` : "");
+        const confirmed = await confirmDialog(text, { title: t("settings.main.erase"), ok: t("settings.main.erase_ok") });
+        if (!confirmed) return;
+        if (!eraseData()) return this.reload();
         toasts.success({ message: t("settings.main.erase_done"), duration: 10_000 });
         closeScreens();
     }

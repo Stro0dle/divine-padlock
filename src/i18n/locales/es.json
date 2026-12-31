@@ -14,8 +14,8 @@
         "name_of_profile": "Nombre del perfil",
         "confirm_profile_overwriting": "Ya hay un perfil con este nombre. ¿Quieres reemplazarlo?",
         "confirm_padlock_removing": "¿Seguro que quieres desbloquear este objeto?",
-        "confirm_strict_mode": "¿Seguro que quieres activar el modo estricto? Protecciones anti-trampas siempre activas, solo contraseñas de 8 caracteres o más, y la safeword no sirve de nada. Dura al menos 7 días y mientras lleves un candado. Tu dueño puede activarlo o desactivarlo.",
-        "confirm_strict_permanent": "¿Seguro que quieres hacer permanente el modo estricto? Solo un dueño con collar definitivo podrá quitarlo, y la safeword nunca te liberará. Ten el mod siempre cargado: si juegas sin él, se avisa a quien te puso el candado."
+        "confirm_strict_mode": "¿Seguro que quieres activar el modo estricto? Protecciones anti-trampas siempre activas, solo contraseñas de 8 caracteres o más, y la safeword no sirve de nada. Dura al menos 7 días y mientras lleves un candado. Tu dueño puede activarlo o desactivarlo. Aun así puedes borrar tus datos tras 7 días de espera.",
+        "confirm_strict_permanent": "¿Seguro que quieres hacer permanente el modo estricto? Solo un dueño con collar definitivo podrá quitarlo, y la safeword nunca te liberará. Ten el mod siempre cargado: si juegas sin él, se avisa a quien te puso el candado. Aun así puedes borrar tus datos tras 7 días de espera."
     },
     "common": {
         "padlock": "Divine Padlock",
@@ -285,7 +285,12 @@
             "data": "Datos",
             "erase": "Borrar todos mis datos",
             "erase_ok": "Borrar",
-            "erase_blocked": "No es posible mientras lleves un candado.",
+            "erase_ask": "Pedir",
+            "erase_wait": "Con un candado: $days días de espera. Se avisa a tu dueño y a quienes te pusieron candados.",
+            "erase_ask_confirm": "Todo se podrá borrar en $days días, incluidos tus Divine Padlocks. Nada se abre antes, y solo tú puedes cancelar. Después tienes 48 horas para confirmar.",
+            "erase_waiting": "Posible a partir del $date.",
+            "erase_ready": "Posible hasta el $date.",
+            "erase_opens": "Tus Divine Padlocks también se abren.",
             "erase_description": "Borra todo lo que el complemento ha guardado. Es definitivo.",
             "erase_confirm": "Borra todo lo que Divine Padlock guardó en tu cuenta y en este navegador: ajustes, perfiles, registro y los candados que pusiste a otros. No se puede deshacer.",
             "erase_done": "Datos borrados. Recarga la página o desinstala el addon."
@@ -301,6 +306,7 @@
         "disabled": "$name desactivó los candados mientras llevaba algunos. Qué descaro.",
         "strict_mod_missing": "$name está en modo estricto permanente con tus candados, pero su addon está desactivado. Hora del castigo :D",
         "strict_removed": "El modo estricto de $name se quitó sin ti.",
+        "erase_asked": "$name ha pedido borrar sus datos. Sus Divine Padlocks podrán abrirse a partir del $date.",
         "strict_mod_off": "$name está en modo estricto, pero su addon está desactivado.",
         "auto_relocked": "$name: $count objetos bloqueados de nuevo."
     },
@@ -441,6 +447,7 @@
         "unlocked_many": "El temporizador del candado de $name se acabó, así que $items de $name están desbloqueados",
         "dlock": "$name pone Divine Padlocks a $target ($count)",
         "fell_off_one": "$items de $name se cae porque su candado se ha desbloqueado",
+        "erased": "$name borra sus datos de Divine Padlock, todos sus Divine Padlocks se abren",
         "fell_off_many": "Varios objetos de $name se caen porque sus candados se han desbloqueado",
         "relocked_one": "$items de $name vuelve a estar bloqueado, otra vez sin escapatoria :3",
         "relocked_many": "$items de $name vuelven a estar bloqueados, otra vez sin escapatoria :3",

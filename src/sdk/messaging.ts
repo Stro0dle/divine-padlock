@@ -122,6 +122,10 @@ function sendBeep(target: number, message: string): void {
     serverSend("AccountBeep", { MemberNumber: target, BeepType: "Leash", IsSecret: true, Message: message } as ServerAccountBeepRequest);
 }
 
+export function sendTextBeep(target: number, message: string): void {
+    serverSend("AccountBeep", { MemberNumber: target, BeepType: "", Message: message } as ServerAccountBeepRequest);
+}
+
 export function sendAction(text: string, target?: number): void {
     if (!text || !ServerPlayerIsInChatRoom()) return;
     serverSend("ChatRoomChat", {
