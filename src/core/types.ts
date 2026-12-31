@@ -73,6 +73,9 @@ export interface ModStorage {
         clothChangesOff?: boolean
         clothesRole?: PutRole
         changesRole?: PutRole
+        interactionsLocked?: boolean
+        interactionsRole?: PutRole
+        lockedInteractions?: AllowedInteractions
         blockedBy?: BlockedBy
         profiles?: PadlockProfile[]
         synced?: SyncedConfig[]

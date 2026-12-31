@@ -519,6 +519,17 @@
         "changed_on": "$name hat deine BCX-Einstellungen erlaubt.",
         "description": "Globale BCX-Einstellungen, Module und Datenlöschung sind ausgegraut."
     },
+    "lock_interactions": {
+        "title": "Erlaubte Interaktionen",
+        "block": "Erlaubte Interaktionen sperren",
+        "description": "Die Stufe unten kann nicht mehr geändert werden, auch nicht in den Spieleinstellungen.",
+        "request_off": "$name möchte deine erlaubten Interaktionen sperren.",
+        "changed_off": "$name hat deine erlaubten Interaktionen gesperrt.",
+        "changed_on": "$name hat deine erlaubten Interaktionen entsperrt.",
+        "request_level": "$name möchte deine erlaubten Interaktionen ändern auf: $level.",
+        "nobody": "Sperren nicht möglich: Niemand könnte mit dir interagieren.",
+        "locked": "Deine erlaubten Interaktionen sind gesperrt."
+    },
     "block_item_removal": {
         "title": "Fesseln und Kleidung",
         "block": "Fesseln entfernen und wechseln sperren",

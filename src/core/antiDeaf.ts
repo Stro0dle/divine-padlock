@@ -1,6 +1,6 @@
 import { meetsRole, PutRole, type Relationship } from "./roles";
 
-type AntiDeafPermission = "direct" | "consent" | "denied";
+export type AntiDeafPermission = "direct" | "consent" | "denied";
 
 export const DEFAULT_ANTI_DEAF_ROLE = PutRole.OWNER;
 
@@ -10,9 +10,9 @@ export function antiDeafPermission(role: PutRole | undefined, rel: Relationship)
     return meetsRole(role ?? DEFAULT_ANTI_DEAF_ROLE, rel) ? "consent" : "denied";
 }
 
-export type BlockKind = "friends" | "garble" | "deaf" | "deafOoc" | "bcx" | "removal" | "cloth";
-const BLOCK_KINDS: readonly BlockKind[] = ["friends", "garble", "deaf", "deafOoc", "bcx", "removal", "cloth"];
-export const BLOCK_FLAGS = { friends: "hideFriends", garble: "antiGarbleOff", deaf: "antiDeafOff", deafOoc: "deafOocOff", bcx: "bcxOff", removal: "itemRemovalOff", cloth: "clothChangesOff" } as const;
+export type BlockKind = "friends" | "garble" | "deaf" | "deafOoc" | "bcx" | "removal" | "cloth" | "interactions";
+const BLOCK_KINDS: readonly BlockKind[] = ["friends", "garble", "deaf", "deafOoc", "bcx", "removal", "cloth", "interactions"];
+export const BLOCK_FLAGS = { friends: "hideFriends", garble: "antiGarbleOff", deaf: "antiDeafOff", deafOoc: "deafOocOff", bcx: "bcxOff", removal: "itemRemovalOff", cloth: "clothChangesOff", interactions: "interactionsLocked" } as const;
 export interface Blocker { member: number; name: string }
 export type BlockedBy = Partial<Record<BlockKind, Blocker>>;
 

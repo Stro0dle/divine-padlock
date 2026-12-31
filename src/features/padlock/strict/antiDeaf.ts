@@ -1,11 +1,11 @@
-import { antiDeafPermission, setBlock, type BlockKind } from "@/core/antiDeaf";
+import { antiDeafPermission, setBlock, type AntiDeafPermission, type BlockKind } from "@/core/antiDeaf";
+import { interactionsPermission } from "@/core/interactions";
 import { t } from "@/i18n";
-import { findCharacter, nickname } from "@/sdk/characters";
-import { onPacket, onRequest, request, sendPacket } from "@/sdk/messaging";
-import { toasts } from "@/sdk/ui/toasts";
+import { nickname } from "@/sdk/characters";
+import { onPacket, onRequest, sendPacket } from "@/sdk/messaging";
 import { modStorage, saveStorage } from "@/storage";
 import { chatNotice } from "../chatNotice";
-import { askConsent, awaitAnswer, pendingAnswers } from "./consent";
+import { askConsent, pendingAnswers, requestConsent } from "./consent";
 import { playerSettingsLocked } from "./ownerSettings";
 import { relationshipWithPlayer } from "../relations";
 
@@ -16,13 +16,18 @@ const KINDS = {
     deafOoc: { request: "deafOoc", answer: "deafOocAnswer", flag: "deafOocOff", role: "antiDeafRole", texts: "deaf_ooc" },
     bcx: { request: "blockBcx", answer: "blockBcxAnswer", flag: "bcxOff", role: "bcxRole", texts: "block_bcx" },
     removal: { request: "blockItemRemoval", answer: "blockItemRemovalAnswer", flag: "itemRemovalOff", role: "changesRole", texts: "block_item_removal" },
-    cloth: { request: "blockClothChanges", answer: "blockClothChangesAnswer", flag: "clothChangesOff", role: "changesRole", texts: "block_cloth_changes" }
+    cloth: { request: "blockClothChanges", answer: "blockClothChangesAnswer", flag: "clothChangesOff", role: "changesRole", texts: "block_cloth_changes" },
+    interactions: { request: "lockInteractions", answer: "lockInteractionsAnswer", flag: "interactionsLocked", role: "interactionsRole", texts: "lock_interactions" }
 } as const;
 
 type Answer = { result: "ok" | "pending" | "refused" };
 
 const isOff = (kind: BlockKind) => modStorage.padlock[KINDS[kind].flag] === true;
-const permissionOf = (kind: BlockKind, member: number) => antiDeafPermission(modStorage.padlock[KINDS[kind].role], relationshipWithPlayer(member));
+function permissionOf(kind: BlockKind, member: number): AntiDeafPermission {
+    const relationship = relationshipWithPlayer(member);
+    if (kind === "interactions") return interactionsPermission(modStorage.padlock, member, relationship, Player.AllowedInteractions);
+    return antiDeafPermission(modStorage.padlock[KINDS[kind].role], relationship);
+}
 
 function apply(kind: BlockKind, off: boolean, member: number, name: string): void {
     setBlock(modStorage.padlock, kind, off, { member, name });
@@ -61,23 +66,8 @@ function registerRequests(kind: BlockKind): void {
     });
 }
 
-export async function sendAntiSwitch(kind: BlockKind, target: number, off: boolean): Promise<boolean> {
-    const other = findCharacter(target);
-    if (!other) return false;
-    const name = nickname(other);
-    const key = `${kind}:${target}`;
-    const answer = answers.wait(key, off);
-    const response = await request<{ result?: unknown }>(KINDS[kind].request, { target, data: { off }, timeoutMs: 8000 });
-    const result = response.ok ? response.data?.result : undefined;
-    if (result !== "pending") answers.cancel(key);
-    if (result === "ok") return true;
-    if (result !== "pending") {
-        toasts.error({ message: t(response.ok ? "collar_lock.refused" : "collar_lock.no_answer", { name }), duration: 6000 });
-        return false;
-    }
-    if (!(await awaitAnswer(answer, name))) return false;
-    toasts.success({ message: t("anti_deaf.done"), duration: 4000 });
-    return true;
+export function sendAntiSwitch(kind: BlockKind, target: number, off: boolean): Promise<boolean> {
+    return requestConsent({ name: KINDS[kind].request, target, data: { off }, answers, key: `${kind}:${target}`, value: off });
 }
 
 export function registerAntiSwitches(): void {

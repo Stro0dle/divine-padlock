@@ -1,5 +1,5 @@
 import { canChangeStrictLockOption, strictMinimumEndsAt } from "@/core/strict";
-import { disablePlayerStrict, enablePlayerStrict, makePlayerStrictPermanent, playerCanMakeStrictPermanent, playerStrictBlock } from "@/features/padlock/strict/strict";
+import { disablePlayerStrict, enablePlayerStrict, makePlayerStrictPermanent, playerCanMakeStrictPermanent, playerStrictBlock, playerStrictHeldByOwner } from "@/features/padlock/strict/strict";
 import { t } from "@/i18n";
 import { confirmDialog } from "@/sdk/ui/dialogs";
 import { el } from "@/sdk/ui/dom";
@@ -9,7 +9,6 @@ import { findCharacter } from "@/sdk/characters";
 import { modStorage, saveStorage } from "@/storage";
 import { formatDateTime, memberLabel, strictLabel } from "@/ui/components/labels";
 import { playerCollarLocked, proposeCollarLock } from "@/features/padlock/strict/collarLock";
-import { ownerAbsent } from "@/features/padlock/strict/ownerAbsence";
 import { playerSettingsLocked } from "@/features/padlock/strict/ownerSettings";
 import { tp, tx, absenceNote, strictStatus } from "./shared";
 
@@ -35,9 +34,8 @@ export abstract class StrictPage extends Screen {
             if (!padlock.strictPermanent) {
                 this.value(status, tx("strict_locker"), padlock.strictLockedBy !== undefined ? memberLabel(padlock.strictLockedBy, padlock.strictLockedByName) : "—");
             }
-            const block = playerStrictBlock();
             const note = absenceNote();
-            if (note && (padlock.strictPermanent || block === "forced" || block === "locked" || ownerAbsent())) this.value(status, t("owner_absence.title"), note);
+            if (note && playerStrictHeldByOwner()) this.value(status, t("owner_absence.title"), note);
         }
 
         this.strictSection(page);
@@ -75,7 +73,7 @@ export abstract class StrictPage extends Screen {
         const padlock = modStorage.padlock;
         const section = this.section({ parent: page });
         const slot = this.row({ parent: section, label: tp("strict_title"), description: padlock.strict ? strictStatus() : undefined });
-        if (!padlock.strictPermanent || ownerAbsent()) {
+        if (playerStrictBlock() !== "permanent") {
             if (padlock.strict) this.strictOnControls(section, slot);
             else this.strictEnableButton(slot);
             this.strictOption(section, "allowStrictLock", tp("strict_allow_lock"), tp("strict_allow_lock_description"));

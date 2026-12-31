@@ -24,7 +24,7 @@ function ownerHolds(): boolean {
     const padlock = modStorage.padlock;
     const owner = currentOwner();
     const byOwner = (member: number | undefined) => member !== undefined && member === owner;
-    return padlock.collarLockedTo !== undefined || !!padlock.strictPermanent || (!!padlock.strict && byOwner(padlock.strictBy)) || byOwner(padlock.strictLockedBy);
+    return padlock.collarLockedTo !== undefined || (!!padlock.strictPermanent && padlock.strictPermanentBy !== Player.MemberNumber) || (!!padlock.strict && byOwner(padlock.strictBy)) || byOwner(padlock.strictLockedBy);
 }
 
 function noteSeen(present: boolean): void {

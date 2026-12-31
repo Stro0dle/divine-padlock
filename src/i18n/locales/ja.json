@@ -519,6 +519,17 @@
         "changed_on": "$nameがあなたのBCX設定を許可しました。",
         "description": "BCXのグローバル設定、モジュール、データ消去がグレーアウトされます。"
     },
+    "lock_interactions": {
+        "title": "許可する相手",
+        "block": "許可する相手をロック",
+        "description": "下のレベルは、ゲームの設定からも変更できなくなります。",
+        "request_off": "$nameがあなたの「許可する相手」をロックしようとしています。",
+        "changed_off": "$nameがあなたの「許可する相手」をロックしました。",
+        "changed_on": "$nameがあなたの「許可する相手」のロックを解除しました。",
+        "request_level": "$nameがあなたの「許可する相手」を次に変更しようとしています：$level",
+        "nobody": "ロックできません：誰もあなたに触れなくなります。",
+        "locked": "「許可する相手」はロックされています。"
+    },
     "block_item_removal": {
         "title": "拘束具と服",
         "block": "拘束具の取り外しと変更をブロック",

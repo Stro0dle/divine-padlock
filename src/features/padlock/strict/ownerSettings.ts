@@ -7,12 +7,11 @@ import { findCharacter, nickname } from "@/sdk/characters";
 import { onRequest, request } from "@/sdk/messaging";
 import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, saveStorage } from "@/storage";
-import { setAllowedInteractions } from "@/features/allowedInteractions";
 import { chatNotice } from "../chatNotice";
 
 const REQUEST = "ownerSettings";
 
-export type OwnerSettingValue = boolean | PutRole | AllowedInteractions | number[];
+export type OwnerSettingValue = boolean | PutRole | number[];
 type SettingsRequest = { key: OwnerSetting; value: OwnerSettingValue } | { lock: boolean };
 
 const isOwner = (member: number) => Player.IsOwnedByMemberNumber(member);
@@ -35,6 +34,7 @@ export function readOwnerSetting(storage: ModStorage, key: StoredOwnerSetting): 
         case "bcxRole": return padlock.bcxRole ?? DEFAULT_ANTI_DEAF_ROLE;
         case "clothesRole": return padlock.clothesRole ?? PutRole.PUBLIC;
         case "changesRole": return padlock.changesRole ?? DEFAULT_ANTI_DEAF_ROLE;
+        case "interactionsRole": return padlock.interactionsRole ?? DEFAULT_ANTI_DEAF_ROLE;
         case "notifyOthers": return remoteControl.notifyOthers ?? true;
     }
 }
@@ -83,9 +83,8 @@ function writeOwnerSetting(key: OwnerSetting, value: OwnerSettingValue, by: Bloc
         case "notifyOthers":
             remoteControl.notifyOthers = value === true;
             break;
-        case "allowedInteractions":
-            if (padlock.lockedInteractions !== undefined) padlock.lockedInteractions = value as AllowedInteractions;
-            setAllowedInteractions(value as AllowedInteractions);
+        case "interactionsRole":
+            padlock.interactionsRole = value as PutRole;
             break;
     }
 }
@@ -96,7 +95,7 @@ const OPTION_LABELS: Record<OwnerSetting, () => string> = {
     allowStrictLock: () => t("settings.padlock.strict_allow_lock"),
     remoteUndo: () => t("settings.padlock.strict_remote_undo"),
     notifyOthers: () => t("settings.remote_control.notify_others"),
-    allowedInteractions: () => t("settings.allowed_interactions.name"),
+    interactionsRole: () => `${t("lock_interactions.title")} · ${t("anti_deaf.role")}`,
     antiGarble: () => t("anti_garble.block"),
     hideFriendsRole: () => `${t("hide_friends.title")} · ${t("anti_deaf.role")}`,
     visibleFriends: () => t("hide_friends.exceptions"),
@@ -111,7 +110,6 @@ const optionLabel = (key: OwnerSetting) => OPTION_LABELS[key]();
 
 function valueLabel(key: OwnerSetting, value: OwnerSettingValue): string {
     if (Array.isArray(value)) return value.join(", ") || "—";
-    if (typeof value === "number") return t(`settings.allowed_interactions.levels.${value}`);
     if (typeof value !== "boolean") return t(`common.minimum_roles.${value}`);
     return t(value !== (key === "antiGarble") ? "common.on" : "common.off");
 }

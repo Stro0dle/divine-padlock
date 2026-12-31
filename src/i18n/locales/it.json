@@ -519,6 +519,17 @@
         "changed_on": "$name ha consentito le tue impostazioni BCX.",
         "description": "Impostazioni globali, moduli e cancellazione dati di BCX sono disattivati."
     },
+    "lock_interactions": {
+        "title": "Interazioni consentite",
+        "block": "Blocca le interazioni consentite",
+        "description": "Il livello qui sotto non si può più cambiare, nemmeno nelle impostazioni del gioco.",
+        "request_off": "$name vuole bloccare le tue interazioni consentite.",
+        "changed_off": "$name ha bloccato le tue interazioni consentite.",
+        "changed_on": "$name ha sbloccato le tue interazioni consentite.",
+        "request_level": "$name vuole impostare le tue interazioni consentite su: $level.",
+        "nobody": "Impossibile bloccare: nessuno potrebbe interagire con te.",
+        "locked": "Le tue interazioni consentite sono bloccate."
+    },
     "block_item_removal": {
         "title": "Restrizioni e vestiti",
         "block": "Blocca la rimozione e il cambio di restrizioni",

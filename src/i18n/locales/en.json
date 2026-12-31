@@ -519,6 +519,17 @@
         "changed_on": "$name allowed your BCX settings.",
         "description": "BCX global settings, modules and data reset are greyed out."
     },
+    "lock_interactions": {
+        "title": "Allowed interactions",
+        "block": "Lock allowed interactions",
+        "description": "The level below can't be changed anymore, even in the game's settings.",
+        "request_off": "$name wants to lock your allowed interactions.",
+        "changed_off": "$name locked your allowed interactions.",
+        "changed_on": "$name unlocked your allowed interactions.",
+        "request_level": "$name wants to set your allowed interactions to: $level.",
+        "nobody": "Can't be locked: nobody could interact with you.",
+        "locked": "Your allowed interactions are locked."
+    },
     "block_item_removal": {
         "title": "Restraints and clothes",
         "block": "Block removing and changing restraints",

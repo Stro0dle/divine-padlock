@@ -15,9 +15,10 @@ const CHANGELOG: readonly ChangelogEntry[] = [
         changes: [
             "The clothes lock is no longer set on each padlock: \"Lock the outfit\" is now the general \"Block changing clothes\" option. While you wear a Divine Padlock, you can't change your clothes, and a menu sets who else can. Padlocks that had it on are converted.",
             "\"Block changing clothes\" also covers the wardrobe, whole outfits and undo.",
-            "New \"Allowed interactions\" menu: the game's own setting, in the padlock settings. Your owner can change it, and it can't be changed while your settings are locked.",
+            "New \"Allowed interactions\" section in the padlock settings: the game's own setting, which can now be locked. You choose who else can change or lock it: your owner directly, others if you accept. Nobody can choose a level that would shut themselves out, so only your owner can set \"Owner only\".",
             "New \"Hide online friends when blind\" option, off by default: when fully blind, you only see and beep the friends you listed, WCE included. You can still answer beeps. Thanks to Bawoo.",
             "\"Erase all my data\" now works with a Divine Padlock on, and opens your Divine Padlocks: at once on Regular difficulty or lower, after 3 days on Hardcore, after 7 days on Extreme or in strict mode. During the wait nothing opens, your owner and those who locked you are told, and only you can cancel.",
+            "Fix: a strict mode you made permanent yourself no longer lifts when your owner is away for 30 days. Only the one your owner set does.",
             "Fix: someone who was untied while you were away is no longer tied up again when you see them.",
             "Fix: repairing a padlocked item no longer undoes clothes changed by someone else.",
             "Fix: clothes you don't own are kept at login when your clothes are locked."

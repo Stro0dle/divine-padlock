@@ -519,6 +519,17 @@
         "changed_on": "$name 允许了你的 BCX 设置。",
         "description": "BCX 全局设置、模块和数据清除变为灰色。"
     },
+    "lock_interactions": {
+        "title": "允许互动",
+        "block": "锁定允许互动",
+        "description": "下面的等级无法再更改，在游戏设置里也不行。",
+        "request_off": "$name 想锁定你的允许互动设置。",
+        "changed_off": "$name 锁定了你的允许互动设置。",
+        "changed_on": "$name 解锁了你的允许互动设置。",
+        "request_level": "$name 想把你的允许互动设置改为：$level。",
+        "nobody": "无法锁定：没有人能和你互动。",
+        "locked": "你的允许互动设置已锁定。"
+    },
     "block_item_removal": {
         "title": "束缚和衣服",
         "block": "阻止移除和更换束缚",

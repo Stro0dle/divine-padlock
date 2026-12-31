@@ -519,6 +519,17 @@
         "changed_on": "$name permitió tus ajustes de BCX.",
         "description": "Los ajustes globales, los módulos y el borrado de datos de BCX quedan en gris."
     },
+    "lock_interactions": {
+        "title": "Interacciones permitidas",
+        "block": "Bloquear las interacciones permitidas",
+        "description": "El nivel de abajo ya no se puede cambiar, ni en los ajustes del juego.",
+        "request_off": "$name quiere bloquear tus interacciones permitidas.",
+        "changed_off": "$name bloqueó tus interacciones permitidas.",
+        "changed_on": "$name desbloqueó tus interacciones permitidas.",
+        "request_level": "$name quiere poner tus interacciones permitidas en: $level.",
+        "nobody": "No se puede bloquear: nadie podría interactuar contigo.",
+        "locked": "Tus interacciones permitidas están bloqueadas."
+    },
     "block_item_removal": {
         "title": "Ataduras y ropa",
         "block": "Bloquear quitar y cambiar ataduras",

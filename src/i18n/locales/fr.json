@@ -519,6 +519,17 @@
         "changed_on": "$name a autorisé tes réglages BCX.",
         "description": "Les réglages globaux, les modules et la remise à zéro de BCX sont grisés."
     },
+    "lock_interactions": {
+        "title": "Interactions autorisées",
+        "block": "Verrouiller les interactions autorisées",
+        "description": "Le niveau ci-dessous ne peut plus être changé, même dans les réglages du jeu.",
+        "request_off": "$name veut verrouiller tes interactions autorisées.",
+        "changed_off": "$name a verrouillé tes interactions autorisées.",
+        "changed_on": "$name a déverrouillé tes interactions autorisées.",
+        "request_level": "$name veut mettre tes interactions autorisées sur : $level.",
+        "nobody": "Impossible à verrouiller : personne ne pourrait interagir avec toi.",
+        "locked": "Tes interactions autorisées sont verrouillées."
+    },
     "block_item_removal": {
         "title": "Entraves et vêtements",
         "block": "Bloquer le retrait et le changement d'entraves",

@@ -7,6 +7,8 @@ import { swapLocks, swappableLocks } from "@/features/padlock/integration/dlock"
 import { readOwnerSetting, sendOwnerSetting, type OwnerSettingValue } from "@/features/padlock/strict/ownerSettings";
 import type { OwnerSetting, StoredOwnerSetting } from "@/core/ownerSettings";
 import { sendRemoteLockRequest } from "@/features/remoteControl/ownerLock";
+import { interactionsPermission } from "@/core/interactions";
+import { sendInteractionLevel } from "@/features/padlock/strict/interactionsLock";
 import { sendAntiSwitch } from "@/features/padlock/strict/antiDeaf";
 import { relationshipBetween } from "@/features/padlock/relations";
 import { antiDeafPermission, BLOCK_FLAGS, type BlockKind } from "@/core/antiDeaf";
@@ -57,10 +59,10 @@ export class StrictRemoteScreen extends Screen {
         const storage = target ? storageOf(target) : undefined;
         if (!target || !storage) return "";
         const { strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, collarLockedTo } = storage.padlock;
-        const { enabled: padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, deafOocOff, bcxOff, bcxRole, itemRemovalOff, clothChangesOff, clothesRole, changesRole, hideFriends, hideFriendsRole, visibleFriends, blockedBy } = storage.padlock;
+        const { enabled: padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, deafOocOff, bcxOff, bcxRole, itemRemovalOff, clothChangesOff, clothesRole, changesRole, hideFriends, hideFriendsRole, visibleFriends, interactionsLocked, interactionsRole, blockedBy } = storage.padlock;
         const { enabled, lockedBy, connectMinimumRole, notifyOthers } = storage.remoteControl;
         return JSON.stringify([strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, collarLockedTo,
-            padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, deafOocOff, bcxOff, bcxRole, itemRemovalOff, clothChangesOff, clothesRole, changesRole, hideFriends, hideFriendsRole, visibleFriends, blockedBy, enabled, lockedBy, connectMinimumRole, notifyOthers,
+            padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, deafOocOff, bcxOff, bcxRole, itemRemovalOff, clothChangesOff, clothesRole, changesRole, hideFriends, hideFriendsRole, visibleFriends, interactionsLocked, interactionsRole, blockedBy, enabled, lockedBy, connectMinimumRole, notifyOthers,
             target.IsOwnedByCharacter(Player), target.IsFullyOwned(), target.AllowedInteractions]);
     }
 
@@ -213,15 +215,6 @@ export class StrictRemoteScreen extends Screen {
         const setting = this.settingControls(target, storage, isOwner);
         const padlocks = this.section({ parent: page, title: t("settings.padlock.name") });
         setting.toggle(padlocks, "padlocksEnabled", t("settings.enabled"), isOwner);
-        this.segmented({
-            parent: this.row({ parent: padlocks, label: t("settings.allowed_interactions.name") }),
-            menu: true,
-            label: t("settings.allowed_interactions.name"),
-            items: interactionLevels(),
-            value: target.AllowedInteractions,
-            isDisabled: () => !isOwner,
-            onChange: (level) => setting.send("allowedInteractions", level)
-        });
         setting.roleMenu(padlocks, t("settings.padlock.minimum_role_to_put_padlock"), "putMinimumRole");
         setting.toggle(padlocks, "allowStrictLock", t("settings.padlock.strict_allow_lock"), isOwner);
         setting.toggle(padlocks, "remoteUndo", t("settings.padlock.strict_remote_undo"), isOwner || isLocker);
@@ -277,8 +270,7 @@ export class StrictRemoteScreen extends Screen {
     private loadBlockSections(page: HTMLElement, target: Character, storage: ModStorage, isOwner: boolean, setting: ReturnType<StrictRemoteScreen["settingControls"]>): void {
         const relationship = relationshipBetween(Player, target);
         const padlock = storage.padlock;
-        const block = (texts: string, role: PutRole | undefined) => {
-            const permission = antiDeafPermission(role, relationship);
+        const block = (texts: string, role: PutRole | undefined, permission = antiDeafPermission(role, relationship)) => {
             const section = this.section({ parent: page, title: t(`${texts}.title`), description: permission === "consent" ? t("anti_deaf.consent_hint") : undefined });
             const toggle = (kind: BlockKind, keys: string, checked: boolean, onChange: (checked: boolean) => void) => this.toggle({
                 parent: section,
@@ -297,6 +289,20 @@ export class StrictRemoteScreen extends Screen {
         const switchBlock = (kind: BlockKind) => (checked: boolean) => {
             void sendAntiSwitch(kind, this.member, checked).then((ok) => this.reloadIfFailed(ok));
         };
+
+        const levelPermission = (level: AllowedInteractions) => interactionsPermission(padlock, Player.MemberNumber!, relationship, target.AllowedInteractions, level);
+        const interactions = block("lock_interactions", padlock.interactionsRole, levelPermission(target.AllowedInteractions));
+        interactions.toggle("interactions", "lock_interactions", !!padlock.interactionsLocked, switchBlock("interactions"));
+        this.segmented({
+            parent: this.row({ parent: interactions.section, label: t("settings.allowed_interactions.name") }),
+            menu: true,
+            label: t("settings.allowed_interactions.name"),
+            items: interactionLevels(),
+            value: target.AllowedInteractions,
+            isDisabled: (level) => levelPermission(level) === "denied",
+            onChange: (level) => void sendInteractionLevel(this.member, level).then((ok) => this.reloadIfFailed(ok))
+        });
+        setting.roleMenu(interactions.section, t("anti_deaf.role"), "interactionsRole");
 
         const garble = block("anti_garble", padlock.antiGarbleRole);
         garble.toggle("garble", "anti_garble", !!padlock.antiGarbleOff, (checked) => {

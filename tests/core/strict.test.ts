@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canChangeStrictLockOption, canMakeStrictPermanent, canUnlockStrict, keyholderCanLockStrict, ownerCanLockStrict, ownerCanSetPermanent, ownerCanSetStrict, sanitizeStrictState, STRICT_MIN_DURATION_MS, wearerStrictBlock, type StrictContext, type StrictState } from "@/core/strict";
+import { canChangeStrictLockOption, canMakeStrictPermanent, canUnlockStrict, keyholderCanLockStrict, ownerCanLockStrict, ownerCanSetPermanent, ownerCanSetStrict, sanitizeStrictState, STRICT_MIN_DURATION_MS, strictHeldByOwner, wearerStrictBlock, type StrictContext, type StrictState } from "@/core/strict";
 
 const SELF = 100;
 const OWNER = 200;
@@ -36,6 +36,9 @@ describe("wearerStrictBlock", () => {
     it("frees what the owner set once the owner is gone, but keeps the rest", () => {
         const absent = ctx({ ownerAbsent: true });
         expect(wearerStrictBlock(own({ strictPermanent: true }), absent)).toBeNull();
+        expect(wearerStrictBlock(own({ strictPermanent: true, strictPermanentBy: OWNER }), absent)).toBeNull();
+        expect(wearerStrictBlock(own({ strictPermanent: true, strictPermanentBy: SELF }), absent)).toBe("permanent");
+        expect(wearerStrictBlock(own({ strictBy: OWNER, strictPermanent: true, strictPermanentBy: SELF }), absent)).toBe("permanent");
         expect(wearerStrictBlock(own({ strictBy: OWNER }), absent)).toBeNull();
         expect(wearerStrictBlock(own({ strictLockedBy: OWNER }), absent)).toBeNull();
         expect(wearerStrictBlock(own({ strictLockedBy: KEYHOLDER }), absent)).toBe("locked");
@@ -55,6 +58,17 @@ describe("wearerStrictBlock", () => {
 
     it("applies no minimum to data saved before it existed", () => {
         expect(wearerStrictBlock({ strict: true }, ctx({ now: null }))).toBeNull();
+    });
+});
+
+describe("strictHeldByOwner", () => {
+    it("is only what the owner set, never the wearer or a keyholder", () => {
+        expect(strictHeldByOwner(own({ strictPermanent: true, strictPermanentBy: OWNER }), ctx())).toBe(true);
+        expect(strictHeldByOwner(own({ strictBy: OWNER }), ctx())).toBe(true);
+        expect(strictHeldByOwner(own({ strictLockedBy: OWNER }), ctx())).toBe(true);
+        expect(strictHeldByOwner(own({ strictPermanent: true, strictPermanentBy: SELF }), ctx())).toBe(false);
+        expect(strictHeldByOwner(own({ strictLockedBy: KEYHOLDER }), ctx())).toBe(false);
+        expect(strictHeldByOwner(own(), ctx())).toBe(false);
     });
 });
 
@@ -136,8 +150,8 @@ describe("ownerCanSetPermanent", () => {
 describe("sanitizeStrictState", () => {
     it("keeps well-formed fields only", () => {
         expect(sanitizeStrictState({
-            strict: true, strictSince: START, strictBy: OWNER, strictPermanent: true, strictLockedBy: KEYHOLDER, allowStrictLock: true, extra: 1
-        })).toEqual({ strict: true, strictSince: START, strictBy: OWNER, strictPermanent: true, strictLockedBy: KEYHOLDER, allowStrictLock: true });
+            strict: true, strictSince: START, strictBy: OWNER, strictPermanent: true, strictPermanentBy: SELF, strictLockedBy: KEYHOLDER, allowStrictLock: true, extra: 1
+        })).toEqual({ strict: true, strictSince: START, strictBy: OWNER, strictPermanent: true, strictPermanentBy: SELF, strictLockedBy: KEYHOLDER, allowStrictLock: true });
         expect(sanitizeStrictState({ strict: "yes", strictSince: -1, strictBy: 1.5, strictPermanent: 1 })).toEqual({});
     });
 

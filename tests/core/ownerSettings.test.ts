@@ -43,10 +43,7 @@ describe("settings lock", () => {
         expect(isOwnerSettingValue("bcxRole", true)).toBe(false);
         expect(sanitizeSettingsLock({ settingsLockedBy: OWNER, settingsLockedByName: "Mistress" })).toEqual({ settingsLockedBy: OWNER, settingsLockedByName: "Mistress" });
         expect(sanitizeSettingsLock({ settingsLockedBy: "200" })).toEqual({});
-        expect(sanitizeSettingsLock({ settingsLockedBy: OWNER, lockedInteractions: 5 })).toEqual({ settingsLockedBy: OWNER, lockedInteractions: 5 });
-        expect(sanitizeSettingsLock({ settingsLockedBy: OWNER, lockedInteractions: 9 })).toEqual({ settingsLockedBy: OWNER });
-        expect(isOwnerSettingValue("allowedInteractions", 0)).toBe(true);
-        expect(isOwnerSettingValue("allowedInteractions", 6)).toBe(false);
-        expect(isOwnerSettingValue("allowedInteractions", PutRole.OWNER)).toBe(false);
+        expect(isOwnerSettingValue("interactionsRole", PutRole.LOVER)).toBe(true);
+        expect(isOwnerSettingValue("interactionsRole", 5)).toBe(false);
     });
 });

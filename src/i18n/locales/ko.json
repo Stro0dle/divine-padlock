@@ -519,6 +519,17 @@
         "changed_on": "$name님이 당신의 BCX 설정을 허용했습니다.",
         "description": "BCX 전역 설정, 모듈, 데이터 초기화가 비활성화됩니다."
     },
+    "lock_interactions": {
+        "title": "허용된 상호작용",
+        "block": "허용된 상호작용 잠그기",
+        "description": "아래 단계는 게임 설정에서도 더 이상 바꿀 수 없습니다.",
+        "request_off": "$name님이 당신의 허용된 상호작용을 잠그려고 합니다.",
+        "changed_off": "$name님이 당신의 허용된 상호작용을 잠갔습니다.",
+        "changed_on": "$name님이 당신의 허용된 상호작용 잠금을 풀었습니다.",
+        "request_level": "$name님이 당신의 허용된 상호작용을 다음으로 바꾸려고 합니다: $level",
+        "nobody": "잠글 수 없음: 아무도 당신과 상호작용할 수 없게 됩니다.",
+        "locked": "허용된 상호작용이 잠겨 있습니다."
+    },
     "block_item_removal": {
         "title": "구속구와 옷",
         "block": "구속구 제거 및 변경 차단",

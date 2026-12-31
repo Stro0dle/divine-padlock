@@ -18,6 +18,7 @@ import { hideSave, revealSave } from "@/core/saveCodec";
 import { sanitizeKeyUses } from "@/core/keyUses";
 import { isPutRole } from "@/core/roles";
 import { isEraseTime } from "@/core/eraseDelay";
+import { isInteractionLevel } from "@/core/interactions";
 import { BLOCK_FLAGS, sanitizeBlockedBy } from "@/core/antiDeaf";
 import { debounce, hook, HookPriority } from "@/sdk/hooks";
 import { logger } from "@/sdk/log";
@@ -195,6 +196,7 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     if (keyUses.length > 0) storage.keyUses = keyUses;
     else delete storage.keyUses;
     assignStrictState(padlock, sanitizeStrictState(padlock as Record<string, unknown>));
+    if (padlock.strictPermanent) padlock.strictPermanentBy ??= padlock.log.filter((event) => event.kind === "strict_permanent").at(-1)?.by;
     const collarLock = sanitizeCollarLock(padlock as Record<string, unknown>);
     delete padlock.collarLockedTo;
     delete padlock.collarLockedToName;
@@ -202,8 +204,10 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     const settingsLock = sanitizeSettingsLock(padlock as Record<string, unknown>);
     delete padlock.settingsLockedBy;
     delete padlock.settingsLockedByName;
-    delete padlock.lockedInteractions;
     Object.assign(padlock, settingsLock);
+    if (!isInteractionLevel(padlock.lockedInteractions)) delete padlock.lockedInteractions;
+    if (padlock.interactionsLocked !== true) delete padlock.interactionsLocked;
+    if (!isPutRole(padlock.interactionsRole)) delete padlock.interactionsRole;
     const absence = sanitizeOwnerAbsence(padlock as Record<string, unknown>);
     delete padlock.ownerSeenAt;
     delete padlock.ownerSeenBy;

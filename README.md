@@ -36,6 +36,7 @@ Each padlock has its own settings:
 - **Note**: anyone inspecting the padlock can read it, the wearer too.
 - **Hide the settings**: the wearer only sees which padlock it is and who placed it.
 - **Block changing clothes** (general setting): while a Divine Padlock is worn, the wearer can't change their clothes, and a menu sets who else can. Clothes BC drops at login are put back.
+- **Allowed interactions** (general setting): the game's own level, which can be locked. The owner sets it directly, others only if the wearer accepts and never to a level that would shut themselves out.
 - **Protection**: block other mods' cheat buttons and commands (UBC, BCC, WCE, LCE, console...).
 - **Log**: who locked or opened it, strict mode changes, and every blocked cheat attempt.
 - **Profiles and sync**: save a setup as a profile and apply it to several padlocks at once.
@@ -54,7 +55,7 @@ Each padlock has its own settings:
 - The wearer can make it permanent. Their owner can turn it on, off or lock it, and with a full collar make it permanent or lift that.
 - Keyholders can ask to turn it on or lock it; the wearer accepts each time.
 - **Owner can't be changed**: full collar only, both must agree to turn it on and off.
-- **Owner absence**: if the owner isn't seen for 30 days, "Owner can't be changed" and a strict mode set by the owner lift until they come back.
+- **Owner absence**: if the owner isn't seen for 30 days, "Owner can't be changed" and a strict mode set by the owner lift until they come back. A strict mode the wearer made permanent never lifts this way.
 - The owner can change the wearer's padlock settings from the profile page and lock them.
 
 ## Erase my data

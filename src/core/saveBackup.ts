@@ -8,7 +8,7 @@ import { isEraseTime } from "./eraseDelay";
 
 const BACKUP_KEYS = [
     "enabled", "putMinimumRole", "locks", "synced", "outfit",
-    "strict", "strictSince", "strictBy", "strictByName", "strictPermanent", "strictLockedBy", "strictLockedByName", "allowStrictLock",
+    "strict", "strictSince", "strictBy", "strictByName", "strictPermanent", "strictPermanentBy", "strictLockedBy", "strictLockedByName", "allowStrictLock",
     "collarLockedTo", "collarLockedToName", "settingsLockedBy", "settingsLockedByName", "lockedInteractions", "ownerSeenAt", "ownerSeenBy", "eraseAt"
 ] as const;
 
@@ -80,7 +80,7 @@ function mergeCopy(padlock: Record<string, unknown>, copy: Record<string, unknow
     else delete padlock.eraseAt;
     for (const flag of FLAGS) if (copy[flag] === true) padlock[flag] = true;
     if (copy.strict === true) {
-        for (const key of ["strictSince", "strictBy", "strictByName", "allowStrictLock"] as const) {
+        for (const key of ["strictSince", "strictBy", "strictByName", "strictPermanentBy", "allowStrictLock"] as const) {
             if (padlock[key] === undefined && copy[key] !== undefined) padlock[key] = copy[key];
         }
     }

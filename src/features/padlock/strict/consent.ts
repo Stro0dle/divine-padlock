@@ -1,4 +1,6 @@
 import { t } from "@/i18n";
+import { findCharacter, nickname } from "@/sdk/characters";
+import { request } from "@/sdk/messaging";
 import { closeModal, showModal } from "@/sdk/ui/modal";
 import { toasts } from "@/sdk/ui/toasts";
 
@@ -69,4 +71,30 @@ export function pendingAnswers<K, T>() {
             entry.resolve(accepted === true && Date.now() <= entry.deadline);
         }
     };
+}
+
+interface ConsentRequest<T> {
+    name: string
+    target: number
+    data: object
+    answers: ReturnType<typeof pendingAnswers<string, T>>
+    key: string
+    value: T
+}
+
+export async function requestConsent<T>({ name, target, data, answers, key, value }: ConsentRequest<T>): Promise<boolean> {
+    const other = findCharacter(target);
+    if (!other) return false;
+    const answer = answers.wait(key, value);
+    const response = await request<{ result?: unknown }>(name, { target, data, timeoutMs: 8000 });
+    const result = response.ok ? response.data?.result : undefined;
+    if (result !== "pending") answers.cancel(key);
+    if (result === "ok") return true;
+    if (result !== "pending") {
+        toasts.error({ message: t(response.ok ? "collar_lock.refused" : "collar_lock.no_answer", { name: nickname(other) }), duration: 6000 });
+        return false;
+    }
+    if (!(await awaitAnswer(answer, nickname(other)))) return false;
+    toasts.success({ message: t("anti_deaf.done"), duration: 4000 });
+    return true;
 }

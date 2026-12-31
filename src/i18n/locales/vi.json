@@ -519,6 +519,17 @@
         "changed_on": "$name đã cho phép cài đặt BCX của bạn.",
         "description": "Cài đặt chung, mô-đun và xóa dữ liệu BCX bị làm mờ."
     },
+    "lock_interactions": {
+        "title": "Tương tác được phép",
+        "block": "Khóa tương tác được phép",
+        "description": "Không thể đổi mức bên dưới nữa, kể cả trong cài đặt của game.",
+        "request_off": "$name muốn khóa tương tác được phép của bạn.",
+        "changed_off": "$name đã khóa tương tác được phép của bạn.",
+        "changed_on": "$name đã mở khóa tương tác được phép của bạn.",
+        "request_level": "$name muốn đổi tương tác được phép của bạn thành: $level.",
+        "nobody": "Không thể khóa: sẽ không ai tương tác được với bạn.",
+        "locked": "Tương tác được phép của bạn đang bị khóa."
+    },
     "block_item_removal": {
         "title": "Đồ trói và quần áo",
         "block": "Chặn gỡ và thay đồ trói",

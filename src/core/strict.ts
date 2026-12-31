@@ -7,6 +7,7 @@ export interface StrictState {
     strictBy?: number
     strictByName?: string
     strictPermanent?: boolean
+    strictPermanentBy?: number
     strictLockedBy?: number
     strictLockedByName?: string
     allowStrictLock?: boolean
@@ -28,6 +29,12 @@ function isForcedByOwner(state: StrictState, ctx: StrictContext): boolean {
     return state.strictBy !== undefined && state.strictBy !== ctx.self && ctx.isOwner(state.strictBy);
 }
 
+export function strictHeldByOwner(state: StrictState, ctx: StrictContext): boolean {
+    if (!state.strict) return false;
+    if (state.strictPermanent) return state.strictPermanentBy !== ctx.self;
+    return isForcedByOwner(state, ctx) || (state.strictLockedBy !== undefined && ctx.isOwner(state.strictLockedBy));
+}
+
 export function strictMinimumEndsAt(state: StrictState): number | null {
     return state.strict && typeof state.strictSince === "number" ? state.strictSince + STRICT_MIN_DURATION_MS : null;
 }
@@ -40,7 +47,7 @@ function minimumElapsed(state: StrictState, ctx: StrictContext): boolean {
 
 export function wearerStrictBlock(state: StrictState, ctx: StrictContext): StrictBlock | null {
     if (!state.strict) return null;
-    if (state.strictPermanent && !ctx.ownerAbsent) return "permanent";
+    if (state.strictPermanent && !(ctx.ownerAbsent && strictHeldByOwner(state, ctx))) return "permanent";
     if (isForcedByOwner(state, ctx) && !ctx.ownerAbsent) return "forced";
     if (state.strictLockedBy !== undefined && !(ctx.ownerAbsent && ctx.isOwner(state.strictLockedBy))) return "locked";
     if (!minimumElapsed(state, ctx)) return "minimum";
@@ -94,7 +101,10 @@ export function sanitizeStrictState(raw: Record<string, unknown>): StrictState {
         state.strictBy = raw.strictBy;
         if (isName(raw.strictByName)) state.strictByName = raw.strictByName;
     }
-    if (raw.strictPermanent === true) state.strictPermanent = true;
+    if (raw.strictPermanent === true) {
+        state.strictPermanent = true;
+        if (isMember(raw.strictPermanentBy)) state.strictPermanentBy = raw.strictPermanentBy;
+    }
     if (isMember(raw.strictLockedBy)) {
         state.strictLockedBy = raw.strictLockedBy;
         if (isName(raw.strictLockedByName)) state.strictLockedByName = raw.strictLockedByName;
@@ -107,4 +117,4 @@ export function assignStrictState(target: StrictState, state: StrictState): void
     Object.assign(target, state);
 }
 
-const STRICT_FIELDS = ["strict", "strictSince", "strictBy", "strictByName", "strictPermanent", "strictLockedBy", "strictLockedByName", "allowStrictLock", "remoteUndoOff"] as const;
+const STRICT_FIELDS = ["strict", "strictSince", "strictBy", "strictByName", "strictPermanent", "strictPermanentBy", "strictLockedBy", "strictLockedByName", "allowStrictLock", "remoteUndoOff"] as const;

@@ -519,6 +519,17 @@
         "changed_on": "$name 允許了你的 BCX 設定。",
         "description": "BCX 全域設定、模組和資料清除變為灰色。"
     },
+    "lock_interactions": {
+        "title": "允許互動對象",
+        "block": "鎖定允許互動對象",
+        "description": "下面的等級無法再更改，在遊戲設定裡也不行。",
+        "request_off": "$name 想鎖定你的允許互動對象。",
+        "changed_off": "$name 鎖定了你的允許互動對象。",
+        "changed_on": "$name 解鎖了你的允許互動對象。",
+        "request_level": "$name 想把你的允許互動對象改為：$level。",
+        "nobody": "無法鎖定：沒有人能和你互動。",
+        "locked": "你的允許互動對象已鎖定。"
+    },
     "block_item_removal": {
         "title": "束縛和衣服",
         "block": "阻止移除和更換束縛",

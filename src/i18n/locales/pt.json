@@ -519,6 +519,17 @@
         "changed_on": "$name permitiu suas configurações do BCX.",
         "description": "Configurações globais, módulos e limpeza de dados do BCX ficam desativados."
     },
+    "lock_interactions": {
+        "title": "Interações permitidas",
+        "block": "Bloquear as interações permitidas",
+        "description": "O nível abaixo não pode mais ser mudado, nem nas configurações do jogo.",
+        "request_off": "$name quer bloquear suas interações permitidas.",
+        "changed_off": "$name bloqueou suas interações permitidas.",
+        "changed_on": "$name desbloqueou suas interações permitidas.",
+        "request_level": "$name quer mudar suas interações permitidas para: $level.",
+        "nobody": "Não dá para bloquear: ninguém poderia interagir com você.",
+        "locked": "Suas interações permitidas estão bloqueadas."
+    },
     "block_item_removal": {
         "title": "Amarras e roupas",
         "block": "Bloquear remoção e troca de amarras",

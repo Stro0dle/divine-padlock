@@ -519,6 +519,17 @@
         "changed_on": "$name zezwolił(a) na twoje ustawienia BCX.",
         "description": "Globalne ustawienia, moduły i czyszczenie danych BCX są wyszarzone."
     },
+    "lock_interactions": {
+        "title": "Dozwolone interakcje",
+        "block": "Zablokuj dozwolone interakcje",
+        "description": "Poziomu poniżej nie można już zmienić, nawet w ustawieniach gry.",
+        "request_off": "$name chce zablokować twoje dozwolone interakcje.",
+        "changed_off": "$name zablokował(a) twoje dozwolone interakcje.",
+        "changed_on": "$name odblokował(a) twoje dozwolone interakcje.",
+        "request_level": "$name chce ustawić twoje dozwolone interakcje na: $level.",
+        "nobody": "Nie można zablokować: nikt nie mógłby wejść z tobą w interakcję.",
+        "locked": "Twoje dozwolone interakcje są zablokowane."
+    },
     "block_item_removal": {
         "title": "Więzy i ubrania",
         "block": "Blokuj zdejmowanie i zmianę więzów",

@@ -1,4 +1,4 @@
-import { canMakeStrictPermanent, canUnlockStrict, keyholderCanLockStrict, keyholderCanTurnOnStrict, ownerCanLockStrict, ownerCanSetPermanent, ownerCanSetStrict, wearerStrictBlock, type StrictBlock, type StrictContext, type StrictState } from "@/core/strict";
+import { canMakeStrictPermanent, canUnlockStrict, keyholderCanLockStrict, keyholderCanTurnOnStrict, ownerCanLockStrict, ownerCanSetPermanent, ownerCanSetStrict, strictHeldByOwner, wearerStrictBlock, type StrictBlock, type StrictContext, type StrictState } from "@/core/strict";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { onPacket, onRequest, request, sendAction, sendLocal, sendPacket } from "@/sdk/messaging";
@@ -42,6 +42,8 @@ export function playerStrictBlock(): StrictBlock | null {
     return wearerStrictBlock(playerStrictState(), playerStrictContext());
 }
 
+export const playerStrictHeldByOwner = (): boolean => strictHeldByOwner(playerStrictState(), playerStrictContext());
+
 export function playerCanMakeStrictPermanent(): boolean {
     return canMakeStrictPermanent(playerStrictState());
 }
@@ -76,6 +78,7 @@ function turnOff(by: number): void {
     delete padlock.strictLockedBy;
     delete padlock.strictLockedByName;
     delete padlock.strictPermanent;
+    delete padlock.strictPermanentBy;
     logPadlockEvent({ kind: "strict_disabled", by });
     saveStorage();
 }
@@ -102,6 +105,7 @@ export function makePlayerStrictPermanent(): boolean {
 function makePermanent(by: number): void {
     const padlock = modStorage.padlock;
     padlock.strictPermanent = true;
+    padlock.strictPermanentBy = by;
     delete padlock.strictLockedBy;
     delete padlock.strictLockedByName;
     delete padlock.allowStrictLock;
@@ -112,6 +116,7 @@ function makePermanent(by: number): void {
 
 function liftPermanent(by: number): void {
     delete modStorage.padlock.strictPermanent;
+    delete modStorage.padlock.strictPermanentBy;
     logPadlockEvent({ kind: "strict_unpermanent", by });
     saveStorage();
     unmarkPermanentStrict();

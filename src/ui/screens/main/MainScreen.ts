@@ -20,6 +20,7 @@ import { ERASE_WINDOW_MS } from "@/core/eraseDelay";
 import { setAllowedInteractions } from "@/features/allowedInteractions";
 import { fullyBlind } from "@/features/padlock/integration/hideFriends";
 import { playerRemoteLocked } from "@/features/remoteControl/ownerLock";
+import { playerCanLockInteractions, playerInteractionsLocked } from "@/features/padlock/strict/interactionsLock";
 import { playerSettingsLocked } from "@/features/padlock/strict/ownerSettings";
 import { deafenedUnderPadlock, gaggedUnderPadlock, selfRemovalBlocked } from "@/features/padlock/antiCheat/senseGuards";
 import { BLOCK_FLAGS, blockedByOther, DEFAULT_ANTI_DEAF_ROLE, setBlock, type BlockKind } from "@/core/antiDeaf";
@@ -27,7 +28,7 @@ import { wearsPadlocks, tp, tx, settingsLockedByLabel, settingsLockedBy, remoteL
 import { StrictPage } from "./StrictPage";
 
 
-type BlockRole = "antiGarbleRole" | "antiDeafRole" | "bcxRole" | "changesRole" | "hideFriendsRole";
+type BlockRole = "antiGarbleRole" | "antiDeafRole" | "bcxRole" | "changesRole" | "hideFriendsRole" | "interactionsRole";
 
 export class MainScreen extends StrictPage {
     public get title(): string {
@@ -174,17 +175,6 @@ export class MainScreen extends StrictPage {
             }
         });
         this.segmented({
-            parent: this.row({ parent: access, label: t("settings.allowed_interactions.name"), description: playerSettingsLocked() ? settingsLockedBy() : t("settings.allowed_interactions.description") }),
-            menu: true,
-            label: t("settings.allowed_interactions.name"),
-            items: interactionLevels(),
-            value: () => Player.AllowedInteractions,
-            isDisabled: playerSettingsLocked,
-            onChange: (level) => {
-                if (!playerSettingsLocked()) setAllowedInteractions(level);
-            }
-        });
-        this.segmented({
             parent: this.row({ parent: access, label: t("settings.padlock.minimum_role_to_put_padlock") }),
             menu: true,
             label: t("settings.padlock.minimum_role_to_put_padlock"),
@@ -200,6 +190,7 @@ export class MainScreen extends StrictPage {
         this.value(this.section({ parent: page, title: t("owner_settings.title") }), tx("strict_locker"),
             modStorage.padlock.settingsLockedBy !== undefined ? settingsLockedByLabel() : "—");
 
+        this.restriction(page, "interactions", "lock_interactions", "interactionsRole", wearsPadlocks, (section) => this.interactionLevel(section));
         this.restriction(page, "garble", "anti_garble", "antiGarbleRole", gaggedUnderPadlock);
         this.restriction(page, "deaf", "anti_deaf", "antiDeafRole", deafenedUnderPadlock, (section) => {
             if (modStorage.padlock.antiDeafOff) this.blockToggle(section, "deafOoc", "deaf_ooc", deafenedUnderPadlock);
@@ -211,6 +202,22 @@ export class MainScreen extends StrictPage {
                 this.roleMenu(section, t("block_cloth_changes.who"), "clothesRole", PutRole.PUBLIC, () => playerSettingsLocked() || !!modStorage.padlock.clothChangesOff);
             });
         this.restriction(page, "friends", "hide_friends", "hideFriendsRole", fullyBlind, (section) => this.visibleFriendsEditor(section));
+    }
+
+    private interactionLevel(section: HTMLElement): void {
+        this.segmented({
+            parent: this.row({ parent: section, label: t("settings.allowed_interactions.name"), description: t("settings.allowed_interactions.description") }),
+            menu: true,
+            label: t("settings.allowed_interactions.name"),
+            items: interactionLevels(),
+            value: () => Player.AllowedInteractions,
+            isDisabled: playerInteractionsLocked,
+            onChange: (level) => {
+                if (playerInteractionsLocked()) return;
+                setAllowedInteractions(level);
+                this.reload();
+            }
+        });
     }
 
     private visibleFriendsEditor(section: HTMLElement): void {
@@ -233,12 +240,14 @@ export class MainScreen extends StrictPage {
         const padlock = modStorage.padlock;
         const flag = BLOCK_FLAGS[kind];
         const by = () => blockedByOther(padlock, kind, Player.MemberNumber ?? -1);
-        const locked = () => playerSettingsLocked() || (!!padlock[flag] && (binds() || !!by()));
+        const nobodyLeft = () => kind === "interactions" && !padlock[flag] && !playerCanLockInteractions();
+        const locked = () => playerSettingsLocked() || nobodyLeft() || (!!padlock[flag] && (binds() || !!by()));
         const blocker = by();
         this.toggle({
             parent: section,
             label: t(`${texts}.block`),
             description: playerSettingsLocked() ? settingsLockedBy()
+                : nobodyLeft() ? t("lock_interactions.nobody")
                 : blocker ? tp("strict_status_locked", { name: memberLabel(blocker.member, blocker.name) }) : t(`${texts}.description`),
             checked: () => !!padlock[flag],
             disabled: locked,
