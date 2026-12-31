@@ -300,7 +300,10 @@
         "title": "$name 更新紀錄",
         "updated": "$name 剛剛更新到 $version 了 OwO。點這裡看看有什麼新東西 :3",
         "save_reset": "$name：你儲存的資料已損壞，已被重設。此瀏覽器中保留了一份副本。",
-        "close": "關閉"
+        "close": "關閉",
+        "added": "新增",
+        "changed": "變更",
+        "fixed": "修復"
     },
     "ledger": {
         "disabled": "$name 戴著鎖的時候把鎖功能關掉了。有夠過分。",

@@ -2,7 +2,7 @@ import { PADLOCK_IMAGE } from "@/features/padlock/asset";
 import { faCopy, faPen, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { icon } from "@/sdk/ui/icons";
 import { MOD_NAME, MOD_REPOSITORY_URL, MOD_VERSION } from "@/config";
-import { showChangelog } from "@/changelog";
+import { showChangelog } from "@/ui/components/changelogWindow";
 import { PUT_ROLES, PutRole, REMOTE_ROLES, RemoteRole } from "@/core/roles";
 import type { PadlockProfile } from "@/core/types";
 import { isLanguage, LANGUAGES, t } from "@/i18n";

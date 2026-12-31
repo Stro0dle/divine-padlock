@@ -300,7 +300,10 @@
         "title": "$name 更新日志",
         "updated": "$name 刚刚更新到 $version 啦 OwO。点这里看看有什么新内容 :3",
         "save_reset": "$name：你保存的数据已损坏，已被重置。此浏览器中保留了一份副本。",
-        "close": "关闭"
+        "close": "关闭",
+        "added": "新增",
+        "changed": "变更",
+        "fixed": "修复"
     },
     "ledger": {
         "disabled": "$name 戴着锁的时候把锁功能关掉了。真过分。",

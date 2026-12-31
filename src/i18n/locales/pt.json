@@ -300,7 +300,10 @@
         "title": "Novidades do $name",
         "updated": "$name acabou de ser atualizado para $version OwO. Clique aqui pra ver as novidades :3",
         "save_reset": "$name: seus dados salvos estavam corrompidos e foram redefinidos. Uma cópia fica guardada neste navegador.",
-        "close": "Fechar"
+        "close": "Fechar",
+        "added": "Novo",
+        "changed": "Alterado",
+        "fixed": "Corrigido"
     },
     "ledger": {
         "disabled": "$name desligou os cadeados enquanto usava alguns. Que cara de pau.",

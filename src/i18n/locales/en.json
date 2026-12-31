@@ -300,7 +300,10 @@
         "title": "$name changelog",
         "updated": "$name has just been updated to $version OwO. Click here to see what's new :3",
         "save_reset": "$name: your saved data was corrupted and has been reset. A copy is kept in this browser.",
-        "close": "Close"
+        "close": "Close",
+        "added": "New",
+        "changed": "Changed",
+        "fixed": "Fixed"
     },
     "ledger": {
         "disabled": "$name turned padlocks off while wearing some. What a jerk.",

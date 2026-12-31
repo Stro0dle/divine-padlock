@@ -300,7 +300,10 @@
         "title": "$name Changelog",
         "updated": "$name wurde gerade auf $version aktualisiert OwO. Klick hier für die Neuerungen :3",
         "save_reset": "$name: Deine gespeicherten Daten waren beschädigt und wurden zurückgesetzt. Eine Kopie bleibt in diesem Browser.",
-        "close": "Schließen"
+        "close": "Schließen",
+        "added": "Neu",
+        "changed": "Geändert",
+        "fixed": "Behoben"
     },
     "ledger": {
         "disabled": "$name hat die Schlösser ausgeschaltet, obwohl welche angelegt waren. So fies.",

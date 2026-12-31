@@ -300,7 +300,10 @@
         "title": "$name: lista zmian",
         "updated": "$name został właśnie zaktualizowany do $version OwO. Kliknij tutaj, żeby zobaczyć nowości :3",
         "save_reset": "$name: twoje zapisane dane były uszkodzone i zostały zresetowane. Kopia jest zachowana w tej przeglądarce.",
-        "close": "Zamknij"
+        "close": "Zamknij",
+        "added": "Nowe",
+        "changed": "Zmienione",
+        "fixed": "Naprawione"
     },
     "ledger": {
         "disabled": "$name wyłącza kłódki, mając je na sobie. Co za wredota.",

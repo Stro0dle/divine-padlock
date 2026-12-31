@@ -249,7 +249,7 @@ let lastBroadcast: string | null = null;
 function sendSnapshot(target?: number): void {
     if (!ServerPlayerIsInChatRoom()) return;
     const storage = buildPublicSnapshot(modStorage, MOD_VERSION, target !== undefined && Player.IsOwnedByMemberNumber(target));
-    if (target !== undefined) return void sendPacket(SYNC_PACKET, { storage }, target);
+    if (target !== undefined) return void sendPacket(SYNC_PACKET, { storage, answer: true }, target);
     const owner = Player.Ownership?.MemberNumber;
     const { visibleFriends } = modStorage.padlock;
     const json = JSON.stringify([storage, owner, visibleFriends]);
@@ -262,6 +262,7 @@ function sendSnapshot(target?: number): void {
 const broadcast = debounce(() => sendSnapshot(), 250);
 
 let lastWritten: string | null = null;
+let writtenAt = -Infinity;
 let lastBackup: string | null = null;
 
 function writeBackup(): void {
@@ -303,10 +304,18 @@ function writeStorage(): void {
         return;
     }
     lastWritten = json;
+    writtenAt = performance.now();
     savedValue = value;
     (Player.ExtensionSettings as Record<string, unknown>)[SAVE_KEY] = savedValue;
     ServerPlayerExtensionSettingsSync(SAVE_KEY as keyof ExtensionSettings);
     writeBackup();
+}
+
+export function resendSave(since: number): void {
+    if (writtenAt < since) return;
+    lastWritten = null;
+    lastBackup = null;
+    writeStorage();
 }
 
 let saveQueued = false;
@@ -373,10 +382,10 @@ export function loadStorage(): void {
     writeStorage();
     if (savedValue !== null && backupValue !== null && extensionSettings()?.[SAVE_KEY] === savedValue) dropLegacySave();
 
-    onPacket<{ storage?: unknown }>(SYNC_PACKET, null, (data, sender) => {
+    onPacket<{ storage?: unknown; answer?: unknown }>(SYNC_PACKET, null, (data, sender) => {
         const storage = sanitizeRemoteStorage(data?.storage);
         if (!storage || !sender || sender.IsPlayer()) return;
-        if (!sender.UltimatePadlock) sendSnapshot(sender.MemberNumber);
+        if (!sender.UltimatePadlock && data.answer !== true) sendSnapshot(sender.MemberNumber);
         sender.UltimatePadlock = storage;
         for (const listener of remoteStorageListeners) listener(sender);
     });

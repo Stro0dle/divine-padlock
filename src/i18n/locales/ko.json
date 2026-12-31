@@ -300,7 +300,10 @@
         "title": "$name 변경 내역",
         "updated": "$name 방금 $version 버전으로 업데이트됐어 OwO. 뭐가 새로운지 여기를 눌러 봐 :3",
         "save_reset": "$name: 저장된 데이터가 손상되어 초기화됐어. 이 브라우저에 사본을 남겨 뒀어.",
-        "close": "닫기"
+        "close": "닫기",
+        "added": "추가",
+        "changed": "변경",
+        "fixed": "수정"
     },
     "ledger": {
         "disabled": "$name 님이 자물쇠를 찬 채로 자물쇠를 꺼 버렸어. 못됐어 진짜.",

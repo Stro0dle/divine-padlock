@@ -300,7 +300,10 @@
         "title": "Nhật ký thay đổi $name",
         "updated": "$name vừa được cập nhật lên $version OwO. Bấm vào đây xem có gì mới nha :3",
         "save_reset": "$name: dữ liệu đã lưu của bạn bị hỏng và đã được đặt lại. Một bản sao được giữ trong trình duyệt này.",
-        "close": "Đóng"
+        "close": "Đóng",
+        "added": "Mới",
+        "changed": "Thay đổi",
+        "fixed": "Đã sửa"
     },
     "ledger": {
         "disabled": "$name đã tắt ổ khóa khi đang đeo. Đồ tồi.",

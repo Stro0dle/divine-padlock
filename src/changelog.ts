@@ -1,15 +1,9 @@
-import { MOD_NAME, MOD_VERSION } from "@/config";
-import { t } from "@/i18n";
-import { modStorage, saveStorage, saveWasUnreadable } from "@/storage";
-import { showModal } from "@/sdk/ui/modal";
-import { sendLocal } from "@/sdk/messaging";
-
-interface ChangelogEntry {
+export interface ChangelogEntry {
     version: string
     changes: string[]
 }
 
-const CHANGELOG: readonly ChangelogEntry[] = [
+export const CHANGELOG: readonly ChangelogEntry[] = [
     {
         version: "1.31.0",
         changes: [
@@ -20,6 +14,8 @@ const CHANGELOG: readonly ChangelogEntry[] = [
             "\"Erase all my data\" now works with a Divine Padlock on, and opens your Divine Padlocks: at once on Regular difficulty or lower, after 3 days on Hardcore, after 7 days on Extreme or in strict mode. During the wait nothing opens, your owner and those who locked you are told, and only you can cancel.",
             "Fix: a strict mode you made permanent yourself no longer lifts when your owner is away for 30 days. Only the one your owner set does.",
             "Fix: AFC lovers can put on, change and remove Divine Padlocks set to the Lovers base lock.",
+            "Fix: changes made while the connection drops are saved again once you are back online.",
+            "Fix: on a phone held upright, the left page of the book scrolls, so every menu can be reached.",
             "Fix: someone who was untied while you were away is no longer tied up again when you see them.",
             "Fix: repairing a padlocked item no longer undoes clothes changed by someone else.",
             "Fix: clothes you don't own are kept at login when your clothes are locked."
@@ -476,55 +472,3 @@ const CHANGELOG: readonly ChangelogEntry[] = [
         ]
     }
 ];
-
-export function showChangelog(): void {
-    const body = CHANGELOG.map((entry) => {
-        const section = document.createElement("section");
-        const heading = document.createElement("h3");
-        heading.textContent = entry.version;
-        heading.style.margin = "0 0 0.5em";
-        const list = document.createElement("ul");
-        list.style.margin = "0";
-        list.style.paddingLeft = "1.4em";
-        for (const change of entry.changes) {
-            const item = document.createElement("li");
-            item.textContent = change;
-            list.append(item);
-        }
-        section.append(heading, list);
-        return section;
-    });
-    showModal({
-        title: t("changelog.title", { name: MOD_NAME }),
-        body,
-        buttons: [{ text: t("changelog.close") }]
-    });
-}
-
-function postWhenChatReady(text: string, onClick?: () => void): void {
-    const timer = setInterval(() => {
-        if (!document.getElementById("InputChat")) return;
-        clearInterval(timer);
-        const notice = document.createElement("p");
-        notice.style.margin = "0";
-        notice.textContent = text;
-        if (onClick) {
-            notice.style.cursor = "pointer";
-            notice.onclick = onClick;
-        }
-        sendLocal(notice);
-    }, 1000);
-}
-
-export function announceSaveResetIfNeeded(): void {
-    if (saveWasUnreadable()) postWhenChatReady(t("changelog.save_reset", { name: MOD_NAME }));
-}
-
-export function announceUpdateIfNeeded(): void {
-    if (modStorage.version === MOD_VERSION) return;
-    const previous = modStorage.version;
-    modStorage.version = MOD_VERSION;
-    saveStorage();
-    if (!previous) return;
-    postWhenChatReady(t("changelog.updated", { name: MOD_NAME, version: MOD_VERSION }), showChangelog);
-}

@@ -1,5 +1,5 @@
 import { MOD_KEY, MOD_NAME, MOD_REPOSITORY_URL, MOD_VERSION } from "@/config";
-import { announceSaveResetIfNeeded, announceUpdateIfNeeded } from "@/changelog";
+import { announceSaveResetIfNeeded, announceUpdateIfNeeded } from "@/updateNotice";
 import { registerFriendPresence } from "@/features/padlock/integration/wceFriends";
 import { loadPadlockFeature } from "@/features/padlock";
 import { loadRemoteControl } from "@/features/remoteControl";
@@ -8,6 +8,7 @@ import { bootstrap } from "@/sdk/bootstrap";
 import { logger, runStep } from "@/sdk/log";
 import { toasts } from "@/sdk/ui/toasts";
 import { loadStorage } from "@/storage";
+import { resendAfterReconnect } from "@/storage/reconnect";
 import { registerSettingsMenu } from "@/ui/components/settingsMenu";
 import { setModalTheme } from "@/sdk/ui/modal";
 import { setUiTexts } from "@/sdk/ui/texts";
@@ -17,6 +18,7 @@ import { registerCommandHelp } from "@/features/commandHelp";
 
 async function initialize(): Promise<void> {
     let ok = runStep(loadStorage);
+    runStep(resendAfterReconnect);
     ok = runStep(registerFriendPresence) && ok;
     runStep(function texts() {
         setUiTexts({

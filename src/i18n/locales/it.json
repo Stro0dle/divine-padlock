@@ -300,7 +300,10 @@
         "title": "Novità di $name",
         "updated": "$name è appena stato aggiornato a $version OwO. Clicca qui per le novità :3",
         "save_reset": "$name: i tuoi dati salvati erano danneggiati e sono stati azzerati. Una copia resta in questo browser.",
-        "close": "Chiudi"
+        "close": "Chiudi",
+        "added": "Novità",
+        "changed": "Modifiche",
+        "fixed": "Correzioni"
     },
     "ledger": {
         "disabled": "$name ha disattivato i lucchetti mentre ne indossava. Che carogna.",

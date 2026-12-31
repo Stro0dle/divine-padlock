@@ -129,7 +129,9 @@ export abstract class Screen {
         this.toc = el("nav", "up-toc");
         const foot = el("div", "up-book__foot");
         if (this.subtitle) foot.append(el("span", "up-book__subtitle", this.subtitle));
-        left.append(brand, this.headSlot, this.toc, foot);
+        const contents = el("div", "up-book__contents");
+        contents.append(brand, this.headSlot, this.toc, foot);
+        left.append(contents);
 
         this.body = el("div", "up-main");
         right.append(this.body);

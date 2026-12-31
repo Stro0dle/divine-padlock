@@ -94,6 +94,7 @@ export const BOOK_CSS = `
 .up-book--shut:has(> .up-book__page--window)::before { clip-path: ${windowHole("50%")}; }
 .up-book:has(> .up-book__page--window)::after { clip-path: inset(-5em 50% -5em -5em); }
 
+.up-book__contents { display: contents; }
 .up-book__head { flex-shrink: 0; margin-bottom: 1.45em; }
 .up-toc { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; margin: auto -1.4em 0 0; padding-right: 1.4em; }
 .up-toc__item {
@@ -173,11 +174,23 @@ export const BOOK_CSS = `
     .up-shell .up-book__page--right { padding: 2.1em 2.3em 2em 2.5em; }
     .up-shell .up-book__page::before { inset: 0.8em; }
     .up-shell .up-book__page::after { inset: 1.05em; }
+    .up-shell .up-book__contents {
+        flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; margin-right: -1em; padding: 0.2em 1em 0.6em 0;
+        -webkit-mask-image: linear-gradient(to bottom, transparent, #000 0.5em, #000 calc(100% - 1em), transparent);
+        mask-image: linear-gradient(to bottom, transparent, #000 0.5em, #000 calc(100% - 1em), transparent);
+    }
+    .up-shell .up-book__contents > * { flex-shrink: 0; }
+    .up-shell .up-toc { overflow: visible; margin-right: 0; padding-right: 0; }
     .up-shell .up-book__head { margin-bottom: 0.8em; }
     .up-shell .up-brand__mark { width: 2em; height: 2em; }
     .up-shell .up-page-head__title { margin-top: 0.4em; font-size: 2.1em; }
     .up-shell .up-main { gap: 0.6em; }
     .up-shell :is(.up-section__description, .up-switch__description, .up-book__foot, .up-footer__note) { font-size: 0.86em; }
+}
+@container up-shell (max-height: 24em) {
+    .up-shell .up-page-head__title { font-size: 1.5em; }
+    .up-shell .up-page-head__title::first-letter { font-size: 1.4em; }
+    .up-shell .up-book__head .up-ornament { display: none; }
 }
 @media (pointer: coarse) {
     .up-shell .up-toc__item { padding: 0.65em 0; }

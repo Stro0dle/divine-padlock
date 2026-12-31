@@ -17,6 +17,7 @@ export interface ModalOptions {
     buttons: ModalButton[]
     closeButton?: boolean
     wideButtons?: boolean
+    wide?: boolean
     dismissible?: boolean
     onDismiss?: () => void
 }
@@ -116,7 +117,7 @@ export function showModal(options: ModalOptions): void {
     ensureStyles();
     const dismissible = options.dismissible !== false;
     const overlay = el("div", "up-modal-overlay");
-    const modal = el("div", "up-modal");
+    const modal = el("div", options.wide ? "up-modal up-modal--wide" : "up-modal");
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
     modal.tabIndex = -1;
