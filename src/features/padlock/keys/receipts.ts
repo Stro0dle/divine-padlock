@@ -1,11 +1,11 @@
 import { sentOpens, type SentItem } from "@/core/sent";
 import { openWearer, touchWearer, type LedgerPadlock, type LedgerState, type LedgerWearer } from "@/core/ledger";
-import { resolveSafeBaseLock, type BaseLock } from "@/core/roles";
+import type { BaseLock } from "@/core/roles";
 import type { PadlockEntry } from "@/core/types";
 import { addKeyUses } from "@/core/keyUses";
 import { modStorage, schedulePersist } from "@/storage";
 import { eventTime } from "../clock";
-import { wearerLockState } from "../relations";
+import { wornLockOn } from "../relations";
 import { getPadlockSettings } from "../registry";
 
 type Group = AssetGroupItemName;
@@ -39,9 +39,8 @@ function knownPadlocks(target: Character): Map<Group, { item: string; baseLock?:
 function noteKeyUses(target: Character, items: readonly SentItem[], only?: string): void {
     const memberNumber = target.MemberNumber;
     if (typeof memberNumber !== "number" || memberNumber === Player.MemberNumber) return;
-    const state = wearerLockState(target);
     const groups = [...knownPadlocks(target)].filter(([group, { item, baseLock }]) =>
-        sentOpens(items, group, item, resolveSafeBaseLock(baseLock, state), only)).map(([group]) => group);
+        sentOpens(items, group, item, wornLockOn(target, baseLock), only)).map(([group]) => group);
     if (groups.length === 0) return;
     modStorage.keyUses = addKeyUses(modStorage.keyUses, memberNumber, groups, eventTime());
     schedulePersist();
@@ -51,10 +50,9 @@ export function noteOpened(target: Character | null | undefined, items: readonly
     if (target) noteKeyUses(target, items, only);
     const wearer = tracked(target?.MemberNumber);
     if (!target || !wearer) return;
-    const state = wearerLockState(target);
     const groups = (Object.keys(wearer.padlocks) as Group[]).filter((group) => {
         const padlock = wearer.padlocks[group]!;
-        return sentOpens(items, group, padlock.item, resolveSafeBaseLock(padlock.baseLock, state), only);
+        return sentOpens(items, group, padlock.item, wornLockOn(target, padlock.baseLock), only);
     });
     store(openWearer(modStorage.ledger!, target.MemberNumber!, groups, eventTime()));
 }

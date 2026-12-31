@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BaseLock, canPutPadlock, canRemoteConnect, canSetKeyHolderRole, canUseBaseLock, hasKeyByRole, isBaseLock, isBaseLockApplicable, isRoleCompatibleWithBaseLock, KeyHolderRole, meetsRole, minimumRoleForBaseLock, NO_RELATIONSHIP, PutRole, Relationship, RemoteRole, resolveSafeBaseLock, soleKeyPermission, type BaseLockChangeContext } from "@/core/roles";
+import { BaseLock, canPutPadlock, canRemoteConnect, canSetKeyHolderRole, canUseBaseLock, hasKeyByRole, isBaseLock, isBaseLockApplicable, isRoleCompatibleWithBaseLock, KeyHolderRole, meetsRole, minimumRoleForBaseLock, NO_RELATIONSHIP, PutRole, Relationship, RemoteRole, resolveSafeBaseLock, soleKeyPermission, type BaseLockChangeContext, wornLock } from "@/core/roles";
 
 const rel = (overrides: Partial<Relationship> = {}): Relationship => ({ ...NO_RELATIONSHIP, ...overrides });
 const stranger = rel();
@@ -125,11 +125,20 @@ describe("base locks", () => {
     });
 
     it("falls back to exclusive when the base lock cannot apply", () => {
-        const single = { hasLovers: false, isOwned: false };
+        const single = { hasLovers: false, hasAfcLovers: false, isOwned: false };
         expect(isBaseLockApplicable(BaseLock.LOVERS, single)).toBe(false);
         expect(resolveSafeBaseLock(BaseLock.OWNER, single)).toBe(BaseLock.EXCLUSIVE);
-        expect(resolveSafeBaseLock(BaseLock.OWNER, { hasLovers: false, isOwned: true })).toBe(BaseLock.OWNER);
+        expect(resolveSafeBaseLock(BaseLock.OWNER, { ...single, isOwned: true })).toBe(BaseLock.OWNER);
         expect(resolveSafeBaseLock(undefined, single)).toBe(BaseLock.EXCLUSIVE);
+    });
+
+    it("keeps the lovers setting for AFC lovers, but wears an exclusive padlock BC accepts", () => {
+        const afc = { hasLovers: false, hasAfcLovers: true, isOwned: false };
+        expect(resolveSafeBaseLock(BaseLock.LOVERS, afc)).toBe(BaseLock.LOVERS);
+        expect(wornLock(BaseLock.LOVERS, afc)).toBe(BaseLock.EXCLUSIVE);
+        expect(wornLock(BaseLock.LOVERS, { ...afc, hasLovers: true })).toBe(BaseLock.EXCLUSIVE);
+        expect(wornLock(BaseLock.LOVERS, { ...afc, hasLovers: true, hasAfcLovers: false })).toBe(BaseLock.LOVERS);
+        expect(wornLock(BaseLock.OWNER, afc)).toBe(BaseLock.OWNER);
     });
 });
 
@@ -140,6 +149,7 @@ describe("canUseBaseLock", () => {
         actorOwnsWearer: false,
         isLoverPair: false,
         hasLovers: false,
+        hasAfcLovers: false,
         isOwned: false,
         ...overrides
     });

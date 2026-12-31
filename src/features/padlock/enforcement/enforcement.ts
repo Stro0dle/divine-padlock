@@ -10,7 +10,7 @@ import { applyEffectiveBaseLock, buildRestoredItem, copyRestoredProperties, ensu
 import { announce, repeated } from "../announce";
 import { groupOf, hasBaseLock, isMarked, lockedBy, mark, unmark } from "../marker";
 import { canPutPadlockOn, mayChangeLockedItem, getPadlockSettings, getSavedItemData, hasKeyToPadlock, memberHoldsKeyTo, playerLockGroups, playerLocks, registerPadlock, removePadlockEntry, detachFromSync } from "../registry";
-import { relationshipWithPlayer, wearerLockState } from "../relations";
+import { relationshipWithPlayer, wearerLockState, wornLockOn } from "../relations";
 import { clothesChangedSince, putClothesBack, type WornState } from "../worn";
 import { trackOnlineTime } from "./onlineTimer";
 import { logger } from "@/sdk/log";
@@ -42,11 +42,11 @@ function acceptKeyholderChanges(controller: number, sent: readonly SentItem[]): 
         const settings = getPadlockSettings(Player, group);
         if (!settings || !memberHoldsKeyTo(group, controller)) continue;
         const current = InventoryGet(Player, group);
-        const baseLock = resolveSafeBaseLock(settings.baseLock, wearerLockState(Player));
-        const { intact, lockIntact } = isSlotIntact(current, settings, baseLock);
+        const worn = wornLockOn(Player, settings.baseLock);
+        const { intact, lockIntact } = isSlotIntact(current, settings, worn);
         if (intact) continue;
         if (lockIntact) locks[group]!.item = getSavedItemData(current!);
-        else if (sentOpens(sent, group, settings.item.name, baseLock)) removePadlockEntry(group, { kind: "unlocked_key", by: controller });
+        else if (sentOpens(sent, group, settings.item.name, worn)) removePadlockEntry(group, { kind: "unlocked_key", by: controller });
         else {
             scheduleRestore();
             continue;
@@ -58,10 +58,10 @@ function acceptKeyholderChanges(controller: number, sent: readonly SentItem[]): 
 
 let checking = false;
 
-function isSlotIntact(current: Item | null, settings: PadlockSettings, baseLock: BaseLock): { intact: boolean; lockIntact: boolean; nameSame: boolean } {
+function isSlotIntact(current: Item | null, settings: PadlockSettings, worn: BaseLock): { intact: boolean; lockIntact: boolean; nameSame: boolean } {
     const saved = settings.item;
     const nameSame = current?.Asset?.Name === saved.name;
-    const lockIntact = nameSame && current?.Property?.LockedBy === baseLock;
+    const lockIntact = nameSame && current?.Property?.LockedBy === worn;
     if (!current || !lockIntact) return { intact: false, lockIntact, nameSame };
     mark(current);
     const intact =
@@ -218,7 +218,8 @@ function checkSlot(group: Group, run: CheckRun): void {
         run.storageChanged = true;
     }
 
-    const { intact, lockIntact, nameSame } = isSlotIntact(current, settings, baseLock);
+    const worn = wornLockOn(Player, baseLock);
+    const { intact, lockIntact, nameSame } = isSlotIntact(current, settings, worn);
     if (intact) {
         changedByOthers.delete(group);
         return;
@@ -226,7 +227,7 @@ function checkSlot(group: Group, run: CheckRun): void {
 
     const keyholderChange = source !== null && runsUltimatePadlock(source) &&
         hasKeyToPadlock(group, source, Player) &&
-        (lockIntact || (!forceRestore && (!opens || opens(group, settings.item.name, baseLock))));
+        (lockIntact || (!forceRestore && (!opens || opens(group, settings.item.name, worn))));
     if (keyholderChange) {
         if (lockIntact) locks[group]!.item = getSavedItemData(current!);
         else removePadlockEntry(group, { kind: "unlocked_key", by: source!.MemberNumber });
@@ -341,7 +342,7 @@ function watchTampering(): void {
         const settings = getPadlockSettings(Player, group);
         if (!settings) continue;
         const item = InventoryGet(Player, group);
-        const expected = resolveSafeBaseLock(settings.baseLock, wearerLockState(Player));
+        const expected = wornLockOn(Player, settings.baseLock);
         const tampered = !item || item.Asset?.Name !== settings.item.name || item.Property?.LockedBy !== expected;
         if (!tampered) {
             tamperedSince.delete(group);

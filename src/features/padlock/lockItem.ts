@@ -6,7 +6,7 @@ import { debounce } from "@/sdk/hooks";
 import { runInternal, suppressSelfSync } from "./guards";
 import { mark } from "./marker";
 import { detachFromSync, getPadlockSettings, getSavedItemData, playerLocks } from "./registry";
-import { effectiveLockMemberNumber, wearerLockState } from "./relations";
+import { effectiveLockMemberNumber, wearerLockState, wornLockOn } from "./relations";
 import { logger } from "@/sdk/log";
 
 type Group = AssetGroupItemName;
@@ -21,11 +21,12 @@ function writeLockProperties(item: Item, baseLock: BaseLock, lockMemberNumber: n
 
 export function ensureValidatedLock(item: Item, group: Group, owner: number, requested?: BaseLock): BaseLock {
     let baseLock = resolveSafeBaseLock(requested, wearerLockState(Player));
-    writeLockProperties(item, baseLock, effectiveLockMemberNumber(Player, owner, baseLock));
+    const worn = wornLockOn(Player, baseLock);
+    writeLockProperties(item, worn, effectiveLockMemberNumber(Player, owner, worn));
     ValidationSanitizeLock(Player, item);
 
-    if (item.Property?.LockedBy !== baseLock) {
-        logger.warn(`${baseLock} was rejected by BC on ${group}, falling back to ExclusivePadlock`);
+    if (item.Property?.LockedBy !== worn) {
+        logger.warn(`${worn} was rejected by BC on ${group}, falling back to ExclusivePadlock`);
         baseLock = BaseLock.EXCLUSIVE;
         const entry = detachFromSync(group);
         if (entry) entry.baseLock = baseLock;
@@ -43,14 +44,15 @@ export function applyEffectiveBaseLock(group: Group): boolean {
 
     mark(item);
     const baseLock = resolveSafeBaseLock(settings.baseLock, wearerLockState(Player));
-    const lockMemberNumber = effectiveLockMemberNumber(Player, settings.owner, baseLock);
+    const worn = wornLockOn(Player, baseLock);
+    const lockMemberNumber = effectiveLockMemberNumber(Player, settings.owner, worn);
     let changed = false;
     if (settings.baseLock && baseLock !== settings.baseLock) {
         const entry = detachFromSync(group);
         if (entry) entry.baseLock = baseLock;
         changed = true;
     }
-    if (item.Property?.LockedBy !== baseLock || item.Property?.LockMemberNumber !== lockMemberNumber) {
+    if (item.Property?.LockedBy !== worn || item.Property?.LockMemberNumber !== lockMemberNumber) {
         const validated = ensureValidatedLock(item, group, settings.owner, baseLock);
         const entry = playerLocks()[group];
         if (entry) {

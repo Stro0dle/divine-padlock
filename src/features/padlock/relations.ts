@@ -1,4 +1,4 @@
-import { BaseLock, type BaseLockChangeContext, type Relationship, type WearerLockState } from "@/core/roles";
+import { BaseLock, resolveSafeBaseLock, wornLock, type BaseLockChangeContext, type Relationship, type WearerLockState } from "@/core/roles";
 import { afcLoverNumbers } from "@/core/afcLovers";
 
 function isAfcLoverOf(wearer: Character, member: number | undefined): boolean {
@@ -7,23 +7,29 @@ function isAfcLoverOf(wearer: Character, member: number | undefined): boolean {
 
 export function relationshipBetween(actor: Character, wearer: Character): Relationship {
     const isSelf = actor.MemberNumber === wearer.MemberNumber;
+    const isBcLover = actor.IsLoverOfCharacter(wearer) || wearer.IsLoverOfCharacter(actor);
+    const isAfcLover = !isBcLover && isAfcLoverOf(wearer, actor.MemberNumber);
     return {
         isSelf,
         isFriend: (actor.IsPlayer() && actor.HasOnFriendlist(wearer)) || (wearer.IsPlayer() && wearer.HasOnFriendlist(actor)),
         isWhitelisted: wearer.HasOnWhitelist(actor),
         isFamily: actor.IsInFamilyOfMemberNumber(wearer.MemberNumber ?? -1),
-        isLover: actor.IsLoverOfCharacter(wearer) || wearer.IsLoverOfCharacter(actor) || isAfcLoverOf(wearer, actor.MemberNumber),
+        isLover: isBcLover || isAfcLover,
+        isAfcLover,
         isOwner: wearer.IsOwnedByCharacter(actor)
     };
 }
 
 export function relationshipWithPlayer(memberNumber: number): Relationship {
+    const isBcLover = Player.IsLoverOfMemberNumber(memberNumber);
+    const isAfcLover = !isBcLover && isAfcLoverOf(Player, memberNumber);
     return {
         isSelf: memberNumber === Player.MemberNumber,
         isFriend: Player.FriendList?.includes(memberNumber) ?? false,
         isWhitelisted: Player.WhiteList.includes(memberNumber),
         isFamily: Player.IsInFamilyOfMemberNumber(memberNumber),
-        isLover: Player.IsLoverOfMemberNumber(memberNumber) || isAfcLoverOf(Player, memberNumber),
+        isLover: isBcLover || isAfcLover,
+        isAfcLover,
         isOwner: Player.IsOwnedByMemberNumber(memberNumber)
     };
 }
@@ -47,8 +53,14 @@ function loverMemberNumbers(character: Character): number[] {
 export function wearerLockState(wearer: Character): WearerLockState {
     return {
         hasLovers: loverMemberNumbers(wearer).length > 0,
+        hasAfcLovers: afcLoverNumbers(wearer.OnlineSharedSettings).length > 0,
         isOwned: typeof wearer.Ownership?.MemberNumber === "number"
     };
+}
+
+export function wornLockOn(wearer: Character, requested: BaseLock | undefined): BaseLock {
+    const state = wearerLockState(wearer);
+    return wornLock(resolveSafeBaseLock(requested, state), state);
 }
 
 export function effectiveLockMemberNumber(wearer: Character, owner: number, baseLock: BaseLock): number {
@@ -69,7 +81,7 @@ export function baseLockChangeContext(actor: Character, wearer: Character, padlo
         isSelf: actor.MemberNumber === wearer.MemberNumber,
         actorIsPadlockOwner: actor.MemberNumber === padlockOwner,
         actorOwnsWearer: wearer.IsOwnedByCharacter(actor),
-        isLoverPair: actor.IsLoverOfCharacter(wearer) || wearer.IsLoverOfCharacter(actor)
+        isLoverPair: relationshipBetween(actor, wearer).isLover
     };
 }
 
@@ -79,7 +91,7 @@ export function baseLockContextWithPlayer(member: number, padlockOwner: number):
         isSelf: member === Player.MemberNumber,
         actorIsPadlockOwner: member === padlockOwner,
         actorOwnsWearer: Player.IsOwnedByMemberNumber(member),
-        isLoverPair: Player.IsLoverOfMemberNumber(member)
+        isLoverPair: relationshipWithPlayer(member).isLover
     };
 }
 

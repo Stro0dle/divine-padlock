@@ -20,6 +20,7 @@ describe("who can set the allowed interactions", () => {
     it("never lets someone pick a level that shuts themselves out, or open to the blacklist", () => {
         const allowed = (rel: typeof lover) => ([0, 1, 2, 3, 4, 5] as const).filter((level) => interactionsPermission(open, 2, rel, 1, level) === "consent");
         expect(allowed(lover)).toEqual([1, 2, 3, 4]);
+        expect(allowed({ ...lover, isAfcLover: true })).toEqual([1]);
         expect(allowed(whitelisted)).toEqual([1, 2, 3]);
         expect(allowed(NO_RELATIONSHIP)).toEqual([1]);
     });
@@ -39,10 +40,10 @@ describe("who can set the allowed interactions", () => {
 
 describe("levels", () => {
     it("knows when nobody would be left", () => {
-        expect(someoneCanInteract(5, { isOwned: false, hasLovers: true })).toBe(false);
-        expect(someoneCanInteract(4, { isOwned: false, hasLovers: false })).toBe(false);
-        expect(someoneCanInteract(4, { isOwned: false, hasLovers: true })).toBe(true);
-        expect(someoneCanInteract(3, { isOwned: false, hasLovers: false })).toBe(true);
+        expect(someoneCanInteract(5, { isOwned: false, hasLovers: true, hasAfcLovers: false })).toBe(false);
+        expect(someoneCanInteract(4, { isOwned: false, hasLovers: false, hasAfcLovers: false })).toBe(false);
+        expect(someoneCanInteract(4, { isOwned: false, hasLovers: true, hasAfcLovers: false })).toBe(true);
+        expect(someoneCanInteract(3, { isOwned: false, hasLovers: false, hasAfcLovers: false })).toBe(true);
     });
 
     it("accepts only the game's levels", () => {

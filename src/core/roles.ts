@@ -61,11 +61,12 @@ export interface Relationship {
     isWhitelisted: boolean
     isFamily: boolean
     isLover: boolean
+    isAfcLover: boolean
     isOwner: boolean
 }
 
 export const NO_RELATIONSHIP: Readonly<Relationship> = Object.freeze({
-    isSelf: false, isFriend: false, isWhitelisted: false, isFamily: false, isLover: false, isOwner: false
+    isSelf: false, isFriend: false, isWhitelisted: false, isFamily: false, isLover: false, isAfcLover: false, isOwner: false
 });
 
 function relationshipRank(rel: Relationship): number {
@@ -133,12 +134,13 @@ export function isRoleCompatibleWithBaseLock(baseLock: BaseLock, role: KeyHolder
 
 export interface WearerLockState {
     hasLovers: boolean
+    hasAfcLovers: boolean
     isOwned: boolean
 }
 
 export function isBaseLockApplicable(baseLock: BaseLock, wearer: WearerLockState): boolean {
     switch (baseLock) {
-        case BaseLock.LOVERS: return wearer.hasLovers;
+        case BaseLock.LOVERS: return wearer.hasLovers || wearer.hasAfcLovers;
         case BaseLock.OWNER: return wearer.isOwned;
         default: return isBaseLock(baseLock);
     }
@@ -147,6 +149,11 @@ export function isBaseLockApplicable(baseLock: BaseLock, wearer: WearerLockState
 export function resolveSafeBaseLock(requested: BaseLock | undefined, wearer: WearerLockState): BaseLock {
     const candidate = requested ?? BaseLock.EXCLUSIVE;
     return isBaseLockApplicable(candidate, wearer) ? candidate : BaseLock.EXCLUSIVE;
+}
+
+// BC refuses a Lovers padlock from an AFC lover: an Exclusive one is worn instead, with the same keyholders.
+export function wornLock(baseLock: BaseLock, wearer: WearerLockState): BaseLock {
+    return baseLock === BaseLock.LOVERS && wearer.hasAfcLovers ? BaseLock.EXCLUSIVE : baseLock;
 }
 
 export interface BaseLockChangeContext extends WearerLockState {
@@ -160,7 +167,7 @@ export function canUseBaseLock(baseLock: BaseLock, ctx: BaseLockChangeContext): 
     if (!ctx.actorIsPadlockOwner && !ctx.actorOwnsWearer) return false;
     switch (baseLock) {
         case BaseLock.LOVERS:
-            return ctx.actorOwnsWearer || (ctx.isSelf && ctx.hasLovers) || ctx.isLoverPair;
+            return ctx.actorOwnsWearer || (ctx.isSelf && isBaseLockApplicable(baseLock, ctx)) || ctx.isLoverPair;
         case BaseLock.OWNER:
             return ctx.actorOwnsWearer || (ctx.isSelf && ctx.isOwned);
         default:

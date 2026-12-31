@@ -5,7 +5,7 @@ export const isInteractionLevel = (value: unknown): value is AllowedInteractions
 
 function strictestLevelFor(rel: Relationship): AllowedInteractions {
     if (rel.isOwner) return 5;
-    if (rel.isLover) return 4;
+    if (rel.isLover && !rel.isAfcLover) return 4;
     return rel.isWhitelisted ? 3 : 1;
 }
 
