@@ -29,6 +29,13 @@ describe("recoverSave", () => {
         expect(recoverSave(saved, true, [copy(backupOf(saved))])).toEqual({ storage: saved, edited: false });
     });
 
+    it("does not call an upgraded outfit lock an edited save", () => {
+        const saved = save();
+        const backup = copy(backupOf(saved));
+        backup.locks.ItemArms.lockOutfit = true;
+        expect(recoverSave(saved, true, [backup])).toEqual({ storage: saved, edited: false });
+    });
+
     it("ignores changes to other fields", () => {
         const backup = copy(backupOf(save()));
         const saved = save();

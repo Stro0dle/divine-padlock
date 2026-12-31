@@ -12,7 +12,7 @@ describe("changedConfigFields", () => {
 
     it("names every changed part once", () => {
         const before = { unlockTime: "2026-01-01T00:00:00.000Z", minimumRole: 1 as never };
-        const after = { unlockTime: "2026-01-02T00:00:00.000Z", hideTimer: true, memberNumbers: [5], lockOutfit: true };
+        const after = { unlockTime: "2026-01-02T00:00:00.000Z", hideTimer: true, memberNumbers: [5], opaque: true };
         expect(changedConfigFields(before, after)).toEqual(["timer", "keyholders", "wearer"]);
     });
 

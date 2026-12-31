@@ -40,6 +40,18 @@
     },
     "settings": {
         "enabled": "허용",
+        "allowed_interactions": {
+            "name": "허용된 상호작용",
+            "description": "게임 자체 설정: 자물쇠를 포함해 너와 상호작용할 수 있는 사람.",
+            "levels": {
+                "0": "모두, 예외 없음",
+                "1": "블랙리스트를 제외한 모두",
+                "2": "주인, 연인, 화이트리스트, 도미넌트",
+                "3": "주인, 연인, 화이트리스트만",
+                "4": "주인과 연인만",
+                "5": "주인만"
+            }
+        },
         "padlock": {
             "minimum_role_to_put_padlock": "나에게 채울 수 있는 사람",
             "description": "야한 신이 만든 자물쇠. 치트를 써도 스스로 풀 수 없어. 네가 허용하기 전까지는 꺼져 있어.",
@@ -217,8 +229,6 @@
             "opaque_title": "제한",
             "opaque_description": "착용자는 어떤 자물쇠인지만 볼 수 있어.",
             "opaque_label": "착용자에게 설정 숨기기",
-            "lock_outfit_label": "옷차림 잠그기",
-            "lock_outfit_description": "이 자물쇠의 열쇠가 없으면 착용자 본인을 포함해 아무도 착용자의 옷을 바꿀 수 없어.",
             "strict_locked_by": "$name 님이 잠금",
             "strict_by": "켠 사람",
             "strict_since": "시작",
@@ -297,7 +307,7 @@
     "bc_status": {
         "locked_self": "Divine Padlock으로 잠겨 있어. 이제 꼼짝도 못 하네 :3",
         "locked_other": "누군가 $name 님에게 Divine Padlock을 채웠어. 이제 꼼짝도 못 해",
-        "outfit_locked": "의상이 Divine Padlock으로 잠겨 있음. 열쇠 보유자만 바꿀 수 있어."
+        "outfit_locked": "Divine Padlock을 착용한 동안 옷을 바꿀 수 없습니다."
     },
     "dlock": {
         "command_description": "(회원 번호 또는 이름): 잠글 수 있는 모든 아이템에 Divine Padlock 적용",
@@ -415,7 +425,7 @@
         "command_description": "[회원 번호]: 다른 방에서 누군가의 옷 갈아입히기 ($name)",
         "reject": {
             "role": "그 사람의 모습을 바꿀 권한이 없어.",
-            "outfit": "Divine Padlock으로 옷차림이 잠겨 있어. 열쇠 보유자에게 허락을 받아.",
+            "outfit": "이 사람의 옷을 바꿀 권한이 없습니다.",
             "room": "상대가 방에 없어.",
             "rate": "시도가 너무 많아. 나중에 다시 해 봐."
         }
@@ -424,7 +434,7 @@
         "config_self": "$name 님이 자신의 자물쇠 설정을 변경",
         "config_other": "$name 님이 $wearer 님의 자물쇠 설정을 변경",
         "cheat": "바보 같은 $name 님이 $command 명령어로 빠져나가려다 처참하게 실패",
-        "outfit_locked": "$name 님의 의상이 완전히 잠겼어. 이제 아무도 못 바꿔",
+        "outfit_locked": "$name 님의 옷이 잠겨 있어 변경이 취소되었습니다",
         "look_changes": "$name 님이 $target 님의 옷을 바꿨어, 구경해 봐 :3",
         "restraint_changes": "$name 님이 $target 님의 구속구를 바꿨어요, 구경해 보세요 :3",
         "unlocked_one": "$name 님의 자물쇠 타이머가 끝나서 $name 님의 $items 잠금 해제",
@@ -466,7 +476,7 @@
     "anti_deaf": {
         "title": "안티 청각 차단",
         "block": "안티 청각 차단 금지",
-        "role": "변경할 수 있는 사람",
+        "role": "이 설정을 변경할 수 있는 사람",
         "consent_hint": "상대의 동의가 필요해요.",
         "request_off": "$name 님이 당신의 안티 청각 차단을 막으려 해요.",
         "changed_off": "$name 님이 당신의 안티 청각 차단을 막았어요.",
@@ -501,9 +511,10 @@
     "block_cloth_changes": {
         "title": "구속구와 옷",
         "block": "옷 변경 차단",
-        "request_off": "$name님이 묶인 동안 당신의 옷 변경을 차단하려고 합니다.",
-        "changed_off": "$name님이 묶인 동안 당신의 옷 변경을 차단했습니다.",
-        "changed_on": "$name님이 묶인 동안 당신의 옷 변경을 허용했습니다.",
-        "description": "Divine Padlock으로 묶인 동안 다른 모드로 자신의 옷을 바꿀 수 없습니다. 다른 사람은 바꿀 수 있습니다."
+        "request_off": "$name님이 Divine Padlock을 착용한 동안 당신의 옷 변경을 차단하려고 합니다.",
+        "changed_off": "$name님이 당신의 옷 변경을 차단했습니다.",
+        "changed_on": "$name님이 당신의 옷 변경을 허용했습니다.",
+        "description": "Divine Padlock을 착용한 동안 자신의 옷을 바꿀 수 없습니다.",
+        "who": "옷을 바꿀 수 있는 사람"
     }
 }

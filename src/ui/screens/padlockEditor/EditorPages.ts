@@ -376,6 +376,5 @@ export abstract class EditorPages extends EditorState {
 
         const wearer = this.section({ parent: page, title: tx("opaque_title") });
         this.flagToggle(wearer, "opaque", tx("opaque_label"), tx("opaque_description"), () => !this.canEdit());
-        this.flagToggle(wearer, "lockOutfit", tx("lock_outfit_label"), tx("lock_outfit_description"), () => !this.canEdit());
     }
 }

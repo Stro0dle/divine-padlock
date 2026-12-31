@@ -40,6 +40,18 @@
     },
     "settings": {
         "enabled": "許可",
+        "allowed_interactions": {
+            "name": "許可する相手",
+            "description": "ゲーム本体の設定。南京錠も含め、あなたに触れる人。",
+            "levels": {
+                "0": "全員",
+                "1": "ブラックリスト以外の全員",
+                "2": "オーナー、恋人、ホワイトリスト、ドミナント",
+                "3": "オーナー、恋人、ホワイトリストのみ",
+                "4": "オーナーと恋人のみ",
+                "5": "オーナーのみ"
+            }
+        },
         "padlock": {
             "minimum_role_to_put_padlock": "南京錠をかけられる人",
             "description": "エッチな神様が作った南京錠。チートを使っても自分では外せない。許可するまではオフ。",
@@ -217,8 +229,6 @@
             "opaque_title": "制限",
             "opaque_description": "着用者にはどの南京錠かだけ見える。",
             "opaque_label": "着用者に設定を隠す",
-            "lock_outfit_label": "服装をロック",
-            "lock_outfit_description": "この錠の鍵がなければ、着用者本人も含め、誰も着用者の服を変えられません。",
             "strict_locked_by": "$name がロック中",
             "strict_by": "オンにした人",
             "strict_since": "開始",
@@ -297,7 +307,7 @@
     "bc_status": {
         "locked_self": "Divine Padlock でロック中。もう手も足も出ないね :3",
         "locked_other": "誰かが $name に Divine Padlock をかけた。もう手も足も出ないね",
-        "outfit_locked": "服装が Divine Padlock でロックされている。変えられるのは鍵の持ち主だけ。"
+        "outfit_locked": "Divine Padlockの着用中は服を変更できません。"
     },
     "dlock": {
         "command_description": "(会員番号か名前)：ロックできるアイテムすべてに Divine Padlock をかける",
@@ -415,7 +425,7 @@
         "command_description": "[メンバー番号]：別の部屋から誰かを着替えさせる（$name）",
         "reject": {
             "role": "その人の見た目を変える許可がない。",
-            "outfit": "服装は Divine Padlock でロックされてる。鍵の持ち主に許可をもらってね。",
+            "outfit": "この人の服を変更する権限がありません。",
             "room": "相手が部屋にいない。",
             "rate": "試しすぎ。あとでまた試してね。"
         }
@@ -424,7 +434,7 @@
         "config_self": "$name が自分の錠の設定を変更",
         "config_other": "$name が $wearer の錠の設定を変更",
         "cheat": "おバカな $name が $command でズルしようとして、見事に失敗",
-        "outfit_locked": "$name の服装は完全にロックされた。もう誰にも変えられない",
+        "outfit_locked": "$name の服はロックされているため、変更は取り消されました",
         "look_changes": "$name が $target を着替えさせたよ、見てみて :3",
         "restraint_changes": "$name が $target の拘束を変えたよ、見てみて :3",
         "unlocked_one": "$name の錠のタイマーが切れて、$name の $items のロックが外れた",
@@ -466,7 +476,7 @@
     "anti_deaf": {
         "title": "アンチ難聴",
         "block": "アンチ難聴をブロック",
-        "role": "変更できる人",
+        "role": "この設定を変更できる人",
         "consent_hint": "相手の同意が必要です。",
         "request_off": "$name があなたのアンチ難聴をブロックしようとしています。",
         "changed_off": "$name があなたのアンチ難聴をブロックしました。",
@@ -501,9 +511,10 @@
     "block_cloth_changes": {
         "title": "拘束具と服",
         "block": "服の変更をブロック",
-        "request_off": "$nameが拘束中のあなたの服の変更をブロックしようとしています。",
-        "changed_off": "$nameが拘束中のあなたの服の変更をブロックしました。",
-        "changed_on": "$nameが拘束中のあなたの服の変更を許可しました。",
-        "description": "Divine Padlockで拘束中は、他のMODで自分の服を変更できません。他の人は変更できます。"
+        "request_off": "$nameがDivine Padlock着用中のあなたの服の変更をブロックしようとしています。",
+        "changed_off": "$nameがあなたの服の変更をブロックしました。",
+        "changed_on": "$nameがあなたの服の変更を許可しました。",
+        "description": "Divine Padlockの着用中は、自分の服を変更できません。",
+        "who": "服を変更できる人"
     }
 }

@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({ padlock: {} as Record<string, unknown>, groups: [] as string[], lockOutfit: false, cooldown: { active: false } }));
+const state = vi.hoisted(() => ({ padlock: {} as Record<string, unknown>, groups: [] as string[], cooldown: { active: false } }));
 vi.mock("@/storage", () => ({ modStorage: { padlock: state.padlock }, schedulePersist: vi.fn() }));
 vi.mock("@/features/padlock/guards", () => ({ restoreCooldown: state.cooldown, runInternal: (fn: () => unknown) => fn() }));
 const push = vi.fn();
 vi.mock("@/features/padlock/lockItem", () => ({ scheduleAppearancePush: push }));
-vi.mock("@/features/padlock/registry", () => ({ playerLockGroups: () => state.groups, getPadlockSettings: () => ({ lockOutfit: state.lockOutfit }) }));
+vi.mock("@/features/padlock/registry", () => ({ playerLockGroups: () => state.groups }));
 
 const { rememberProtectedClothes, restoreProtectedClothes } = await import("@/features/padlock/enforcement/outfitLock");
 
@@ -19,7 +19,7 @@ describe("clothes BC drops at login", () => {
         for (const key of Object.keys(state.padlock)) delete state.padlock[key];
         Object.assign(state.padlock, { enabled: true });
         state.cooldown.active = false;
-        Object.assign(state, { groups: ["ItemArms"], lockOutfit: false });
+        Object.assign(state, { groups: ["ItemArms"] });
         player.Appearance = [worn("Hat", "GiftedHat"), worn("Cloth", "GiftedDress")];
         Object.assign(globalThis, {
             Player: player,
@@ -30,11 +30,8 @@ describe("clothes BC drops at login", () => {
         });
     });
 
-    it.each([
-        ["Lock the outfit", () => { state.lockOutfit = true; }],
-        ["Block changing clothes", () => { state.padlock.clothChangesOff = true; }]
-    ])("%s: puts them back and sends them at once", (_, turnOn) => {
-        turnOn();
+    it("puts them back and sends them at once", () => {
+        state.padlock.clothChangesOff = true;
         rememberProtectedClothes();
         player.Appearance = [worn("Cloth", "KeyholderDress")];
         restoreProtectedClothes();
@@ -43,7 +40,7 @@ describe("clothes BC drops at login", () => {
     });
 
     it.each([
-        ["both options off", () => {}],
+        ["option off", () => {}],
         ["no padlock left", () => { state.padlock.clothChangesOff = true; state.groups = []; }]
     ])("%s: leaves the clothes to BC", (_, setUp) => {
         setUp();
@@ -55,10 +52,10 @@ describe("clothes BC drops at login", () => {
     });
 
     it.each([
-        ["Lock the outfit", () => { state.lockOutfit = true; }, ["GiftedHat", "GiftedDress"]],
-        ["Block changing clothes", () => { state.padlock.clothChangesOff = true; }, []]
-    ])("%s: clothes others removed during a pause", (_, turnOn, expected) => {
-        turnOn();
+        ["lovers only", "lover", ["GiftedHat", "GiftedDress"]],
+        ["everyone allowed", "public", []]
+    ])("%s: clothes others removed during a pause", (_, clothesRole, expected) => {
+        Object.assign(state.padlock, { clothChangesOff: true, clothesRole });
         rememberProtectedClothes();
         state.cooldown.active = true;
         player.Appearance = [];

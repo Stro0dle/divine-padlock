@@ -40,6 +40,18 @@
     },
     "settings": {
         "enabled": "Permitido",
+        "allowed_interactions": {
+            "name": "Interações permitidas",
+            "description": "Configuração do jogo: quem pode interagir com você, cadeados incluídos.",
+            "levels": {
+                "0": "Todos, sem exceção",
+                "1": "Todos, exceto a lista negra",
+                "2": "Dono, amantes, lista branca e dominantes",
+                "3": "Só dono, amantes e lista branca",
+                "4": "Só dono e amantes",
+                "5": "Só o dono"
+            }
+        },
         "padlock": {
             "minimum_role_to_put_padlock": "Quem pode colocar um em mim",
             "description": "Um cadeado forjado por um ser divino safado que você não consegue tirar sozinho, nem com trapaças. Desligado até você permitir.",
@@ -217,8 +229,6 @@
             "opaque_title": "Restrições",
             "opaque_description": "Quem usa só consegue ver qual cadeado é.",
             "opaque_label": "Esconder as configurações de quem usa",
-            "lock_outfit_label": "Travar a roupa",
-            "lock_outfit_description": "Sem a chave deste cadeado, ninguém pode trocar as roupas de quem usa, nem a própria pessoa.",
             "strict_locked_by": "Travado por $name",
             "strict_by": "Ligado por",
             "strict_since": "Desde",
@@ -297,7 +307,7 @@
     "bc_status": {
         "locked_self": "Trancado por um Divine Padlock, olha só, agora você não pode fazer nada :3",
         "locked_other": "Alguém usou um Divine Padlock em $name, agora não tem mais saída",
-        "outfit_locked": "Roupa trancada por um Divine Padlock. Só os portadores da chave podem mexer nela."
+        "outfit_locked": "Você não pode trocar suas roupas enquanto usa um Divine Padlock."
     },
     "dlock": {
         "command_description": "(número ou nome): Divine Padlock em cada item trancável",
@@ -415,7 +425,7 @@
         "command_description": "[número de membro]: trocar a roupa de alguém em outra sala ($name)",
         "reject": {
             "role": "Você não tem permissão pra mudar o visual dessa pessoa.",
-            "outfit": "Roupa travada por um Divine Padlock. Peça permissão aos portadores da chave.",
+            "outfit": "Você não tem permissão para trocar as roupas dessa pessoa.",
             "room": "Não está em nenhuma sala.",
             "rate": "Tentativas demais. Tente de novo mais tarde."
         }
@@ -424,7 +434,7 @@
         "config_self": "$name altera a configuração do próprio cadeado",
         "config_other": "$name altera a configuração do cadeado de $wearer",
         "cheat": "Que bobeira: $name tenta $command pra trapacear e falha feio",
-        "outfit_locked": "A roupa de $name está trancada de vez, ninguém pode mudar agora",
+        "outfit_locked": "As roupas de $name estão trancadas, a troca foi desfeita",
         "look_changes": "$name muda a roupa de $target, vem ver :3",
         "restraint_changes": "$name muda as amarras de $target, vem ver :3",
         "unlocked_one": "O timer do cadeado de $name acabou, então $items de $name está destrancado",
@@ -466,7 +476,7 @@
     "anti_deaf": {
         "title": "Anti surdez",
         "block": "Bloquear anti surdez",
-        "role": "Quem pode mudar",
+        "role": "Quem pode mudar esta opção",
         "consent_hint": "A pessoa precisa aceitar.",
         "request_off": "$name quer bloquear sua anti surdez.",
         "changed_off": "$name bloqueou sua anti surdez.",
@@ -501,9 +511,10 @@
     "block_cloth_changes": {
         "title": "Amarras e roupas",
         "block": "Bloquear troca de roupas",
-        "request_off": "$name quer bloquear suas trocas de roupas enquanto você está presa.",
-        "changed_off": "$name bloqueou suas trocas de roupas enquanto presa.",
-        "changed_on": "$name permitiu suas trocas de roupas enquanto presa.",
-        "description": "Presa sob um Divine Padlock, você não pode trocar suas próprias roupas com outro mod. Os outros ainda podem."
+        "request_off": "$name quer bloquear suas trocas de roupas enquanto você usa um Divine Padlock.",
+        "changed_off": "$name bloqueou suas trocas de roupas.",
+        "changed_on": "$name permitiu suas trocas de roupas.",
+        "description": "Enquanto usa um Divine Padlock, você não pode trocar suas roupas.",
+        "who": "Quem pode trocar as roupas"
     }
 }

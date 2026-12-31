@@ -131,13 +131,12 @@ describe("strict mode and opaque padlocks", () => {
         expect(received.padlock.locks?.ItemArms?.opaque).toBe(true);
     });
 
-    it("shares the outfit lock and reads it back", () => {
+    it("shares the clothes block and its role, and reads them back", () => {
         const source = storage();
-        source.padlock.locks!.ItemArms!.lockOutfit = true;
+        Object.assign(source.padlock, { clothChangesOff: true, clothesRole: PutRole.LOVER });
         const received = sanitizeRemoteStorage(JSON.parse(JSON.stringify(buildPublicSnapshot(source, "1.18.0"))))!;
-        expect(received.padlock.locks?.ItemArms?.lockOutfit).toBe(true);
-        expect(sanitizeRemoteStorage({ padlock: { locks: { ItemArms: { item: { name: "X" }, owner: 1, lockOutfit: "yes" } } } })
-            ?.padlock.locks?.ItemArms?.lockOutfit).toBeUndefined();
+        expect(received.padlock).toMatchObject({ clothChangesOff: true, clothesRole: PutRole.LOVER });
+        expect(sanitizeRemoteStorage({ padlock: { clothesRole: "god" } })?.padlock.clothesRole).toBeUndefined();
     });
 
     it("shares the collar lock, never the owner's list of subs", () => {

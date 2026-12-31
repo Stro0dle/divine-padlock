@@ -15,13 +15,16 @@ import { baseLockLabel, formatDateTime, memberLabel, roleLabel, strictLabel } fr
 import { renderMemberNumbersEditor, type MemberNumbersEditor } from "@/ui/components/memberNumbersEditor";
 import { askProfileName, duplicateProfile, playerProfiles, profilesFull, renameProfile } from "@/ui/components/profiles";
 import { PadlockEditorScreen } from "../padlockEditor/PadlockEditorScreen";
+import { setAllowedInteractions } from "@/features/allowedInteractions";
 import { playerRemoteLocked } from "@/features/remoteControl/ownerLock";
 import { playerSettingsLocked } from "@/features/padlock/strict/ownerSettings";
-import { boundUnderPadlock, deafenedUnderPadlock, gaggedUnderPadlock, selfRemovalBlocked } from "@/features/padlock/antiCheat/senseGuards";
+import { deafenedUnderPadlock, gaggedUnderPadlock, selfRemovalBlocked } from "@/features/padlock/antiCheat/senseGuards";
 import { BLOCK_FLAGS, blockedByOther, DEFAULT_ANTI_DEAF_ROLE, setBlock, type BlockKind } from "@/core/antiDeaf";
 import { wearsPadlocks, tp, tx, settingsLockedByLabel, settingsLockedBy, remoteLockedByLabel, remoteLockedBy } from "./shared";
 import { StrictPage } from "./StrictPage";
 
+
+type BlockRole = "antiGarbleRole" | "antiDeafRole" | "bcxRole" | "changesRole";
 
 const canEraseData = () => !wearsPadlocks();
 
@@ -137,6 +140,14 @@ export class MainScreen extends StrictPage {
             }
         });
         this.segmented({
+            parent: this.row({ parent: access, label: t("settings.allowed_interactions.name"), description: t("settings.allowed_interactions.description") }),
+            menu: true,
+            label: t("settings.allowed_interactions.name"),
+            items: Object.values(AllowedInteractions).map((level) => ({ label: t(`settings.allowed_interactions.levels.${level}`), value: level })),
+            value: () => Player.AllowedInteractions,
+            onChange: setAllowedInteractions
+        });
+        this.segmented({
             parent: this.row({ parent: access, label: t("settings.padlock.minimum_role_to_put_padlock") }),
             menu: true,
             label: t("settings.padlock.minimum_role_to_put_padlock"),
@@ -158,7 +169,10 @@ export class MainScreen extends StrictPage {
         });
         this.restriction(page, "bcx", "block_bcx", "bcxRole", () => false);
         this.restriction(page, "removal", "block_item_removal", "changesRole", selfRemovalBlocked,
-            (section) => this.blockToggle(section, "cloth", "block_cloth_changes", boundUnderPadlock));
+            (section) => {
+                this.blockToggle(section, "cloth", "block_cloth_changes", wearsPadlocks);
+                this.roleMenu(section, t("block_cloth_changes.who"), "clothesRole", PutRole.PUBLIC, () => playerSettingsLocked() || !!modStorage.padlock.clothChangesOff);
+            });
     }
 
     private blockToggle(section: HTMLElement, kind: BlockKind, texts: string, binds: () => boolean): void {
@@ -183,22 +197,26 @@ export class MainScreen extends StrictPage {
         });
     }
 
-    private restriction(page: HTMLElement, kind: BlockKind, texts: string, role: "antiGarbleRole" | "antiDeafRole" | "bcxRole" | "changesRole", binds: () => boolean, extra?: (section: HTMLElement) => void): void {
+    private restriction(page: HTMLElement, kind: BlockKind, texts: string, role: BlockRole, binds: () => boolean, extra?: (section: HTMLElement) => void): void {
         const padlock = modStorage.padlock;
         const roleLocked = () => playerSettingsLocked() || !!padlock[BLOCK_FLAGS[kind]] || (role === "changesRole" && !!padlock.clothChangesOff);
         const section = this.section({ parent: page, title: t(`${texts}.title`) });
         this.blockToggle(section, kind, texts, binds);
         extra?.(section);
+        this.roleMenu(section, t("anti_deaf.role"), role, DEFAULT_ANTI_DEAF_ROLE, roleLocked);
+    }
+
+    private roleMenu(section: HTMLElement, label: string, role: BlockRole | "clothesRole", fallback: PutRole, locked: () => boolean): void {
         this.segmented({
-            parent: this.row({ parent: section, label: t("anti_deaf.role") }),
+            parent: this.row({ parent: section, label }),
             menu: true,
-            label: t("anti_deaf.role"),
+            label,
             items: PUT_ROLES.map((value) => ({ label: roleLabel(value), value })),
-            value: () => padlock[role] ?? DEFAULT_ANTI_DEAF_ROLE,
-            isDisabled: roleLocked,
+            value: () => modStorage.padlock[role] ?? fallback,
+            isDisabled: locked,
             onChange: (value) => {
-                if (roleLocked()) return;
-                padlock[role] = value;
+                if (locked()) return;
+                modStorage.padlock[role] = value;
                 saveStorage();
             }
         });

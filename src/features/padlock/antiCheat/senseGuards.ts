@@ -11,15 +11,11 @@ function keylessPlayerGroups(): Group[] {
     return protectedGroups(Player).filter((group) => !hasKeyToPadlock(group, Player, Player));
 }
 
-export function boundUnderPadlock(): boolean {
-    return !Player.CanInteract() && keylessPlayerGroups().length > 0;
-}
-
 export const selfRemovalBlocked = () => modStorage.padlock.itemRemovalOff === true && keylessPlayerGroups().length > 0;
 
 export const isClothesGroup = (group: string) => !group.startsWith("Item") && !WARDROBE_GUARD_IGNORED_GROUPS.includes(group);
 
-export const clothesBlocked = () => outfitLockedFor(Player, Player) || (modStorage.padlock.clothChangesOff === true && boundUnderPadlock());
+export const clothesBlocked = () => outfitLockedFor(Player, Player);
 
 export function gaggedUnderPadlock(): boolean {
     if (SpeechTransformGagGarbleIntensity(Player) <= 0) return false;

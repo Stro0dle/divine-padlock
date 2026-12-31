@@ -1,5 +1,5 @@
 import { cloneDeep } from "lodash-es";
-import { canPutPadlock, canSetKeyHolderRole, canUseBaseLock, hasKeyByRole, KeyHolderRole, minimumRoleForBaseLock, BaseLock, type Relationship } from "@/core/roles";
+import { canPutPadlock, canSetKeyHolderRole, canUseBaseLock, hasKeyByRole, KeyHolderRole, meetsRole, minimumRoleForBaseLock, BaseLock, PutRole, type Relationship } from "@/core/roles";
 import { findSyncedConfig, isGroupSyncedWith, pruneSyncedConfigs, withGroupsAssigned, withoutGroups } from "@/core/syncGroups";
 import type { RemovalKind } from "@/core/eventLog";
 import type { PadlockConfig, PadlockEntry, PadlockSettings, SavedItem } from "@/core/types";
@@ -86,15 +86,14 @@ function holdsKeyAs(group: Group, member: number, wearer: Character, relationshi
     return hasKeyByRole(settings.minimumRole, relationship());
 }
 
-function outfitLocked(wearer: Character, holdsKey: (group: Group) => boolean): boolean {
-    const storage = storageOf(wearer);
-    if (!storage?.padlock.enabled) return false;
-    return (Object.keys(storage.padlock.locks ?? {}) as Group[]).some((group) =>
-        !!getPadlockSettings(wearer, group)?.lockOutfit && !holdsKey(group));
+function outfitLocked(wearer: Character, relationship: Relationship): boolean {
+    const padlock = storageOf(wearer)?.padlock;
+    if (!padlock?.enabled || !padlock.clothChangesOff || Object.keys(padlock.locks ?? {}).length === 0) return false;
+    return relationship.isSelf || !meetsRole(padlock.clothesRole ?? PutRole.PUBLIC, relationship);
 }
 
 export function outfitLockedFor(actor: Character, wearer: Character): boolean {
-    return outfitLocked(wearer, (group) => holdsKeyTo(group, actor, wearer));
+    return outfitLocked(wearer, relationshipBetween(actor, wearer));
 }
 
 export function memberHoldsKeyTo(group: Group, member: number): boolean {
@@ -102,7 +101,7 @@ export function memberHoldsKeyTo(group: Group, member: number): boolean {
 }
 
 export function playerOutfitLockedFor(member: number): boolean {
-    return outfitLocked(Player, (group) => memberHoldsKeyTo(group, member));
+    return outfitLocked(Player, relationshipWithPlayer(member));
 }
 
 export function canPutPadlockOn(actor: Character, wearer: Character): boolean {

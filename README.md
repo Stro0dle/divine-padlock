@@ -35,7 +35,7 @@ Each padlock has its own settings:
 - **Penalty**: adds time for each cheat attempt, failed escape or wrong combination.
 - **Note**: anyone inspecting the padlock can read it, the wearer too.
 - **Hide the settings**: the wearer only sees which padlock it is and who placed it.
-- **Lock the outfit**: only keyholders can change the wearer's clothes. Clothes BC drops at login are put back.
+- **Block changing clothes** (general setting): while a Divine Padlock is worn, the wearer can't change their clothes, and a menu sets who else can. Clothes BC drops at login are put back.
 - **Protection**: block other mods' cheat buttons and commands (UBC, BCC, WCE, LCE, console...).
 - **Log**: who locked or opened it, strict mode changes, and every blocked cheat attempt.
 - **Profiles and sync**: save a setup as a profile and apply it to several padlocks at once.

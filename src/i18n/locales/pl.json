@@ -40,6 +40,18 @@
     },
     "settings": {
         "enabled": "Dozwolone",
+        "allowed_interactions": {
+            "name": "Dozwolone interakcje",
+            "description": "Ustawienie gry: kto może wchodzić z tobą w interakcje, także z kłódkami.",
+            "levels": {
+                "0": "Wszyscy, bez wyjątków",
+                "1": "Wszyscy oprócz czarnej listy",
+                "2": "Właściciel, kochankowie, biała lista i dominujący",
+                "3": "Tylko właściciel, kochankowie i biała lista",
+                "4": "Tylko właściciel i kochankowie",
+                "5": "Tylko właściciel"
+            }
+        },
         "padlock": {
             "minimum_role_to_put_padlock": "Kto może mi ją założyć",
             "description": "Kłódka wykuta przez perwersyjną boską istotę, której sobie nie zdejmiesz nawet cheatami. Domyślnie wyłączone, dopóki na to nie pozwolisz.",
@@ -217,8 +229,6 @@
             "opaque_title": "Ograniczenia",
             "opaque_description": "Osoba nosząca widzi tylko, jaka to kłódka.",
             "opaque_label": "Ukryj ustawienia przed osobą noszącą",
-            "lock_outfit_label": "Zablokuj strój",
-            "lock_outfit_description": "Bez klucza do tej kłódki nikt nie może zmieniać ubrań osoby noszącej, nawet ona sama.",
             "strict_locked_by": "Zablokowany przez $name",
             "strict_by": "Włączony przez",
             "strict_since": "Od",
@@ -297,7 +307,7 @@
     "bc_status": {
         "locked_self": "Zamknięte na Divine Padlock, zobacz, teraz nic nie możesz zrobić :3",
         "locked_other": "Ktoś użył Divine Padlock na $name, teraz nie ma już wyjścia",
-        "outfit_locked": "Strój zablokowany przez Divine Padlock. Tylko posiadacze klucza mają do niego prawo."
+        "outfit_locked": "Nie możesz zmieniać swoich ubrań, gdy nosisz Divine Padlock."
     },
     "dlock": {
         "command_description": "(numer lub imię): Divine Padlock na każdym przedmiocie, który da się zamknąć",
@@ -415,7 +425,7 @@
         "command_description": "[numer członkowski]: przebierz kogoś z innego pokoju ($name)",
         "reject": {
             "role": "Nie masz uprawnień, żeby zmieniać wygląd tej osoby.",
-            "outfit": "Strój zablokowany przez Divine Padlock. Poproś posiadaczy klucza o zgodę.",
+            "outfit": "Nie możesz zmieniać ubrań tej osoby.",
             "room": "Nie jest w żadnym pokoju.",
             "rate": "Za dużo prób. Spróbuj później."
         }
@@ -424,7 +434,7 @@
         "config_self": "$name zmienia ustawienia swojej kłódki",
         "config_other": "$name zmienia ustawienia kłódki $wearer",
         "cheat": "Głuptas $name próbuje oszukać przez $command, ale sromotnie przegrywa",
-        "outfit_locked": "Strój $name jest zablokowany na dobre, nikt go już nie zmieni",
+        "outfit_locked": "Ubrania $name są zablokowane, zmiana zostaje cofnięta",
         "look_changes": "$name zmienia strój $target, zobaczcie :3",
         "restraint_changes": "$name zmienia więzy $target, zobaczcie :3",
         "unlocked_one": "Timer kłódki $name się skończył, więc $items ($name) jest odblokowany",
@@ -466,7 +476,7 @@
     "anti_deaf": {
         "title": "Anty głuchota",
         "block": "Blokuj anty głuchotę",
-        "role": "Kto może to zmienić",
+        "role": "Kto może zmienić to ustawienie",
         "consent_hint": "Ta osoba musi się zgodzić.",
         "request_off": "$name chce zablokować twoją anty głuchotę.",
         "changed_off": "$name zablokował(a) twoją anty głuchotę.",
@@ -501,9 +511,10 @@
     "block_cloth_changes": {
         "title": "Więzy i ubrania",
         "block": "Blokuj zmianę ubrań",
-        "request_off": "$name chce zablokować zmiany twoich ubrań, gdy jesteś związana.",
-        "changed_off": "$name zablokował(a) zmiany twoich ubrań podczas związania.",
-        "changed_on": "$name zezwolił(a) na zmiany twoich ubrań podczas związania.",
-        "description": "Gdy jesteś związana pod Divine Padlock, nie możesz zmieniać własnych ubrań innym modem. Inni nadal mogą."
+        "request_off": "$name chce zablokować zmiany twoich ubrań, gdy nosisz Divine Padlock.",
+        "changed_off": "$name zablokował(a) zmiany twoich ubrań.",
+        "changed_on": "$name zezwolił(a) na zmiany twoich ubrań.",
+        "description": "Gdy nosisz Divine Padlock, nie możesz zmieniać swoich ubrań.",
+        "who": "Kto może zmieniać ubrania"
     }
 }

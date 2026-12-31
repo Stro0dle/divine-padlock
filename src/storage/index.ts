@@ -13,6 +13,7 @@ import { createDefaultStorage, type ModStorage } from "@/core/types";
 import { backupOf, recoverSave } from "@/core/saveBackup";
 import { isRecord } from "@/core/guards";
 import { repairSections } from "@/core/saveRepair";
+import { moveOutfitLocks } from "@/core/outfitLockUpgrade";
 import { hideSave, revealSave } from "@/core/saveCodec";
 import { sanitizeKeyUses } from "@/core/keyUses";
 import { isPutRole } from "@/core/roles";
@@ -182,6 +183,7 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     const counted = storage.misc.counted;
     if (typeof counted !== "object" || counted === null || Array.isArray(counted)) delete storage.misc.counted;
     const padlock = storage.padlock;
+    moveOutfitLocks(padlock as Record<string, unknown>);
     padlock.attempts = sanitizeAttemptState(padlock.attempts);
     padlock.log = sanitizeOwnEventLog(padlock.log);
     if (typeof padlock.lastSeen !== "number" || !Number.isFinite(padlock.lastSeen)) delete padlock.lastSeen;
@@ -213,6 +215,7 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     if (!isPutRole(padlock.bcxRole)) delete padlock.bcxRole;
     if (padlock.itemRemovalOff !== true) delete padlock.itemRemovalOff;
     if (padlock.clothChangesOff !== true) delete padlock.clothChangesOff;
+    if (!isPutRole(padlock.clothesRole)) delete padlock.clothesRole;
     if (!isPutRole(padlock.changesRole)) delete padlock.changesRole;
     const blockedBy = sanitizeBlockedBy(padlock.blockedBy, (kind) => padlock[BLOCK_FLAGS[kind]] === true);
     if (blockedBy) padlock.blockedBy = blockedBy;

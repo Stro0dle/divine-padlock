@@ -79,10 +79,6 @@ export class PadlockUpdateDto implements PadlockUpdate {
 
     @IsOptional()
     @IsBoolean()
-    lockOutfit?: boolean;
-
-    @IsOptional()
-    @IsBoolean()
     onlineTimer?: boolean;
 
     @IsOptional()

@@ -40,6 +40,18 @@
     },
     "settings": {
         "enabled": "Allowed",
+        "allowed_interactions": {
+            "name": "Allowed interactions",
+            "description": "The game's own setting: who can interact with you, padlocks included.",
+            "levels": {
+                "0": "Everyone, no exceptions",
+                "1": "Everyone, except blacklist",
+                "2": "Owner, lovers, whitelist and Dominants",
+                "3": "Owner, lovers and whitelist only",
+                "4": "Owner and lovers only",
+                "5": "Owner only"
+            }
+        },
         "padlock": {
             "minimum_role_to_put_padlock": "Who can put one on me",
             "description": "A padlock crafted by a kinky divine being you can't remove yourself even with cheats. Off by default until you allow them.",
@@ -217,8 +229,6 @@
             "opaque_title": "Restrictions",
             "opaque_description": "The wearer can only sees which padlock it is.",
             "opaque_label": "Hide the settings from the wearer",
-            "lock_outfit_label": "Lock the outfit",
-            "lock_outfit_description": "Without this padlock's key, nobody can change the wearer's clothes, the wearer included.",
             "strict_locked_by": "Locked by $name",
             "strict_by": "Turned on by",
             "strict_since": "Since",
@@ -297,7 +307,7 @@
     "bc_status": {
         "locked_self": "It's locked by a Divine Padlock, look how helpless you're now :3",
         "locked_other": "Someone used a Divine Padlock on $name, they're so helpless now",
-        "outfit_locked": "Outfit locked by a Divine Padlock. Only the keyholders have privilege to it."
+        "outfit_locked": "You can't change your clothes while you wear a Divine Padlock."
     },
     "dlock": {
         "command_description": "(member number or name): Apply Divine Padlock on every lockable item",
@@ -415,7 +425,7 @@
         "command_description": "[member number]: change someone clothes from another room ($name)",
         "reject": {
             "role": "You aren't allowed to change their look.",
-            "outfit": "Outfit locked by a Divine Padlock. Ask keyholders for permission.",
+            "outfit": "You aren't allowed to change their clothes.",
             "room": "They aren't in a room.",
             "rate": "Too many attempts. Try again later."
         }
@@ -424,7 +434,7 @@
         "config_self": "$name changes the padlock's configuration on themselves",
         "config_other": "$name changes $wearer's padlock's configuration",
         "cheat": "Silly $name tries $command to cheat out, but failed miserably",
-        "outfit_locked": "$name's outfit is locked for good, no one can change it now",
+        "outfit_locked": "$name's clothes are locked, the change is undone",
         "look_changes": "$name changes $target's clothes, check it out :3",
         "restraint_changes": "$name changes $target's restraints, check it out :3",
         "unlocked_one": "The timer on $name's padlock ran out, so $name's $items is unlocked",
@@ -466,7 +476,7 @@
     "anti_deaf": {
         "title": "Anti deafen",
         "block": "Block anti deafen",
-        "role": "Who can change it",
+        "role": "Who can change this setting",
         "consent_hint": "They have to accept.",
         "request_off": "$name wants to block your anti deafen.",
         "changed_off": "$name blocked your anti deafen. Now you can't hear anyone except for your whitelists",
@@ -501,9 +511,10 @@
     "block_cloth_changes": {
         "title": "Restraints and clothes",
         "block": "Block changing clothes",
-        "request_off": "$name wants to block your clothes changes while you're bound.",
-        "changed_off": "$name blocked your clothes changes while bound.",
-        "changed_on": "$name allowed your clothes changes while bound.",
-        "description": "While bound under a Divine Padlock, you can't change your own clothes with another mod. Others still can."
+        "request_off": "$name wants to block your clothes changes while you wear a Divine Padlock.",
+        "changed_off": "$name blocked your clothes changes.",
+        "changed_on": "$name allowed your clothes changes.",
+        "description": "While you wear a Divine Padlock, you can't change your clothes.",
+        "who": "Who can change the clothes"
     }
 }

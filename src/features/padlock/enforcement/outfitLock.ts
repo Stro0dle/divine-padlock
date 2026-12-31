@@ -1,7 +1,8 @@
+import { PutRole } from "@/core/roles";
 import { modStorage, schedulePersist } from "@/storage";
 import { restoreCooldown, runInternal } from "../guards";
 import { scheduleAppearancePush } from "../lockItem";
-import { getPadlockSettings, playerLockGroups, playerLocks, playerOutfitLockedFor } from "../registry";
+import { playerLockGroups, playerLocks, playerOutfitLockedFor } from "../registry";
 import { clothingBundle, putMissingClothesBack, wornState, type WornState } from "../worn";
 
 type Group = AssetGroupItemName;
@@ -13,16 +14,14 @@ export function outfitBeforeChange(sourceNumber: unknown, group?: string): WornS
     return playerOutfitLockedFor(sourceNumber) ? wornState() : null;
 }
 
-const outfitLockActive = () => playerLockGroups().some((group) => !!getPadlockSettings(Player, group)?.lockOutfit);
-
 function clothesProtected(): boolean {
     const { enabled, clothChangesOff } = modStorage.padlock;
-    return !!enabled && (outfitLockActive() || (clothChangesOff === true && playerLockGroups().length > 0));
+    return !!enabled && !!clothChangesOff && playerLockGroups().length > 0;
 }
 
 export function rememberProtectedClothes(): void {
-    if (restoreCooldown.active && outfitLockActive()) return;
     const padlock = modStorage.padlock;
+    if (restoreCooldown.active && (padlock.clothesRole ?? PutRole.PUBLIC) !== PutRole.PUBLIC) return;
     if (!clothesProtected()) {
         if (!padlock.outfit) return;
         delete padlock.outfit;

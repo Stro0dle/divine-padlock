@@ -15,7 +15,6 @@ export interface PadlockUpdate {
     soleKey?: boolean
     unlockTime?: string
     hideTimer?: boolean
-    lockOutfit?: boolean
     onlineTimer?: boolean
     removeOnTimer?: boolean
     penaltyMinutes?: number

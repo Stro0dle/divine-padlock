@@ -160,7 +160,6 @@ export abstract class EditorState extends Screen {
             opaque: s.opaque,
             soleKey: s.soleKey,
             hideTimer: s.hideTimer,
-            lockOutfit: s.lockOutfit,
             onlineTimer: s.onlineTimer,
             removeOnTimer: s.removeOnTimer,
             penaltyMinutes: s.penaltyMinutes ?? 0,

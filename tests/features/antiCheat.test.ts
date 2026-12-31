@@ -205,37 +205,34 @@ describe("restraint guards", () => {
         expect(notifyBypassAttempt).not.toHaveBeenCalled();
     });
 
-    it("blocks clothes changes while bound when asked", () => {
-        modStorage.padlock.clothChangesOff = true;
+    it("blocks clothes changes when asked", () => {
+        outfit.locked = true;
         expect(wear("Cloth")).not.toHaveBeenCalled();
         expect(wear("TailStraps")).toHaveBeenCalledOnce();
         expect(wear("ItemDevices")).toHaveBeenCalledOnce();
-        delete modStorage.padlock.clothChangesOff;
+        outfit.locked = false;
     });
 
-    describe.each([["clothes changes blocked", true, false], ["outfit locked", false, true], ["both", true, true]])("clothes: %s", (_name, clothChangesOff, locked) => {
+    describe("clothes changes blocked", () => {
         const garment = (name: string, group: string, color = "#fff") => ({ Asset: { Name: name, Group: { Name: group } }, Color: [color] });
         const body = garment("Large", "BodyUpper");
         const shirt = garment("Shirt", "Cloth");
         const tail = garment("Fox", "TailStraps");
         const dress = garment("Dress", "Cloth");
         const belt = garment("Belt", "ItemTorso");
-        const wearer = player as unknown as { Appearance: unknown[]; CanInteract: () => boolean };
+        const wearer = player as unknown as { Appearance: unknown[] };
         const call = (fn: string, args: unknown[], next = vi.fn()) => {
             hooks.get(fn)!(args, next);
             return next;
         };
         beforeEach(() => {
             wearer.Appearance = [body, shirt, tail];
-            outfit.locked = locked;
-            if (clothChangesOff) modStorage.padlock.clothChangesOff = true;
+            outfit.locked = true;
             Object.assign(globalThis, { CurrentScreen: "ChatRoom" });
         });
         afterEach(() => {
             outfit.locked = false;
             outfit.clicked = true;
-            delete modStorage.padlock.clothChangesOff;
-            wearer.CanInteract = () => false;
         });
 
         it("keeps clothes on, tails and items still come off", () => {
@@ -274,10 +271,6 @@ describe("restraint guards", () => {
             expect(call("InventoryRemoveItems", [player, [shirt]])).toHaveBeenCalledOnce();
         });
 
-        it("with free hands, only the locked outfit holds", () => {
-            wearer.CanInteract = () => true;
-            expect(call("InventoryRemoveItems", [player, [shirt]])).toHaveBeenCalledTimes(locked ? 0 : 1);
-        });
     });
 });
 

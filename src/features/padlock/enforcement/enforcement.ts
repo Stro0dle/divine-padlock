@@ -126,7 +126,7 @@ const RELOCK_ANNOUNCE_GAP = 5 * 60_000;
 const relockAnnounced = new Map<string, number>();
 
 let restoredWhileAway = false;
-let reapplyAfterPause = false;
+let reapplyPending = false;
 
 const isAway = (): boolean => document.hidden || InventoryGet(Player, "Emoticon")?.Property?.Expression === "Afk";
 
@@ -146,7 +146,7 @@ function recordRestoreTrigger(): void {
     if (!restoreCooldown.recordTrigger()) return;
     const minutes = Math.round(TIMING.cooldownDuration / 60_000);
     sendAction(t("room.paused", { name: nickname(Player), minutes }));
-    reapplyAfterPause = true;
+    reapplyPending = true;
 }
 
 function reclaimable(group: Group, lockMember: number): boolean {
@@ -357,6 +357,13 @@ function watchTampering(): void {
     if (restore) checkPadlocks(null, restoreCooldown.active);
 }
 
+function reapplyAfterPause(): void {
+    if (!reapplyPending || restoreCooldown.active || checking) return;
+    reapplyPending = false;
+    checkPadlocks(null, true);
+    restoreProtectedClothes();
+}
+
 let watchdogStarted = false;
 
 export function startWatchdog(): void {
@@ -370,6 +377,7 @@ export function startWatchdog(): void {
     });
     pulse(() => {
         trackOnlineTime();
+        reapplyAfterPause();
         rememberProtectedClothes();
         if (playerLockGroups().length === 0) return;
         expireTimers((group) => {
@@ -377,11 +385,6 @@ export function startWatchdog(): void {
             forgetPendingPadlock(group);
         });
         if (!modStorage.padlock.enabled) return;
-        if (reapplyAfterPause && !restoreCooldown.active && !checking) {
-            reapplyAfterPause = false;
-            checkPadlocks(null, true);
-            restoreProtectedClothes();
-        }
         watchTampering();
     }, TIMING.watchdogInterval);
 }

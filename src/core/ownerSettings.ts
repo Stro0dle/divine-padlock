@@ -1,7 +1,8 @@
 import { isPutRole } from "./roles";
 import { isMember, isName } from "./guards";
 
-const OWNER_SETTINGS = ["padlocksEnabled", "putMinimumRole", "allowStrictLock", "remoteUndo", "antiGarble", "antiGarbleRole", "antiDeafRole", "bcxRole", "changesRole", "notifyOthers"] as const;
+const OWNER_SETTINGS = ["padlocksEnabled", "putMinimumRole", "allowStrictLock", "remoteUndo", "antiGarble", "antiGarbleRole", "antiDeafRole", "bcxRole", "clothesRole", "changesRole", "notifyOthers"] as const;
+const ROLE_SETTINGS: readonly OwnerSetting[] = ["putMinimumRole", "antiGarbleRole", "antiDeafRole", "bcxRole", "clothesRole", "changesRole"];
 export type OwnerSetting = (typeof OWNER_SETTINGS)[number];
 export const isOwnerSetting = (value: unknown): value is OwnerSetting => OWNER_SETTINGS.includes(value as OwnerSetting);
 
@@ -15,7 +16,7 @@ export function settingsLockBinds(state: SettingsLockState, isOwner: (member: nu
 }
 
 export function isOwnerSettingValue(key: OwnerSetting, value: unknown): boolean {
-    return key === "putMinimumRole" || key === "antiGarbleRole" || key === "antiDeafRole" || key === "bcxRole" || key === "changesRole" ? isPutRole(value) : typeof value === "boolean";
+    return ROLE_SETTINGS.includes(key) ? isPutRole(value) : typeof value === "boolean";
 }
 
 interface OwnerSettingContext {

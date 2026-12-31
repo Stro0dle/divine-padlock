@@ -8,7 +8,7 @@ import { isGroupName, isRecord } from "./guards";
 type Dict = Record<string, unknown>;
 
 
-const TIGHT_FLAGS = ["preventCheatCommands", "preventCheatButtons", "soleKey", "lockOutfit", "onlineTimer"] as const;
+const TIGHT_FLAGS = ["preventCheatCommands", "preventCheatButtons", "soleKey", "onlineTimer"] as const;
 const PLAIN_FLAGS = ["opaque", "hideTimer", "removeOnTimer"] as const;
 
 function repairCombination(raw: unknown): Dict | undefined {

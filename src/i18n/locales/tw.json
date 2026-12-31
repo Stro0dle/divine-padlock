@@ -40,6 +40,18 @@
     },
     "settings": {
         "enabled": "允許",
+        "allowed_interactions": {
+            "name": "允許互動對象",
+            "description": "遊戲本身的設定：誰可以和你互動，包括幫你上鎖。",
+            "levels": {
+                "0": "所有人",
+                "1": "所有人，黑名單除外",
+                "2": "主人、戀人、白名單和支配者",
+                "3": "僅主人、戀人和白名單",
+                "4": "僅主人和戀人",
+                "5": "僅主人"
+            }
+        },
         "padlock": {
             "minimum_role_to_put_padlock": "誰可以幫我上鎖",
             "description": "由一位色色的神明打造的鎖，就算開外掛也沒辦法自己拿掉。預設關閉，等你允許才會開啟。",
@@ -217,8 +229,6 @@
             "opaque_title": "限制",
             "opaque_description": "配戴者只看得到是哪種鎖。",
             "opaque_label": "對配戴者隱藏設定",
-            "lock_outfit_label": "鎖定服裝",
-            "lock_outfit_description": "沒有這把鎖的鑰匙，任何人都不能更換佩戴者的衣服，包括佩戴者自己。",
             "strict_locked_by": "被 $name 鎖定",
             "strict_by": "開啟者",
             "strict_since": "開始於",
@@ -297,7 +307,7 @@
     "bc_status": {
         "locked_self": "被 Divine Padlock 鎖住了，看看你現在多無助 :3",
         "locked_other": "有人對 $name 用了 Divine Padlock，現在超無助的",
-        "outfit_locked": "服裝被 Divine Padlock 鎖住了。只有鑰匙持有者有權限。"
+        "outfit_locked": "佩戴 Divine Padlock 時，你無法更換衣服。"
     },
     "dlock": {
         "command_description": "(會員號或名字)：給每件可上鎖的物品上 Divine Padlock",
@@ -415,7 +425,7 @@
         "command_description": "[會員編號]：從其他房間幫別人換衣服（$name）",
         "reject": {
             "role": "你沒有權限更改對方的外觀。",
-            "outfit": "服裝被 Divine Padlock 鎖住了。去跟鑰匙持有者要權限吧。",
+            "outfit": "你無權更換對方的衣服。",
             "room": "對方不在房間裡。",
             "rate": "嘗試太多次了，請稍後再試。"
         }
@@ -424,7 +434,7 @@
         "config_self": "$name 修改了自己身上的鎖設定",
         "config_other": "$name 修改了 $wearer 的鎖設定",
         "cheat": "傻傻的 $name 想用 $command 作弊脫身，結果慘敗",
-        "outfit_locked": "$name 的服裝被徹底鎖定了，現在誰都改不了",
+        "outfit_locked": "$name 的衣服已被鎖定，更改已復原",
         "look_changes": "$name 幫 $target 換了衣服，快來看看 :3",
         "restraint_changes": "$name 換了 $target 的束縛，快來看看 :3",
         "unlocked_one": "$name 的鎖計時結束了，$name 的 $items 已解鎖",
@@ -466,7 +476,7 @@
     "anti_deaf": {
         "title": "反耳聾",
         "block": "禁止反耳聾",
-        "role": "誰可以更改",
+        "role": "誰可以更改此設定",
         "consent_hint": "需要對方同意。",
         "request_off": "$name 想要禁止你的反耳聾。",
         "changed_off": "$name 禁止了你的反耳聾。",
@@ -501,9 +511,10 @@
     "block_cloth_changes": {
         "title": "束縛和衣服",
         "block": "阻止更換衣服",
-        "request_off": "$name 想在你被束縛時阻止你更換衣服。",
-        "changed_off": "$name 阻止了你被束縛時更換衣服。",
-        "changed_on": "$name 允許了你被束縛時更換衣服。",
-        "description": "被 Divine Padlock 束縛時，你無法用其他模組更換自己的衣服。其他人仍然可以。"
+        "request_off": "$name 想在你佩戴 Divine Padlock 時阻止你更換衣服。",
+        "changed_off": "$name 阻止了你更換衣服。",
+        "changed_on": "$name 允許了你更換衣服。",
+        "description": "佩戴 Divine Padlock 時，你無法更換自己的衣服。",
+        "who": "誰可以更換衣服"
     }
 }

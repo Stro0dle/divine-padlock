@@ -40,6 +40,18 @@
     },
     "settings": {
         "enabled": "Erlaubt",
+        "allowed_interactions": {
+            "name": "Erlaubte Interaktionen",
+            "description": "Einstellung des Spiels: wer mit dir interagieren darf, Schlösser inklusive.",
+            "levels": {
+                "0": "Alle, ohne Ausnahme",
+                "1": "Alle, außer Blacklist",
+                "2": "Besitzer, Liebhaber, Whitelist und Dominante",
+                "3": "Nur Besitzer, Liebhaber und Whitelist",
+                "4": "Nur Besitzer und Liebhaber",
+                "5": "Nur Besitzer"
+            }
+        },
         "padlock": {
             "minimum_role_to_put_padlock": "Wer mir eins anlegen darf",
             "description": "Ein Schloss, geschmiedet von einem versauten göttlichen Wesen, das du selbst mit Cheats nicht abbekommst. Standardmäßig aus, bis du es erlaubst.",
@@ -217,8 +229,6 @@
             "opaque_title": "Einschränkungen",
             "opaque_description": "Der Träger kann nur sehen, welches Schloss es ist.",
             "opaque_label": "Einstellungen vor dem Träger verbergen",
-            "lock_outfit_label": "Outfit sperren",
-            "lock_outfit_description": "Ohne den Schlüssel dieses Schlosses kann niemand die Kleidung des Trägers ändern, auch der Träger nicht.",
             "strict_locked_by": "Gesperrt von $name",
             "strict_by": "Eingeschaltet von",
             "strict_since": "Seit",
@@ -297,7 +307,7 @@
     "bc_status": {
         "locked_self": "Mit einem Divine Padlock verschlossen, schau nur, wie hilflos du jetzt bist :3",
         "locked_other": "Jemand hat $name ein Divine Padlock verpasst, jetzt völlig hilflos",
-        "outfit_locked": "Outfit durch ein Divine Padlock gesperrt. Nur die Schlüsselhalter haben Zugriff darauf."
+        "outfit_locked": "Du kannst deine Kleidung nicht ändern, solange du ein Divine Padlock trägst."
     },
     "dlock": {
         "command_description": "(Mitgliedsnummer oder Name): Divine Padlock an jedem abschließbaren Gegenstand anbringen",
@@ -415,7 +425,7 @@
         "command_description": "[Mitgliedsnummer]: jemanden aus einem anderen Raum umziehen ($name)",
         "reject": {
             "role": "Du darfst das Aussehen dieser Person nicht ändern.",
-            "outfit": "Outfit von einem Divine Padlock gesperrt. Frag die Schlüsselhalter um Erlaubnis.",
+            "outfit": "Du darfst diese Kleidung nicht ändern.",
             "room": "Nicht in einem Raum.",
             "rate": "Zu viele Versuche. Versuch es später nochmal."
         }
@@ -424,7 +434,7 @@
         "config_self": "$name ändert die Einstellungen des eigenen Schlosses",
         "config_other": "$name ändert die Einstellungen des Schlosses von $wearer",
         "cheat": "Dummerchen $name versucht, sich mit $command rauszuschummeln, und scheitert kläglich",
-        "outfit_locked": "Das Outfit von $name ist endgültig gesperrt, niemand kann es jetzt noch ändern",
+        "outfit_locked": "Die Kleidung von $name ist gesperrt, die Änderung wird rückgängig gemacht",
         "look_changes": "$name ändert das Outfit von $target, schaut's euch an :3",
         "restraint_changes": "$name ändert die Fesseln von $target, schaut mal :3",
         "unlocked_one": "Der Timer am Schloss von $name ist abgelaufen, also ist $items von $name entsperrt",
@@ -466,7 +476,7 @@
     "anti_deaf": {
         "title": "Anti-Taubheit",
         "block": "Anti-Taubheit sperren",
-        "role": "Wer es ändern darf",
+        "role": "Wer diese Einstellung ändern darf",
         "consent_hint": "Die Person muss zustimmen.",
         "request_off": "$name will deine Anti-Taubheit sperren.",
         "changed_off": "$name hat deine Anti-Taubheit gesperrt.",
@@ -501,9 +511,10 @@
     "block_cloth_changes": {
         "title": "Fesseln und Kleidung",
         "block": "Kleidung wechseln sperren",
-        "request_off": "$name möchte deine Kleiderwechsel sperren, solange du gefesselt bist.",
-        "changed_off": "$name hat deine Kleiderwechsel im gefesselten Zustand gesperrt.",
-        "changed_on": "$name hat deine Kleiderwechsel im gefesselten Zustand erlaubt.",
-        "description": "Gefesselt unter einem Divine Padlock kannst du deine eigene Kleidung nicht mit einer anderen Mod ändern. Andere können es weiterhin."
+        "request_off": "$name möchte deine Kleiderwechsel sperren, solange du ein Divine Padlock trägst.",
+        "changed_off": "$name hat deine Kleiderwechsel gesperrt.",
+        "changed_on": "$name hat deine Kleiderwechsel erlaubt.",
+        "description": "Solange du ein Divine Padlock trägst, kannst du deine Kleidung nicht ändern.",
+        "who": "Wer die Kleidung ändern darf"
     }
 }

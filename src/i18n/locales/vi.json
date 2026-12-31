@@ -40,6 +40,18 @@
     },
     "settings": {
         "enabled": "Cho phép",
+        "allowed_interactions": {
+            "name": "Tương tác được phép",
+            "description": "Cài đặt của game: ai được tương tác với bạn, kể cả khóa bạn.",
+            "levels": {
+                "0": "Tất cả, không ngoại lệ",
+                "1": "Tất cả, trừ danh sách đen",
+                "2": "Chủ nhân, người yêu, danh sách trắng và người thống trị",
+                "3": "Chỉ chủ nhân, người yêu và danh sách trắng",
+                "4": "Chỉ chủ nhân và người yêu",
+                "5": "Chỉ chủ nhân"
+            }
+        },
         "padlock": {
             "minimum_role_to_put_padlock": "Ai được khóa mình",
             "description": "Ổ khóa do một vị thần biến thái chế tạo, bạn không tự gỡ được dù có dùng cheat. Mặc định tắt cho đến khi bạn cho phép.",
@@ -217,8 +229,6 @@
             "opaque_title": "Hạn chế",
             "opaque_description": "Người đeo chỉ thấy được đây là ổ khóa nào.",
             "opaque_label": "Ẩn cài đặt với người đeo",
-            "lock_outfit_label": "Khóa trang phục",
-            "lock_outfit_description": "Không có chìa của ổ khóa này, không ai thay được quần áo của người đeo, kể cả chính họ.",
             "strict_locked_by": "Bị khóa bởi $name",
             "strict_by": "Bật bởi",
             "strict_since": "Từ",
@@ -297,7 +307,7 @@
     "bc_status": {
         "locked_self": "Bị khóa bằng Divine Padlock, nhìn xem giờ bạn bất lực chưa kìa :3",
         "locked_other": "Ai đó đã dùng Divine Padlock lên $name, giờ họ bất lực luôn rồi",
-        "outfit_locked": "Trang phục bị khóa bằng Divine Padlock. Chỉ người giữ chìa mới có quyền."
+        "outfit_locked": "Bạn không thể thay quần áo khi đang đeo Divine Padlock."
     },
     "dlock": {
         "command_description": "(số thành viên hoặc tên): Dùng Divine Padlock lên mọi vật phẩm khóa được",
@@ -415,7 +425,7 @@
         "command_description": "[số thành viên]: thay đồ cho người ở phòng khác ($name)",
         "reject": {
             "role": "Bạn không được phép đổi diện mạo của họ.",
-            "outfit": "Trang phục bị khóa bởi Divine Padlock. Hãy xin phép người giữ chìa.",
+            "outfit": "Bạn không được phép thay quần áo của người này.",
             "room": "Họ không ở trong phòng nào.",
             "rate": "Thử quá nhiều lần. Thử lại sau nhé."
         }
@@ -424,7 +434,7 @@
         "config_self": "$name thay đổi cấu hình ổ khóa của chính mình",
         "config_other": "$name thay đổi cấu hình ổ khóa của $wearer",
         "cheat": "$name ngốc nghếch thử $command để gian lận, nhưng thất bại thảm hại",
-        "outfit_locked": "Trang phục của $name bị khóa luôn rồi, giờ không ai thay được nữa",
+        "outfit_locked": "Quần áo của $name bị khóa, thay đổi đã bị hoàn tác",
         "look_changes": "$name thay đồ cho $target, vào xem đi :3",
         "restraint_changes": "$name thay đồ trói của $target, xem thử đi :3",
         "unlocked_one": "Hẹn giờ trên ổ khóa của $name đã hết, nên $items của $name đã được mở khóa",
@@ -466,7 +476,7 @@
     "anti_deaf": {
         "title": "Chống điếc",
         "block": "Chặn chống điếc",
-        "role": "Ai có thể đổi",
+        "role": "Ai có thể đổi cài đặt này",
         "consent_hint": "Người đó phải đồng ý.",
         "request_off": "$name muốn chặn chống điếc của bạn.",
         "changed_off": "$name đã chặn chống điếc của bạn.",
@@ -501,9 +511,10 @@
     "block_cloth_changes": {
         "title": "Đồ trói và quần áo",
         "block": "Chặn thay quần áo",
-        "request_off": "$name muốn chặn việc thay quần áo của bạn khi bạn bị trói.",
-        "changed_off": "$name đã chặn việc thay quần áo của bạn khi bị trói.",
-        "changed_on": "$name đã cho phép bạn thay quần áo khi bị trói.",
-        "description": "Khi bị trói dưới Divine Padlock, bạn không thể tự thay quần áo của mình bằng mod khác. Người khác vẫn có thể."
+        "request_off": "$name muốn chặn việc thay quần áo của bạn khi bạn đeo Divine Padlock.",
+        "changed_off": "$name đã chặn việc thay quần áo của bạn.",
+        "changed_on": "$name đã cho phép bạn thay quần áo.",
+        "description": "Khi đeo Divine Padlock, bạn không thể thay quần áo của mình.",
+        "who": "Ai có thể thay quần áo"
     }
 }

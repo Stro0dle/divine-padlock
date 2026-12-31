@@ -16,7 +16,7 @@ export interface SavedItem {
     property?: ItemPropertiesMinimized
 }
 
-export const OPTION_FLAGS = ["opaque", "hideTimer", "lockOutfit", "onlineTimer", "removeOnTimer", "soleKey"] as const;
+export const OPTION_FLAGS = ["opaque", "hideTimer", "onlineTimer", "removeOnTimer", "soleKey"] as const;
 export const PADLOCK_FLAGS = ["preventCheatCommands", "preventCheatButtons", ...OPTION_FLAGS] as const;
 
 export interface PadlockConfig {
@@ -29,7 +29,6 @@ export interface PadlockConfig {
     opaque?: boolean
     unlockTime?: string
     hideTimer?: boolean
-    lockOutfit?: boolean
     onlineTimer?: boolean
     removeOnTimer?: boolean
     soleKey?: boolean
@@ -69,6 +68,7 @@ export interface ModStorage {
         bcxRole?: PutRole
         itemRemovalOff?: boolean
         clothChangesOff?: boolean
+        clothesRole?: PutRole
         changesRole?: PutRole
         blockedBy?: BlockedBy
         profiles?: PadlockProfile[]

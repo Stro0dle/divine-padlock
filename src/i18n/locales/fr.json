@@ -40,6 +40,18 @@
     },
     "settings": {
         "enabled": "Autorisé",
+        "allowed_interactions": {
+            "name": "Interactions autorisées",
+            "description": "Réglage du jeu : qui peut interagir avec toi, cadenas compris.",
+            "levels": {
+                "0": "Tous, sans exception",
+                "1": "Tous, sauf liste noire",
+                "2": "Propriétaire, amants, liste blanche et dominants",
+                "3": "Propriétaire, amants et liste blanche",
+                "4": "Propriétaire et amants",
+                "5": "Propriétaire seulement"
+            }
+        },
         "padlock": {
             "minimum_role_to_put_padlock": "Qui peut m'en mettre un",
             "description": "Un cadenas forgé par un être divin pervers, que tu ne peux pas retirer toi-même, même avec des triches. Désactivé tant que tu ne l'autorises pas.",
@@ -217,8 +229,6 @@
             "opaque_title": "Restrictions",
             "opaque_description": "Le porteur voit seulement de quel cadenas il s'agit.",
             "opaque_label": "Cacher les réglages au porteur",
-            "lock_outfit_label": "Verrouiller la tenue",
-            "lock_outfit_description": "Sans la clé de ce cadenas, personne ne peut changer les vêtements du porteur, lui compris.",
             "strict_locked_by": "Verrouillé par $name",
             "strict_by": "Activé par",
             "strict_since": "Depuis",
@@ -297,7 +307,7 @@
     "bc_status": {
         "locked_self": "Verrouillé par un Divine Padlock, regarde-toi, sans défense maintenant :3",
         "locked_other": "Quelqu'un a mis un Divine Padlock sur $name, plus aucune défense maintenant",
-        "outfit_locked": "Tenue verrouillée par un Divine Padlock. Seuls les détenteurs de clé y ont droit."
+        "outfit_locked": "Tu ne peux pas changer tes vêtements avec un Divine Padlock sur toi."
     },
     "dlock": {
         "command_description": "(numéro ou nom) : met un Divine Padlock sur chaque objet verrouillable",
@@ -415,7 +425,7 @@
         "command_description": "[numéro de membre] : changer les vêtements de quelqu'un depuis un autre salon ($name)",
         "reject": {
             "role": "Tu n'as pas le droit de changer sa tenue.",
-            "outfit": "Tenue verrouillée par un Divine Padlock. Demande la permission aux détenteurs de clé.",
+            "outfit": "Tu n'as pas le droit de changer ses vêtements.",
             "room": "Cette personne n'est pas dans un salon.",
             "rate": "Trop de tentatives. Réessaie plus tard."
         }
@@ -424,7 +434,7 @@
         "config_self": "$name modifie la configuration de son propre cadenas",
         "config_other": "$name modifie la configuration du cadenas de $wearer",
         "cheat": "$name tente bêtement $command pour tricher, et échoue lamentablement",
-        "outfit_locked": "La tenue de $name est verrouillée pour de bon, personne ne peut plus la changer",
+        "outfit_locked": "Les vêtements de $name sont verrouillés, le changement est annulé",
         "look_changes": "$name change la tenue de $target, venez voir :3",
         "restraint_changes": "$name change les attaches de $target, venez voir :3",
         "unlocked_one": "Le minuteur du cadenas de $name est fini, $items de $name est déverrouillé",
@@ -466,7 +476,7 @@
     "anti_deaf": {
         "title": "Anti deafen",
         "block": "Bloquer l'anti deafen",
-        "role": "Qui peut le changer",
+        "role": "Qui peut modifier ce réglage",
         "consent_hint": "Cette personne doit accepter.",
         "request_off": "$name veut bloquer ton anti deafen.",
         "changed_off": "$name a bloqué ton anti deafen.",
@@ -501,9 +511,10 @@
     "block_cloth_changes": {
         "title": "Entraves et vêtements",
         "block": "Bloquer le changement de vêtements",
-        "request_off": "$name veut bloquer tes changements de vêtements quand tu es attachée.",
-        "changed_off": "$name a bloqué tes changements de vêtements quand tu es attachée.",
-        "changed_on": "$name a autorisé tes changements de vêtements quand tu es attachée.",
-        "description": "Attachée sous un Divine Padlock, tu ne peux pas changer tes propres vêtements avec un autre mod. Les autres le peuvent toujours."
+        "request_off": "$name veut bloquer tes changements de vêtements quand tu portes un Divine Padlock.",
+        "changed_off": "$name a bloqué tes changements de vêtements.",
+        "changed_on": "$name a autorisé tes changements de vêtements.",
+        "description": "Avec un Divine Padlock sur toi, tu ne peux pas changer tes vêtements.",
+        "who": "Qui peut changer les vêtements"
     }
 }

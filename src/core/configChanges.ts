@@ -15,7 +15,7 @@ const READERS: Record<ConfigField, (config: PadlockConfig) => unknown> = {
     sole_key: (c) => flag(c.soleKey),
     note: (c) => c.note ?? "",
     protection: (c) => [flag(c.preventCheatCommands), flag(c.preventCheatButtons)],
-    wearer: (c) => [flag(c.opaque), flag(c.lockOutfit)],
+    wearer: (c) => flag(c.opaque),
     penalty: (c) => c.penaltyMinutes ?? 0
 };
 
