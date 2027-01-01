@@ -9,6 +9,8 @@ import type { OwnerSetting, StoredOwnerSetting } from "@/core/ownerSettings";
 import { sendRemoteLockRequest } from "@/features/remoteControl/ownerLock";
 import { interactionsPermission } from "@/core/interactions";
 import { sendInteractionLevel } from "@/features/padlock/strict/interactionsLock";
+import { sendSlots, slotNames } from "@/features/padlock/strict/slotLock";
+import { SlotLockScreen } from "./SlotLockScreen";
 import { sendAntiSwitch } from "@/features/padlock/strict/antiDeaf";
 import { relationshipBetween } from "@/features/padlock/relations";
 import { antiDeafPermission, BLOCK_FLAGS, type BlockKind } from "@/core/antiDeaf";
@@ -59,10 +61,10 @@ export class StrictRemoteScreen extends Screen {
         const storage = target ? storageOf(target) : undefined;
         if (!target || !storage) return "";
         const { strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, collarLockedTo } = storage.padlock;
-        const { enabled: padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, deafOocOff, bcxOff, bcxRole, itemRemovalOff, clothChangesOff, clothesRole, changesRole, hideFriends, hideFriendsRole, visibleFriends, interactionsLocked, interactionsRole, blockedBy } = storage.padlock;
+        const { enabled: padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, deafOocOff, bcxOff, bcxRole, itemRemovalOff, clothChangesOff, clothesRole, changesRole, slotLock, slotsRole, slotsMembers, hideFriends, hideFriendsRole, visibleFriends, interactionsLocked, interactionsRole, blockedBy } = storage.padlock;
         const { enabled, lockedBy, connectMinimumRole, notifyOthers } = storage.remoteControl;
         return JSON.stringify([strict, strictSince, strictBy, strictPermanent, strictLockedBy, allowStrictLock, remoteUndoOff, collarLockedTo,
-            padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, deafOocOff, bcxOff, bcxRole, itemRemovalOff, clothChangesOff, clothesRole, changesRole, hideFriends, hideFriendsRole, visibleFriends, interactionsLocked, interactionsRole, blockedBy, enabled, lockedBy, connectMinimumRole, notifyOthers,
+            padlocksEnabled, putMinimumRole, settingsLockedBy, antiGarbleOff, antiGarbleRole, antiDeafOff, antiDeafRole, deafOocOff, bcxOff, bcxRole, itemRemovalOff, clothChangesOff, clothesRole, changesRole, slotLock, slotsRole, slotsMembers, hideFriends, hideFriendsRole, visibleFriends, interactionsLocked, interactionsRole, blockedBy, enabled, lockedBy, connectMinimumRole, notifyOthers,
             target.IsOwnedByCharacter(Player), target.IsFullyOwned(), target.AllowedInteractions]);
     }
 
@@ -152,7 +154,7 @@ export class StrictRemoteScreen extends Screen {
         this.actions(page, tx("strict_control_description"), [
             pick(state.strict ? ["off"] : ["on"], state.strict ? "strict_turn_off" : "strict_turn_on"),
             pick(locked ? ["unlock"] : ["lock"], locked ? "strict_unlock" : "strict_lock"),
-            pick(state.strictPermanent ? ["unpermanent"] : ["permanent"], state.strictPermanent ? "strict_lift_permanent" : "strict_make_permanent")
+            pick(["unpermanent"], "strict_lift_permanent")
         ]);
 
         const fullCollar = target.IsOwnedByCharacter(Player) && target.IsFullyOwned();
@@ -263,7 +265,20 @@ export class StrictRemoteScreen extends Screen {
                 value: readOwnerSetting(storage, key) as PutRole,
                 isDisabled: () => !isOwner,
                 onChange: (role) => send(key, role)
-            })
+            }),
+            memberList: (parent: HTMLElement, label: string, key: "visibleFriends" | "slotsMembers", numbers: number[]) => {
+                this.text({ parent, text: label });
+                renderMemberNumbersEditor(this.container({ parent }), {
+                    getNumbers: () => numbers,
+                    setNumbers: (next) => {
+                        numbers = next;
+                        send(key, next);
+                    },
+                    disabled: !isOwner,
+                    disabledReason: t("hide_friends.exceptions_locked"),
+                    wearer: this.member
+                });
+            }
         };
     }
 
@@ -326,24 +341,26 @@ export class StrictRemoteScreen extends Screen {
         changes.toggle("removal", "block_item_removal", !!padlock.itemRemovalOff, switchBlock("removal"));
         changes.toggle("cloth", "block_cloth_changes", !!padlock.clothChangesOff, switchBlock("cloth"));
         setting.roleMenu(changes.section, t("block_cloth_changes.who"), "clothesRole");
+        this.slotLock(changes.section, target, storage, antiDeafPermission(padlock.changesRole, relationship) === "denied");
+        setting.roleMenu(changes.section, t("lock_slots.who"), "slotsRole");
+        setting.memberList(changes.section, t("lock_slots.members"), "slotsMembers", padlock.slotsMembers ?? []);
         setting.roleMenu(changes.section, t("anti_deaf.role"), "changesRole");
 
         const friends = block("hide_friends", padlock.hideFriendsRole);
         friends.toggle("friends", "hide_friends", !!padlock.hideFriends, switchBlock("friends"));
         setting.roleMenu(friends.section, t("anti_deaf.role"), "hideFriendsRole");
-        if (isOwner) this.visibleFriendsEditor(friends.section, padlock.visibleFriends ?? [], (numbers) => setting.send("visibleFriends", numbers));
+        if (isOwner) setting.memberList(friends.section, t("hide_friends.exceptions"), "visibleFriends", padlock.visibleFriends ?? []);
     }
 
-    private visibleFriendsEditor(section: HTMLElement, numbers: number[], onChange: (numbers: number[]) => void): void {
-        this.text({ parent: section, text: t("hide_friends.exceptions") });
-        renderMemberNumbersEditor(this.container({ parent: section }), {
-            getNumbers: () => numbers,
-            setNumbers: (next) => {
-                numbers = next;
-                onChange(next);
-            },
-            disabled: false,
-            disabledReason: ""
+    private slotLock(section: HTMLElement, target: Character, storage: ModStorage, denied: boolean): void {
+        const lock = storage.padlock.slotLock;
+        const groups = lock?.groups ?? [];
+        const setter = lock?.by && lockedNote(knownMember(lock.by.member, target, lock.by.name));
+        this.row({ parent: section, label: t("lock_slots.name") }).append(el("span", "up-form-row__value", slotNames(groups)));
+        this.button({
+            parent: this.row({ parent: section, label: t("lock_slots.choose"), description: this.settingsLockNote(target, storage) ?? setter ?? t("lock_slots.description") }),
+            text: t(denied ? "lock_slots.view" : "lock_slots.edit"),
+            onClick: () => this.open(new SlotLockScreen({ target, groups, locked: () => denied, save: (next) => void sendSlots(this.member, next) }))
         });
     }
 

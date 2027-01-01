@@ -22,6 +22,7 @@ import { registerStrictSafeword } from "./strict/safeword";
 import { registerCollarLock } from "./strict/collarLock";
 import { registerOwnerAbsence } from "./strict/ownerAbsence";
 import { registerInteractionsLock } from "./strict/interactionsLock";
+import { registerSlotLock } from "./strict/slotLock";
 import { registerOwnerSettings } from "./strict/ownerSettings";
 import { registerAntiSwitches } from "./strict/antiDeaf";
 import { registerCleanseCheck } from "./antiCheat/cleanse";
@@ -87,6 +88,7 @@ export async function loadPadlockFeature(): Promise<boolean> {
         registerOwnerSettings,
         registerInteractionsLock,
         registerAntiSwitches,
+        registerSlotLock,
         registerHideFriends,
         registerCleanseCheck,
         startKeyholderProtection

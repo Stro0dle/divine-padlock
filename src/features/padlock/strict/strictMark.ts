@@ -1,7 +1,5 @@
-import { STRICT_MARK_KEY as MARK_KEY } from "@/config";
+import { STRICT_MARK_KEY as MARK_KEY, STRICT_MARK_VALUE as MARK_VALUE } from "@/config";
 import { modStorage } from "@/storage";
-
-const MARK_VALUE = "permanent";
 
 export function hasPermanentStrictMark(character: Character | null | undefined): boolean {
     const shared = character?.OnlineSharedSettings as Record<string, unknown> | undefined;

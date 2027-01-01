@@ -79,9 +79,9 @@ describe("observeWearer", () => {
 
     it("keeps receipts and a strict watch, even with no padlock left", () => {
         const first = touchWearer(observeWearer({}, 42, "Alice", [arms], [{ group: arms, item: "Cuffs" }], 1000).state, 42, 1500);
-        const { state, touched } = observeWearer(first, 42, "Alice", [], [], 2000, { strict: { permanent: true } });
+        const { state, touched } = observeWearer(first, 42, "Alice", [], [], 2000, { strict: { forever: true } });
         expect(touched).toEqual([1500]);
-        expect(state["42"]).toMatchObject({ padlocks: {}, touched: [1500], strict: { permanent: true } });
+        expect(state["42"]).toMatchObject({ padlocks: {}, touched: [1500], strict: { forever: true } });
         expect(sanitizeLedger(state)).toEqual(state);
     });
 
@@ -196,7 +196,7 @@ describe("ledger storage savings", () => {
         const state: LedgerState = {
             "1": { name: "Mine", seenAt: 1, padlocks: { ItemArms: { item: "Cuffs", seenAt: 1, placedBy: 7 }, ItemLegs: { item: "Rope", seenAt: 1, placedBy: 8 } } },
             "2": { name: "Other", seenAt: 1, padlocks: { ItemArms: { item: "Cuffs", seenAt: 1, placedBy: 8 } } },
-            "3": { name: "Watched", seenAt: 1, padlocks: {}, strict: { permanent: true } }
+            "3": { name: "Watched", seenAt: 1, padlocks: {}, strict: { forever: true } }
         };
         const kept = keepPlacedBy(state, 7);
         expect(Object.keys(kept)).toEqual(["1", "3"]);

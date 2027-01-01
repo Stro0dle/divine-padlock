@@ -11,9 +11,11 @@ import { blockedCommand } from "@/core/commands";
 import { t } from "@/i18n";
 import { findRoomCharacter, nickname } from "@/sdk/characters";
 import { isGroupProtected, hasProtectedPadlock, stripsProtectedLockInBundle, block, ownerRuleMessage, bcExit, consoleCheat, refuseForPadlock, removesOwnerCollar, keepDifficulty } from "./protection";
+import { explainBlock } from "./explainBlock";
+import { forgetPausedSlots } from "../enforcement/slotLock";
 import { registerUpdateGuards, guardSocket } from "./socketGuards";
 import { isClothesGroup, registerSenseGuards } from "./senseGuards";
-import { keepsClothes, keepsRestraints, registerRestraintRemovalGuards, swapsRestraint } from "./restraintRemoval";
+import { keepsClothes, refuse, registerRestraintRemovalGuards, removalBlockedBy, swapBlockedBy } from "./restraintRemoval";
 
 function registerRemovalGuards(): void {
     hook("InventoryUnlock", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
@@ -34,10 +36,13 @@ function registerRemovalGuards(): void {
         }
         const groupOf = (entry: Item | string) => (typeof entry === "string" ? entry : entry?.Asset?.Group?.Name);
         const unlocked = items.filter((entry) => !isGroupProtected(groupOf(entry), target));
-        const loose = keepsRestraints(target) ? unlocked.filter((entry) => !(typeof entry === "string" ? InventoryGet(target, entry as AssetGroupName) : entry)?.Asset?.IsRestraint) : unlocked;
+        const reasonFor = (entry: Item | string) => removalBlockedBy(target, typeof entry === "string" ? InventoryGet(target, entry as AssetGroupName) : entry);
+        const loose = unlocked.filter((entry) => !reasonFor(entry));
         const removable = keepsClothes(target) ? loose.filter((entry) => !isClothesGroup(groupOf(entry) ?? "")) : loose;
         if (removable.length === items.length) return next(args);
         block("remove item button", target, unlocked.length < items.length);
+        const reason = unlocked.map(reasonFor).find(Boolean) ?? (removable.length < loose.length ? "cloth" : null);
+        if (reason) explainBlock(reason);
         return removable.length ? next([target, removable, ...args.slice(2)]) : [];
     };
     if (!hookOptional("InventoryRemoveItems", HookPriority.OVERRIDE_BEHAVIOR, removalHook)) {
@@ -53,12 +58,13 @@ function registerWearGuards(): void {
             block("replace locked item", target);
             return InventoryGet(target, group);
         }
-        if (swapsRestraint(target, group, assetName)) {
-            block("replace restraint", target, false);
+        const reason = swapBlockedBy(target, group, assetName);
+        if (reason) {
+            refuse("replace restraint", target, reason);
             return InventoryGet(target, group);
         }
         if (isClothesGroup(group) && keepsClothes(target)) {
-            block("external wardrobe button", Player, false);
+            refuse("external wardrobe button", Player, "cloth");
             return InventoryGet(Player, group);
         }
         return next(args);
@@ -160,7 +166,10 @@ function registerCommandGuard(): void {
 export function registerAntiCheat(): void {
     installTrustedClickTracker();
     for (const fn of ["ChatRoomSafewordRevert", "ChatRoomSafewordRelease"]) {
-        hookOptional(fn, HookPriority.TOP, (args, next) => safewordAction.run(() => next(args)));
+        hookOptional(fn, HookPriority.TOP, (args, next) => {
+            forgetPausedSlots();
+            return safewordAction.run(() => next(args));
+        });
     }
     registerRemovalGuards();
     registerRestraintRemovalGuards();

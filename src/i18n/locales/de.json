@@ -15,9 +15,17 @@
         "confirm_profile_overwriting": "Ein Profil mit diesem Namen gibt es schon. Willst du es ersetzen?",
         "confirm_padlock_removing": "Willst du dieses Item wirklich aufschließen?",
         "confirm_strict_mode": "Willst du den strengen Modus wirklich aktivieren? Schummelschutz immer an, nur Passwörter ab 8 Zeichen, und das Safeword bewirkt nichts. Gilt mindestens 7 Tage und solange du ein Schloss trägst. Dein Besitzer kann ihn an- oder ausschalten. Du kannst deine Daten trotzdem nach 7 Tagen Wartezeit löschen.",
-        "confirm_strict_permanent": "Willst du den strengen Modus wirklich dauerhaft machen? Nur ein Besitzer mit festem Halsband kann ihn aufheben, und das Safeword befreit dich nie. Lass die Mod immer geladen: Spielst du ohne sie, wird gewarnt, wer dich eingeschlossen hat. Du kannst deine Daten trotzdem nach 7 Tagen Wartezeit löschen."
+        "strict_permanent": {
+            "lasting": "Einmal dauerhaft, kannst du den strengen Modus nie wieder ausschalten, und das Safeword befreit dich nicht. Nur ein Besitzer mit festem Halsband kann ihn aufheben, wenn du zustimmst. Weiter?",
+            "no_erase": "Du verzichtest auf den Knopf zum Löschen aller Daten. Er funktioniert gar nicht mehr, auch nicht nach 7 Tagen. Weiter?",
+            "only_way": "Ohne Besitzer, der ihn aufhebt, kommst du nur heraus, wenn du das Addon deaktivierst und seine Daten selbst löschst. Spielst du ohne das Addon, wird gewarnt, wer dich eingeschlossen hat. Weiter?",
+            "last": "Letzte Frage: Willst du den strengen Modus wirklich dauerhaft machen?",
+            "read": "Lies genau: Ja und Nein tauschen die Plätze."
+        }
     },
     "common": {
+        "yes": "Ja",
+        "no": "Nein",
         "padlock": "Divine Padlock",
         "minimum_roles": {
             "public": "Öffentlich",
@@ -72,7 +80,7 @@
             "strict_status_free": "Du kannst ihn jetzt ausschalten.",
             "strict_no_server_time": "Serverzeit unbekannt. Versuch es gleich nochmal.",
             "strict_permanent_title": "Dauerhaft machen",
-            "strict_permanent_description": "Nur ein Besitzer mit festem Halsband kann es rückgängig machen. Überleg es dir gut.",
+            "strict_permanent_description": "Nur du kannst es einschalten. Du verlierst den Knopf zum Löschen deiner Daten, und nur ein Besitzer mit festem Halsband kann es rückgängig machen, wenn du zustimmst.",
             "strict_permanent_button": "Dauerhaft machen",
             "strict_allow_lock": "Schlüsselhalter können Einschalten oder Sperren anfragen",
             "strict_allow_lock_description": "Du nimmst jede Anfrage selbst an. Einmal gesperrt, können nur dieser Schlüsselhalter oder dein Besitzer ihn entsperren.",
@@ -129,7 +137,7 @@
             "combination_placeholder": "Kombination",
             "unlock_time": "Öffnungszeit",
             "base_lock": "Basisschloss",
-            "base_lock_description": "Das BC-Schloss darunter. Nur wer das Schloss angelegt hat, kann es ändern. Besitzer- und Liebhaberschloss deaktivieren Mitgliedsnummern.",
+            "base_lock_description": "Das BC-Schloss darunter. Nur wer das Schloss angelegt hat, kann es ändern. Besitzer- und Liebhaberschloss deaktivieren Mitgliedsnummern. Das Herrinnenschloss braucht den Herrinnenschlüssel.",
             "minimum_role": "Rolle mit Schlüssel",
             "member_numbers": "Mitgliedsnummern",
             "minimum_role_description": "Diese Rolle und höher haben den Schlüssel. Nur du nicht *kicher*",
@@ -147,6 +155,7 @@
             "prevent_cheat_buttons_description": "Blockiert Befreien- und Aufschließen-Buttons anderer Mods.",
             "wrong_combination": "Falsche Kombination",
             "too_many_attempts": "Zu viele Fehlversuche. Versuch es später nochmal.",
+            "tied_hands_fumble": "Oh, wie schade… >.> Deine gefesselten Hände sind abgerutscht, nicht dein Gedächtnis :3 Versuch es gleich noch einmal ^^",
             "clear_all": "Alle löschen",
             "add": "Hinzufügen",
             "member_numbers_input_placeholder": "Mitgliedsnummern eingeben",
@@ -155,6 +164,7 @@
             "member_numbers_empty": "Noch keine.",
             "remove_member": "$number entfernen",
             "member_numbers_invalid": "Nur Ziffern.",
+            "member_numbers_wearer": "Der Träger kann nicht hinzugefügt werden.",
             "strict_password_hint": "Strenger Modus: mindestens $min Zeichen.",
             "pin_invalid_hint": "PIN: $min bis $max Ziffern.",
             "password_invalid_hint": "Passwort: nur Buchstaben, Ziffern, Leerzeichen und !@#$%^&*.",
@@ -239,9 +249,8 @@
             "strict_lock": "Strengen Modus sperren",
             "strict_owner_lock": "Der Träger darf den strengen Modus nicht ausschalten",
             "strict_unlock": "Strengen Modus entsperren",
-            "strict_make_permanent": "Strengen Modus dauerhaft machen",
             "strict_lift_permanent": "Dauerhaften strengen Modus aufheben",
-            "strict_control_description": "Der Besitzer kann ihn an- und ausschalten oder sperren. Schlüsselhalter können Einschalten oder Sperren anfragen, wenn erlaubt. Ein Besitzer mit festem Halsband kann ihn dauerhaft machen oder das aufheben.",
+            "strict_control_description": "Der Besitzer kann ihn an- und ausschalten oder sperren. Schlüsselhalter können Einschalten oder Sperren anfragen, wenn erlaubt. Ein Besitzer mit festem Halsband kann den dauerhaften Modus mit Zustimmung des Trägers aufheben, aber nur der Träger kann ihn einschalten.",
             "timer_hidden": "Verborgen",
             "timer_minus_day": "−1 Tag",
             "timer_minus_hour": "−1 Std.",
@@ -289,6 +298,7 @@
             "erase_ask": "Anfragen",
             "erase_wait": "Mit Schloss: $days Tage Wartezeit. Dein Besitzer und wer dich eingeschlossen hat, werden informiert.",
             "erase_ask_confirm": "In $days Tagen kann alles gelöscht werden, auch deine Divine Padlocks. Vorher öffnet sich nichts, und nur du kannst abbrechen. Danach hast du 48 Stunden zum Bestätigen.",
+            "erase_never": "Nicht möglich: Dein strenger Modus ist dauerhaft.",
             "erase_waiting": "Möglich ab $date.",
             "erase_ready": "Möglich bis $date.",
             "erase_opens": "Deine Divine Padlocks öffnen sich auch.",
@@ -317,8 +327,7 @@
     },
     "bc_status": {
         "locked_self": "Mit einem Divine Padlock verschlossen, schau nur, wie hilflos du jetzt bist :3",
-        "locked_other": "Jemand hat $name ein Divine Padlock verpasst, jetzt völlig hilflos",
-        "outfit_locked": "Du kannst deine Kleidung nicht ändern, solange du ein Divine Padlock trägst."
+        "locked_other": "Jemand hat $name ein Divine Padlock verpasst, jetzt völlig hilflos"
     },
     "dlock": {
         "command_description": "(Mitgliedsnummer oder Name): Divine Padlock an jedem abschließbaren Gegenstand anbringen",
@@ -330,8 +339,8 @@
         "swap_description": "Besitzer-, Liebhaber- und Herrinnenschlösser. Gleiche Schlüsselhalter."
     },
     "strict_control": {
-        "usage": "/strict (Mitgliedsnummer) on | off | lock | unlock | permanent | unpermanent",
-        "command_description": "(Mitgliedsnummer) on | off | lock | unlock | permanent | unpermanent: Strenger Modus",
+        "usage": "/strict (Mitgliedsnummer) on | off | lock | unlock | unpermanent",
+        "command_description": "(Mitgliedsnummer) on | off | lock | unlock | unpermanent: Strenger Modus",
         "no_answer": "Keine Antwort vom Ziel.",
         "refused": "Das kannst du bei dieser Person nicht machen.",
         "done_on": "Strenger Modus an~ jetzt ist Schluss mit Schummeln :3",
@@ -339,8 +348,8 @@
         "done_lock": "Strenger Modus gesperrt, ausschalten ist jetzt nicht mehr drin :3",
         "request_on": "$name möchte deinen strengen Modus einschalten.",
         "request_lock": "$name möchte deinen strengen Modus sperren.",
+        "request_unpermanent": "$name möchte deinen dauerhaften strengen Modus aufheben.",
         "done_unlock": "Strenger Modus entsperrt, frei bis zum nächsten Abschließen :3",
-        "done_permanent": "Der strenge Modus ist jetzt dauerhaft :3",
         "done_unpermanent": "Der strenge Modus ist nicht mehr dauerhaft."
     },
     "collar_lock": {
@@ -402,11 +411,13 @@
     "sole_key": {
         "request_title": "Einziger Schlüssel",
         "request": "$name will den einzigen Schlüssel für $items. Dein Besitzer behält aber auch einen.",
+        "request_grace": "Deine Antwort gilt $minutes Min. lang für alle Anfragen dieser Person.",
         "accept": "Annehmen",
         "refuse": "Ablehnen",
         "pending": "Warte auf die Antwort von $name.",
         "accepted": "$name hat angenommen.",
-        "refused": "$name hat abgelehnt."
+        "refused": "$name hat abgelehnt.",
+        "refused_wait": "$name hat abgelehnt. Du kannst in $minutes Min. wieder fragen."
     },
     "remote": {
         "updating": "Deine Änderungen werden gesendet…",
@@ -463,7 +474,6 @@
         "strict_off": "$name schaltet den strengen Modus für $wearer aus, diesmal Glück gehabt",
         "strict_lock": "$name sperrt den strengen Modus für $wearer, jetzt gibt es kein Entkommen mehr",
         "strict_unlock": "$name entsperrt den strengen Modus für $wearer, sieht so aus, als hätte $wearer Glück",
-        "strict_permanent": "$name macht den strengen Modus für $wearer dauerhaft, kein Ausweg mehr :3",
         "strict_unpermanent": "$name hebt den dauerhaften strengen Modus für $wearer auf.",
         "collar_lock_on": "$wearer und $owner sind sich einig: $wearer kann den Besitzer nicht mehr wechseln.",
         "collar_lock_off": "$wearer und $owner heben es gemeinsam auf: $wearer kann den Besitzer wieder wechseln.",
@@ -475,7 +485,8 @@
         "wrong_combination": "Tollpatschig gibt $name eine falsche Kombination ein: +$minutes Min. obendrauf",
         "escape": "Dummerchen $name glaubt, dem Schloss entkommen zu können: +$minutes Min. obendrauf",
         "combination_unlock": "$name entsperrt $items von $wearer, wie fühlt sich die Freiheit an?",
-        "dlock_swap": "$name wandelt $count Schlösser an $target in Divine Padlocks um"
+        "dlock_swap": "$name wandelt $count Schlösser an $target in Divine Padlocks um",
+        "slot_locked": "$name hat gesperrte Plätze, die Änderung wird rückgängig gemacht"
     },
     "hide_friends": {
         "title": "Online-Freunde",
@@ -551,5 +562,23 @@
         "changed_on": "$name hat deine Kleiderwechsel erlaubt.",
         "description": "Solange du ein Divine Padlock trägst, kannst du deine Kleidung nicht ändern.",
         "who": "Wer die Kleidung ändern darf"
+    },
+    "lock_slots": {
+        "name": "Gesperrte Plätze",
+        "choose": "Plätze auswählen",
+        "edit": "Auswählen",
+        "view": "Ansehen",
+        "description": "Solange du ein Divine Padlock trägst, kannst du nichts an diesen Plätzen abnehmen oder tauschen, auch keine Seile.",
+        "who": "Wer gesperrte Plätze ändern darf",
+        "members": "Mitglieder, die sie auch ändern dürfen",
+        "hint": "Wähle am Körper oder in der Liste.",
+        "unpadlocked": "Ohne Schloss",
+        "request": "$name möchte diese Plätze sperren, solange du ein Divine Padlock trägst: $slots.",
+        "changed": "$name hat deine gesperrten Plätze geändert: $slots."
+    },
+    "blocked_by": {
+        "own": "Blockiert durch deine Einstellung „$option“.",
+        "own_by": "Blockiert durch deine Einstellung „$option“, gesetzt von $name.",
+        "other": "Blockiert durch die Einstellung „$option“ von $name."
     }
 }

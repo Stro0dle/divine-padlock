@@ -7,7 +7,7 @@ export interface StrictState {
     strictBy?: number
     strictByName?: string
     strictPermanent?: boolean
-    strictPermanentBy?: number
+    strictPermanentSince?: number
     strictLockedBy?: number
     strictLockedByName?: string
     allowStrictLock?: boolean
@@ -30,8 +30,7 @@ function isForcedByOwner(state: StrictState, ctx: StrictContext): boolean {
 }
 
 export function strictHeldByOwner(state: StrictState, ctx: StrictContext): boolean {
-    if (!state.strict) return false;
-    if (state.strictPermanent) return state.strictPermanentBy !== ctx.self;
+    if (!state.strict || state.strictPermanent) return false;
     return isForcedByOwner(state, ctx) || (state.strictLockedBy !== undefined && ctx.isOwner(state.strictLockedBy));
 }
 
@@ -47,7 +46,7 @@ function minimumElapsed(state: StrictState, ctx: StrictContext): boolean {
 
 export function wearerStrictBlock(state: StrictState, ctx: StrictContext): StrictBlock | null {
     if (!state.strict) return null;
-    if (state.strictPermanent && !(ctx.ownerAbsent && strictHeldByOwner(state, ctx))) return "permanent";
+    if (state.strictPermanent) return "permanent";
     if (isForcedByOwner(state, ctx) && !ctx.ownerAbsent) return "forced";
     if (state.strictLockedBy !== undefined && !(ctx.ownerAbsent && ctx.isOwner(state.strictLockedBy))) return "locked";
     if (!minimumElapsed(state, ctx)) return "minimum";
@@ -59,9 +58,8 @@ export function canMakeStrictPermanent(state: StrictState): boolean {
     return !!state.strict && !state.strictPermanent;
 }
 
-export function ownerCanSetPermanent(state: StrictState, permanent: boolean, member: number, ctx: StrictContext): boolean {
-    if (!ctx.isFullOwner(member) || !state.strict) return false;
-    return permanent ? !state.strictPermanent : !!state.strictPermanent;
+export function ownerCanLiftPermanent(state: StrictState, member: number, ctx: StrictContext): boolean {
+    return !!state.strict && !!state.strictPermanent && ctx.isFullOwner(member);
 }
 
 export function ownerCanSetStrict(state: StrictState): boolean {
@@ -89,6 +87,7 @@ export function canChangeStrictLockOption(state: StrictState): boolean {
     return state.strictLockedBy === undefined && !state.strictPermanent;
 }
 
+const isTime = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value > 0;
 
 export function sanitizeStrictState(raw: Record<string, unknown>): StrictState {
     const state: StrictState = {};
@@ -96,14 +95,15 @@ export function sanitizeStrictState(raw: Record<string, unknown>): StrictState {
     if (raw.remoteUndoOff === true) state.remoteUndoOff = true;
     if (raw.strict !== true) return state;
     state.strict = true;
-    if (typeof raw.strictSince === "number" && Number.isFinite(raw.strictSince) && raw.strictSince > 0) state.strictSince = raw.strictSince;
+    if (isTime(raw.strictSince)) state.strictSince = raw.strictSince;
     if (isMember(raw.strictBy)) {
         state.strictBy = raw.strictBy;
         if (isName(raw.strictByName)) state.strictByName = raw.strictByName;
     }
-    if (raw.strictPermanent === true) {
+    // No date: made permanent before 1.31.0, which ended it for everyone.
+    if (raw.strictPermanent === true && isTime(raw.strictPermanentSince)) {
         state.strictPermanent = true;
-        if (isMember(raw.strictPermanentBy)) state.strictPermanentBy = raw.strictPermanentBy;
+        state.strictPermanentSince = raw.strictPermanentSince;
     }
     if (isMember(raw.strictLockedBy)) {
         state.strictLockedBy = raw.strictLockedBy;
@@ -117,4 +117,4 @@ export function assignStrictState(target: StrictState, state: StrictState): void
     Object.assign(target, state);
 }
 
-const STRICT_FIELDS = ["strict", "strictSince", "strictBy", "strictByName", "strictPermanent", "strictPermanentBy", "strictLockedBy", "strictLockedByName", "allowStrictLock", "remoteUndoOff"] as const;
+const STRICT_FIELDS = ["strict", "strictSince", "strictBy", "strictByName", "strictPermanent", "strictPermanentSince", "strictLockedBy", "strictLockedByName", "allowStrictLock", "remoteUndoOff"] as const;

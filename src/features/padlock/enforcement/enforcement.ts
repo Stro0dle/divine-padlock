@@ -9,7 +9,7 @@ import { isExternalContext, isSelfSyncSuppressed, restoreCooldown, runInternal }
 import { applyEffectiveBaseLock, buildRestoredItem, copyRestoredProperties, ensureValidatedLock, removeGroupFromAppearance, scheduleAppearancePush } from "../lockItem";
 import { announce, repeated } from "../announce";
 import { groupOf, hasBaseLock, isMarked, lockedBy, mark, unmark } from "../marker";
-import { canPutPadlockOn, mayChangeLockedItem, getPadlockSettings, getSavedItemData, hasKeyToPadlock, memberHoldsKeyTo, playerLockGroups, playerLocks, registerPadlock, removePadlockEntry, detachFromSync } from "../registry";
+import { canPutPadlockOn, mayChangeLockedItem, getPadlockSettings, getSavedItemData, hasKeyToPadlock, memberHoldsKeyTo, playerLockGroups, playerLocks, playerSlotLockedFor, registerPadlock, removePadlockEntry, detachFromSync } from "../registry";
 import { relationshipWithPlayer, wearerLockState, wornLockOn } from "../relations";
 import { clothesChangedSince, putClothesBack, type WornState } from "../worn";
 import { trackOnlineTime } from "./onlineTimer";
@@ -20,12 +20,17 @@ import { sendAction } from "@/sdk/messaging";
 import { t } from "@/i18n";
 import { acceptRemotePadlocks, forgetPendingPadlock, isPendingPadlock, registerPendingPadlocks } from "./pendingPadlocks";
 import { expireTimers } from "./padlockTimers";
+import { putPausedSlotsBack, putSlotsBack, type slotsBeforeChange } from "./slotLock";
 import { rememberProtectedClothes, restoreProtectedClothes } from "./outfitLock";
 
 type Group = AssetGroupItemName;
 
 export function loadRemoteBundle(bundle: AppearanceBundle, controller: number): void {
-    const guarded = new Set<string>(playerLockGroups().filter((group) => !memberHoldsKeyTo(group, controller)));
+    const keptSlots = (modStorage.padlock.slotLock?.groups ?? []).filter((group) => {
+        const worn = InventoryGet(Player, group);
+        return !!worn && playerSlotLockedFor(controller, group) && !bundle.some((entry) => entry.Group === group && entry.Name === worn.Asset.Name);
+    });
+    const guarded = new Set<string>([...playerLockGroups().filter((group) => !memberHoldsKeyTo(group, controller)), ...keptSlots]);
     const kept = guarded.size === 0 ? bundle : [
         ...bundle.filter((entry) => !guarded.has(entry.Group)),
         ...ServerAppearanceBundle(Player.Appearance).filter((entry) => guarded.has(entry.Group))
@@ -310,15 +315,22 @@ export function onPlayerAppearanceChange(source: Character | null, opens?: SentO
     checkPadlocks(source, false, !!source?.IsPlayer(), opens);
 }
 
-export function restoreOutfit(state: WornState): boolean {
-    if (!clothesChangedSince(state)) return false;
+function announceUndone(key: string, text: string): void {
+    if (!ServerPlayerIsInChatRoom()) return;
+    announce(key, (times) => t(text, { name: nickname(Player) }) + repeated(times));
+    recordRestoreTrigger();
+}
+
+export function restoreSlots(kept: ReturnType<typeof slotsBeforeChange>): void {
+    if (putSlotsBack(kept)) announceUndone("slots", "room.slot_locked");
+}
+
+export function restoreOutfit(state: WornState): void {
+    if (!clothesChangedSince(state)) return;
     runInternal(() => putClothesBack(state));
     CharacterRefresh(Player, false);
     scheduleAppearancePush(350, "all");
-    if (!ServerPlayerIsInChatRoom()) return true;
-    announce("outfit", (times) => t("room.outfit_locked", { name: nickname(Player) }) + repeated(times));
-    recordRestoreTrigger();
-    return true;
+    announceUndone("outfit", "room.outfit_locked");
 }
 
 let restoreQueued = false;
@@ -363,6 +375,7 @@ function reapplyAfterPause(): void {
     reapplyPending = false;
     checkPadlocks(null, true);
     restoreProtectedClothes();
+    putPausedSlotsBack();
 }
 
 let watchdogStarted = false;

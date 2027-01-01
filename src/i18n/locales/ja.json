@@ -15,9 +15,17 @@
         "confirm_profile_overwriting": "同じ名前のプロファイルがあるよ。置き換える？",
         "confirm_padlock_removing": "このアイテムの鍵を開ける？",
         "confirm_strict_mode": "厳格モードをオンにする？チート対策は常にオン、パスワードは8文字以上のみ、セーフワードは効かなくなる。最低7日間、南京錠がある間はずっと続くよ。オーナーはオン・オフを切り替えられる。それでも、7日間待てばデータを消去できるよ。",
-        "confirm_strict_permanent": "厳格モードを永久にする？解除できるのは正式な首輪のオーナーだけで、セーフワードでも二度と解放されない。MODは常に読み込んでおいてね。MODなしで遊ぶと、南京錠をかけた人に警告が届くよ。それでも、7日間待てばデータを消去できるよ。"
+        "strict_permanent": {
+            "lasting": "永久にすると、厳格モードは二度とオフにできず、セーフワードでも解放されない。解除できるのは正式な首輪のオーナーだけで、あなたの同意が必要。続ける？",
+            "no_erase": "全データ消去のボタンを手放すことになる。7日待っても、もう一切使えない。続ける？",
+            "only_way": "解除してくれるオーナーがいなければ、抜け出す方法はアドオンを無効にして、そのデータを自分で消すことだけ。アドオンなしで遊ぶと、南京錠をかけた人に警告が届くよ。続ける？",
+            "last": "最後の質問：本当に厳格モードを永久にする？",
+            "read": "よく読んでね。「はい」と「いいえ」は場所が入れ替わるよ。"
+        }
     },
     "common": {
+        "yes": "はい",
+        "no": "いいえ",
         "padlock": "Divine Padlock",
         "minimum_roles": {
             "public": "誰でも",
@@ -72,7 +80,7 @@
             "strict_status_free": "もうオフにできるよ。",
             "strict_no_server_time": "サーバー時刻が不明。少ししてからもう一度試してね。",
             "strict_permanent_title": "永久にする",
-            "strict_permanent_description": "元に戻せるのは正式な首輪のオーナーだけ。オンにする前によく考えてね。",
+            "strict_permanent_description": "オンにできるのは自分だけ。データ消去のボタンは使えなくなり、元に戻せるのは正式な首輪のオーナーだけで、あなたの同意が必要。",
             "strict_permanent_button": "永久にする",
             "strict_allow_lock": "鍵の持ち主がオンやロックを申請できる",
             "strict_allow_lock_description": "申請ごとにあなたが承認する。ロック後に解除できるのは、その鍵の持ち主とオーナーだけ。",
@@ -129,7 +137,7 @@
             "combination_placeholder": "パスコード",
             "unlock_time": "解錠時刻",
             "base_lock": "ベースロック",
-            "base_lock_description": "下にあるBCのロック。変更できるのは南京錠をかけた人だけ。オーナーと恋人のロックではメンバー番号が無効になる。",
+            "base_lock_description": "下にあるBCのロック。変更できるのは南京錠をかけた人だけ。オーナーと恋人のロックではメンバー番号が無効になる。女王様の錠には専用の鍵が必要。",
             "minimum_role": "鍵を持てる関係",
             "member_numbers": "メンバー番号",
             "minimum_role_description": "この関係以上なら鍵を持てる。持ってないのはあなただけ *くすくす*",
@@ -147,6 +155,7 @@
             "prevent_cheat_buttons_description": "他のMODの解放・解錠ボタンをブロック。",
             "wrong_combination": "パスコードが違う",
             "too_many_attempts": "失敗しすぎ。あとでまた試してね。",
+            "tied_hands_fumble": "あら、残念…… >.> 滑ったのは縛られた手で、記憶のほうじゃないみたい :3 少ししてからもう一度どうぞ ^^",
             "clear_all": "すべてクリア",
             "add": "追加",
             "member_numbers_input_placeholder": "メンバー番号を入力",
@@ -155,6 +164,7 @@
             "member_numbers_empty": "まだなし。",
             "remove_member": "$number を外す",
             "member_numbers_invalid": "数字のみ。",
+            "member_numbers_wearer": "着用者は追加できません。",
             "strict_password_hint": "厳格モード：最低$min文字。",
             "pin_invalid_hint": "PIN：$min〜$max桁の数字。",
             "password_invalid_hint": "パスワード：英字、数字、スペース、!@#$%^&* のみ。",
@@ -239,9 +249,8 @@
             "strict_lock": "厳格モードをロック",
             "strict_owner_lock": "着用者が厳格モードをオフにできないようにする",
             "strict_unlock": "厳格モードのロックを解除",
-            "strict_make_permanent": "厳格モードを永久にする",
             "strict_lift_permanent": "厳格モードの永久を解除する",
-            "strict_control_description": "オーナーはオン・オフ・ロックができる。許可されていれば鍵の持ち主もオンやロックを申請できる。正式な首輪のオーナーは永久にしたり解除したりできる。",
+            "strict_control_description": "オーナーはオン・オフ・ロックができる。許可されていれば鍵の持ち主もオンやロックを申請できる。正式な首輪のオーナーは本人の同意があれば永久モードを解除できるけど、オンにできるのは着けている本人だけ。",
             "timer_hidden": "非表示",
             "timer_minus_day": "−1日",
             "timer_minus_hour": "−1時間",
@@ -289,6 +298,7 @@
             "erase_ask": "申請",
             "erase_wait": "南京錠を着けている間は $days 日待ちます。オーナーと南京錠をかけた人に通知されます。",
             "erase_ask_confirm": "$days 日後にすべて消去できます。Divine Padlock も含みます。それまでは何も外れず、取り消せるのは自分だけです。その後 48 時間以内に確認してください。",
+            "erase_never": "消去できません。厳格モードが永久になっています。",
             "erase_waiting": "$date から可能です。",
             "erase_ready": "$date まで可能です。",
             "erase_opens": "着けている Divine Padlock も外れます。",
@@ -317,8 +327,7 @@
     },
     "bc_status": {
         "locked_self": "Divine Padlock でロック中。もう手も足も出ないね :3",
-        "locked_other": "誰かが $name に Divine Padlock をかけた。もう手も足も出ないね",
-        "outfit_locked": "Divine Padlockの着用中は服を変更できません。"
+        "locked_other": "誰かが $name に Divine Padlock をかけた。もう手も足も出ないね"
     },
     "dlock": {
         "command_description": "(会員番号か名前)：ロックできるアイテムすべてに Divine Padlock をかける",
@@ -330,8 +339,8 @@
         "swap_description": "オーナー南京錠・恋人の南京錠・女王様の錠。鍵を持つ人は同じ。"
     },
     "strict_control": {
-        "usage": "/strict (会員番号) on | off | lock | unlock | permanent | unpermanent",
-        "command_description": "(会員番号) on | off | lock | unlock | permanent | unpermanent：厳格モード",
+        "usage": "/strict (会員番号) on | off | lock | unlock | unpermanent",
+        "command_description": "(会員番号) on | off | lock | unlock | unpermanent：厳格モード",
         "no_answer": "相手から応答なし。",
         "refused": "その人にそれはできないよ。",
         "done_on": "厳格モードをオン~ これで相手はチートから守られるね :3",
@@ -339,8 +348,8 @@
         "done_lock": "厳格モードをロック。もうオフにはできないよ :3",
         "request_on": "$name があなたの厳格モードをオンにしたいと申請しています。",
         "request_lock": "$name があなたの厳格モードをロックしたいと申請しています。",
+        "request_unpermanent": "$name があなたの厳格モードの永久を解除したいと申請しています。",
         "done_unlock": "厳格モードのロックを解除。次もいつでもロックされにきてね :3",
-        "done_permanent": "厳格モードが永久になったよ :3",
         "done_unpermanent": "厳格モードは永久じゃなくなったよ。"
     },
     "collar_lock": {
@@ -402,11 +411,13 @@
     "sole_key": {
         "request_title": "唯一の鍵",
         "request": "$name があなたの $items の唯一の鍵を欲しがってる。オーナーも1本持ったまま。",
+        "request_grace": "この返事は、相手からのすべてのお願いに $minutes 分間有効。",
         "accept": "承諾",
         "refuse": "拒否",
         "pending": "$name の返事待ち。",
         "accepted": "$name が承諾した。",
-        "refused": "$name が拒否した。"
+        "refused": "$name が拒否した。",
+        "refused_wait": "$name が拒否した。$minutes 分後にまた聞けるよ。"
     },
     "remote": {
         "updating": "変更を送信中…",
@@ -463,7 +474,6 @@
         "strict_off": "$name が $wearer の厳格モードをオフ。今回はラッキーだったね",
         "strict_lock": "$name が $wearer の厳格モードをロック。もう逃げられない",
         "strict_unlock": "$name が $wearer の厳格モードのロックを解除。運が味方したみたい",
-        "strict_permanent": "$name が $wearer の厳格モードを永久にした、もう逃げ道はないよ :3",
         "strict_unpermanent": "$name が $wearer の厳格モードの永久を解除した。",
         "collar_lock_on": "$wearer と $owner が合意：$wearer はもうオーナーを変えられない。",
         "collar_lock_off": "$wearer と $owner が解除に合意：$wearer はまたオーナーを変えられる。",
@@ -475,7 +485,8 @@
         "wrong_combination": "ドジな $name が間違った番号を入力：+$minutes 分",
         "escape": "おバカな $name は逃げられると思ったみたい：+$minutes 分",
         "combination_unlock": "$name が $wearer の $items のロックを外す。自由の味はどう？",
-        "dlock_swap": "$name が $target のロックを Divine Padlock に変えた（$count）"
+        "dlock_swap": "$name が $target のロックを Divine Padlock に変えた（$count）",
+        "slot_locked": "$name の部位はロックされているため、変更は取り消されました"
     },
     "hide_friends": {
         "title": "オンラインのフレンド",
@@ -551,5 +562,23 @@
         "changed_on": "$nameがあなたの服の変更を許可しました。",
         "description": "Divine Padlockの着用中は、自分の服を変更できません。",
         "who": "服を変更できる人"
+    },
+    "lock_slots": {
+        "name": "ロックした部位",
+        "choose": "部位を選ぶ",
+        "edit": "選ぶ",
+        "view": "見る",
+        "description": "Divine Padlock を着けている間、この部位の物は外すことも交換もできません。ロープも同じです。",
+        "who": "ロックした部位を変更できる人",
+        "members": "ほかに変更できるメンバー",
+        "hint": "体か一覧から選んでください。",
+        "unpadlocked": "南京錠なし",
+        "request": "$name が、Divine Padlock を着けている間この部位をロックしようとしています：$slots。",
+        "changed": "$name がロックした部位を変更しました：$slots。"
+    },
+    "blocked_by": {
+        "own": "あなたの設定「$option」によりできません。",
+        "own_by": "$name が設定した「$option」によりできません。",
+        "other": "$name の設定「$option」によりできません。"
     }
 }

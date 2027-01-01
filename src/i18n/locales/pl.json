@@ -15,9 +15,17 @@
         "confirm_profile_overwriting": "Profil o tej nazwie już istnieje. Chcesz go zastąpić?",
         "confirm_padlock_removing": "Na pewno chcesz odblokować ten przedmiot?",
         "confirm_strict_mode": "Na pewno chcesz włączyć tryb surowy? Ochrona przed cheatami zawsze włączona, tylko hasła od 8 znaków, a safeword nic nie robi. Trwa co najmniej 7 dni i dopóki nosisz kłódkę. Twój właściciel może go włączać i wyłączać. Nadal możesz usunąć swoje dane po 7 dniach czekania.",
-        "confirm_strict_permanent": "Na pewno chcesz, żeby tryb surowy był na stałe? Tylko właściciel z pełną obrożą może to zdjąć, a safeword nigdy cię nie uwolni. Miej moda zawsze włączonego: jeśli zagrasz bez niego, osoba, która założyła ci kłódkę, dostanie ostrzeżenie. Nadal możesz usunąć swoje dane po 7 dniach czekania."
+        "strict_permanent": {
+            "lasting": "Gdy będzie na stałe, już nigdy nie wyłączysz trybu surowego, a safeword cię nie uwolni. Zdjąć go może tylko właściciel z pełną obrożą, za twoją zgodą. Kontynuować?",
+            "no_erase": "Rezygnujesz z przycisku usuwania wszystkich danych. W ogóle przestanie działać, nawet po 7 dniach. Kontynuować?",
+            "only_way": "Bez właściciela, który go zdejmie, jedynym wyjściem będzie wyłączenie dodatku i samodzielne usunięcie jego danych. Jeśli zagrasz bez dodatku, osoba, która założyła ci kłódkę, dostanie ostrzeżenie. Kontynuować?",
+            "last": "Ostatnie pytanie: na pewno ustawić tryb surowy na stałe?",
+            "read": "Czytaj uważnie: Tak i Nie zamieniają się miejscami."
+        }
     },
     "common": {
+        "yes": "Tak",
+        "no": "Nie",
         "padlock": "Divine Padlock",
         "minimum_roles": {
             "public": "Publiczny",
@@ -72,7 +80,7 @@
             "strict_status_free": "Możesz go teraz wyłączyć.",
             "strict_no_server_time": "Nieznany czas serwera. Spróbuj za chwilę.",
             "strict_permanent_title": "Ustaw na stałe",
-            "strict_permanent_description": "Cofnąć to może tylko właściciel z pełną obrożą. Zastanów się dobrze, zanim to włączysz.",
+            "strict_permanent_description": "Tylko ty możesz to włączyć. Tracisz przycisk usuwania danych, a cofnąć to może tylko właściciel z pełną obrożą, za twoją zgodą.",
             "strict_permanent_button": "Ustaw na stałe",
             "strict_allow_lock": "Posiadacze klucza mogą poprosić o włączenie lub blokadę",
             "strict_allow_lock_description": "Akceptujesz każdą prośbę. Po zablokowaniu odblokować może tylko ten posiadacz klucza albo twój właściciel.",
@@ -129,7 +137,7 @@
             "combination_placeholder": "Kombinacja",
             "unlock_time": "Czas otwarcia",
             "base_lock": "Zamek bazowy",
-            "base_lock_description": "Zamek BC pod spodem. Może go zmienić tylko osoba, która założyła kłódkę. Kłódki właściciela i kochanków wyłączają numery członkowskie.",
+            "base_lock_description": "Zamek BC pod spodem. Może go zmienić tylko osoba, która założyła kłódkę. Kłódki właściciela i kochanków wyłączają numery członkowskie. Kłódka Pani wymaga klucza Pani.",
             "minimum_role": "Rola z kluczem",
             "member_numbers": "Numery członkowskie",
             "minimum_role_description": "Ta rola i wyższe mają klucz. Tylko ty go nie masz *chichocze*",
@@ -147,6 +155,7 @@
             "prevent_cheat_buttons_description": "Blokuje przyciski uwalniania i odblokowywania z innych modów.",
             "wrong_combination": "Zła kombinacja",
             "too_many_attempts": "Za dużo nieudanych prób. Spróbuj później.",
+            "tied_hands_fumble": "Oj, jaka szkoda… >.> To związane ręce zawiodły, nie pamięć :3 Spróbuj ponownie za chwilę ^^",
             "clear_all": "Wyczyść wszystko",
             "add": "Dodaj",
             "member_numbers_input_placeholder": "Wpisz numery członkowskie",
@@ -155,6 +164,7 @@
             "member_numbers_empty": "Jeszcze brak.",
             "remove_member": "Usuń $number",
             "member_numbers_invalid": "Tylko cyfry.",
+            "member_numbers_wearer": "Nie można dodać osoby noszącej.",
             "strict_password_hint": "Tryb surowy: co najmniej $min znaków.",
             "pin_invalid_hint": "PIN: od $min do $max cyfr.",
             "password_invalid_hint": "Hasło: tylko litery, cyfry, spacje i !@#$%^&*.",
@@ -239,9 +249,8 @@
             "strict_lock": "Zablokuj tryb surowy",
             "strict_owner_lock": "Nie pozwól osobie noszącej wyłączyć trybu surowego",
             "strict_unlock": "Odblokuj tryb surowy",
-            "strict_make_permanent": "Ustaw tryb surowy na stałe",
             "strict_lift_permanent": "Zdejmij stały tryb surowy",
-            "strict_control_description": "Właściciel może go włączyć, wyłączyć albo zablokować. Posiadacze klucza mogą poprosić o włączenie lub blokadę, jeśli wolno. Właściciel z pełną obrożą może ustawić go na stałe albo to zdjąć.",
+            "strict_control_description": "Właściciel może go włączyć, wyłączyć albo zablokować. Posiadacze klucza mogą poprosić o włączenie lub blokadę, jeśli wolno. Właściciel z pełną obrożą może zdjąć tryb stały za zgodą osoby noszącej, ale włączyć go może tylko osoba nosząca.",
             "timer_hidden": "Ukryty",
             "timer_minus_day": "−1 dzień",
             "timer_minus_hour": "−1 godz.",
@@ -289,6 +298,7 @@
             "erase_ask": "Poproś",
             "erase_wait": "Z kłódką: $days dni czekania. Twój właściciel i osoby, które założyły ci kłódki, dostaną wiadomość.",
             "erase_ask_confirm": "Za $days dni będzie można usunąć wszystko, także twoje Divine Padlocki. Wcześniej nic się nie otworzy i tylko ty możesz to anulować. Potem masz 48 godzin na potwierdzenie.",
+            "erase_never": "Niemożliwe: twój tryb surowy jest na stałe.",
             "erase_waiting": "Możliwe od $date.",
             "erase_ready": "Możliwe do $date.",
             "erase_opens": "Twoje Divine Padlocki też się otworzą.",
@@ -317,8 +327,7 @@
     },
     "bc_status": {
         "locked_self": "Zamknięte na Divine Padlock, zobacz, teraz nic nie możesz zrobić :3",
-        "locked_other": "Ktoś użył Divine Padlock na $name, teraz nie ma już wyjścia",
-        "outfit_locked": "Nie możesz zmieniać swoich ubrań, gdy nosisz Divine Padlock."
+        "locked_other": "Ktoś użył Divine Padlock na $name, teraz nie ma już wyjścia"
     },
     "dlock": {
         "command_description": "(numer lub imię): Divine Padlock na każdym przedmiocie, który da się zamknąć",
@@ -330,8 +339,8 @@
         "swap_description": "Kłódki właściciela, kochanków i Pani. Ci sami posiadacze klucza."
     },
     "strict_control": {
-        "usage": "/strict (numer) on | off | lock | unlock | permanent | unpermanent",
-        "command_description": "(numer) on | off | lock | unlock | permanent | unpermanent: tryb surowy",
+        "usage": "/strict (numer) on | off | lock | unlock | unpermanent",
+        "command_description": "(numer) on | off | lock | unlock | unpermanent: tryb surowy",
         "no_answer": "Brak odpowiedzi od celu.",
         "refused": "Nie możesz tego zrobić tej osobie.",
         "done_on": "Tryb surowy włączony~ teraz koniec z oszukiwaniem :3",
@@ -339,8 +348,8 @@
         "done_lock": "Tryb surowy zablokowany, teraz nie da się go wyłączyć :3",
         "request_on": "$name prosi o włączenie twojego trybu surowego.",
         "request_lock": "$name prosi o zablokowanie twojego trybu surowego.",
+        "request_unpermanent": "$name prosi o zdjęcie twojego stałego trybu surowego.",
         "done_unlock": "Tryb surowy odblokowany, następnym razem znów możesz dać się zamknąć :3",
-        "done_permanent": "Tryb surowy jest teraz na stałe :3",
         "done_unpermanent": "Tryb surowy nie jest już na stałe."
     },
     "collar_lock": {
@@ -402,11 +411,13 @@
     "sole_key": {
         "request_title": "Jedyny klucz",
         "request": "$name chce mieć jedyny klucz do: $items. Twój właściciel też zachowuje jeden.",
+        "request_grace": "Twoja odpowiedź obowiązuje dla wszystkich próśb tej osoby przez $minutes min.",
         "accept": "Akceptuj",
         "refuse": "Odmów",
         "pending": "Czekam na odpowiedź $name.",
         "accepted": "$name akceptuje.",
-        "refused": "$name odmawia."
+        "refused": "$name odmawia.",
+        "refused_wait": "$name odmawia. Możesz zapytać ponownie za $minutes min."
     },
     "remote": {
         "updating": "Wysyłanie zmian…",
@@ -463,7 +474,6 @@
         "strict_off": "$name wyłącza tryb surowy dla $wearer, tym razem się upiekło",
         "strict_lock": "$name blokuje tryb surowy dla $wearer, teraz nie ma ucieczki",
         "strict_unlock": "$name odblokowuje tryb surowy dla $wearer, chyba szczęście dziś sprzyja",
-        "strict_permanent": "$name ustawia tryb surowy na stałe dla $wearer, nie ma już wyjścia :3",
         "strict_unpermanent": "$name zdejmuje stały tryb surowy z $wearer.",
         "collar_lock_on": "$wearer i $owner się zgodzili: $wearer nie może już zmienić właściciela.",
         "collar_lock_off": "$wearer i $owner zgodzili się to zdjąć: $wearer znów może zmienić właściciela.",
@@ -475,7 +485,8 @@
         "wrong_combination": "Gapa $name wpisuje złą kombinację: +$minutes min kary",
         "escape": "Głuptas $name myśli, że wymknie się kłódce: +$minutes min kary",
         "combination_unlock": "$name odblokowuje $items ($wearer), jak smakuje wolność?",
-        "dlock_swap": "$name zamienia zamki na $target na Divine Padlocki ($count)"
+        "dlock_swap": "$name zamienia zamki na $target na Divine Padlocki ($count)",
+        "slot_locked": "$name ma zablokowane miejsca, zmiana zostaje cofnięta"
     },
     "hide_friends": {
         "title": "Znajomi online",
@@ -551,5 +562,23 @@
         "changed_on": "$name zezwolił(a) na zmiany twoich ubrań.",
         "description": "Gdy nosisz Divine Padlock, nie możesz zmieniać swoich ubrań.",
         "who": "Kto może zmieniać ubrania"
+    },
+    "lock_slots": {
+        "name": "Zablokowane miejsca",
+        "choose": "Wybierz miejsca",
+        "edit": "Wybierz",
+        "view": "Zobacz",
+        "description": "Gdy nosisz Divine Padlock, nie możesz zdjąć ani zamienić tego, co jest w tych miejscach, także lin.",
+        "who": "Kto może zmieniać zablokowane miejsca",
+        "members": "Członkowie, którzy też mogą je zmieniać",
+        "hint": "Wybierz na ciele lub na liście.",
+        "unpadlocked": "Bez kłódki",
+        "request": "$name chce zablokować te miejsca, gdy nosisz Divine Padlock: $slots.",
+        "changed": "$name zmienia twoje zablokowane miejsca: $slots."
+    },
+    "blocked_by": {
+        "own": "Zablokowane przez twoje ustawienie „$option”.",
+        "own_by": "Zablokowane przez twoje ustawienie „$option”, ustawione przez: $name.",
+        "other": "Zablokowane przez ustawienie „$option” osoby $name."
     }
 }

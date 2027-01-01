@@ -14,6 +14,7 @@ export function playerEraseDays(): number {
 }
 
 export function playerEraseStep(): EraseStep {
+    if (modStorage.padlock.strictPermanent) return "never";
     return eraseStep(playerEraseDays(), modStorage.padlock.eraseAt, trustedNow());
 }
 

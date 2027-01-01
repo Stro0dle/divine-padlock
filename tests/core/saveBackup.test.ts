@@ -97,9 +97,9 @@ describe("recoverSave", () => {
     });
 
     it("keeps strict mode and the locks on it", () => {
-        const backup = copy(backupOf({ padlock: { strict: true, strictPermanent: true, strictLockedBy: 5, strictLockedByName: "Ann", collarLockedTo: 6 } }));
+        const backup = copy(backupOf({ padlock: { strict: true, strictPermanent: true, strictPermanentSince: 9, strictLockedBy: 5, strictLockedByName: "Ann", collarLockedTo: 6 } }));
         const result = recoverSave({ padlock: { strict: false } }, true, [backup]);
-        expect(result.storage!.padlock).toEqual({ strict: true, strictPermanent: true, strictLockedBy: 5, strictLockedByName: "Ann", collarLockedTo: 6 });
+        expect(result.storage!.padlock).toEqual({ strict: true, strictPermanent: true, strictPermanentSince: 9, strictLockedBy: 5, strictLockedByName: "Ann", collarLockedTo: 6 });
     });
 
     it("keeps the most open choice of who may put padlocks", () => {

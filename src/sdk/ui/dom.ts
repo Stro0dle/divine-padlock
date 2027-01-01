@@ -34,6 +34,19 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = ""
     return element;
 }
 
+const NO_AUTOFILL: Readonly<Record<string, string>> = {
+    "autocomplete": "off",
+    "data-bwignore": "true",
+    "data-1p-ignore": "true",
+    "data-lpignore": "true",
+    "data-protonpass-ignore": "true",
+    "data-form-type": "other"
+};
+
+export function blockAutofill(element: HTMLElement): void {
+    for (const [name, value] of Object.entries(NO_AUTOFILL)) element.setAttribute(name, value);
+}
+
 export function safely<T>(read: () => T, fallback: T): T {
     try {
         return read();

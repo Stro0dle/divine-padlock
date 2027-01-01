@@ -15,9 +15,17 @@
         "confirm_profile_overwriting": "Já existe um perfil com esse nome. Quer substituir?",
         "confirm_padlock_removing": "Tem certeza de que quer destrancar este item?",
         "confirm_strict_mode": "Tem certeza de que quer ativar o modo estrito? Proteções contra trapaça sempre ativas, só senhas de 8 caracteres ou mais, e a safeword não faz nada. Dura pelo menos 7 dias e enquanto você estiver com cadeado. Seu dono pode ligar ou desligar. Mesmo assim, você pode apagar seus dados após 7 dias de espera.",
-        "confirm_strict_permanent": "Tem certeza de que quer tornar o modo estrito permanente? Só um dono com coleira definitiva vai poder tirar, e a safeword nunca vai te libertar. Deixe o mod sempre carregado: se jogar sem ele, quem te trancou é avisado. Mesmo assim, você pode apagar seus dados após 7 dias de espera."
+        "strict_permanent": {
+            "lasting": "Depois de permanente, você nunca mais poderá tirar o modo estrito, e a safeword não vai te libertar. Só um dono com coleira definitiva pode tirar, se você aceitar. Continuar?",
+            "no_erase": "Você abre mão do botão de apagar todos os seus dados. Ele não vai mais funcionar, nem depois de 7 dias. Continuar?",
+            "only_way": "Sem um dono para tirar, a única saída será desativar o addon e apagar você mesmo os dados dele. Se jogar sem o addon, quem te trancou é avisado. Continuar?",
+            "last": "Última pergunta: você quer mesmo tornar o modo estrito permanente?",
+            "read": "Leia bem: Sim e Não trocam de lugar."
+        }
     },
     "common": {
+        "yes": "Sim",
+        "no": "Não",
         "padlock": "Divine Padlock",
         "minimum_roles": {
             "public": "Público",
@@ -72,7 +80,7 @@
             "strict_status_free": "Você já pode desativar.",
             "strict_no_server_time": "Hora do servidor desconhecida. Tente de novo daqui a pouco.",
             "strict_permanent_title": "Tornar permanente",
-            "strict_permanent_description": "Só um dono com coleira definitiva pode desfazer. Pense bem antes de ativar.",
+            "strict_permanent_description": "Só você pode ativar. Você perde o botão de apagar seus dados, e só um dono com coleira definitiva pode desfazer, se você aceitar.",
             "strict_permanent_button": "Tornar permanente",
             "strict_allow_lock": "Portadores da chave podem pedir para ligar ou travar",
             "strict_allow_lock_description": "Você aceita cada pedido. Depois de travado, só esse portador ou seu dono podem destravar.",
@@ -129,7 +137,7 @@
             "combination_placeholder": "Combinação",
             "unlock_time": "Hora de destrancar",
             "base_lock": "Cadeado base",
-            "base_lock_description": "O cadeado do BC por baixo. Só quem colocou o cadeado pode mudar. Cadeados de dono e de amantes desativam os números de membro.",
+            "base_lock_description": "O cadeado do BC por baixo. Só quem colocou o cadeado pode mudar. Cadeados de dono e de amantes desativam os números de membro. O cadeado de Senhora precisa da chave de Senhora.",
             "minimum_role": "Cargo com a chave",
             "member_numbers": "Números de membro",
             "minimum_role_description": "Esse cargo e os acima têm a chave. Só você que não *risadinha*",
@@ -147,6 +155,7 @@
             "prevent_cheat_buttons_description": "Bloqueia botões de soltar e destrancar de outros mods.",
             "wrong_combination": "Combinação errada",
             "too_many_attempts": "Tentativas falhas demais. Tente de novo mais tarde.",
+            "tied_hands_fumble": "Oh, que pena… >.> Foram as mãos amarradas que falharam, não a memória :3 Tente de novo daqui a pouco ^^",
             "clear_all": "Limpar tudo",
             "add": "Adicionar",
             "member_numbers_input_placeholder": "Digite números de membro",
@@ -155,6 +164,7 @@
             "member_numbers_empty": "Nenhum ainda.",
             "remove_member": "Remover $number",
             "member_numbers_invalid": "Só números.",
+            "member_numbers_wearer": "Não é possível adicionar quem o usa.",
             "strict_password_hint": "Modo estrito: mínimo de $min caracteres.",
             "pin_invalid_hint": "PIN: de $min a $max dígitos.",
             "password_invalid_hint": "Senha: apenas letras, números, espaços e !@#$%^&*.",
@@ -239,9 +249,8 @@
             "strict_lock": "Travar modo estrito",
             "strict_owner_lock": "Impedir que quem usa desligue o modo estrito",
             "strict_unlock": "Destravar modo estrito",
-            "strict_make_permanent": "Tornar o modo estrito permanente",
             "strict_lift_permanent": "Tirar o modo estrito permanente",
-            "strict_control_description": "O dono pode ligar, desligar ou travar. Portadores da chave podem pedir para ligar ou travar, se permitido. Um dono com coleira definitiva pode torná-lo permanente ou tirar isso.",
+            "strict_control_description": "O dono pode ligar, desligar ou travar. Portadores da chave podem pedir para ligar ou travar, se permitido. Um dono com coleira definitiva pode tirar o modo permanente se quem o usa aceitar, mas só quem o usa pode ativar.",
             "timer_hidden": "Escondido",
             "timer_minus_day": "−1 dia",
             "timer_minus_hour": "−1 h",
@@ -289,6 +298,7 @@
             "erase_ask": "Pedir",
             "erase_wait": "Com um cadeado: $days dias de espera. Seu dono e quem te trancou são avisados.",
             "erase_ask_confirm": "Tudo poderá ser apagado em $days dias, incluindo seus Divine Padlocks. Nada abre antes disso, e só você pode cancelar. Depois você tem 48 horas para confirmar.",
+            "erase_never": "Impossível: seu modo estrito é permanente.",
             "erase_waiting": "Possível a partir de $date.",
             "erase_ready": "Possível até $date.",
             "erase_opens": "Seus Divine Padlocks também abrem.",
@@ -317,8 +327,7 @@
     },
     "bc_status": {
         "locked_self": "Trancado por um Divine Padlock, olha só, agora você não pode fazer nada :3",
-        "locked_other": "Alguém usou um Divine Padlock em $name, agora não tem mais saída",
-        "outfit_locked": "Você não pode trocar suas roupas enquanto usa um Divine Padlock."
+        "locked_other": "Alguém usou um Divine Padlock em $name, agora não tem mais saída"
     },
     "dlock": {
         "command_description": "(número ou nome): Divine Padlock em cada item trancável",
@@ -330,8 +339,8 @@
         "swap_description": "Cadeados de dono, de amantes e de Senhora. Mesmos portadores de chave."
     },
     "strict_control": {
-        "usage": "/strict (número) on | off | lock | unlock | permanent | unpermanent",
-        "command_description": "(número) on | off | lock | unlock | permanent | unpermanent: modo estrito",
+        "usage": "/strict (número) on | off | lock | unlock | unpermanent",
+        "command_description": "(número) on | off | lock | unlock | unpermanent: modo estrito",
         "no_answer": "Sem resposta do alvo.",
         "refused": "Você não pode fazer isso com essa pessoa.",
         "done_on": "Modo estrito ligado~ agora não tem mais trapaça :3",
@@ -339,8 +348,8 @@
         "done_lock": "Modo estrito travado, agora não dá mais pra desligar :3",
         "request_on": "$name pede para ligar seu modo estrito.",
         "request_lock": "$name pede para travar seu modo estrito.",
+        "request_unpermanent": "$name pede para tirar seu modo estrito permanente.",
         "done_unlock": "Modo estrito destravado, da próxima vez fique à vontade pra levar outra tranca :3",
-        "done_permanent": "O modo estrito agora é permanente :3",
         "done_unpermanent": "O modo estrito não é mais permanente."
     },
     "collar_lock": {
@@ -402,11 +411,13 @@
     "sole_key": {
         "request_title": "Chave única",
         "request": "$name quer a única chave dos seus $items. Seu dono também fica com uma.",
+        "request_grace": "Sua resposta vale para todos os pedidos dessa pessoa por $minutes min.",
         "accept": "Aceitar",
         "refuse": "Recusar",
         "pending": "Esperando $name responder.",
         "accepted": "$name aceitou.",
-        "refused": "$name recusou."
+        "refused": "$name recusou.",
+        "refused_wait": "$name recusou. Você poderá pedir de novo em $minutes min."
     },
     "remote": {
         "updating": "Enviando suas mudanças…",
@@ -463,7 +474,6 @@
         "strict_off": "$name desativa o modo estrito de $wearer, teve sorte dessa vez",
         "strict_lock": "$name tranca o modo estrito de $wearer, agora não tem escapatória",
         "strict_unlock": "$name destranca o modo estrito de $wearer, parece que a sorte sorriu dessa vez",
-        "strict_permanent": "$name torna o modo estrito permanente para $wearer, sem saída agora :3",
         "strict_unpermanent": "$name tira o modo estrito permanente de $wearer.",
         "collar_lock_on": "$wearer e $owner concordaram: $wearer não pode mais trocar de dono.",
         "collar_lock_off": "$wearer e $owner concordaram em tirar: $wearer pode trocar de dono de novo.",
@@ -475,7 +485,8 @@
         "wrong_combination": "$name vacila e digita uma combinação errada: +$minutes min de castigo",
         "escape": "Que bobeira, $name acha que pode escapar do cadeado: +$minutes min de castigo",
         "combination_unlock": "$name destranca $items de $wearer, que tal a liberdade?",
-        "dlock_swap": "$name troca $count cadeados de $target por Divine Padlocks"
+        "dlock_swap": "$name troca $count cadeados de $target por Divine Padlocks",
+        "slot_locked": "$name tem espaços bloqueados, a mudança é desfeita"
     },
     "hide_friends": {
         "title": "Amigos online",
@@ -551,5 +562,23 @@
         "changed_on": "$name permitiu suas trocas de roupas.",
         "description": "Enquanto usa um Divine Padlock, você não pode trocar suas roupas.",
         "who": "Quem pode trocar as roupas"
+    },
+    "lock_slots": {
+        "name": "Espaços bloqueados",
+        "choose": "Escolher os espaços",
+        "edit": "Escolher",
+        "view": "Ver",
+        "description": "Enquanto usas um Divine Padlock, não podes tirar nem trocar o que está nestes espaços, cordas incluídas.",
+        "who": "Quem pode mudar o que está bloqueado",
+        "members": "Membros que também podem mudar",
+        "hint": "Escolhe no corpo ou na lista.",
+        "unpadlocked": "Sem cadeado",
+        "request": "$name quer bloquear estes espaços enquanto usas um Divine Padlock: $slots.",
+        "changed": "$name mudou os teus espaços bloqueados: $slots."
+    },
+    "blocked_by": {
+        "own": "Bloqueado pela tua opção \"$option\".",
+        "own_by": "Bloqueado pela tua opção \"$option\", definida por $name.",
+        "other": "Bloqueado pela opção \"$option\" de $name."
     }
 }

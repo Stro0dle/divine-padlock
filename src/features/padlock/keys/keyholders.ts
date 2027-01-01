@@ -47,7 +47,7 @@ function strictModAlert(wearer: Character, padlocks: number): void {
     const marked = hasPermanentStrictMark(wearer);
     let text: string | null = null;
     if (padlocks > 0) text = marked ? t("ledger.strict_mod_missing", { name: nickname(wearer) }) : null;
-    else if (strict?.permanent && !marked) text = t("ledger.strict_removed", { name: nickname(wearer) });
+    else if (strict?.forever && !marked) text = t("ledger.strict_removed", { name: nickname(wearer) });
     else if (strict) text = t("ledger.strict_mod_off", { name: nickname(wearer) });
     if (!text) return;
     const shown = alertOnce(`${memberNumber}:mod`, text);
@@ -112,7 +112,7 @@ async function confirmRemoval(wearer: number, group: Group, event: PadlockEvent)
 
 function strictWatch(wearer: Character, storage: ModStorage): LedgerStrict | undefined {
     const strict: LedgerStrict = {};
-    if (wearer.IsOwnedByCharacter(Player) && (storage.padlock.strictPermanent === true || hasPermanentStrictMark(wearer))) strict.permanent = true;
+    if (wearer.IsOwnedByCharacter(Player) && (storage.padlock.strictPermanent === true || hasPermanentStrictMark(wearer))) strict.forever = true;
     if (storage.padlock.strictLockedBy === Player.MemberNumber) strict.lockedBy = Player.MemberNumber;
     return Object.keys(strict).length > 0 ? strict : undefined;
 }
@@ -122,7 +122,7 @@ const STRICT_LIFTS: readonly string[] = ["strict_disabled", "strict_unpermanent"
 async function checkStrict(wearer: Character, before: LedgerStrict | undefined, after: LedgerStrict | undefined, seenAt: number, touched: readonly number[]): Promise<void> {
     const me = Player.MemberNumber;
     const permanent = wearer.UltimatePadlock?.padlock.strictPermanent === true || hasPermanentStrictMark(wearer);
-    const lostPermanent = !!before?.permanent && !permanent && wearer.IsOwnedByCharacter(Player);
+    const lostPermanent = !!before?.forever && !permanent && wearer.IsOwnedByCharacter(Player);
     const lostLock = before?.lockedBy === me && after?.lockedBy !== me && !permanent;
     if ((!lostPermanent && !lostLock) || touched.some((t) => t >= seenAt - CLOCK_MARGIN)) return;
     const owner = wearer.Ownership?.MemberNumber;

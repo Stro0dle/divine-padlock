@@ -1,4 +1,4 @@
-import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, Matches, MaxLength, registerDecorator, ValidateNested, type ValidationOptions } from "class-validator";
+import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min, registerDecorator, ValidateNested, type ValidationOptions } from "class-validator";
 import { Type } from "class-transformer";
 import { LIMITS } from "@/config";
 import { isPenaltyMinutes } from "@/core/timerRules";
@@ -162,6 +162,12 @@ export class VerifyCombinationMessage extends CombinationMessage {
 export class SoleKeyAnswerMessage extends TargetedMessage {
     @IsIn(["pending", "accepted", "refused"])
     answer!: "pending" | "accepted" | "refused";
+
+    @IsOptional()
+    @IsInt()
+    @Min(1)
+    @Max(60)
+    waitMinutes?: number;
 }
 
 export class CombinationResultMessage {

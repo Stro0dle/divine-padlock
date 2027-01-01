@@ -1,4 +1,4 @@
-import { el, isDisabledElement } from "./dom";
+import { blockAutofill, el, isDisabledElement } from "./dom";
 import type { ButtonOptions, InputOptions, RowOptions, SectionOptions, SelectOptions } from "./options";
 
 export function tooltip(host: HTMLElement, text: string | undefined): void {
@@ -49,6 +49,11 @@ export function inputElement(options: InputOptions): HTMLInputElement | HTMLText
     if (options.placeholder) element.placeholder = options.placeholder;
     if (options.maxLength !== undefined) element.maxLength = options.maxLength;
     element.spellcheck = false;
+    blockAutofill(element);
+    if (options.masked) {
+        element.classList.add("up-input--masked");
+        element.autocapitalize = "off";
+    }
     if (options.onInput) element.addEventListener("input", () => options.onInput!(element.value));
     if (options.onChange) element.addEventListener("change", () => options.onChange!(element.value));
     return element;

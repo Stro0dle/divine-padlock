@@ -7,6 +7,7 @@ import type { CollarLockState } from "./collarLock";
 import type { OwnerAbsenceState } from "./ownerAbsence";
 import type { SettingsLockState } from "./ownerSettings";
 import type { BlockedBy } from "./antiDeaf";
+import type { SlotLock } from "./slotLock";
 import type { KeyUse } from "./keyUses";
 
 export interface SavedItem {
@@ -73,6 +74,9 @@ export interface ModStorage {
         clothChangesOff?: boolean
         clothesRole?: PutRole
         changesRole?: PutRole
+        slotLock?: SlotLock
+        slotsRole?: PutRole
+        slotsMembers?: number[]
         interactionsLocked?: boolean
         interactionsRole?: PutRole
         lockedInteractions?: AllowedInteractions

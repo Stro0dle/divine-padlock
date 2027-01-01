@@ -1,4 +1,4 @@
-import { LEGACY_SAVE_KEYS, MOD_VERSION, SAVE_BACKUP_KEY, SAVE_KEY, STRICT_MARK_KEY } from "@/config";
+import { LEGACY_SAVE_KEYS, MOD_VERSION, SAVE_BACKUP_KEY, SAVE_KEY, STRICT_MARK_KEY, STRICT_MARK_VALUE } from "@/config";
 import { sanitizeAttemptState } from "@/core/combination";
 import { packEventLog, sanitizeOwnEventLog } from "@/core/eventLog";
 import { keepPlacedBy, pruneLedger, sanitizeLedger } from "@/core/ledger";
@@ -19,6 +19,7 @@ import { sanitizeKeyUses } from "@/core/keyUses";
 import { isPutRole } from "@/core/roles";
 import { isEraseTime } from "@/core/eraseDelay";
 import { isInteractionLevel } from "@/core/interactions";
+import { sanitizeSlotLock } from "@/core/slotLock";
 import { BLOCK_FLAGS, sanitizeBlockedBy } from "@/core/antiDeaf";
 import { debounce, hook, HookPriority } from "@/sdk/hooks";
 import { logger } from "@/sdk/log";
@@ -168,9 +169,10 @@ function readSavedStorage(): ModStorage | null {
 
 function restorePermanentStrict(storage: ModStorage): void {
     const shared = Player.OnlineSharedSettings as unknown as Record<string, unknown> | undefined;
-    if (shared?.[STRICT_MARK_KEY] !== "permanent" || storage.padlock.strictPermanent) return;
+    if (shared?.[STRICT_MARK_KEY] !== STRICT_MARK_VALUE || storage.padlock.strictPermanent) return;
     storage.padlock.strict = true;
     storage.padlock.strictPermanent = true;
+    storage.padlock.strictPermanentSince = Date.now();
     storage.padlock.strictSince ??= Date.now();
     storage.padlock.enabled = true;
     delete storage.padlock.strictLockedBy;
@@ -196,7 +198,6 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     if (keyUses.length > 0) storage.keyUses = keyUses;
     else delete storage.keyUses;
     assignStrictState(padlock, sanitizeStrictState(padlock as Record<string, unknown>));
-    if (padlock.strictPermanent) padlock.strictPermanentBy ??= padlock.log.filter((event) => event.kind === "strict_permanent").at(-1)?.by;
     const collarLock = sanitizeCollarLock(padlock as Record<string, unknown>);
     delete padlock.collarLockedTo;
     delete padlock.collarLockedToName;
@@ -214,9 +215,11 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     Object.assign(padlock, absence);
     if (padlock.hideFriends !== true) delete padlock.hideFriends;
     if (!isPutRole(padlock.hideFriendsRole)) delete padlock.hideFriendsRole;
-    const visibleFriends = sanitizeMemberNumbers(padlock.visibleFriends);
-    if (visibleFriends.length) padlock.visibleFriends = visibleFriends;
-    else delete padlock.visibleFriends;
+    for (const list of ["visibleFriends", "slotsMembers"] as const) {
+        const members = sanitizeMemberNumbers(padlock[list]);
+        if (members.length) padlock[list] = members;
+        else delete padlock[list];
+    }
     if (padlock.antiGarbleOff !== true) delete padlock.antiGarbleOff;
     if (padlock.antiDeafOff !== true) delete padlock.antiDeafOff;
     if (padlock.deafOocOff !== true) delete padlock.deafOocOff;
@@ -228,6 +231,10 @@ function withDefaults(storage: ModStorage | null): ModStorage {
     if (padlock.clothChangesOff !== true) delete padlock.clothChangesOff;
     if (!isPutRole(padlock.clothesRole)) delete padlock.clothesRole;
     if (!isPutRole(padlock.changesRole)) delete padlock.changesRole;
+    if (!isPutRole(padlock.slotsRole)) delete padlock.slotsRole;
+    const slotLock = sanitizeSlotLock(padlock.slotLock);
+    if (slotLock) padlock.slotLock = slotLock;
+    else delete padlock.slotLock;
     const blockedBy = sanitizeBlockedBy(padlock.blockedBy, (kind) => padlock[BLOCK_FLAGS[kind]] === true);
     if (blockedBy) padlock.blockedBy = blockedBy;
     else delete padlock.blockedBy;
@@ -378,6 +385,7 @@ export function loadStorage(): void {
         }
     }
     restorePermanentStrict(modStorage);
+    if (!modStorage.padlock.strictPermanent) unmarkPermanentStrict();
     modStorage.ledger = pruneLedger(keepPlacedBy(modStorage.ledger ?? {}, Player.MemberNumber!), undefined, Date.now());
     writeStorage();
     if (savedValue !== null && backupValue !== null && extensionSettings()?.[SAVE_KEY] === savedValue) dropLegacySave();

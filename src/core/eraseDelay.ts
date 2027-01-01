@@ -18,7 +18,7 @@ export function eraseDelayDays({ worn, strict, difficulty }: EraseContext): numb
 
 export const eraseReadyAt = (now: number, days: number): number => now + days * DAY_MS;
 
-export type EraseStep = "free" | "ask" | "waiting" | "ready";
+export type EraseStep = "never" | "free" | "ask" | "waiting" | "ready";
 
 export function eraseStep(days: number, eraseAt: number | undefined, now: number | null): EraseStep {
     if (days === 0) return "free";

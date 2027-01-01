@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { SAVE_BACKUP_KEY, SAVE_KEY, STRICT_MARK_KEY } from "@/config";
+import { SAVE_BACKUP_KEY, SAVE_KEY, STRICT_MARK_KEY, STRICT_MARK_VALUE } from "@/config";
 
 vi.mock("@/sdk/messaging", () => ({ onPacket: vi.fn(), sendPacket: vi.fn() }));
 vi.mock("@/sdk/hooks", () => ({
@@ -48,6 +48,26 @@ describe("storage copies", () => {
         expect(player.OnlineSettings[SAVE_BACKUP_KEY]).toBe(storage.lastBackupValue());
         expect(player.ExtensionSettings[SAVE_BACKUP_KEY]).toBe("edited");
         player.ExtensionSettings[SAVE_BACKUP_KEY] = null;
+    });
+
+    it("ends the old permanent mode everywhere, and keeps the confirmed one", async () => {
+        const storage = await import("@/storage");
+        expect(player.OnlineSharedSettings).not.toHaveProperty(STRICT_MARK_KEY);
+        Object.assign(storage.modStorage.padlock, { strict: true, strictSince: 5, strictPermanent: true });
+        storage.saveStorage();
+        await Promise.resolve();
+        storage.loadStorage();
+        expect(storage.modStorage.padlock).toMatchObject({ strict: true, strictSince: 5 });
+        expect(storage.modStorage.padlock.strictPermanent).toBeUndefined();
+        storage.loadStorage();
+        expect(storage.modStorage.padlock.strictPermanent).toBeUndefined();
+
+        player.OnlineSharedSettings[STRICT_MARK_KEY] = STRICT_MARK_VALUE;
+        storage.loadStorage();
+        expect(storage.modStorage.padlock.strictPermanent).toBe(true);
+        storage.loadStorage();
+        expect(storage.modStorage.padlock.strictPermanent).toBe(true);
+        expect(player.OnlineSharedSettings[STRICT_MARK_KEY]).toBe(STRICT_MARK_VALUE);
     });
 
     it("preserves hidden-friend settings through an account save and reload", async () => {

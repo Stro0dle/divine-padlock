@@ -177,6 +177,7 @@ const CSS = `${BOOK_CSS}${TOAST_CSS}
 }
 .up-input:focus { background: var(--up-raised); box-shadow: inset 0 0 0 1px var(--up-accent-fill), 0 0 0 3px color-mix(in srgb, var(--up-gold) 30%, transparent); }
 .up-input::placeholder { color: var(--up-dim); }
+.up-input--masked:not(:placeholder-shown) { -webkit-text-security: disc; }
 .up-input:disabled { opacity: 0.62; cursor: not-allowed; }
 textarea.up-input { line-height: 1.5; }
 .up-input--valid { box-shadow: inset 0 0 0 1.5px var(--up-ok) !important; }

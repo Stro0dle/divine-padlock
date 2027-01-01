@@ -15,9 +15,17 @@
         "confirm_profile_overwriting": "A profile already has this name. Do you want to replace it?",
         "confirm_padlock_removing": "Are you sure you want to unlock this item?",
         "confirm_strict_mode": "Are you sure you want to enable strict mode? Cheat protections always on, passwords of 8+ characters only, and the safeword does nothing. Lasts at least 7 days and while padlocked. Your owner can turn it on or off. You can still erase your data after a 7-day wait.",
-        "confirm_strict_permanent": "Are you sure you want to make strict mode permanent? Only a full-collar owner can lift it, and the safeword will never free you. Keep the mod always loaded: if you play without it, whoever padlocked you is warned. You can still erase your data after a 7-day wait."
+        "strict_permanent": {
+            "lasting": "Once permanent, you can never turn strict mode off again, and the safeword won't free you. Only a full-collar owner can lift it, if you agree. Continue?",
+            "no_erase": "You give up the \"Erase all my data\" button. It won't work at all anymore, not even after 7 days. Continue?",
+            "only_way": "Without an owner to lift it, the only way out will be to disable the addon and clear its data yourself. If you play without the addon, whoever padlocked you is warned. Continue?",
+            "last": "Last question: do you really want to make strict mode permanent?",
+            "read": "Read carefully: Yes and No swap places."
+        }
     },
     "common": {
+        "yes": "Yes",
+        "no": "No",
         "padlock": "Divine Padlock",
         "minimum_roles": {
             "public": "Public",
@@ -72,7 +80,7 @@
             "strict_status_free": "You can turn it off now.",
             "strict_no_server_time": "Server time unknown. Try again shortly.",
             "strict_permanent_title": "Make permanent",
-            "strict_permanent_description": "Only a full-collar owner can undo it. Think carefully before enabling this.",
+            "strict_permanent_description": "Only you can turn it on. You lose the button to erase your data, and only a full-collar owner can undo it, if you agree.",
             "strict_permanent_button": "Make permanent",
             "strict_allow_lock": "Keyholders can ask to turn it on or lock it",
             "strict_allow_lock_description": "You accept each request. Once locked, only that keyholder or your owner can unlock it.",
@@ -129,7 +137,7 @@
             "combination_placeholder": "Combination",
             "unlock_time": "Unlock time",
             "base_lock": "Base lock",
-            "base_lock_description": "The BC lock underneath. Only whoever placed the padlock can change it. Owner and Lovers locks disable member numbers.",
+            "base_lock_description": "The BC lock underneath. Only whoever placed the padlock can change it. Owner and Lovers locks disable member numbers. The Mistress Padlock needs the Mistress key.",
             "minimum_role": "Role with the key",
             "member_numbers": "Member numbers",
             "minimum_role_description": "This role and above have the key. Only you don't have it *giggles*",
@@ -147,6 +155,7 @@
             "prevent_cheat_buttons_description": "Blocks other mods' release and unlock buttons.",
             "wrong_combination": "Wrong combination",
             "too_many_attempts": "Too many attempts failed. Try again later.",
+            "tied_hands_fumble": "Oh, what a shame… >.> It's your tied hands that slipped, not your memory :3 Try again in a moment ^^",
             "clear_all": "Clear all",
             "add": "Add",
             "member_numbers_input_placeholder": "Enter member numbers",
@@ -155,6 +164,7 @@
             "member_numbers_empty": "None yet.",
             "remove_member": "Remove $number",
             "member_numbers_invalid": "Digits only.",
+            "member_numbers_wearer": "The wearer can't be added.",
             "strict_password_hint": "Strict mode: $min characters minimum.",
             "pin_invalid_hint": "PIN: $min to $max digits.",
             "password_invalid_hint": "Password: letters, digits, spaces and !@#$%^&* only.",
@@ -239,9 +249,8 @@
             "strict_lock": "Lock strict mode",
             "strict_owner_lock": "Keep the wearer from turning strict mode off",
             "strict_unlock": "Unlock strict mode",
-            "strict_make_permanent": "Make strict mode permanent",
             "strict_lift_permanent": "Lift permanent strict mode",
-            "strict_control_description": "The owner can turn it on, off or lock it. Keyholders can ask to turn it on or lock it, if allowed. A full-collar owner can make it permanent or lift that.",
+            "strict_control_description": "The owner can turn it on, off or lock it. Keyholders can ask to turn it on or lock it, if allowed. A full-collar owner can lift permanent mode if the wearer agrees, but only the wearer can turn it on.",
             "timer_hidden": "Hidden",
             "timer_minus_day": "−1 day",
             "timer_minus_hour": "−1 h",
@@ -289,6 +298,7 @@
             "erase_ask": "Ask",
             "erase_wait": "With a padlock on: $days-day wait. Your owner and those who locked you are told.",
             "erase_ask_confirm": "Everything can be erased in $days days, your Divine Padlocks included. Nothing opens before that, and only you can cancel. You then have 48 hours to confirm.",
+            "erase_never": "Not possible: your strict mode is permanent.",
             "erase_waiting": "Possible from $date.",
             "erase_ready": "Possible until $date.",
             "erase_opens": "Your Divine Padlocks open too.",
@@ -317,8 +327,7 @@
     },
     "bc_status": {
         "locked_self": "It's locked by a Divine Padlock, look how helpless you're now :3",
-        "locked_other": "Someone used a Divine Padlock on $name, they're so helpless now",
-        "outfit_locked": "You can't change your clothes while you wear a Divine Padlock."
+        "locked_other": "Someone used a Divine Padlock on $name, they're so helpless now"
     },
     "dlock": {
         "command_description": "(member number or name): Apply Divine Padlock on every lockable item",
@@ -330,8 +339,8 @@
         "swap_description": "Owner, Lovers and Mistress Padlocks. Same keyholders."
     },
     "strict_control": {
-        "usage": "/strict (member number) on | off | lock | unlock | permanent | unpermanent",
-        "command_description": "(member number) on | off | lock | unlock | permanent | unpermanent: change the target strict mode",
+        "usage": "/strict (member number) on | off | lock | unlock | unpermanent",
+        "command_description": "(member number) on | off | lock | unlock | unpermanent: change the target strict mode",
         "no_answer": "No answer from target.",
         "refused": "You can't do that to them.",
         "done_on": "Strict mode turned on~ they are now protected from cheating :3",
@@ -339,8 +348,8 @@
         "done_lock": "Strict mode locked, no turning it off now :3",
         "request_on": "$name asks to turn on your strict mode.",
         "request_lock": "$name asks to lock your strict mode.",
+        "request_unpermanent": "$name asks to lift your permanent strict mode.",
         "done_unlock": "Strict mode unlocked, you're free to get locked next time :3",
-        "done_permanent": "Strict mode is now permanent :3",
         "done_unpermanent": "Strict mode is no longer permanent :c"
     },
     "collar_lock": {
@@ -402,11 +411,13 @@
     "sole_key": {
         "request_title": "Single key",
         "request": "$name wants the only key to your $items. Your owner also keeps one.",
+        "request_grace": "Your answer covers all their requests for $minutes min.",
         "accept": "Accept",
         "refuse": "Refuse",
         "pending": "Waiting for $name to respond.",
         "accepted": "$name accepted.",
-        "refused": "$name refused."
+        "refused": "$name refused.",
+        "refused_wait": "$name refused. You can ask again in $minutes min."
     },
     "remote": {
         "updating": "Sending your changes…",
@@ -463,7 +474,6 @@
         "strict_off": "$name turns off strict mode for $wearer, they're lucky this time",
         "strict_lock": "$name locks strict mode for $wearer, no escape for them now",
         "strict_unlock": "$name unlocks strict mode for $wearer, look like luck is on their side",
-        "strict_permanent": "$name makes strict mode permanent for $wearer, no way out now :3",
         "strict_unpermanent": "$name lifts permanent strict mode for $wearer.",
         "collar_lock_on": "$wearer and $owner agreed: $wearer can no longer change owner.",
         "collar_lock_off": "$wearer and $owner agreed to lift it: $wearer can change owner again.",
@@ -475,7 +485,8 @@
         "wrong_combination": "Foolish $name enters a wrong combination: +$minutes min for them",
         "escape": "Silly $name thinks they can escape from the lock: +$minutes min for them",
         "combination_unlock": "$name unlocks $wearer's $items, how's the freedom feels?",
-        "dlock_swap": "$name turns $count locks on $target into Divine Padlocks"
+        "dlock_swap": "$name turns $count locks on $target into Divine Padlocks",
+        "slot_locked": "$name has locked slots, the change is undone"
     },
     "hide_friends": {
         "title": "Online friends",
@@ -551,5 +562,23 @@
         "changed_on": "$name allowed your clothes changes.",
         "description": "While you wear a Divine Padlock, you can't change your clothes.",
         "who": "Who can change the clothes"
+    },
+    "lock_slots": {
+        "name": "Locked slots",
+        "choose": "Choose the slots",
+        "edit": "Choose",
+        "view": "View",
+        "description": "While you wear a Divine Padlock, you can't take off or swap what's in these slots, ropes included.",
+        "who": "Who can change what's in the locked slots",
+        "members": "Members who can change it too",
+        "hint": "Pick the slots on the body or in the list.",
+        "unpadlocked": "Without padlock",
+        "request": "$name wants to lock these slots while you wear a Divine Padlock: $slots.",
+        "changed": "$name changed your locked slots: $slots."
+    },
+    "blocked_by": {
+        "own": "Blocked by your \"$option\" setting.",
+        "own_by": "Blocked by your \"$option\" setting, set by $name.",
+        "other": "Blocked by $name's \"$option\" setting."
     }
 }

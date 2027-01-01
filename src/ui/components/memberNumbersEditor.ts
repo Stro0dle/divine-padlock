@@ -2,13 +2,14 @@ import { parseMemberNumbersInput, sanitizeMemberNumbers } from "@/core/updates";
 import { t } from "@/i18n";
 import { toasts } from "@/sdk/ui/toasts";
 import { nickname } from "@/sdk/characters";
-import { el } from "@/sdk/ui/dom";
+import { blockAutofill, el } from "@/sdk/ui/dom";
 
 interface MemberNumbersEditorOptions {
     getNumbers(): number[]
     setNumbers(numbers: number[]): void
     disabled: boolean
     disabledReason: string
+    wearer?: number
 }
 
 export interface MemberNumbersEditor {
@@ -58,8 +59,13 @@ export function renderMemberNumbersEditor(container: HTMLElement, options: Membe
             toasts.error({ message: t2("member_numbers_invalid"), duration: 2500 });
             return false;
         }
-        if (numbers.length === 0) return false;
-        options.setNumbers(sanitizeMemberNumbers([...options.getNumbers(), ...numbers]));
+        const allowed = numbers.filter((member) => member !== options.wearer);
+        if (allowed.length < numbers.length && reportInvalid) {
+            toasts.error({ message: t2("member_numbers_wearer"), duration: 2500 });
+            return false;
+        }
+        if (allowed.length === 0) return false;
+        options.setNumbers(sanitizeMemberNumbers([...options.getNumbers(), ...allowed]));
         return true;
     };
 
@@ -75,6 +81,7 @@ export function renderMemberNumbersEditor(container: HTMLElement, options: Membe
         input.style.minWidth = "0";
         input.type = "text";
         input.inputMode = "numeric";
+        blockAutofill(input);
         input.disabled = disabled;
         input.placeholder = disabled ? options.disabledReason : t2("member_numbers_input_placeholder");
         const submit = () => {

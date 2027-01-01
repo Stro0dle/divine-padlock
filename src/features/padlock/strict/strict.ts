@@ -1,4 +1,4 @@
-import { canMakeStrictPermanent, canUnlockStrict, keyholderCanLockStrict, keyholderCanTurnOnStrict, ownerCanLockStrict, ownerCanSetPermanent, ownerCanSetStrict, strictHeldByOwner, wearerStrictBlock, type StrictBlock, type StrictContext, type StrictState } from "@/core/strict";
+import { canMakeStrictPermanent, canUnlockStrict, keyholderCanLockStrict, keyholderCanTurnOnStrict, ownerCanLiftPermanent, ownerCanLockStrict, ownerCanSetStrict, strictHeldByOwner, wearerStrictBlock, type StrictBlock, type StrictContext, type StrictState } from "@/core/strict";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { onPacket, onRequest, request, sendAction, sendLocal, sendPacket } from "@/sdk/messaging";
@@ -15,8 +15,8 @@ import { markPermanentStrict } from "./strictMark";
 const STRICT_REQUEST = "strictControl";
 const ANSWER_PACKET = "strictAnswer";
 
-export type StrictAction = "on" | "off" | "lock" | "unlock" | "permanent" | "unpermanent";
-const STRICT_ACTIONS: readonly StrictAction[] = ["on", "off", "lock", "unlock", "permanent", "unpermanent"];
+export type StrictAction = "on" | "off" | "lock" | "unlock" | "unpermanent";
+const STRICT_ACTIONS: readonly StrictAction[] = ["on", "off", "lock", "unlock", "unpermanent"];
 const isStrictAction = (value: unknown): value is StrictAction => STRICT_ACTIONS.includes(value as StrictAction);
 
 type StrictAnswer = { result: "ok" | "pending" | "refused" };
@@ -77,8 +77,6 @@ function turnOff(by: number): void {
     delete padlock.strictByName;
     delete padlock.strictLockedBy;
     delete padlock.strictLockedByName;
-    delete padlock.strictPermanent;
-    delete padlock.strictPermanentBy;
     logPadlockEvent({ kind: "strict_disabled", by });
     saveStorage();
 }
@@ -90,33 +88,29 @@ export function enablePlayerStrict(): boolean {
 
 export function disablePlayerStrict(): boolean {
     if (!modStorage.padlock.strict || playerStrictBlock() !== null) return false;
-    const permanent = !!modStorage.padlock.strictPermanent;
     turnOff(Player.MemberNumber);
-    if (permanent) unmarkPermanentStrict();
     return true;
 }
 
 export function makePlayerStrictPermanent(): boolean {
-    if (!playerCanMakeStrictPermanent()) return false;
-    makePermanent(Player.MemberNumber);
-    return true;
-}
-
-function makePermanent(by: number): void {
+    const now = trustedNow();
+    if (now === null || !playerCanMakeStrictPermanent()) return false;
     const padlock = modStorage.padlock;
     padlock.strictPermanent = true;
-    padlock.strictPermanentBy = by;
+    padlock.strictPermanentSince = now;
+    delete padlock.eraseAt;
     delete padlock.strictLockedBy;
     delete padlock.strictLockedByName;
     delete padlock.allowStrictLock;
-    logPadlockEvent({ kind: "strict_permanent", by });
+    logPadlockEvent({ kind: "strict_permanent", by: Player.MemberNumber });
     saveStorage();
     markPermanentStrict();
+    return true;
 }
 
 function liftPermanent(by: number): void {
     delete modStorage.padlock.strictPermanent;
-    delete modStorage.padlock.strictPermanentBy;
+    delete modStorage.padlock.strictPermanentSince;
     logPadlockEvent({ kind: "strict_unpermanent", by });
     saveStorage();
     unmarkPermanentStrict();
@@ -124,7 +118,9 @@ function liftPermanent(by: number): void {
 
 function needsConsent(action: StrictAction, member: number): boolean {
     const state = playerStrictState();
-    if (playerStrictContext().isOwner(member) || !holdsWornKey(member)) return false;
+    const ctx = playerStrictContext();
+    if (action === "unpermanent") return ownerCanLiftPermanent(state, member, ctx);
+    if (ctx.isOwner(member) || !holdsWornKey(member)) return false;
     return (action === "on" && keyholderCanTurnOnStrict(state)) || (action === "lock" && keyholderCanLockStrict(state));
 }
 
@@ -158,12 +154,8 @@ function applyStrictRequest(action: StrictAction, member: number, name: string, 
             saveStorage();
             return true;
         }
-        case "permanent":
-            if (!ownerCanSetPermanent(state, true, member, ctx)) return false;
-            makePermanent(member);
-            return true;
         case "unpermanent":
-            if (!ownerCanSetPermanent(state, false, member, ctx)) return false;
+            if (!consented || !needsConsent(action, member)) return false;
             liftPermanent(member);
             return true;
         case "unlock":
@@ -190,7 +182,8 @@ function registerWearerRequest(): void {
             announce();
             return { result: "ok" };
         }
-        if ((action !== "on" && action !== "lock") || !needsConsent(action, member) || asking.has(member)) return { result: "refused" };
+        const unreachable = action === "unpermanent" && !sender.character;
+        if (unreachable || !needsConsent(action, member) || asking.has(member)) return { result: "refused" };
         asking.add(member);
         void askConsent(t("settings.padlock.strict_title"), t(`strict_control.request_${action}`, { name: `${who} (${member})` })).finally(() => asking.delete(member)).then((accepted) => {
             const done = accepted && applyStrictRequest(action, member, sender.name, true);
@@ -209,7 +202,7 @@ function registerAnswers(): void {
 }
 
 export type StrictOptionLabel = "strict_turn_on" | "strict_turn_off" | "strict_unlock" | "strict_owner_lock" | "strict_lock"
-    | "strict_make_permanent" | "strict_lift_permanent";
+    | "strict_lift_permanent";
 
 export function strictOptions(target: Character, groups: readonly AssetGroupItemName[]): [StrictOptionLabel, StrictAction][] {
     const state = storageOf(target)?.padlock;
@@ -219,9 +212,7 @@ export function strictOptions(target: Character, groups: readonly AssetGroupItem
     const keyholder = groups.some((group) => holdsKeyTo(group, Player, target));
     if (isOwner && ownerCanSetStrict(state)) options.push(state.strict ? ["strict_turn_off", "off"] : ["strict_turn_on", "on"]);
     else if (keyholder && keyholderCanTurnOnStrict(state)) options.push(["strict_turn_on", "on"]);
-    if (isOwner && target.IsFullyOwned() && state.strict) {
-        options.push(state.strictPermanent ? ["strict_lift_permanent", "unpermanent"] : ["strict_make_permanent", "permanent"]);
-    }
+    if (isOwner && target.IsFullyOwned() && state.strictPermanent) options.push(["strict_lift_permanent", "unpermanent"]);
     if (state.strictLockedBy !== undefined && !state.strictPermanent && (state.strictLockedBy === Player.MemberNumber || isOwner)) {
         options.push(["strict_unlock", "unlock"]);
     } else if (isOwner && ownerCanLockStrict(state) && state.strictBy !== Player.MemberNumber) {
@@ -251,6 +242,7 @@ export async function sendStrictRequest(target: number, action: StrictAction): P
     if (result === "pending") {
         const name = other ? nickname(other) : `#${target}`;
         if (!(await awaitAnswer(answer, name))) return false;
+        noteOwnAction(target);
     } else if (result !== "ok") {
         toasts.error({ message: t("strict_control.refused"), duration: 6000 });
         return false;

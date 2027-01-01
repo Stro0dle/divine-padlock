@@ -1,5 +1,3 @@
-import { faCheck } from "@fortawesome/free-solid-svg-icons";
-import { icon } from "@/sdk/ui/icons";
 import { isConfigField } from "@/core/configChanges";
 import type { PadlockEvent } from "@/core/eventLog";
 import { publicConfig } from "@/core/syncGroups";
@@ -20,24 +18,14 @@ import type { NavItem } from "@/sdk/ui/options";
 import { toasts } from "@/sdk/ui/toasts";
 import { formatDateTime } from "@/ui/components/labels";
 import { playerProfiles } from "@/ui/components/profiles";
+import type { ZoneControls } from "@/ui/screens/StageScreen";
 import { SyncSelection, zoneClassNames, type SyncZone, type ZoneStatus } from "@/ui/components/syncSelection";
-import { appendLegend, bindZone, canvasRectOf, chip, CURRENT_SOURCE, DEFAULT_STAGE, zoneStatusLabel, FIELD_LABELS, pagerButton, paintPaper, previewIn, tx, type CanvasRect, type Group, type ZonedGroup } from "./shared";
+import { appendLegend, chip, CURRENT_SOURCE, zoneStatusLabel, FIELD_LABELS, pagerButton, tx, type Group, type ZonedGroup } from "./shared";
 import { EditorPages } from "./EditorPages";
-
-let previewCharacter: Character | null = null;
-
-interface ZoneControls {
-    row: HTMLButtonElement
-    status: HTMLElement
-    overlays: HTMLElement[]
-    place: () => void
-}
 
 export class PadlockEditorScreen extends EditorPages {
     private readonly selection = new SyncSelection<Group>();
     private syncSource: string = CURRENT_SOURCE;
-    private preview = previewIn(DEFAULT_STAGE);
-    private sheet: CanvasRect | null = null;
 
     private loadLogPage(page: HTMLElement): void {
         this.pageHead(tx("tabs.log"), tx("log_description"));
@@ -168,45 +156,10 @@ export class PadlockEditorScreen extends EditorPages {
         toasts.success({ message: t("toasts.profile_applied"), duration: 3000 });
     }
 
-    private zoneControls(group: ZonedGroup, preview: Character, onClick: () => void, onHover: (on: boolean) => void): ZoneControls {
-        const row = el("button", "up-zone-row");
-        row.type = "button";
-        const tick = el("span", "up-zone-row__tick");
-        tick.append(icon(faCheck));
-        const status = el("span", "up-chip");
-        row.append(tick, el("span", "up-zone-row__name", group.Description), status);
-        if (group.Name === this.group) row.append(chip(tx("zone_current"), "accent"));
-        bindZone(row, onClick, onHover);
-        const at = this.preview;
-        const boxes = group.Zone.map((zone) => ({ zone, box: { x: 0, y: 0, width: 0, height: 0, fontSize: 2.2, tooltip: group.Description } }));
-        const place = () => {
-            for (const { zone, box } of boxes) {
-                [box.x, box.y, box.width, box.height] = DialogGetCharacterZone(preview, zone, at.x, at.y, at.zoom, preview.HeightRatio);
-            }
-        };
-        place();
-        const overlays = boxes.map(({ box }) => {
-            const overlay = this.button(box);
-            overlay.className = "up-el up-zone";
-            bindZone(overlay, onClick, onHover);
-            return overlay;
-        });
-        return { row, status, overlays, place };
-    }
-
     private loadSyncPage(page: HTMLElement): void {
-        const preview = previewCharacter!;
-        const sheet = page.parentElement!;
-        page.classList.add("up-main--fill");
-        sheet.classList.add("up-book__page--window");
-        this.onDispose(() => {
-            page.classList.remove("up-main--fill");
-            sheet.classList.remove("up-book__page--window");
-        });
         this.pageHead(tx("tabs.syncing"), tx("sync_source_description"));
-        const layout = this.container({ parent: page, className: "up-sync" });
-        const left = this.container({ parent: layout, className: "up-sync__side" });
-        const stageColumn = this.container({ parent: layout });
+        const columns = this.stageColumns(page);
+        const left = columns.side;
 
         const source = this.section({ parent: left });
         this.select({
@@ -239,10 +192,7 @@ export class PadlockEditorScreen extends EditorPages {
             onClick: () => void this.syncSelectedZones()
         });
 
-        this.sheet = canvasRectOf(sheet);
-        const stage = canvasRectOf(stageColumn) ?? DEFAULT_STAGE;
-        this.preview = previewIn(stage);
-        this.container({ ...stage, className: "up-stage" });
+        this.placeStage(columns);
 
         const groups = this.padlockGroups();
         let zones: SyncZone<Group>[] = [];
@@ -254,27 +204,15 @@ export class PadlockEditorScreen extends EditorPages {
             this.selection.toggle(zone);
             render();
         };
-        const hover = (group: Group, on: boolean) => {
-            const zone = controls.get(group);
-            zone?.row.classList.toggle("up-zone-row--hover", on);
-            for (const overlay of zone?.overlays ?? []) overlay.classList.toggle("up-zone--hover", on);
-        };
-
         for (const group of groups) {
-            const zone = this.zoneControls(group, preview, () => toggle(group.Name), (on) => hover(group.Name, on));
+            const zone = this.zoneControls(group, () => toggle(group.Name));
+            if (group.Name === this.group) zone.row.append(chip(tx("zone_current"), "accent"));
             list.append(zone.row);
             controls.set(group.Name, zone);
         }
         if (groups.length === 0) list.append(el("div", "up-empty", tx("sync_nothing")));
 
-        let placedFor = `${preview.HeightModifier}:${preview.HeightRatio}:${preview.HeightRatioProportion}`;
-        this.onRefresh(() => {
-            const offset = `${preview.HeightModifier}:${preview.HeightRatio}:${preview.HeightRatioProportion}`;
-            if (offset === placedFor) return;
-            placedFor = offset;
-            for (const zone of controls.values()) zone.place();
-            this.relayout();
-        });
+        this.followHeight(controls.values());
 
         const render = () => {
             for (const zone of zones) this.renderZone(zone, controls.get(zone.group)!);
@@ -326,20 +264,8 @@ export class PadlockEditorScreen extends EditorPages {
         return count === 1 ? tx("sync_count_one") : tx("sync_count", { count });
     }
 
-    private runSyncPage(): void {
-        const preview = previewCharacter;
-        if (!preview) return;
-        if (this.sheet) paintPaper(this.sheet);
-        const { x, y, zoom } = this.preview;
-        DrawCharacter(preview, x, y, zoom, true);
-    }
-
     protected override onLoad(): void {
-        if (this.isInspect) {
-            previewCharacter ??= CharacterCreate(Player.AssetFamily, CharacterType.NPC, "UltimatePadlock_PreviewCharacter");
-            ServerAppearanceLoadFromBundle(previewCharacter, previewCharacter.AssetFamily, ServerAppearanceBundle(this.target.Appearance));
-            CharacterRefresh(previewCharacter, false);
-        }
+        if (this.isInspect) this.dressPreview(this.target);
 
         const items: (NavItem & { footer: boolean })[] = [];
         if (this.opaque) {
@@ -367,7 +293,7 @@ export class PadlockEditorScreen extends EditorPages {
         if (this.isInspect && (!this.remote || remoteSync)) {
             items.push({
                 label: tx("tabs.syncing"), footer: false,
-                load: (page) => this.loadSyncPage(page), run: () => this.runSyncPage()
+                load: (page) => this.loadSyncPage(page), run: () => this.drawStage()
             });
         }
 

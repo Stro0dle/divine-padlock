@@ -36,6 +36,7 @@ Each padlock has its own settings:
 - **Note**: anyone inspecting the padlock can read it, the wearer too.
 - **Hide the settings**: the wearer only sees which padlock it is and who placed it.
 - **Block changing clothes** (general setting): while a Divine Padlock is worn, the wearer can't change their clothes, and a menu sets who else can. Clothes BC drops at login are put back.
+- **Locked slots** (general setting): while a Divine Padlock is worn, what is in the chosen slots can't be taken off or swapped, even items that can't take a padlock. Their owner and whoever set the slots can still change them; a menu opens it to more people by status, and a list by member number.
 - **Allowed interactions** (general setting): the game's own level, which can be locked. The owner sets it directly, others only if the wearer accepts and never to a level that would shut themselves out.
 - **Protection**: block other mods' cheat buttons and commands (UBC, BCC, WCE, LCE, console...).
 - **Log**: who locked or opened it, strict mode changes, and every blocked cheat attempt.
@@ -52,15 +53,15 @@ Each padlock has its own settings:
 
 - Cheat protections always on, passwords of 8 characters or more, and the safeword frees nothing: strict mode puts everything back right after it.
 - It lasts at least 7 days, and as long as a Divine Padlock is worn.
-- The wearer can make it permanent. Their owner can turn it on, off or lock it, and with a full collar make it permanent or lift that.
+- Only the wearer can make it permanent, after four confirmations, and gives up erasing their data. Their owner can turn strict mode on, off or lock it, and with a full collar lift the permanent mode if the wearer agrees.
 - Keyholders can ask to turn it on or lock it; the wearer accepts each time.
 - **Owner can't be changed**: full collar only, both must agree to turn it on and off.
-- **Owner absence**: if the owner isn't seen for 30 days, "Owner can't be changed" and a strict mode set by the owner lift until they come back. A strict mode the wearer made permanent never lifts this way.
+- **Owner absence**: if the owner isn't seen for 30 days, "Owner can't be changed" and a strict mode set by the owner lift until they come back. A permanent strict mode never lifts this way.
 - The owner can change the wearer's padlock settings from the profile page and lock them.
 
 ## Erase my data
 
-Erasing also opens the Divine Padlocks you wear. Without one, or on Regular difficulty or lower, it is immediate. With one, it takes 3 days on Hardcore and 7 days on Extreme or in strict mode. Your owner and those who locked you are told, nobody can refuse, and only you can cancel. Once the wait is over, you have 48 hours to confirm. Settings, padlocks and log are all deleted, nothing is kept.
+Erasing also opens the Divine Padlocks you wear. Without one, or on Regular difficulty or lower, it is immediate. With one, it takes 3 days on Hardcore and 7 days on Extreme or in strict mode. Your owner and those who locked you are told, nobody can refuse, and only you can cancel. Once the wait is over, you have 48 hours to confirm. Settings, padlocks and log are all deleted, nothing is kept. In permanent strict mode, it is not possible.
 
 ## Remote wardrobe
 
@@ -72,7 +73,7 @@ Erasing also opens the Divine Padlocks you wear. Without one, or on Regular diff
 |---|---|
 | `/help dlock` | Lists every Divine Padlock command |
 | `/dlock <member number or name>` | A Divine Padlock on every free lockable item |
-| `/strict <member number> on \| off \| lock \| unlock \| permanent \| unpermanent` | Change someone's strict mode |
+| `/strict <member number> on \| off \| lock \| unlock \| unpermanent` | Change someone's strict mode |
 | `/rdress <member number>` | Remote wardrobe |
 
 ## Languages

@@ -16,7 +16,7 @@ export const BLOCK_FLAGS = { friends: "hideFriends", garble: "antiGarbleOff", de
 export interface Blocker { member: number; name: string }
 export type BlockedBy = Partial<Record<BlockKind, Blocker>>;
 
-const isBlocker = (value: unknown): value is Blocker => {
+export const isBlocker = (value: unknown): value is Blocker => {
     const entry = value as Blocker | null;
     return typeof entry === "object" && entry !== null && Number.isSafeInteger(entry.member) && entry.member >= 0 &&
         typeof entry.name === "string" && entry.name.length <= 50;

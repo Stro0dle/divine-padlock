@@ -22,7 +22,7 @@ export interface LedgerPadlock {
 }
 
 export interface LedgerStrict {
-    permanent?: boolean
+    forever?: boolean
     lockedBy?: number
 }
 
@@ -263,7 +263,7 @@ export function pruneLedger(state: LedgerState, max: number = LIMITS.ledgerWeare
 function sanitizeStrict(raw: unknown): LedgerStrict | undefined {
     if (!isPlainObject(raw)) return undefined;
     const strict: LedgerStrict = {};
-    if (raw.permanent === true) strict.permanent = true;
+    if (raw.forever === true) strict.forever = true;
     if (isMember(raw.lockedBy)) strict.lockedBy = raw.lockedBy;
     return Object.keys(strict).length > 0 ? strict : undefined;
 }

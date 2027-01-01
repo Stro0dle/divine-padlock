@@ -11,6 +11,7 @@ import { sanitizeSettingsLock } from "./ownerSettings";
 import { PADLOCK_FLAGS, type ModStorage, type PadlockConfig, type PadlockEntry, type SyncedConfig } from "./types";
 import { isGroupName } from "./guards";
 import { isEraseTime } from "./eraseDelay";
+import { sanitizeSlotLock } from "./slotLock";
 import { BLOCK_FLAGS, sanitizeBlockedBy } from "./antiDeaf";
 
 type Group = AssetGroupItemName;
@@ -64,6 +65,9 @@ export function buildPublicSnapshot(storage: ModStorage, version: string, forOwn
             clothChangesOff: storage.padlock.clothChangesOff === true || undefined,
             clothesRole: storage.padlock.clothesRole,
             changesRole: storage.padlock.changesRole,
+            slotLock: storage.padlock.slotLock,
+            slotsRole: storage.padlock.slotsRole,
+            slotsMembers: storage.padlock.slotsMembers,
             interactionsLocked: storage.padlock.interactionsLocked === true || undefined,
             interactionsRole: storage.padlock.interactionsRole,
             blockedBy: storage.padlock.blockedBy,
@@ -148,6 +152,9 @@ export function sanitizeRemoteStorage(raw: unknown): ModStorage | null {
             clothChangesOff: padlock.clothChangesOff === true || undefined,
             clothesRole: isPutRole(padlock.clothesRole) ? padlock.clothesRole : undefined,
             changesRole: isPutRole(padlock.changesRole) ? padlock.changesRole : undefined,
+            slotLock: sanitizeSlotLock(padlock.slotLock),
+            slotsRole: isPutRole(padlock.slotsRole) ? padlock.slotsRole : undefined,
+            slotsMembers: sanitizeMemberNumbers(padlock.slotsMembers),
             interactionsLocked: padlock.interactionsLocked === true || undefined,
             interactionsRole: isPutRole(padlock.interactionsRole) ? padlock.interactionsRole : undefined,
             blockedBy: sanitizeBlockedBy(padlock.blockedBy, (kind) => padlock[BLOCK_FLAGS[kind]] === true),

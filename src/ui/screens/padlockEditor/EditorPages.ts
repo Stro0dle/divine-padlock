@@ -81,17 +81,25 @@ export abstract class EditorPages extends EditorState {
             description: this.settings.combination!.type === "pin" ? tx("unlock_with_pin_description") : tx("unlock_with_combination_description")
         });
         const pin = this.settings.combination!.type === "pin";
+        const row = this.container({ parent: section, className: "up-row", style: { flexWrap: "nowrap" } });
         const input = this.input({
-            parent: section,
-            type: "password",
+            parent: row,
+            masked: true,
             placeholder: tx(pin ? "pin_placeholder" : "password_placeholder"),
             value: this.unlock.value,
             maxLength: pin ? LIMITS.pinMaxLength : LIMITS.passwordMaxLength,
             inputMode: pin ? "numeric" : "text",
             onInput: () => {
                 if (pin) input.value = input.value.replace(/\D/g, "");
-            },
-            onChange: (value) => void this.verifyCombination(value, [input as HTMLInputElement])
+            }
+        }) as HTMLInputElement;
+        this.listen(input, "keydown", (event) => {
+            if ((event as KeyboardEvent).key === "Enter") void this.verifyCombination(input);
+        });
+        this.button({
+            parent: row, text: t("common.confirm"),
+            disabled: () => this.cannotTry,
+            onClick: () => void this.verifyCombination(input)
         });
         this.button({
             parent: section, text: tx("remove_padlock"), variant: "danger",

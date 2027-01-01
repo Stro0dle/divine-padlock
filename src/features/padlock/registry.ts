@@ -1,5 +1,6 @@
 import { cloneDeep } from "lodash-es";
 import { canPutPadlock, canSetKeyHolderRole, canUseBaseLock, hasKeyByRole, KeyHolderRole, meetsRole, minimumRoleForBaseLock, BaseLock, PutRole, type Relationship } from "@/core/roles";
+import { DEFAULT_ANTI_DEAF_ROLE } from "@/core/antiDeaf";
 import { findSyncedConfig, isGroupSyncedWith, pruneSyncedConfigs, withGroupsAssigned, withoutGroups } from "@/core/syncGroups";
 import type { RemovalKind } from "@/core/eventLog";
 import type { PadlockConfig, PadlockEntry, PadlockSettings, SavedItem } from "@/core/types";
@@ -77,13 +78,18 @@ export function holdsKeyTo(group: Group, actor: Character, wearer: Character): b
     return holdsKeyAs(group, member, wearer, () => relationshipBetween(actor, wearer));
 }
 
+function lacksMistressKey(settings: PadlockSettings, member: number, { isLover, isOwner }: Relationship): boolean {
+    return settings.baseLock === BaseLock.MISTRESS && member === Player.MemberNumber && !isLover && !isOwner && !InventoryAvailable(Player, "MistressPadlockKey", "ItemMisc");
+}
+
 function holdsKeyAs(group: Group, member: number, wearer: Character, relationship: () => Relationship): boolean {
     const settings = getPadlockSettings(wearer, group);
     if (!settings) return false;
     if (member === wearer.MemberNumber && settings.owner === member) return selfSetupEndsAt(wearer, group) !== null;
     if (settings.soleKey && settings.owner !== wearer.MemberNumber) return member === settings.owner || (member !== wearer.MemberNumber && relationship().isOwner);
     if (member === settings.owner || settings.memberNumbers?.includes(member)) return true;
-    return hasKeyByRole(settings.minimumRole, relationship());
+    const bond = relationship();
+    return hasKeyByRole(settings.minimumRole, bond) && !lacksMistressKey(settings, member, bond);
 }
 
 function outfitLocked(wearer: Character, relationship: Relationship): boolean {
@@ -94,6 +100,28 @@ function outfitLocked(wearer: Character, relationship: Relationship): boolean {
 
 export function outfitLockedFor(actor: Character, wearer: Character): boolean {
     return outfitLocked(wearer, relationshipBetween(actor, wearer));
+}
+
+export function slotHeld(wearer: Character, group: string): boolean {
+    const padlock = storageOf(wearer)?.padlock;
+    const locks = padlock?.locks ?? {};
+    return !!padlock?.enabled && !!padlock.slotLock?.groups.includes(group as Group) && !locks[group as Group] && Object.keys(locks).length > 0;
+}
+
+function slotLocked(wearer: Character, group: string, member: number | undefined, relationship: () => Relationship): boolean {
+    if (!slotHeld(wearer, group)) return false;
+    if (member === wearer.MemberNumber) return true;
+    const { slotLock, slotsRole, slotsMembers } = storageOf(wearer)!.padlock;
+    if (slotLock!.by?.member === member || (member !== undefined && slotsMembers?.includes(member))) return false;
+    return !meetsRole(slotsRole ?? DEFAULT_ANTI_DEAF_ROLE, relationship());
+}
+
+export function slotLockedFor(actor: Character, wearer: Character, group: string): boolean {
+    return slotLocked(wearer, group, actor.MemberNumber, () => relationshipBetween(actor, wearer));
+}
+
+export function playerSlotLockedFor(member: number, group: string): boolean {
+    return slotLocked(Player, group, member, () => relationshipWithPlayer(member));
 }
 
 export function memberHoldsKeyTo(group: Group, member: number): boolean {
@@ -121,6 +149,7 @@ export function canSetKeyHolderRoleOn(actor: Character, wearer: Character, role:
 }
 
 export function canUseBaseLockOn(actor: Character, wearer: Character, padlockOwner: number, baseLock: BaseLock): boolean {
+    if (baseLock === BaseLock.MISTRESS && actor.IsPlayer() && !InventoryAvailable(Player, BaseLock.MISTRESS, "ItemMisc")) return false;
     return canUseBaseLock(baseLock, baseLockChangeContext(actor, wearer, padlockOwner));
 }
 

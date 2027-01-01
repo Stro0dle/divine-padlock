@@ -38,7 +38,7 @@ export function registerStrictRemote(): void {
 
     ServerPlayerChatRoom.register({
         screen: STRICT_REMOTE_SCREEN_NAME as ScreenName,
-        callback: () => currentScreen() instanceof StrictRemoteScreen
+        callback: () => currentScreen() !== null
     });
 
     hook("TextLoad", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {

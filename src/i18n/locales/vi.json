@@ -15,9 +15,17 @@
         "confirm_profile_overwriting": "Đã có hồ sơ trùng tên. Bạn muốn thay nó không?",
         "confirm_padlock_removing": "Bạn chắc muốn mở khóa món đồ này chứ?",
         "confirm_strict_mode": "Bạn chắc muốn bật chế độ nghiêm ngặt chứ? Chống gian lận luôn bật, mật khẩu phải từ 8 ký tự trở lên, và safeword vô dụng. Kéo dài ít nhất 7 ngày và suốt lúc bị khóa. Chủ nhân của bạn có thể bật hoặc tắt nó. Bạn vẫn có thể xóa dữ liệu sau 7 ngày chờ.",
-        "confirm_strict_permanent": "Bạn chắc muốn bật chế độ nghiêm ngặt vĩnh viễn chứ? Chỉ chủ nhân đã đeo vòng cổ chính thức mới gỡ được, và safeword sẽ không bao giờ giải thoát bạn. Luôn bật mod nhé: nếu bạn chơi mà không có nó, người đã khóa bạn sẽ được báo. Bạn vẫn có thể xóa dữ liệu sau 7 ngày chờ."
+        "strict_permanent": {
+            "lasting": "Một khi đã vĩnh viễn, bạn sẽ không bao giờ tắt được chế độ nghiêm ngặt nữa, và safeword sẽ không giải thoát bạn. Chỉ chủ nhân đã đeo vòng cổ chính thức mới gỡ được, nếu bạn đồng ý. Tiếp tục chứ?",
+            "no_erase": "Bạn từ bỏ nút xóa toàn bộ dữ liệu. Nó sẽ không hoạt động nữa, kể cả sau 7 ngày. Tiếp tục chứ?",
+            "only_way": "Nếu không có chủ nhân gỡ, cách duy nhất để thoát là tắt addon và tự xóa dữ liệu của nó. Nếu bạn chơi mà không có addon, người đã khóa bạn sẽ được báo. Tiếp tục chứ?",
+            "last": "Câu hỏi cuối: bạn thật sự muốn bật chế độ nghiêm ngặt vĩnh viễn chứ?",
+            "read": "Đọc kỹ nhé: Có và Không đổi chỗ cho nhau."
+        }
     },
     "common": {
+        "yes": "Có",
+        "no": "Không",
         "padlock": "Divine Padlock",
         "minimum_roles": {
             "public": "Công khai",
@@ -72,7 +80,7 @@
             "strict_status_free": "Giờ bạn tắt được rồi.",
             "strict_no_server_time": "Chưa rõ giờ máy chủ. Thử lại sau chút nhé.",
             "strict_permanent_title": "Bật vĩnh viễn",
-            "strict_permanent_description": "Chỉ chủ nhân đã đeo vòng cổ chính thức mới hoàn tác được. Nghĩ kỹ trước khi bật nhé.",
+            "strict_permanent_description": "Chỉ bạn mới bật được. Bạn mất nút xóa dữ liệu, và chỉ chủ nhân đã đeo vòng cổ chính thức mới hoàn tác được, nếu bạn đồng ý.",
             "strict_permanent_button": "Bật vĩnh viễn",
             "strict_allow_lock": "Người giữ chìa được xin bật hoặc khóa nó",
             "strict_allow_lock_description": "Bạn chấp nhận từng yêu cầu. Khi đã khóa, chỉ người giữ chìa đó hoặc chủ nhân của bạn mới mở được.",
@@ -129,7 +137,7 @@
             "combination_placeholder": "Mã khóa",
             "unlock_time": "Giờ mở khóa",
             "base_lock": "Khóa gốc",
-            "base_lock_description": "Khóa BC bên dưới. Chỉ người đặt ổ khóa mới đổi được. Khóa chủ nhân và người yêu sẽ tắt số thành viên.",
+            "base_lock_description": "Khóa BC bên dưới. Chỉ người đặt ổ khóa mới đổi được. Khóa chủ nhân và người yêu sẽ tắt số thành viên. Ổ khóa của Nữ chủ cần chìa khóa tương ứng.",
             "minimum_role": "Vai trò có chìa",
             "member_numbers": "Số thành viên",
             "minimum_role_description": "Vai trò này trở lên có chìa. Chỉ mỗi bạn là không có *khúc khích*",
@@ -147,6 +155,7 @@
             "prevent_cheat_buttons_description": "Chặn nút giải thoát và mở khóa của mod khác.",
             "wrong_combination": "Sai mã khóa",
             "too_many_attempts": "Thử sai quá nhiều lần. Thử lại sau nhé.",
+            "tied_hands_fumble": "Ồ, tiếc quá… >.> Là do tay bị trói nên trượt thôi, không phải do trí nhớ đâu :3 Thử lại sau giây lát nhé ^^",
             "clear_all": "Xóa hết",
             "add": "Thêm",
             "member_numbers_input_placeholder": "Nhập số thành viên",
@@ -155,6 +164,7 @@
             "member_numbers_empty": "Chưa có ai.",
             "remove_member": "Xóa $number",
             "member_numbers_invalid": "Chỉ nhập chữ số.",
+            "member_numbers_wearer": "Không thể thêm người đeo.",
             "strict_password_hint": "Chế độ nghiêm ngặt: tối thiểu $min ký tự.",
             "pin_invalid_hint": "PIN: từ $min đến $max chữ số.",
             "password_invalid_hint": "Mật khẩu: chỉ chữ cái, chữ số, dấu cách và !@#$%^&*.",
@@ -239,9 +249,8 @@
             "strict_lock": "Khóa chế độ nghiêm ngặt",
             "strict_owner_lock": "Không cho người đeo tắt chế độ nghiêm ngặt",
             "strict_unlock": "Mở khóa chế độ nghiêm ngặt",
-            "strict_make_permanent": "Đặt chế độ nghiêm ngặt vĩnh viễn",
             "strict_lift_permanent": "Gỡ chế độ nghiêm ngặt vĩnh viễn",
-            "strict_control_description": "Chủ nhân có thể bật, tắt hoặc khóa nó. Người giữ chìa có thể xin bật hoặc khóa nếu được phép. Chủ nhân đã đeo vòng cổ chính thức có thể đặt vĩnh viễn hoặc gỡ bỏ.",
+            "strict_control_description": "Chủ nhân có thể bật, tắt hoặc khóa nó. Người giữ chìa có thể xin bật hoặc khóa nếu được phép. Chủ nhân đã đeo vòng cổ chính thức có thể gỡ chế độ vĩnh viễn nếu người đeo đồng ý, nhưng chỉ người đeo mới bật được.",
             "timer_hidden": "Ẩn",
             "timer_minus_day": "−1 ngày",
             "timer_minus_hour": "−1 giờ",
@@ -289,6 +298,7 @@
             "erase_ask": "Yêu cầu",
             "erase_wait": "Khi đang đeo khóa: chờ $days ngày. Chủ nhân và người đã khóa bạn sẽ được báo.",
             "erase_ask_confirm": "Mọi thứ có thể được xóa sau $days ngày, kể cả các Divine Padlock của bạn. Trước đó không có gì mở ra, và chỉ bạn mới hủy được. Sau đó bạn có 48 giờ để xác nhận.",
+            "erase_never": "Không thể: chế độ nghiêm ngặt của bạn là vĩnh viễn.",
             "erase_waiting": "Có thể từ $date.",
             "erase_ready": "Có thể đến $date.",
             "erase_opens": "Các Divine Padlock của bạn cũng mở ra.",
@@ -317,8 +327,7 @@
     },
     "bc_status": {
         "locked_self": "Bị khóa bằng Divine Padlock, nhìn xem giờ bạn bất lực chưa kìa :3",
-        "locked_other": "Ai đó đã dùng Divine Padlock lên $name, giờ họ bất lực luôn rồi",
-        "outfit_locked": "Bạn không thể thay quần áo khi đang đeo Divine Padlock."
+        "locked_other": "Ai đó đã dùng Divine Padlock lên $name, giờ họ bất lực luôn rồi"
     },
     "dlock": {
         "command_description": "(số thành viên hoặc tên): Dùng Divine Padlock lên mọi vật phẩm khóa được",
@@ -330,8 +339,8 @@
         "swap_description": "Ổ khóa chủ nhân, người yêu và Nữ chủ. Người giữ chìa vẫn như cũ."
     },
     "strict_control": {
-        "usage": "/strict (số thành viên) on | off | lock | unlock | permanent | unpermanent",
-        "command_description": "(số thành viên) on | off | lock | unlock | permanent | unpermanent: chế độ nghiêm ngặt",
+        "usage": "/strict (số thành viên) on | off | lock | unlock | unpermanent",
+        "command_description": "(số thành viên) on | off | lock | unlock | unpermanent: chế độ nghiêm ngặt",
         "no_answer": "Mục tiêu không phản hồi.",
         "refused": "Bạn không được làm vậy với họ.",
         "done_on": "Đã bật chế độ nghiêm ngặt~ giờ họ được bảo vệ khỏi gian lận rồi :3",
@@ -339,8 +348,8 @@
         "done_lock": "Đã khóa chế độ nghiêm ngặt, giờ hết tắt được rồi :3",
         "request_on": "$name xin bật chế độ nghiêm ngặt của bạn.",
         "request_lock": "$name xin khóa chế độ nghiêm ngặt của bạn.",
+        "request_unpermanent": "$name xin gỡ chế độ nghiêm ngặt vĩnh viễn của bạn.",
         "done_unlock": "Đã mở khóa chế độ nghiêm ngặt, lần sau cứ thoải mái bị khóa tiếp nha :3",
-        "done_permanent": "Chế độ nghiêm ngặt giờ là vĩnh viễn :3",
         "done_unpermanent": "Chế độ nghiêm ngặt không còn vĩnh viễn."
     },
     "collar_lock": {
@@ -402,11 +411,13 @@
     "sole_key": {
         "request_title": "Chìa duy nhất",
         "request": "$name muốn giữ chìa duy nhất cho $items của bạn. Chủ nhân của bạn cũng giữ một chìa.",
+        "request_grace": "Câu trả lời của bạn áp dụng cho mọi yêu cầu của họ trong $minutes phút.",
         "accept": "Chấp nhận",
         "refuse": "Từ chối",
         "pending": "Đang chờ $name trả lời.",
         "accepted": "$name đã chấp nhận.",
-        "refused": "$name đã từ chối."
+        "refused": "$name đã từ chối.",
+        "refused_wait": "$name đã từ chối. Bạn có thể hỏi lại sau $minutes phút."
     },
     "remote": {
         "updating": "Đang gửi thay đổi của bạn…",
@@ -463,7 +474,6 @@
         "strict_off": "$name tắt chế độ nghiêm ngặt cho $wearer, lần này họ may đấy",
         "strict_lock": "$name khóa chế độ nghiêm ngặt cho $wearer, giờ hết đường thoát rồi",
         "strict_unlock": "$name mở khóa chế độ nghiêm ngặt cho $wearer, xem ra vận may đứng về phía họ",
-        "strict_permanent": "$name đặt chế độ nghiêm ngặt vĩnh viễn cho $wearer, hết đường thoát rồi :3",
         "strict_unpermanent": "$name gỡ chế độ nghiêm ngặt vĩnh viễn của $wearer.",
         "collar_lock_on": "$wearer và $owner đã đồng ý: $wearer không thể đổi chủ nhân nữa.",
         "collar_lock_off": "$wearer và $owner đồng ý gỡ: $wearer lại có thể đổi chủ nhân.",
@@ -475,7 +485,8 @@
         "wrong_combination": "$name hậu đậu nhập sai mã: phạt +$minutes phút",
         "escape": "$name ngây thơ tưởng thoát được ổ khóa: phạt +$minutes phút",
         "combination_unlock": "$name mở khóa $items của $wearer, tự do thấy sao nào?",
-        "dlock_swap": "$name đổi khóa của $target thành Divine Padlock ($count)"
+        "dlock_swap": "$name đổi khóa của $target thành Divine Padlock ($count)",
+        "slot_locked": "$name có vị trí bị khóa, thay đổi bị hoàn tác"
     },
     "hide_friends": {
         "title": "Bạn bè trực tuyến",
@@ -551,5 +562,23 @@
         "changed_on": "$name đã cho phép bạn thay quần áo.",
         "description": "Khi đeo Divine Padlock, bạn không thể thay quần áo của mình.",
         "who": "Ai có thể thay quần áo"
+    },
+    "lock_slots": {
+        "name": "Vị trí bị khóa",
+        "choose": "Chọn vị trí",
+        "edit": "Chọn",
+        "view": "Xem",
+        "description": "Khi đang đeo Divine Padlock, bạn không thể tháo hay đổi đồ ở các vị trí này, kể cả dây thừng.",
+        "who": "Ai có thể đổi đồ ở vị trí bị khóa",
+        "members": "Thành viên cũng có thể đổi",
+        "hint": "Chọn trên cơ thể hoặc trong danh sách.",
+        "unpadlocked": "Không có ổ khóa",
+        "request": "$name muốn khóa các vị trí này khi bạn đeo Divine Padlock: $slots.",
+        "changed": "$name đã đổi các vị trí bị khóa của bạn: $slots."
+    },
+    "blocked_by": {
+        "own": "Bị chặn bởi cài đặt \"$option\" của bạn.",
+        "own_by": "Bị chặn bởi cài đặt \"$option\" của bạn, do $name đặt.",
+        "other": "Bị chặn bởi cài đặt \"$option\" của $name."
     }
 }

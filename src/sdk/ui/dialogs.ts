@@ -1,3 +1,4 @@
+import { blockAutofill } from "./dom";
 import { closeModal, showModal } from "./modal";
 import { uiTexts } from "./texts";
 
@@ -37,6 +38,7 @@ export function promptDialog(message: string, options: PromptOptions = {}): Prom
         input.value = options.value ?? "";
         if (options.maxLength) input.maxLength = options.maxLength;
         input.className = "up-input";
+        blockAutofill(input);
         const submit = () => resolve(input.value.trim());
         input.addEventListener("keydown", (event) => {
             if (event.key !== "Enter") return;

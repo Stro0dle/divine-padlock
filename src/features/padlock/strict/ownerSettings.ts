@@ -34,6 +34,7 @@ export function readOwnerSetting(storage: ModStorage, key: StoredOwnerSetting): 
         case "bcxRole": return padlock.bcxRole ?? DEFAULT_ANTI_DEAF_ROLE;
         case "clothesRole": return padlock.clothesRole ?? PutRole.PUBLIC;
         case "changesRole": return padlock.changesRole ?? DEFAULT_ANTI_DEAF_ROLE;
+        case "slotsRole": return padlock.slotsRole ?? DEFAULT_ANTI_DEAF_ROLE;
         case "interactionsRole": return padlock.interactionsRole ?? DEFAULT_ANTI_DEAF_ROLE;
         case "notifyOthers": return remoteControl.notifyOthers ?? true;
     }
@@ -63,7 +64,8 @@ function writeOwnerSetting(key: OwnerSetting, value: OwnerSettingValue, by: Bloc
             padlock.hideFriendsRole = value as PutRole;
             break;
         case "visibleFriends":
-            padlock.visibleFriends = value as number[];
+        case "slotsMembers":
+            padlock[key] = value as number[];
             break;
         case "antiGarbleRole":
             padlock.antiGarbleRole = value as PutRole;
@@ -79,6 +81,9 @@ function writeOwnerSetting(key: OwnerSetting, value: OwnerSettingValue, by: Bloc
             break;
         case "changesRole":
             padlock.changesRole = value as PutRole;
+            break;
+        case "slotsRole":
+            padlock.slotsRole = value as PutRole;
             break;
         case "notifyOthers":
             remoteControl.notifyOthers = value === true;
@@ -103,6 +108,8 @@ const OPTION_LABELS: Record<OwnerSetting, () => string> = {
     antiDeafRole: () => `${t("anti_deaf.title")} · ${t("anti_deaf.role")}`,
     bcxRole: () => `${t("block_bcx.title")} · ${t("anti_deaf.role")}`,
     clothesRole: () => t("block_cloth_changes.who"),
+    slotsRole: () => t("lock_slots.who"),
+    slotsMembers: () => t("lock_slots.members"),
     changesRole: () => `${t("block_item_removal.title")} · ${t("anti_deaf.role")}`
 };
 

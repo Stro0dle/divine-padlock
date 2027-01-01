@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { friendHidden, isVisibleFriends, maskPresence } from "@/core/hideFriends";
+import { friendHidden, maskPresence } from "@/core/hideFriends";
+import { isMemberList } from "@/core/guards";
 import { isOwnerSettingValue, canSetOwnerSetting } from "@/core/ownerSettings";
 import { buildPublicSnapshot, sanitizeRemoteStorage } from "@/core/snapshot";
 import { createDefaultStorage } from "@/core/types";
@@ -13,11 +14,11 @@ describe("hide friends configuration", () => {
         expect(friendHidden({ hideFriends: true, visibleFriends: [10] }, 3, 10)).toBe(false);
     });
     it("rejects malformed or oversized exception lists", () => {
-        expect(isVisibleFriends([1, 2])).toBe(true);
-        expect(isVisibleFriends(["1"])).toBe(false);
-        expect(isVisibleFriends([-1])).toBe(false);
-        expect(isVisibleFriends([1.5])).toBe(false);
-        expect(isVisibleFriends(Array(101).fill(1))).toBe(false);
+        expect(isMemberList([1, 2])).toBe(true);
+        expect(isMemberList(["1"])).toBe(false);
+        expect(isMemberList([-1])).toBe(false);
+        expect(isMemberList([1.5])).toBe(false);
+        expect(isMemberList(Array(101).fill(1))).toBe(false);
     });
     it("checks owner permissions and types for role and exception edits", () => {
         expect(isOwnerSettingValue("hideFriendsRole", PutRole.LOVER)).toBe(true);

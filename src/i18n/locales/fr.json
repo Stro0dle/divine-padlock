@@ -15,9 +15,17 @@
         "confirm_profile_overwriting": "Un profil porte déjà ce nom. Tu veux le remplacer ?",
         "confirm_padlock_removing": "Tu veux vraiment déverrouiller cet objet ?",
         "confirm_strict_mode": "Tu veux vraiment activer le mode strict ? Protections anti-triche toujours actives, mots de passe de 8 caractères minimum, et le safeword ne sert à rien. Dure au moins 7 jours et tant que tu portes un cadenas. Ton propriétaire peut l'activer ou le désactiver. Tu peux quand même effacer tes données après 7 jours d'attente.",
-        "confirm_strict_permanent": "Tu veux vraiment rendre le mode strict permanent ? Seul un propriétaire en collier définitif pourra le retirer, et le safeword ne te libérera jamais. Garde toujours le mod chargé : si tu joues sans, la personne qui t'a mis tes cadenas est prévenue. Tu peux quand même effacer tes données après 7 jours d'attente."
+        "strict_permanent": {
+            "lasting": "Une fois permanent, tu ne pourras plus jamais retirer le mode strict, et le safeword ne te libérera pas. Seul un propriétaire en collier définitif peut le retirer, avec ton accord. Tu continues ?",
+            "no_erase": "Tu renonces au bouton « Effacer toutes mes données ». Il ne marchera plus du tout, même après 7 jours. Tu continues ?",
+            "only_way": "Sans propriétaire pour le retirer, le seul moyen d'en sortir sera de désactiver l'addon et d'effacer toi-même ses données. Si tu joues sans l'addon, la personne qui t'a mis tes cadenas est prévenue. Tu continues ?",
+            "last": "Dernière question : tu veux vraiment rendre le mode strict permanent ?",
+            "read": "Lis bien : Oui et Non changent de place."
+        }
     },
     "common": {
+        "yes": "Oui",
+        "no": "Non",
         "padlock": "Divine Padlock",
         "minimum_roles": {
             "public": "Public",
@@ -72,7 +80,7 @@
             "strict_status_free": "Tu peux le désactiver maintenant.",
             "strict_no_server_time": "Heure du serveur inconnue. Réessaie dans un instant.",
             "strict_permanent_title": "Rendre permanent",
-            "strict_permanent_description": "Seul un propriétaire en collier définitif peut l'annuler. Réfléchis bien avant de l'activer.",
+            "strict_permanent_description": "Personne d'autre que toi ne peut l'activer. Tu perds le bouton pour effacer tes données, et seul un propriétaire en collier définitif peut l'annuler, avec ton accord.",
             "strict_permanent_button": "Rendre permanent",
             "strict_allow_lock": "Les détenteurs de clé peuvent demander à l'activer ou le verrouiller",
             "strict_allow_lock_description": "Tu acceptes chaque demande. Une fois verrouillé, seuls ce détenteur ou ton propriétaire peuvent le déverrouiller.",
@@ -129,7 +137,7 @@
             "combination_placeholder": "Combinaison",
             "unlock_time": "Heure de déverrouillage",
             "base_lock": "Cadenas de base",
-            "base_lock_description": "Le cadenas BC en dessous. Seule la personne qui a posé le cadenas peut le changer. Les cadenas du propriétaire et des amants désactivent les numéros de membre.",
+            "base_lock_description": "Le cadenas BC en dessous. Seule la personne qui a posé le cadenas peut le changer. Les cadenas du propriétaire et des amants désactivent les numéros de membre. Le cadenas de Maîtresse demande la clé de Maîtresse.",
             "minimum_role": "Rôle qui a la clé",
             "member_numbers": "Numéros de membre",
             "minimum_role_description": "Ce rôle et au-dessus ont la clé. Tout le monde sauf toi *ricane*",
@@ -147,6 +155,7 @@
             "prevent_cheat_buttons_description": "Bloque les boutons de libération et de déverrouillage des autres mods.",
             "wrong_combination": "Mauvaise combinaison",
             "too_many_attempts": "Trop de tentatives ratées. Réessaie plus tard.",
+            "tied_hands_fumble": "Oh, quel dommage… >.> Ce sont tes mains attachées qui ont glissé, pas ta mémoire :3 Réessaie dans quelques instants ^^",
             "clear_all": "Tout effacer",
             "add": "Ajouter",
             "member_numbers_input_placeholder": "Entre des numéros de membre",
@@ -155,6 +164,7 @@
             "member_numbers_empty": "Aucun pour l'instant.",
             "remove_member": "Retirer $number",
             "member_numbers_invalid": "Chiffres uniquement.",
+            "member_numbers_wearer": "Le porteur ne peut pas être ajouté.",
             "strict_password_hint": "Mode strict : $min caractères minimum.",
             "pin_invalid_hint": "PIN : $min à $max chiffres.",
             "password_invalid_hint": "Mot de passe : lettres, chiffres, espaces et !@#$%^&* uniquement.",
@@ -239,9 +249,8 @@
             "strict_lock": "Verrouiller le mode strict",
             "strict_owner_lock": "Empêcher le porteur de désactiver le mode strict",
             "strict_unlock": "Déverrouiller le mode strict",
-            "strict_make_permanent": "Rendre le mode strict permanent",
             "strict_lift_permanent": "Retirer le mode strict permanent",
-            "strict_control_description": "Le propriétaire peut l'activer, le désactiver ou le verrouiller. Les détenteurs de clé peuvent demander à l'activer ou le verrouiller, si c'est autorisé. Un propriétaire en collier définitif peut le rendre permanent ou l'enlever.",
+            "strict_control_description": "Le propriétaire peut l'activer, le désactiver ou le verrouiller. Les détenteurs de clé peuvent demander à l'activer ou le verrouiller, si c'est autorisé. Un propriétaire en collier définitif peut retirer le mode permanent avec l'accord du porteur, mais seul le porteur peut l'activer.",
             "timer_hidden": "Caché",
             "timer_minus_day": "−1 jour",
             "timer_minus_hour": "−1 h",
@@ -289,6 +298,7 @@
             "erase_ask": "Demander",
             "erase_wait": "Avec un cadenas : $days jours d'attente. Ton propriétaire et ceux qui t'ont mis tes cadenas sont prévenus.",
             "erase_ask_confirm": "Tout pourra être effacé dans $days jours, tes Divine Padlocks compris. Rien ne s'ouvre avant, et personne d'autre que toi ne peut annuler. Tu as ensuite 48 heures pour confirmer.",
+            "erase_never": "Impossible : ton mode strict est permanent.",
             "erase_waiting": "Possible à partir du $date.",
             "erase_ready": "Possible jusqu'au $date.",
             "erase_opens": "Tes Divine Padlocks s'ouvrent aussi.",
@@ -317,8 +327,7 @@
     },
     "bc_status": {
         "locked_self": "Verrouillé par un Divine Padlock, regarde-toi, sans défense maintenant :3",
-        "locked_other": "Quelqu'un a mis un Divine Padlock sur $name, plus aucune défense maintenant",
-        "outfit_locked": "Tu ne peux pas changer tes vêtements avec un Divine Padlock sur toi."
+        "locked_other": "Quelqu'un a mis un Divine Padlock sur $name, plus aucune défense maintenant"
     },
     "dlock": {
         "command_description": "(numéro ou nom) : met un Divine Padlock sur chaque objet verrouillable",
@@ -330,8 +339,8 @@
         "swap_description": "Cadenas du propriétaire, des amants et de Maîtresse. Mêmes détenteurs de clé."
     },
     "strict_control": {
-        "usage": "/strict (numéro) on | off | lock | unlock | permanent | unpermanent",
-        "command_description": "(numéro) on | off | lock | unlock | permanent | unpermanent : mode strict",
+        "usage": "/strict (numéro) on | off | lock | unlock | unpermanent",
+        "command_description": "(numéro) on | off | lock | unlock | unpermanent : mode strict",
         "no_answer": "Pas de réponse de la cible.",
         "refused": "Tu ne peux pas lui faire ça.",
         "done_on": "Mode strict activé~ plus moyen de tricher maintenant :3",
@@ -339,8 +348,8 @@
         "done_lock": "Mode strict verrouillé, plus moyen de le désactiver maintenant :3",
         "request_on": "$name demande à activer ton mode strict.",
         "request_lock": "$name demande à verrouiller ton mode strict.",
+        "request_unpermanent": "$name demande à retirer ton mode strict permanent.",
         "done_unlock": "Mode strict déverrouillé, libre de te refaire enfermer la prochaine fois :3",
-        "done_permanent": "Le mode strict est maintenant permanent :3",
         "done_unpermanent": "Le mode strict n'est plus permanent."
     },
     "collar_lock": {
@@ -402,11 +411,13 @@
     "sole_key": {
         "request_title": "Clé unique",
         "request": "$name veut la seule clé de tes $items. Ton propriétaire en garde une aussi.",
+        "request_grace": "Ta réponse vaut pour toutes ses demandes pendant $minutes min.",
         "accept": "Accepter",
         "refuse": "Refuser",
         "pending": "En attente de la réponse de $name.",
         "accepted": "$name a accepté.",
-        "refused": "$name a refusé."
+        "refused": "$name a refusé.",
+        "refused_wait": "$name a refusé. Tu pourras redemander dans $minutes min."
     },
     "remote": {
         "updating": "Envoi de tes changements…",
@@ -463,7 +474,6 @@
         "strict_off": "$name désactive le mode strict de $wearer, de la chance cette fois",
         "strict_lock": "$name verrouille le mode strict de $wearer, plus aucune issue maintenant",
         "strict_unlock": "$name déverrouille le mode strict de $wearer, on dirait que la chance est de son côté",
-        "strict_permanent": "$name rend le mode strict permanent pour $wearer, plus d'issue maintenant :3",
         "strict_unpermanent": "$name retire le mode strict permanent de $wearer.",
         "collar_lock_on": "$wearer et $owner sont d'accord : $wearer ne peut plus changer de propriétaire.",
         "collar_lock_off": "$wearer et $owner sont d'accord pour le retirer : $wearer peut de nouveau changer de propriétaire.",
@@ -475,7 +485,8 @@
         "wrong_combination": "$name se trompe de combinaison, quelle tête en l'air : +$minutes min en plus",
         "escape": "$name croit pouvoir échapper au cadenas, c'est mignon : +$minutes min en plus",
         "combination_unlock": "$name déverrouille $items de $wearer, alors, ça fait quoi la liberté ?",
-        "dlock_swap": "$name change $count cadenas de $target en Divine Padlocks"
+        "dlock_swap": "$name change $count cadenas de $target en Divine Padlocks",
+        "slot_locked": "$name a des emplacements verrouillés, le changement est annulé"
     },
     "hide_friends": {
         "title": "Amis en ligne",
@@ -551,5 +562,23 @@
         "changed_on": "$name a autorisé tes changements de vêtements.",
         "description": "Avec un Divine Padlock sur toi, tu ne peux pas changer tes vêtements.",
         "who": "Qui peut changer les vêtements"
+    },
+    "lock_slots": {
+        "name": "Emplacements verrouillés",
+        "choose": "Choisir les emplacements",
+        "edit": "Choisir",
+        "view": "Voir",
+        "description": "Avec un Divine Padlock sur toi, tu ne peux pas retirer ni échanger ce qui s'y trouve, cordes comprises.",
+        "who": "Qui peut changer ce qui est verrouillé",
+        "members": "Membres qui peuvent aussi le changer",
+        "hint": "Choisis sur le corps ou dans la liste.",
+        "unpadlocked": "Sans cadenas",
+        "request": "$name veut verrouiller ces emplacements quand tu portes un Divine Padlock : $slots.",
+        "changed": "$name a changé tes emplacements verrouillés : $slots."
+    },
+    "blocked_by": {
+        "own": "Bloqué par ton réglage « $option ».",
+        "own_by": "Bloqué par ton réglage « $option », mis par $name.",
+        "other": "Bloqué par le réglage « $option » de $name."
     }
 }

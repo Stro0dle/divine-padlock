@@ -6,6 +6,7 @@ const priorities = new Map<string, number>();
 const approveHooks: Hook[] = [];
 const save = vi.hoisted(() => ({ value: null as string | null }));
 const outfit = vi.hoisted(() => ({ locked: false, clicked: true }));
+const slots = vi.hoisted(() => ({ held: [] as string[], forOthers: [] as string[] }));
 
 vi.mock("@/sdk/hooks", () => ({
     HookPriority: { TOP: 0, OVERRIDE_BEHAVIOR: 1, ADD_BEHAVIOR: 2 },
@@ -37,6 +38,7 @@ vi.mock("@/storage", () => ({
     repairSave: vi.fn()
 }));
 vi.mock("@/features/padlock/enforcement/enforcement", () => ({ scheduleRestore: vi.fn() }));
+vi.mock("@/features/padlock/enforcement/slotLock", () => ({ forgetPausedSlots: vi.fn() }));
 vi.mock("@/features/padlock/eventLog", () => ({ logPadlockEvent: vi.fn() }));
 vi.mock("@/features/padlock/guards", () => ({
     hadRecentTrustedClick: () => outfit.clicked,
@@ -50,6 +52,8 @@ vi.mock("@/features/padlock/registry", () => ({
     getPadlockSettings: () => ({ preventCheatButtons: true, item: { name: "LeatherCuffs" } }),
     hasKeyToPadlock: () => false,
     outfitLockedFor: () => outfit.locked,
+    slotHeld: (_: unknown, group: string) => slots.held.includes(group),
+    slotLockedFor: (_actor: unknown, _wearer: unknown, group: string) => slots.forOthers.includes(group),
     playerLockGroups: () => ["ItemArms"],
     playerCheatsBlocked: () => false,
     storedTimerConfig: () => null
@@ -92,7 +96,7 @@ beforeAll(() => {
         CurrentScreen: "ChatRoom",
         ServerPlayerIsInChatRoom: () => true,
         ChatRoomCanLeave: () => false,
-        InventoryGet: (_c: unknown, group: string) => (group === "ItemMisc" ? null : { Asset: { Name: "Previous" }, group }),
+        InventoryGet: (_c: unknown, group: string) => (group === "ItemMisc" ? null : { Asset: { Name: "Previous", Group: { Name: group } }, group }),
         InventoryItemHasEffect: (item: { group: string }, effect: string) => item.group === senses.deafFrom && effect === "DeafHeavy",
         SpeechTransformGagGarbleIntensity: () => senses.gag,
         SpeechGetGagLevel: (_c: unknown, groups: string[]) => (groups.includes(senses.gagFrom) ? senses.gag : 0),
@@ -184,6 +188,40 @@ describe("restraint guards", () => {
             delete modStorage.padlock.itemRemovalOff;
             expect(call("DialogStruggleStart", [player, "ActionRemove", worn, null])).toHaveBeenCalledOnce();
             expect(call("InventoryRemoveItems", [player, [worn]])).toHaveBeenCalledOnce();
+        });
+    });
+
+    describe("when a slot is locked", () => {
+        const belt = { Asset: { Name: "Belt", Group: { Name: "ItemPelvis" }, IsRestraint: false } };
+        const call = (fn: string, args: unknown[]) => {
+            const next = vi.fn();
+            hooks.get(fn)!(args, next);
+            return next;
+        };
+        let inventoryGet: unknown;
+        beforeEach(() => {
+            slots.held = ["ItemPelvis"];
+            inventoryGet = globalThis.InventoryGet;
+            Object.assign(globalThis, { InventoryGet: (_c: unknown, group: string) => (group === "ItemPelvis" ? belt : null) });
+        });
+        afterEach(() => {
+            Object.assign(slots, { held: [], forOthers: [] });
+            Object.assign(globalThis, { InventoryGet: inventoryGet });
+        });
+
+        it("keeps what is in it on the wearer, restraint or not", () => {
+            expect(call("DialogStruggleStart", [player, "ActionRemove", belt, null])).not.toHaveBeenCalled();
+            expect(call("InventoryRemoveItems", [player, [belt, rope]])).toHaveBeenCalledWith([player, [rope]]);
+            expect(call("InventoryWear", [player, "Other", "ItemPelvis"])).not.toHaveBeenCalled();
+            expect(call("InventoryWear", [player, "Belt", "ItemPelvis"])).toHaveBeenCalledOnce();
+        });
+
+        it("stops others only where they aren't allowed", () => {
+            const other = { IsPlayer: () => false };
+            expect(call("DialogStruggleStart", [other, "ActionRemove", belt, null])).toHaveBeenCalledOnce();
+            slots.forOthers = ["ItemPelvis"];
+            expect(call("DialogStruggleStart", [other, "ActionRemove", belt, null])).not.toHaveBeenCalled();
+            expect(call("DialogStruggleStart", [other, "ActionUse", null, belt])).toHaveBeenCalledOnce();
         });
     });
 

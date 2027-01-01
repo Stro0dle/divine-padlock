@@ -1,4 +1,6 @@
+import { STRICT_MARK_VALUE } from "@/config";
 import { isRecord } from "./guards";
+
 export interface AccountGuard {
     key: string
     saved: string | null
@@ -22,7 +24,7 @@ export function guardAccountUpdate(data: unknown, guard: AccountGuard): AccountG
     }
     if (guard.backup !== null) result.backupDropped = keep(data, "OnlineSettings", guard.backupKey, guard.backup);
     if (guard.permanent) {
-        result.markDropped = keep(data, "OnlineSharedSettings", guard.markKey, "permanent");
+        result.markDropped = keep(data, "OnlineSharedSettings", guard.markKey, STRICT_MARK_VALUE);
     }
     return result;
 }

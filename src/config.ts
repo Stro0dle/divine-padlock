@@ -19,6 +19,7 @@ export const INSPECT_SCREEN_NAME = "InspectUltimatePadlock";
 export const STRICT_REMOTE_SCREEN_NAME = "UltimatePadlockStrictRemote";
 
 export const STRICT_MARK_KEY = "UltimatePadlockStrict";
+export const STRICT_MARK_VALUE = "permanent-confirmed";
 
 export const SAVE_KEY = "Vq7Ld";
 

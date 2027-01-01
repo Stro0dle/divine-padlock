@@ -2,6 +2,7 @@ import { PADLOCK_IMAGE } from "@/features/padlock/asset";
 import { cloneDeep } from "lodash-es";
 import { LIMITS } from "@/config";
 import { isValidCombination, type CombinationType } from "@/core/combination";
+import { fumbles, mustWaitAfterFumble } from "@/core/fumble";
 import { BaseLock, KeyHolderRole } from "@/core/roles";
 import { PADLOCK_FLAGS, type PadlockProfile } from "@/core/types";
 import { isStrictCombination, type PadlockUpdate } from "@/core/updates";
@@ -14,7 +15,7 @@ import { t } from "@/i18n";
 import { findCharacter, itemDisplayName, nickname } from "@/sdk/characters";
 import { confirmDialog } from "@/sdk/ui/dialogs";
 import { el } from "@/sdk/ui/dom";
-import { Screen } from "@/sdk/ui/screen";
+import { StageScreen } from "@/ui/screens/StageScreen";
 import { toasts } from "@/sdk/ui/toasts";
 import { storageOf } from "@/storage";
 import { askProfileName, storeProfile } from "@/ui/components/profiles";
@@ -22,14 +23,14 @@ import type { MemberNumbersEditor } from "@/ui/components/memberNumbersEditor";
 import { baseLockLabel } from "@/ui/components/labels";
 import { tx, type EditableSettings, type Group, type PadlockEditorArgs } from "./shared";
 
-export abstract class EditorState extends Screen {
+export abstract class EditorState extends StageScreen {
     private readonly mode: PadlockEditorArgs["mode"];
     protected readonly target: Character;
     protected readonly group: Group | null;
     private readonly profileName: string | null;
     protected readonly settings: EditableSettings;
 
-    protected readonly unlock = { value: "", correct: false };
+    protected readonly unlock = { value: "", correct: false, checking: false };
     protected readonly lock: { type: CombinationType; value: string; changed: boolean; cleared: boolean };
 
     protected memberNumbersEditor: MemberNumbersEditor | null = null;
@@ -128,18 +129,36 @@ export abstract class EditorState extends Screen {
         return this.unlock.correct || hasKeyToPadlock(this.group!, Player, this.target);
     }
 
-    protected async verifyCombination(value: string, inputs: HTMLInputElement[]): Promise<void> {
-        this.unlock.value = value;
-        const result: CombinationCheck | "error" = this.target.IsPlayer()
-            ? await checkPlayerCombination(Player.MemberNumber, this.group!, value)
-            : this.remote
-                ? await verifyRemoteCombination(this.target, this.group!, value)
-                : await requestCombinationCheck(this.target, this.group!, value);
-        this.unlock.correct = result === "ok";
-        for (const input of inputs) {
-            input.classList.toggle("up-input--valid", this.unlock.correct);
-            input.classList.toggle("up-input--invalid", !this.unlock.correct);
+    private get padlockKey(): string {
+        return `${this.target.MemberNumber}:${this.group}`;
+    }
+
+    protected get cannotTry(): boolean {
+        return this.unlock.correct || this.unlock.checking || mustWaitAfterFumble(this.padlockKey, performance.now());
+    }
+
+    private checkCombination(value: string): Promise<CombinationCheck | "error"> {
+        if (this.target.IsPlayer()) return checkPlayerCombination(Player.MemberNumber, this.group!, value);
+        if (this.remote) return verifyRemoteCombination(this.target, this.group!, value);
+        return requestCombinationCheck(this.target, this.group!, value);
+    }
+
+    protected async verifyCombination(input: HTMLInputElement): Promise<void> {
+        const value = input.value;
+        if (this.cannotTry || value === "") return;
+        this.unlock.checking = true;
+        const result = await this.checkCombination(value).finally(() => {
+            this.unlock.checking = false;
+        });
+        if (result === "ok" && !Player.CanInteract() && fumbles(this.padlockKey, performance.now(), Math.random())) {
+            input.classList.remove("up-input--invalid");
+            toasts.info({ message: tx("tied_hands_fumble"), duration: 7000 });
+            return;
         }
+        this.unlock.correct = result === "ok";
+        if (this.unlock.correct) this.unlock.value = value;
+        input.classList.toggle("up-input--valid", this.unlock.correct);
+        input.classList.toggle("up-input--invalid", !this.unlock.correct);
         if (this.unlock.correct) {
             toasts.success({ message: t("toasts.correct_combination"), duration: 3000 });
         } else {

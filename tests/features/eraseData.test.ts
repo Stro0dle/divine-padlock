@@ -71,6 +71,17 @@ describe("erasing with padlocks on", () => {
         expect(eraseData()).toBe(true);
     });
 
+    it("is never possible in permanent strict mode, even ready or without a padlock", async () => {
+        const { askErase, eraseData } = await load();
+        for (const padlock of [{ locks: { ItemArms: lock(7) } }, { locks: { ItemArms: lock(7) }, eraseAt: 500 }, {}]) {
+            mocks.storage.padlock = { ...padlock, strict: true, strictPermanent: true };
+            askErase();
+            expect(eraseData()).toBe(false);
+        }
+        expect(mocks.erase).not.toHaveBeenCalled();
+        expect(mocks.beep).not.toHaveBeenCalled();
+    });
+
     it("forgets the request once the last padlock comes off", async () => {
         const { askErase } = await load();
         const { removePadlockEntry } = await import("@/features/padlock/registry");

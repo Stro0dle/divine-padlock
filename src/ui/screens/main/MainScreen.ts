@@ -24,6 +24,8 @@ import { playerRemoteLocked } from "@/features/remoteControl/ownerLock";
 import { playerCanLockInteractions, playerInteractionsLocked } from "@/features/padlock/strict/interactionsLock";
 import { playerSettingsLocked } from "@/features/padlock/strict/ownerSettings";
 import { deafenedUnderPadlock, gaggedUnderPadlock, selfRemovalBlocked } from "@/features/padlock/antiCheat/senseGuards";
+import { playerSlotsLocked, setPlayerSlots, slotNames } from "@/features/padlock/strict/slotLock";
+import { SlotLockScreen } from "../SlotLockScreen";
 import { BLOCK_FLAGS, blockedByOther, DEFAULT_ANTI_DEAF_ROLE, setBlock, type BlockKind } from "@/core/antiDeaf";
 import { wearsPadlocks, tp, tx, settingsLockedByLabel, settingsLockedBy, remoteLockedByLabel, remoteLockedBy } from "./shared";
 import { StrictPage } from "./StrictPage";
@@ -44,7 +46,7 @@ export class MainScreen extends StrictPage {
         return `${t("settings.main.subtitle")} · v${MOD_VERSION}`;
     }
 
-    private visibleMembers: MemberNumbersEditor | null = null;
+    private padlockMembers: MemberNumbersEditor[] = [];
     private remoteMembers: MemberNumbersEditor | null = null;
     private page = 0;
 
@@ -60,8 +62,8 @@ export class MainScreen extends StrictPage {
                     label: t("settings.padlock.name"),
                     load: (page) => this.loadPadlock(page),
                     unload: () => {
-                        this.visibleMembers?.commitPending();
-                        this.visibleMembers = null;
+                        for (const list of this.padlockMembers) list.commitPending();
+                        this.padlockMembers = [];
                     }
                 },
                 { label: tp("strict_title"), load: (page) => this.loadStrict(page) },
@@ -128,6 +130,10 @@ export class MainScreen extends StrictPage {
 
     private eraseRow(section: HTMLElement): void {
         const step = playerEraseStep();
+        if (step === "never") {
+            this.row({ parent: section, label: t("settings.main.erase"), description: t("settings.main.erase_never") });
+            return;
+        }
         const eraseAt = modStorage.padlock.eraseAt ?? 0;
         const steps = {
             free: { description: t("settings.main.erase_description"), text: t("settings.main.erase_ok"), onClick: () => this.confirmErase() },
@@ -203,8 +209,26 @@ export class MainScreen extends StrictPage {
             (section) => {
                 this.blockToggle(section, "cloth", "block_cloth_changes", wearsPadlocks);
                 this.roleMenu(section, t("block_cloth_changes.who"), "clothesRole", PutRole.PUBLIC, () => playerSettingsLocked() || !!modStorage.padlock.clothChangesOff);
+                this.slotLock(section);
             });
-        this.restriction(page, "friends", "hide_friends", "hideFriendsRole", fullyBlind, (section) => this.visibleFriendsEditor(section));
+        this.restriction(page, "friends", "hide_friends", "hideFriendsRole", fullyBlind, (section) => {
+            this.memberList(section, t("hide_friends.exceptions"), "visibleFriends", () => playerSettingsLocked() || !!modStorage.padlock.hideFriends);
+        });
+    }
+
+    private slotLock(section: HTMLElement): void {
+        const { padlock } = modStorage;
+        const groups = padlock.slotLock?.groups ?? [];
+        const by = padlock.slotLock?.by;
+        const held = playerSettingsLocked() ? settingsLockedBy() : by && by.member !== Player.MemberNumber ? tp("strict_status_locked", { name: memberLabel(by.member, by.name) }) : t("lock_slots.description");
+        this.value(section, t("lock_slots.name"), slotNames(groups));
+        this.button({
+            parent: this.row({ parent: section, label: t("lock_slots.choose"), description: held }),
+            text: t(playerSlotsLocked() ? "lock_slots.view" : "lock_slots.edit"),
+            onClick: () => this.open(new SlotLockScreen({ target: Player, groups, locked: playerSlotsLocked, save: setPlayerSlots }))
+        });
+        this.roleMenu(section, t("lock_slots.who"), "slotsRole", DEFAULT_ANTI_DEAF_ROLE, playerSlotsLocked);
+        this.memberList(section, t("lock_slots.members"), "slotsMembers", playerSlotsLocked);
     }
 
     private interactionLevel(section: HTMLElement): void {
@@ -223,20 +247,20 @@ export class MainScreen extends StrictPage {
         });
     }
 
-    private visibleFriendsEditor(section: HTMLElement): void {
-        const padlock = modStorage.padlock;
-        const locked = () => playerSettingsLocked() || !!padlock.hideFriends;
-        this.text({ parent: section, text: t("hide_friends.exceptions") });
-        this.visibleMembers = renderMemberNumbersEditor(this.container({ parent: section }), {
-            getNumbers: () => padlock.visibleFriends ?? [],
+    private memberList(section: HTMLElement, label: string, key: "visibleFriends" | "slotsMembers", locked: () => boolean): void {
+        const { padlock } = modStorage;
+        this.text({ parent: section, text: label });
+        this.padlockMembers.push(renderMemberNumbersEditor(this.container({ parent: section }), {
+            getNumbers: () => padlock[key] ?? [],
             setNumbers: (numbers) => {
                 if (locked()) return;
-                padlock.visibleFriends = numbers;
+                padlock[key] = numbers;
                 saveStorage();
             },
             disabled: locked(),
-            disabledReason: t("hide_friends.exceptions_locked")
-        });
+            disabledReason: t("hide_friends.exceptions_locked"),
+            wearer: Player.MemberNumber
+        }));
     }
 
     private blockToggle(section: HTMLElement, kind: BlockKind, texts: string, binds: () => boolean): void {
@@ -265,14 +289,14 @@ export class MainScreen extends StrictPage {
 
     private restriction(page: HTMLElement, kind: BlockKind, texts: string, role: BlockRole, binds: () => boolean, extra?: (section: HTMLElement) => void): void {
         const padlock = modStorage.padlock;
-        const roleLocked = () => playerSettingsLocked() || !!padlock[BLOCK_FLAGS[kind]] || (role === "changesRole" && !!padlock.clothChangesOff);
+        const roleLocked = () => playerSettingsLocked() || !!padlock[BLOCK_FLAGS[kind]] || (role === "changesRole" && (!!padlock.clothChangesOff || !!padlock.slotLock));
         const section = this.section({ parent: page, title: t(`${texts}.title`) });
         this.blockToggle(section, kind, texts, binds);
         extra?.(section);
         this.roleMenu(section, t("anti_deaf.role"), role, DEFAULT_ANTI_DEAF_ROLE, roleLocked);
     }
 
-    private roleMenu(section: HTMLElement, label: string, role: BlockRole | "clothesRole", fallback: PutRole, locked: () => boolean): void {
+    private roleMenu(section: HTMLElement, label: string, role: BlockRole | "clothesRole" | "slotsRole", fallback: PutRole, locked: () => boolean): void {
         this.segmented({
             parent: this.row({ parent: section, label }),
             menu: true,
@@ -404,7 +428,7 @@ export class MainScreen extends StrictPage {
     }
 
     public override exit(): void {
-        this.visibleMembers?.commitPending();
+        for (const list of this.padlockMembers) list.commitPending();
         this.remoteMembers?.commitPending();
         closeModal();
         saveStorage();

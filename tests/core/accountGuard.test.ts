@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { STRICT_MARK_VALUE } from "@/config";
 import { guardAccountUpdate, type AccountGuard } from "@/core/accountGuard";
 
 const guard: AccountGuard = { key: "MOD", saved: "ours", backupKey: "Copy", backup: null, markKey: "Mark", permanent: false };
@@ -48,8 +49,8 @@ describe("guardAccountUpdate", () => {
     it("keeps the permanent strict mark", () => {
         const data: Record<string, unknown> = { OnlineSharedSettings: { A: 1 } };
         expect(guardAccountUpdate(data, { ...guard, permanent: true }).markDropped).toBe(true);
-        expect(data.OnlineSharedSettings).toEqual({ A: 1, Mark: "permanent" });
-        const kept = { OnlineSharedSettings: { Mark: "permanent" } };
+        expect(data.OnlineSharedSettings).toEqual({ A: 1, Mark: STRICT_MARK_VALUE });
+        const kept = { OnlineSharedSettings: { Mark: STRICT_MARK_VALUE } };
         expect(guardAccountUpdate(kept, { ...guard, permanent: true }).markDropped).toBe(false);
         const free: Record<string, unknown> = { OnlineSharedSettings: {} };
         expect(guardAccountUpdate(free, guard).markDropped).toBe(false);
@@ -69,7 +70,7 @@ describe("guardAccountUpdate", () => {
     it("keeps the dotted mark", () => {
         const data: Record<string, unknown> = { "OnlineSharedSettings.Mark": null };
         expect(guardAccountUpdate(data, { ...guard, permanent: true }).markDropped).toBe(true);
-        expect(data).toEqual({ "OnlineSharedSettings.Mark": "permanent" });
+        expect(data).toEqual({ "OnlineSharedSettings.Mark": STRICT_MARK_VALUE });
     });
 
     it("ignores non-object payloads", () => {

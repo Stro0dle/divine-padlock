@@ -1,11 +1,10 @@
 import { isPutRole } from "./roles";
-import { isMember, isName } from "./guards";
-import { isVisibleFriends } from "./hideFriends";
+import { isMember, isMemberList, isName } from "./guards";
 
-const OWNER_SETTINGS = ["padlocksEnabled", "putMinimumRole", "allowStrictLock", "remoteUndo", "antiGarble", "antiGarbleRole", "antiDeafRole", "bcxRole", "clothesRole", "changesRole", "hideFriendsRole", "visibleFriends", "notifyOthers", "interactionsRole"] as const;
-const ROLE_SETTINGS: readonly OwnerSetting[] = ["putMinimumRole", "antiGarbleRole", "antiDeafRole", "bcxRole", "clothesRole", "changesRole", "hideFriendsRole", "interactionsRole"];
+const OWNER_SETTINGS = ["padlocksEnabled", "putMinimumRole", "allowStrictLock", "remoteUndo", "antiGarble", "antiGarbleRole", "antiDeafRole", "bcxRole", "clothesRole", "changesRole", "slotsRole", "slotsMembers", "hideFriendsRole", "visibleFriends", "notifyOthers", "interactionsRole"] as const;
+const ROLE_SETTINGS: readonly OwnerSetting[] = ["putMinimumRole", "antiGarbleRole", "antiDeafRole", "bcxRole", "clothesRole", "changesRole", "slotsRole", "hideFriendsRole", "interactionsRole"];
 export type OwnerSetting = (typeof OWNER_SETTINGS)[number];
-export type StoredOwnerSetting = Exclude<OwnerSetting, "visibleFriends">;
+export type StoredOwnerSetting = Exclude<OwnerSetting, "visibleFriends" | "slotsMembers">;
 export const isOwnerSetting = (value: unknown): value is OwnerSetting => OWNER_SETTINGS.includes(value as OwnerSetting);
 
 export interface SettingsLockState {
@@ -18,7 +17,7 @@ export function settingsLockBinds(state: SettingsLockState, isOwner: (member: nu
 }
 
 export function isOwnerSettingValue(key: OwnerSetting, value: unknown): boolean {
-    if (key === "visibleFriends") return isVisibleFriends(value);
+    if (key === "visibleFriends" || key === "slotsMembers") return isMemberList(value);
     return ROLE_SETTINGS.includes(key) ? isPutRole(value) : typeof value === "boolean";
 }
 

@@ -15,9 +15,17 @@
         "confirm_profile_overwriting": "已有同名配置，要替换吗？",
         "confirm_padlock_removing": "确定要解锁这件物品吗？",
         "confirm_strict_mode": "确定要开启严格模式吗？防作弊保护始终开启，只能用 8 个字符以上的密码，安全词无效。至少持续 7 天，上锁期间也一直有效。你的主人可以开启或关闭它。你仍然可以在等待 7 天后清除数据。",
-        "confirm_strict_permanent": "确定要让严格模式永久生效吗？只有正式项圈的主人能解除，安全词也永远救不了你。请一直加载本模组：如果你不带它玩，给你上锁的人会收到警告。你仍然可以在等待 7 天后清除数据。"
+        "strict_permanent": {
+            "lasting": "一旦设为永久，你就再也无法关闭严格模式，安全词也救不了你。只有正式项圈的主人在你同意后能解除。要继续吗？",
+            "no_erase": "你将放弃“清除所有数据”按钮。它会完全失效，等 7 天也没用。要继续吗？",
+            "only_way": "如果没有主人来解除，唯一的出路就是停用本插件并自己清除它的数据。如果你不带插件玩，给你上锁的人会收到警告。要继续吗？",
+            "last": "最后一个问题：真的要让严格模式永久生效吗？",
+            "read": "请看清楚：“是”和“否”会换位置。"
+        }
     },
     "common": {
+        "yes": "是",
+        "no": "否",
         "padlock": "Divine Padlock",
         "minimum_roles": {
             "public": "公开",
@@ -72,7 +80,7 @@
             "strict_status_free": "你现在可以关闭它了。",
             "strict_no_server_time": "服务器时间未知，请稍后再试。",
             "strict_permanent_title": "设为永久",
-            "strict_permanent_description": "只有正式项圈的主人能撤销。开启前请想清楚。",
+            "strict_permanent_description": "只有你自己能开启。你会失去清除数据的按钮，而且只有正式项圈的主人在你同意后能撤销。",
             "strict_permanent_button": "设为永久",
             "strict_allow_lock": "钥匙持有者可以请求开启或锁定",
             "strict_allow_lock_description": "每个请求都需要你同意。锁定后，只有该钥匙持有者或你的主人能解除。",
@@ -129,7 +137,7 @@
             "combination_placeholder": "密码",
             "unlock_time": "解锁时间",
             "base_lock": "基础锁",
-            "base_lock_description": "底下的 BC 锁。只有上锁的人能更改。主人锁和恋人锁会停用会员编号。",
+            "base_lock_description": "底下的 BC 锁。只有上锁的人能更改。主人锁和恋人锁会停用会员编号。女主人锁需要对应的钥匙。",
             "minimum_role": "持有钥匙的身份",
             "member_numbers": "会员编号",
             "minimum_role_description": "此身份及以上持有钥匙。就你没有 *偷笑*",
@@ -147,6 +155,7 @@
             "prevent_cheat_buttons_description": "阻止其他模组的释放和解锁按钮。",
             "wrong_combination": "密码错误",
             "too_many_attempts": "失败次数过多，请稍后再试。",
+            "tied_hands_fumble": "哎呀，真可惜…… >.> 是被绑着的双手滑了一下，可不是你记性不好 :3 过一会儿再试试吧 ^^",
             "clear_all": "全部清除",
             "add": "添加",
             "member_numbers_input_placeholder": "输入会员编号",
@@ -155,6 +164,7 @@
             "member_numbers_empty": "暂无。",
             "remove_member": "移除 $number",
             "member_numbers_invalid": "只能输入数字。",
+            "member_numbers_wearer": "不能添加佩戴者。",
             "strict_password_hint": "严格模式：至少 $min 个字符。",
             "pin_invalid_hint": "PIN：$min 到 $max 位数字。",
             "password_invalid_hint": "密码：仅限字母、数字、空格和 !@#$%^&*。",
@@ -239,9 +249,8 @@
             "strict_lock": "锁定严格模式",
             "strict_owner_lock": "不让佩戴者关闭严格模式",
             "strict_unlock": "解锁严格模式",
-            "strict_make_permanent": "让严格模式永久生效",
             "strict_lift_permanent": "解除永久严格模式",
-            "strict_control_description": "主人可以开启、关闭或锁定它。获得允许的钥匙持有者可以请求开启或锁定它。正式项圈的主人可以设为永久或解除。",
+            "strict_control_description": "主人可以开启、关闭或锁定它。获得允许的钥匙持有者可以请求开启或锁定它。正式项圈的主人可以在佩戴者同意后解除永久模式，但只有佩戴者能开启。",
             "timer_hidden": "已隐藏",
             "timer_minus_day": "−1 天",
             "timer_minus_hour": "−1 小时",
@@ -289,6 +298,7 @@
             "erase_ask": "申请",
             "erase_wait": "佩戴挂锁时需等待 $days 天。你的主人和给你上锁的人会收到通知。",
             "erase_ask_confirm": "$days 天后可以清除所有内容，包括你身上的 Divine Padlock。在此之前什么都不会打开，只有你能取消。之后你有 48 小时来确认。",
+            "erase_never": "无法清除：你的严格模式是永久的。",
             "erase_waiting": "$date 起可以清除。",
             "erase_ready": "$date 前可以清除。",
             "erase_opens": "你身上的 Divine Padlock 也会打开。",
@@ -317,8 +327,7 @@
     },
     "bc_status": {
         "locked_self": "被 Divine Padlock 锁住了，看看你现在多无助 :3",
-        "locked_other": "有人给 $name 上了 Divine Padlock，这下可无助了",
-        "outfit_locked": "佩戴 Divine Padlock 时，你无法更换衣服。"
+        "locked_other": "有人给 $name 上了 Divine Padlock，这下可无助了"
     },
     "dlock": {
         "command_description": "(会员号或名字)：给每件可上锁的物品上 Divine Padlock",
@@ -330,8 +339,8 @@
         "swap_description": "主人锁、恋人锁和女主人锁。钥匙持有人不变。"
     },
     "strict_control": {
-        "usage": "/strict (会员号) on | off | lock | unlock | permanent | unpermanent",
-        "command_description": "(会员号) on | off | lock | unlock | permanent | unpermanent：严格模式",
+        "usage": "/strict (会员号) on | off | lock | unlock | unpermanent",
+        "command_description": "(会员号) on | off | lock | unlock | unpermanent：严格模式",
         "no_answer": "目标没有回应。",
         "refused": "你不能这样对待对方。",
         "done_on": "严格模式已开启~ 现在对方受到防作弊保护了 :3",
@@ -339,8 +348,8 @@
         "done_lock": "严格模式已锁定，现在关不掉了 :3",
         "request_on": "$name 请求开启你的严格模式。",
         "request_lock": "$name 请求锁定你的严格模式。",
+        "request_unpermanent": "$name 请求解除你的永久严格模式。",
         "done_unlock": "严格模式已解锁，下次随时欢迎再被锁上 :3",
-        "done_permanent": "严格模式现在永久生效了 :3",
         "done_unpermanent": "严格模式不再永久了。"
     },
     "collar_lock": {
@@ -402,11 +411,13 @@
     "sole_key": {
         "request_title": "唯一钥匙",
         "request": "$name 想要你 $items 的唯一钥匙。你的主人也会保留一把。",
+        "request_grace": "你的回答在 $minutes 分钟内对其所有请求有效。",
         "accept": "接受",
         "refuse": "拒绝",
         "pending": "等待 $name 回应。",
         "accepted": "$name 已接受。",
-        "refused": "$name 已拒绝。"
+        "refused": "$name 已拒绝。",
+        "refused_wait": "$name 已拒绝。$minutes 分钟后可以再次询问。"
     },
     "remote": {
         "updating": "正在发送你的更改…",
@@ -463,7 +474,6 @@
         "strict_off": "$name 为 $wearer 关闭了严格模式，这次算走运",
         "strict_lock": "$name 为 $wearer 锁定了严格模式，这下逃不掉了",
         "strict_unlock": "$name 为 $wearer 解锁了严格模式，看来幸运女神站在这边",
-        "strict_permanent": "$name 让 $wearer 的严格模式永久生效了，再也逃不掉了 :3",
         "strict_unpermanent": "$name 解除了 $wearer 的永久严格模式。",
         "collar_lock_on": "$wearer 和 $owner 达成一致：$wearer 不能再更换主人。",
         "collar_lock_off": "$wearer 和 $owner 同意解除：$wearer 又可以更换主人了。",
@@ -475,7 +485,8 @@
         "wrong_combination": "笨笨的 $name 输入了错误的密码：+$minutes 分钟",
         "escape": "傻乎乎的 $name 以为能逃出锁：+$minutes 分钟",
         "combination_unlock": "$name 解锁了 $wearer 的 $items，自由的感觉如何？",
-        "dlock_swap": "$name 把 $target 的锁换成了 Divine Padlock（$count）"
+        "dlock_swap": "$name 把 $target 的锁换成了 Divine Padlock（$count）",
+        "slot_locked": "$name 的部位已锁定，更改已撤销"
     },
     "hide_friends": {
         "title": "在线好友",
@@ -551,5 +562,23 @@
         "changed_on": "$name 允许了你更换衣服。",
         "description": "佩戴 Divine Padlock 时，你无法更换自己的衣服。",
         "who": "谁可以更换衣服"
+    },
+    "lock_slots": {
+        "name": "锁定的部位",
+        "choose": "选择部位",
+        "edit": "选择",
+        "view": "查看",
+        "description": "佩戴 Divine Padlock 时，你不能取下或更换这些部位上的物品，绳子也不行。",
+        "who": "谁可以更换锁定部位的物品",
+        "members": "也可以更换的成员",
+        "hint": "在身体上或列表中选择。",
+        "unpadlocked": "没上锁的",
+        "request": "$name 想在你佩戴 Divine Padlock 时锁定这些部位：$slots。",
+        "changed": "$name 更改了你锁定的部位：$slots。"
+    },
+    "blocked_by": {
+        "own": "被你的“$option”设置阻止。",
+        "own_by": "被你的“$option”设置阻止，由 $name 设置。",
+        "other": "被 $name 的“$option”设置阻止。"
     }
 }

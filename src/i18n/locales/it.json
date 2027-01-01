@@ -15,9 +15,17 @@
         "confirm_profile_overwriting": "Esiste già un profilo con questo nome. Vuoi sostituirlo?",
         "confirm_padlock_removing": "Vuoi davvero sbloccare questo oggetto?",
         "confirm_strict_mode": "Vuoi davvero attivare la modalità rigida? Protezioni anti-cheat sempre attive, solo password da 8+ caratteri e la safeword non fa nulla. Dura almeno 7 giorni e finché hai un lucchetto. Il tuo proprietario può attivarla o disattivarla. Puoi comunque cancellare i tuoi dati dopo 7 giorni di attesa.",
-        "confirm_strict_permanent": "Vuoi davvero rendere permanente la modalità rigida? Solo un proprietario con collare definitivo potrà toglierla, e la safeword non ti libererà mai. Tieni la mod sempre caricata: se giochi senza, chi ti ha messo il lucchetto viene avvisato. Puoi comunque cancellare i tuoi dati dopo 7 giorni di attesa."
+        "strict_permanent": {
+            "lasting": "Una volta permanente, non potrai mai più togliere la modalità rigida, e la safeword non ti libererà. Solo un proprietario con collare definitivo può toglierla, se accetti. Continui?",
+            "no_erase": "Rinunci al pulsante per cancellare tutti i tuoi dati. Non funzionerà più, nemmeno dopo 7 giorni. Continui?",
+            "only_way": "Senza un proprietario che la tolga, l'unico modo per uscirne sarà disattivare l'addon e cancellare tu i suoi dati. Se giochi senza l'addon, chi ti ha messo il lucchetto viene avvisato. Continui?",
+            "last": "Ultima domanda: vuoi davvero rendere permanente la modalità rigida?",
+            "read": "Leggi bene: Sì e No si scambiano di posto."
+        }
     },
     "common": {
+        "yes": "Sì",
+        "no": "No",
         "padlock": "Divine Padlock",
         "minimum_roles": {
             "public": "Pubblico",
@@ -72,7 +80,7 @@
             "strict_status_free": "Ora puoi disattivarla.",
             "strict_no_server_time": "Ora del server sconosciuta. Riprova tra poco.",
             "strict_permanent_title": "Rendi permanente",
-            "strict_permanent_description": "Solo un proprietario con collare definitivo può annullarlo. Pensaci bene prima di attivarlo.",
+            "strict_permanent_description": "Solo tu puoi attivarla. Perdi il pulsante per cancellare i tuoi dati, e solo un proprietario con collare definitivo può annullarla, se accetti.",
             "strict_permanent_button": "Rendi permanente",
             "strict_allow_lock": "I keyholder possono chiedere di attivarla o bloccarla",
             "strict_allow_lock_description": "Accetti ogni richiesta. Una volta bloccata, solo quel keyholder o il tuo proprietario possono sbloccarla.",
@@ -129,7 +137,7 @@
             "combination_placeholder": "Combinazione",
             "unlock_time": "Ora di sblocco",
             "base_lock": "Lucchetto base",
-            "base_lock_description": "Il lucchetto di BC sotto. Solo chi ha messo il lucchetto può cambiarlo. I lucchetti del proprietario e degli amanti disattivano i numeri membro.",
+            "base_lock_description": "Il lucchetto di BC sotto. Solo chi ha messo il lucchetto può cambiarlo. I lucchetti del proprietario e degli amanti disattivano i numeri membro. Il lucchetto della Padrona richiede la chiave della Padrona.",
             "minimum_role": "Ruolo con la chiave",
             "member_numbers": "Numeri membro",
             "minimum_role_description": "Questo ruolo e quelli superiori hanno la chiave. Tutti tranne te *ridacchia*",
@@ -147,6 +155,7 @@
             "prevent_cheat_buttons_description": "Blocca i pulsanti di liberazione e sblocco di altre mod.",
             "wrong_combination": "Combinazione sbagliata",
             "too_many_attempts": "Troppi tentativi falliti. Riprova più tardi.",
+            "tied_hands_fumble": "Oh, che peccato… >.> Sono le mani legate ad averti tradito, non la memoria :3 Riprova tra qualche istante ^^",
             "clear_all": "Cancella tutto",
             "add": "Aggiungi",
             "member_numbers_input_placeholder": "Inserisci i numeri membro",
@@ -155,6 +164,7 @@
             "member_numbers_empty": "Ancora nessuno.",
             "remove_member": "Rimuovi $number",
             "member_numbers_invalid": "Solo cifre.",
+            "member_numbers_wearer": "Chi lo indossa non può essere aggiunto.",
             "strict_password_hint": "Modalità rigida: almeno $min caratteri.",
             "pin_invalid_hint": "PIN: da $min a $max cifre.",
             "password_invalid_hint": "Password: solo lettere, cifre, spazi e !@#$%^&*.",
@@ -239,9 +249,8 @@
             "strict_lock": "Blocca la modalità rigida",
             "strict_owner_lock": "Impedisci a chi lo indossa di disattivare la modalità rigida",
             "strict_unlock": "Sblocca la modalità rigida",
-            "strict_make_permanent": "Rendi permanente la modalità rigida",
             "strict_lift_permanent": "Togli la modalità rigida permanente",
-            "strict_control_description": "Il proprietario può attivarla, disattivarla o bloccarla. I keyholder possono chiedere di attivarla o bloccarla, se consentito. Un proprietario con collare definitivo può renderla permanente o toglierlo.",
+            "strict_control_description": "Il proprietario può attivarla, disattivarla o bloccarla. I keyholder possono chiedere di attivarla o bloccarla, se consentito. Un proprietario con collare definitivo può togliere la modalità permanente se chi la porta accetta, ma solo chi la porta può attivarla.",
             "timer_hidden": "Nascosto",
             "timer_minus_day": "−1 giorno",
             "timer_minus_hour": "−1 h",
@@ -289,6 +298,7 @@
             "erase_ask": "Chiedi",
             "erase_wait": "Con un lucchetto: $days giorni di attesa. Il tuo proprietario e chi ti ha messo i lucchetti vengono avvisati.",
             "erase_ask_confirm": "Tutto potrà essere cancellato tra $days giorni, compresi i tuoi Divine Padlock. Prima non si apre nulla, e solo tu puoi annullare. Poi hai 48 ore per confermare.",
+            "erase_never": "Impossibile: la tua modalità rigida è permanente.",
             "erase_waiting": "Possibile dal $date.",
             "erase_ready": "Possibile fino al $date.",
             "erase_opens": "Si aprono anche i tuoi Divine Padlock.",
@@ -317,8 +327,7 @@
     },
     "bc_status": {
         "locked_self": "Chiuso da un Divine Padlock, guarda quanto sei inerme ora :3",
-        "locked_other": "Qualcuno ha usato un Divine Padlock su $name, ora è del tutto inerme",
-        "outfit_locked": "Non puoi cambiare i tuoi vestiti mentre indossi un Divine Padlock."
+        "locked_other": "Qualcuno ha usato un Divine Padlock su $name, ora è del tutto inerme"
     },
     "dlock": {
         "command_description": "(numero o nome): metti un Divine Padlock su ogni oggetto bloccabile",
@@ -330,8 +339,8 @@
         "swap_description": "Lucchetti del proprietario, degli amanti e della Padrona. Stessi portatori di chiave."
     },
     "strict_control": {
-        "usage": "/strict (numero) on | off | lock | unlock | permanent | unpermanent",
-        "command_description": "(numero) on | off | lock | unlock | permanent | unpermanent: modalità rigida",
+        "usage": "/strict (numero) on | off | lock | unlock | unpermanent",
+        "command_description": "(numero) on | off | lock | unlock | unpermanent: modalità rigida",
         "no_answer": "Nessuna risposta dal bersaglio.",
         "refused": "Non puoi farlo a questa persona.",
         "done_on": "Modalità rigida attivata~ ora niente più cheat :3",
@@ -339,8 +348,8 @@
         "done_lock": "Modalità rigida bloccata, ora non si spegne più :3",
         "request_on": "$name chiede di attivare la tua modalità rigida.",
         "request_lock": "$name chiede di bloccare la tua modalità rigida.",
+        "request_unpermanent": "$name chiede di togliere la tua modalità rigida permanente.",
         "done_unlock": "Modalità rigida sbloccata, libertà fino al prossimo lucchetto :3",
-        "done_permanent": "La modalità rigida ora è permanente :3",
         "done_unpermanent": "La modalità rigida non è più permanente."
     },
     "collar_lock": {
@@ -402,11 +411,13 @@
     "sole_key": {
         "request_title": "Chiave unica",
         "request": "$name vuole l'unica chiave di $items. Anche il tuo proprietario ne tiene una.",
+        "request_grace": "La tua risposta vale per tutte le sue richieste per $minutes min.",
         "accept": "Accetta",
         "refuse": "Rifiuta",
         "pending": "In attesa della risposta di $name.",
         "accepted": "$name ha accettato.",
-        "refused": "$name ha rifiutato."
+        "refused": "$name ha rifiutato.",
+        "refused_wait": "$name ha rifiutato. Potrai chiedere di nuovo tra $minutes min."
     },
     "remote": {
         "updating": "Invio delle modifiche…",
@@ -463,7 +474,6 @@
         "strict_off": "$name disattiva la modalità rigida per $wearer, stavolta è andata bene",
         "strict_lock": "$name blocca la modalità rigida per $wearer, ora non c'è più scampo",
         "strict_unlock": "$name sblocca la modalità rigida per $wearer, sembra che la fortuna sia dalla sua parte",
-        "strict_permanent": "$name rende permanente la modalità rigida di $wearer, nessuna via d'uscita ora :3",
         "strict_unpermanent": "$name toglie la modalità rigida permanente a $wearer.",
         "collar_lock_on": "$wearer e $owner sono d'accordo: $wearer non può più cambiare proprietario.",
         "collar_lock_off": "$wearer e $owner sono d'accordo a toglierlo: $wearer può di nuovo cambiare proprietario.",
@@ -475,7 +485,8 @@
         "wrong_combination": "Che sbadataggine: $name inserisce una combinazione sbagliata, +$minutes min in regalo",
         "escape": "Che ingenuità: $name pensa di poter sfuggire al lucchetto, +$minutes min in regalo",
         "combination_unlock": "$name sblocca $items di $wearer, che effetto fa la libertà?",
-        "dlock_swap": "$name trasforma $count lucchetti di $target in Divine Padlock"
+        "dlock_swap": "$name trasforma $count lucchetti di $target in Divine Padlock",
+        "slot_locked": "$name ha posizioni bloccate, la modifica viene annullata"
     },
     "hide_friends": {
         "title": "Amici online",
@@ -551,5 +562,23 @@
         "changed_on": "$name ha permesso i tuoi cambi di vestiti.",
         "description": "Mentre indossi un Divine Padlock, non puoi cambiare i tuoi vestiti.",
         "who": "Chi può cambiare i vestiti"
+    },
+    "lock_slots": {
+        "name": "Posizioni bloccate",
+        "choose": "Scegli le posizioni",
+        "edit": "Scegli",
+        "view": "Vedi",
+        "description": "Finché indossi un Divine Padlock, non puoi togliere né cambiare ciò che si trova in queste posizioni, corde comprese.",
+        "who": "Chi può cambiare ciò che è bloccato",
+        "members": "Membri che possono cambiarlo anche loro",
+        "hint": "Scegli sul corpo o nella lista.",
+        "unpadlocked": "Senza lucchetto",
+        "request": "$name vuole bloccare queste posizioni finché indossi un Divine Padlock: $slots.",
+        "changed": "$name ha cambiato le tue posizioni bloccate: $slots."
+    },
+    "blocked_by": {
+        "own": "Bloccato dalla tua impostazione \"$option\".",
+        "own_by": "Bloccato dalla tua impostazione \"$option\", messa da $name.",
+        "other": "Bloccato dall'impostazione \"$option\" di $name."
     }
 }

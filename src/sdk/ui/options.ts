@@ -27,6 +27,7 @@ export interface InputOptions extends Box {
     value?: string
     placeholder?: string
     multiline?: boolean
+    masked?: boolean
     type?: string
     maxLength?: number
     inputMode?: HTMLInputElement["inputMode"]

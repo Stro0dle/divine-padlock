@@ -4,8 +4,10 @@ import { createScopeFlag, hook, hookOptional, HookPriority } from "@/sdk/hooks";
 import { BaseLock } from "@/core/roles";
 import { sentOpens, type SentItem } from "@/core/sent";
 import { isPadlockAsset, PADLOCK_IMAGE } from "../asset";
-import { checkPadlocks, onPlayerAppearanceChange, restoreOutfit } from "../enforcement/enforcement";
+import { checkPadlocks, onPlayerAppearanceChange, restoreOutfit, restoreSlots } from "../enforcement/enforcement";
 import { outfitBeforeChange, restoreProtectedClothes } from "../enforcement/outfitLock";
+import { slotsBeforeChange } from "../enforcement/slotLock";
+import { explainBlock } from "../antiCheat/explainBlock";
 import { batchLock, internalAction, serverSync } from "../guards";
 import { groupOf, hasBaseLock, isMarked, mark, unmark } from "../marker";
 import { canPutPadlockOn, getPadlockSettings, hasKeyToPadlock, isUltimatePadlock, outfitLockedFor, playerLocks, registerPadlock, removePadlockEntry } from "../registry";
@@ -14,7 +16,6 @@ import { remoteControlState } from "@/features/remoteControl/state";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { fromServer } from "@/sdk/serverEvents";
 import { t } from "@/i18n";
-import { toasts } from "@/sdk/ui/toasts";
 
 export function markRemoteLocks(C: Character | null | undefined): void {
     if (!C || C.IsPlayer() || !C.UltimatePadlock) return;
@@ -216,7 +217,7 @@ function registerOutfitHooks(): void {
         return { ...visual, state: "Blocked" };
     });
 
-    const refuseOwnWardrobe = () => toasts.error({ message: t("bc_status.outfit_locked"), duration: 4000 });
+    const refuseOwnWardrobe = () => explainBlock("cloth");
 
     hookOptional("ChatRoomOpenWardrobeScreen", HookPriority.ADD_BEHAVIOR, (args, next) => {
         if (outfitLocked(Player)) return refuseOwnWardrobe();
@@ -271,11 +272,13 @@ function onCharacterSync(args: unknown[], next: (args: unknown[]) => unknown): u
     const data = args[0] as { SourceMemberNumber?: number; Character?: { MemberNumber?: number; Appearance?: unknown } } | undefined;
     const onPlayer = data?.Character?.MemberNumber === Player.MemberNumber;
     const outfit = onPlayer ? outfitBeforeChange(data?.SourceMemberNumber) : null;
+    const slots = onPlayer ? slotsBeforeChange(data?.SourceMemberNumber) : null;
     const result = characterSync.run(() => serverSync.run(() => next(args)));
-    if (outfit && restoreOutfit(outfit)) return result;
+    if (outfit) restoreOutfit(outfit);
     const sent = data?.Character?.Appearance as readonly SentItem[] | undefined;
     const source = fromServer(data) ? findCharacter(data?.SourceMemberNumber) ?? null : null;
     if (onPlayer) onPlayerAppearanceChange(source, Array.isArray(sent) ? (group, name, lock) => sentOpens(sent, group, name, lock) : undefined);
+    if (slots) restoreSlots(slots);
     return result;
 }
 
@@ -300,10 +303,12 @@ function registerSyncHooks(): void {
         const data = args[0];
         const onPlayer = data?.Item?.Target === Player.MemberNumber;
         const outfit = onPlayer ? outfitBeforeChange(data.Source, data.Item.Group) : null;
+        const slots = onPlayer ? slotsBeforeChange(data.Source) : null;
         const result = serverSync.run(() => next(args));
-        if (outfit && restoreOutfit(outfit)) return result;
+        if (outfit) restoreOutfit(outfit);
         const source = fromServer(data) ? findCharacter(data.Source) ?? null : null;
         if (onPlayer) onPlayerAppearanceChange(source, (group, name, lock) => sentOpens([data.Item], group, name, lock, data.Item.Group));
+        if (slots) restoreSlots(slots);
         return result;
     });
 

@@ -5,14 +5,11 @@ export interface WornState {
 
 const copy = <T>(value: T): T => (value === undefined ? value : (JSON.parse(JSON.stringify(value)) as T));
 
+export const copyItem = (item: Item): Item => ({ ...item, Color: copy(item.Color), Craft: copy(item.Craft), Property: copy(item.Property) });
+
 export function wornState(): WornState {
     return {
-        appearance: Player.Appearance.map((item) => ({
-            ...item,
-            Color: copy(item.Color),
-            Craft: copy(item.Craft),
-            Property: copy(item.Property)
-        })),
+        appearance: Player.Appearance.map(copyItem),
         pose: { ...(Player.ActivePoseMapping ?? {}) }
     };
 }

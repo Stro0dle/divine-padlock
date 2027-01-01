@@ -2,7 +2,9 @@ import { colorsEqual } from "@/core/items";
 import { remoteControlState } from "@/features/remoteControl/state";
 import { createScopeFlag, hookOptional, HookPriority } from "@/sdk/hooks";
 import { hadRecentTrustedClick, isExternalContext } from "../guards";
-import { block, ownerRuleMessage, refuseForPadlock } from "./protection";
+import { slotHeld, slotLockedFor } from "../registry";
+import { explainBlock, type ExplainedBlock } from "./explainBlock";
+import { block, ownerRuleMessage } from "./protection";
 import { clothesBlocked, isClothesGroup, selfRemovalBlocked } from "./senseGuards";
 
 const SCREENS: readonly string[] = ["MainHall", "ChatSearch"];
@@ -10,14 +12,24 @@ const WARDROBE_SCREENS: readonly string[] = ["Appearance", "Wardrobe"];
 
 const allowedRemoval = createScopeFlag();
 
-export function keepsRestraints(target: Character): boolean {
-    return target.IsPlayer() && isExternalContext() && !allowedRemoval.active && !ownerRuleMessage.active &&
-        (ServerPlayerIsInChatRoom() || SCREENS.includes(CurrentScreen)) && selfRemovalBlocked();
+const guardsSelf = (target: Character): boolean =>
+    target.IsPlayer() && isExternalContext() && !allowedRemoval.active && !ownerRuleMessage.active &&
+    (ServerPlayerIsInChatRoom() || SCREENS.includes(CurrentScreen));
+
+export function removalBlockedBy(target: Character, item: Item | null | undefined): ExplainedBlock | null {
+    if (!item?.Asset || !guardsSelf(target)) return null;
+    if (item.Asset.IsRestraint && selfRemovalBlocked()) return "removal";
+    return slotHeld(target, item.Asset.Group.Name) ? "slots" : null;
 }
 
-export function swapsRestraint(target: Character, group: AssetGroupName, assetName: string): boolean {
+export function swapBlockedBy(target: Character, group: AssetGroupName, assetName: string): ExplainedBlock | null {
     const worn = InventoryGet(target, group);
-    return !!worn?.Asset.IsRestraint && worn.Asset.Name !== assetName && keepsRestraints(target);
+    return worn && worn.Asset.Name !== assetName ? removalBlockedBy(target, worn) : null;
+}
+
+export function refuse(label: string, target: Character, reason: ExplainedBlock): void {
+    block(label, target, false);
+    explainBlock(reason);
 }
 
 // A wardrobe already open when the padlock goes on may be finished.
@@ -35,16 +47,23 @@ function withWornClothes(target: Character, items: readonly Item[]): readonly It
     return same ? items : [...items.filter((item) => !isClothes(item)), ...worn];
 }
 
+function struggleBlockedBy(target: Character, item: Item | null): ExplainedBlock | null {
+    if (target.IsPlayer() || !item) return removalBlockedBy(target, item);
+    return slotLockedFor(Player, target, item.Asset.Group.Name) ? "slots" : null;
+}
+
 function registerStruggleRefusal(): void {
     for (const fn of ["DialogStruggleStart", "StruggleMinigameStart"]) {
         hookOptional(fn, HookPriority.TOP, (args, next) => {
             const [target, action, worn, added] = args as [Character, string, Item | null, DialogInventoryItem | null];
-            if (action === "LockPick" || added?.Asset.IsLock || !worn?.Asset.IsRestraint || !keepsRestraints(target)) return next(args);
-            return refuseForPadlock();
+            const reason = action === "LockPick" || added?.Asset.IsLock ? null : struggleBlockedBy(target, worn);
+            return reason ? explainBlock(reason, target) : next(args);
         });
     }
-    hookOptional("StruggleChatRoomStart", HookPriority.TOP, (args, next) =>
-        (args[0] as Item).Asset.IsRestraint && keepsRestraints(Player) ? refuseForPadlock() : next(args));
+    hookOptional("StruggleChatRoomStart", HookPriority.TOP, (args, next) => {
+        const reason = removalBlockedBy(Player, args[0] as Item);
+        return reason ? explainBlock(reason) : next(args);
+    });
 }
 
 function registerSwapGuards(): void {
@@ -52,12 +71,13 @@ function registerSwapGuards(): void {
     hookOptional("CharacterAppearanceSetItem", HookPriority.TOP, (args, next) => {
         const [target, group, asset] = args as [Character, AssetGroupName, Asset | null];
         if (!asset) return next(args);
-        if (swapsRestraint(target, group, asset.Name)) {
-            block("replace restraint", target, false);
+        const reason = swapBlockedBy(target, group, asset.Name);
+        if (reason) {
+            refuse("replace restraint", target, reason);
             return InventoryGet(target, group);
         }
         if (isClothesGroup(group) && keepsClothes(target)) {
-            block("external wardrobe button", target, false);
+            refuse("external wardrobe button", target, "cloth");
             return InventoryGet(target, group);
         }
         return allowedRemoval.run(() => next(args));
@@ -65,9 +85,11 @@ function registerSwapGuards(): void {
     hookOptional("InventoryWearItems", HookPriority.TOP, (args, next) => {
         const [target, added, ...rest] = args as [Character, Item | readonly Item[], ...unknown[]];
         const items = [added].flat() as Item[];
-        const unswapped = items.filter((item) => !item?.Asset || !swapsRestraint(target, item.Asset.Group.Name, item.Asset.Name));
+        const reasons = items.map((item) => (item?.Asset ? swapBlockedBy(target, item.Asset.Group.Name, item.Asset.Name) : null));
+        const unswapped = items.filter((_, index) => !reasons[index]);
+        const reason = reasons.find(Boolean);
         const kept = keepsClothes(target) ? unswapped.filter((item) => !item?.Asset || !isClothes(item)) : unswapped;
-        if (kept.length < items.length) block(unswapped.length < items.length ? "replace restraint" : "external wardrobe button", target, false);
+        if (kept.length < items.length) refuse(reason ? "replace restraint" : "external wardrobe button", target, reason ?? "cloth");
         return allowedRemoval.run(() => next([target, kept, ...rest]));
     });
 }
@@ -77,9 +99,9 @@ function registerAppearanceGuard(): void {
     hookOptional("InventoryReplaceAppearance", HookPriority.TOP, (args, next) => {
         const [target, items, ...rest] = args as [Character, readonly Item[], ...unknown[]];
         const dressed = keepsClothes(target) ? withWornClothes(target, items) : items;
-        const lost = keepsRestraints(target) ? target.Appearance.filter((worn) => worn.Asset.IsRestraint && !items.some((item) => item.Asset === worn.Asset)) : [];
+        const lost = guardsSelf(target) ? target.Appearance.filter((worn) => !items.some((item) => item.Asset === worn.Asset) && removalBlockedBy(target, worn)) : [];
         if (dressed === items && lost.length === 0) return allowedRemoval.run(() => next(args));
-        block("outfit/appearance override", target, false);
+        refuse("outfit/appearance override", target, (lost[0] && removalBlockedBy(target, lost[0])) ?? "cloth");
         const others = dressed.filter((item) => !lost.some((worn) => worn.Asset.Group === item.Asset.Group));
         return allowedRemoval.run(() => next([target, [...others, ...lost], ...rest]));
     });

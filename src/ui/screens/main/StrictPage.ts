@@ -10,6 +10,7 @@ import { modStorage, saveStorage } from "@/storage";
 import { formatDateTime, memberLabel, strictLabel } from "@/ui/components/labels";
 import { playerCollarLocked, proposeCollarLock } from "@/features/padlock/strict/collarLock";
 import { playerSettingsLocked } from "@/features/padlock/strict/ownerSettings";
+import { confirmPermanentStrict } from "@/ui/components/permanentConfirm";
 import { tp, tx, absenceNote, strictStatus } from "./shared";
 
 export abstract class StrictPage extends Screen {
@@ -125,8 +126,9 @@ export abstract class StrictPage extends Screen {
             variant: "danger",
             disabled: () => !playerCanMakeStrictPermanent(),
             onClick: async () => {
-                if (!(await confirmDialog(t("dialogs.confirm_strict_permanent"), { ok: tp("strict_permanent_button") }))) return;
-                if (makePlayerStrictPermanent()) this.reload();
+                if (!(await confirmPermanentStrict())) return;
+                if (!makePlayerStrictPermanent()) toasts.error({ message: tp("strict_no_server_time"), duration: 6000 });
+                this.reload();
             }
         });
     }
