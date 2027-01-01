@@ -566,6 +566,7 @@
     },
     "lock_slots": {
         "name": "Emplacements verrouillés",
+        "tab": "Emplacements",
         "description": "Avec un Divine Padlock sur toi, tu ne peux pas retirer ni échanger ce qui s'y trouve, cordes comprises.",
         "who": "Qui peut changer ce qui est verrouillé",
         "members": "Membres qui peuvent aussi le changer",

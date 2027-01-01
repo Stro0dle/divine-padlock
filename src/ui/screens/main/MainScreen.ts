@@ -220,7 +220,7 @@ export class MainScreen extends StrictPage {
     }
 
     private loadSlotsPage(page: HTMLElement): void {
-        const side = this.loadSlots(page, {
+        const tab = this.loadSlots(page, {
             target: Player,
             groups: modStorage.padlock.slotLock?.groups ?? [],
             note: this.slotsNote(),
@@ -230,7 +230,7 @@ export class MainScreen extends StrictPage {
                 this.reload();
             }
         });
-        const access = this.section({ parent: side });
+        const access = this.section({ parent: tab });
         this.roleMenu(access, t("lock_slots.who"), "slotsRole", DEFAULT_ANTI_DEAF_ROLE, playerSlotsLocked);
         this.memberList(access, t("lock_slots.members"), "slotsMembers", playerSlotsLocked);
     }

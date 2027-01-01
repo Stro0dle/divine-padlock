@@ -356,7 +356,7 @@ export class StrictRemoteScreen extends SlotPage {
         const { slotLock, slotsMembers, changesRole } = storage.padlock;
         const by = slotLock?.by;
         const denied = antiDeafPermission(changesRole, relationshipBetween(Player, target)) === "denied";
-        const side = this.loadSlots(page, {
+        const tab = this.loadSlots(page, {
             target,
             groups: slotLock?.groups ?? [],
             note: this.settingsLockNote(target, storage) ?? (by && lockedNote(knownMember(by.member, target, by.name))),
@@ -364,7 +364,7 @@ export class StrictRemoteScreen extends SlotPage {
             save: (groups) => void sendSlots(this.member, groups).then((ok) => this.reloadIfFailed(ok))
         });
         const setting = this.settingControls(target, storage, target.IsOwnedByCharacter(Player));
-        const access = this.section({ parent: side });
+        const access = this.section({ parent: tab });
         setting.roleMenu(access, t("lock_slots.who"), "slotsRole");
         setting.memberList(access, t("lock_slots.members"), "slotsMembers", slotsMembers ?? []);
     }

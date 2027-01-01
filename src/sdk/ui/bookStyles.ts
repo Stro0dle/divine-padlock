@@ -213,6 +213,7 @@ export const BOOK_CSS = `
     .up-shell .up-section__aside { margin-left: 0; flex-wrap: wrap; }
     .up-shell .up-button--ghost { padding-left: 0; text-align: left; }
     .up-shell .up-zone-row { padding-inline: 0; }
+    .up-shell .up-sync .up-seg__opt { padding-inline: 0.3em; }
 }
 @media (pointer: coarse) {
     .up-shell .up-toc__item { padding: 0.65em 0; }

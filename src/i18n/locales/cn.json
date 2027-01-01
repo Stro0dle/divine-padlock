@@ -566,6 +566,7 @@
     },
     "lock_slots": {
         "name": "锁定的部位",
+        "tab": "部位",
         "description": "佩戴 Divine Padlock 时，你不能取下或更换这些部位上的物品，绳子也不行。",
         "who": "谁可以更换锁定部位的物品",
         "members": "也可以更换的成员",

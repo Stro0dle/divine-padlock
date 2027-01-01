@@ -566,6 +566,7 @@
     },
     "lock_slots": {
         "name": "Gesperrte Plätze",
+        "tab": "Plätze",
         "description": "Solange du ein Divine Padlock trägst, kannst du nichts an diesen Plätzen abnehmen oder tauschen, auch keine Seile.",
         "who": "Wer gesperrte Plätze ändern darf",
         "members": "Mitglieder, die sie auch ändern dürfen",

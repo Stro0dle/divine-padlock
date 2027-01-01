@@ -566,6 +566,7 @@
     },
     "lock_slots": {
         "name": "Vị trí bị khóa",
+        "tab": "Vị trí",
         "description": "Khi đang đeo Divine Padlock, bạn không thể tháo hay đổi đồ ở các vị trí này, kể cả dây thừng.",
         "who": "Ai có thể đổi đồ ở vị trí bị khóa",
         "members": "Thành viên cũng có thể đổi",

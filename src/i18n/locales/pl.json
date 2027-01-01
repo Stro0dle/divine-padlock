@@ -566,6 +566,7 @@
     },
     "lock_slots": {
         "name": "Zablokowane miejsca",
+        "tab": "Miejsca",
         "description": "Gdy nosisz Divine Padlock, nie możesz zdjąć ani zamienić tego, co jest w tych miejscach, także lin.",
         "who": "Kto może zmieniać zablokowane miejsca",
         "members": "Członkowie, którzy też mogą je zmieniać",

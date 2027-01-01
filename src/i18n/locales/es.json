@@ -566,6 +566,7 @@
     },
     "lock_slots": {
         "name": "Espacios bloqueados",
+        "tab": "Espacios",
         "description": "Mientras llevas un Divine Padlock, no puedes quitar ni cambiar lo que hay en estos espacios, cuerdas incluidas.",
         "who": "Quién puede cambiar lo bloqueado",
         "members": "Miembros que también pueden cambiarlo",

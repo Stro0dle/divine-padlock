@@ -566,6 +566,7 @@
     },
     "lock_slots": {
         "name": "Locked slots",
+        "tab": "Slots",
         "description": "While you wear a Divine Padlock, you can't take off or swap what's in these slots, ropes included.",
         "who": "Who can change what's in the locked slots",
         "members": "Members who can change it too",

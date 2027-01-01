@@ -566,6 +566,7 @@
     },
     "lock_slots": {
         "name": "Posizioni bloccate",
+        "tab": "Posizioni",
         "description": "Finché indossi un Divine Padlock, non puoi togliere né cambiare ciò che si trova in queste posizioni, corde comprese.",
         "who": "Chi può cambiare ciò che è bloccato",
         "members": "Membri che possono cambiarlo anche loro",
