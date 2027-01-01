@@ -8,7 +8,7 @@ vi.mock("@/sdk/messaging", () => ({ onPacket: (name: string, _: unknown, handler
 vi.mock("@/sdk/hooks", () => ({
     HookPriority: { OBSERVE: 0 },
     hook: (name: string, _: number, callback: unknown) => mocks.hooks.set(name, callback),
-    debounce: () => ({ schedule: vi.fn(), cancel: vi.fn(), flush: vi.fn() })
+    debounce: (action: () => void) => ({ schedule: (delay?: number) => delay === 0 && action(), cancel: vi.fn(), flush: vi.fn() })
 }));
 
 const call = (name: string, ...args: unknown[]) => (mocks.hooks.get(name) as Hook)(args, () => undefined);
@@ -80,7 +80,22 @@ describe("reconnecting", () => {
 });
 
 describe("meeting someone", () => {
-    const receive = (packet: object) => (mocks.packets.get("syncStorage") as (data: unknown, sender: unknown) => void)(packet, { MemberNumber: 7, IsPlayer: () => false });
+    const receive = (packet: object, known = {}) => (mocks.packets.get("syncStorage") as (data: unknown, sender: unknown) => void)(packet, { MemberNumber: 7, IsPlayer: () => false, ...known });
+
+    it("says hello on entering a room, once it is loaded", async () => {
+        call("ChatRoomSync");
+        expect(mocks.send).not.toHaveBeenCalled();
+        await Promise.resolve();
+        expect(mocks.send).toHaveBeenCalledExactlyOnceWith("syncStorage", expect.objectContaining({ hello: true }));
+    });
+
+    it("answers a hello from someone already known, not their later changes", () => {
+        const sent = { padlock: { enabled: true } };
+        receive({ storage: sent }, { UltimatePadlock: sent });
+        expect(mocks.send).not.toHaveBeenCalled();
+        receive({ storage: sent, hello: true }, { UltimatePadlock: sent });
+        expect(mocks.send).toHaveBeenCalledExactlyOnceWith("syncStorage", expect.objectContaining({ answer: true }), 7);
+    });
 
     it("answers a broadcast, never an answer", () => {
         const sent = { padlock: { enabled: true } };

@@ -6,6 +6,13 @@ import { bindZone, canvasRectOf, DEFAULT_STAGE, paintPaper, previewIn, type Canv
 
 let previewCharacter: Character | null = null;
 
+function createPreview(): Character {
+    const character = CharacterCreate(Player.AssetFamily, CharacterType.NPC, "UltimatePadlock_PreviewCharacter");
+    // BC lowers kneeling characters to the floor, out of the frame.
+    Object.defineProperty(character, "HeightModifier", { get: () => 0, set: () => {} });
+    return character;
+}
+
 export interface ZoneControls {
     row: HTMLButtonElement
     status: HTMLElement
@@ -20,7 +27,7 @@ export abstract class StageScreen extends Screen {
     private sheet: CanvasRect | null = null;
 
     protected dressPreview(target: Character): void {
-        previewCharacter ??= CharacterCreate(Player.AssetFamily, CharacterType.NPC, "UltimatePadlock_PreviewCharacter");
+        previewCharacter ??= createPreview();
         ServerAppearanceLoadFromBundle(previewCharacter, previewCharacter.AssetFamily, ServerAppearanceBundle(target.Appearance));
         CharacterRefresh(previewCharacter, false);
     }
@@ -56,6 +63,8 @@ export abstract class StageScreen extends Screen {
             const { x, y, zoom } = this.preview;
             for (const { zone, box } of boxes) {
                 [box.x, box.y, box.width, box.height] = DialogGetCharacterZone(previewCharacter!, zone, x, y, zoom, previewCharacter!.HeightRatio);
+                // BC flips zones around the full canvas, not the preview.
+                if (CharacterAppearsInverted(previewCharacter!)) box.y += 2 * y + 1000 * zoom - 1000;
             }
         };
         place();
@@ -74,7 +83,7 @@ export abstract class StageScreen extends Screen {
 
     protected followHeight(zones: Iterable<ZoneControls>): void {
         const placed = [...zones];
-        const height = () => `${previewCharacter!.HeightModifier}:${previewCharacter!.HeightRatio}:${previewCharacter!.HeightRatioProportion}`;
+        const height = () => `${previewCharacter!.HeightRatio}:${previewCharacter!.HeightRatioProportion}`;
         let placedFor = height();
         this.onRefresh(() => {
             if (height() === placedFor) return;

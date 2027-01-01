@@ -22,8 +22,10 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
             "Fix: password managers (Bitwarden, 1Password…) no longer fill in the padlock fields.",
             "Fix: a Divine Padlock set to the Mistress base lock needs the Mistress key to open, and only those who have the Mistress Padlock can choose it. Whoever placed it, the listed members, the owner and the lovers don't need the key.",
             "Fix: AFC lovers can put on, change and remove Divine Padlocks set to the Lovers base lock.",
+            "Fix: on the Sync page, a character kneeling, on all fours or upside down stays in the frame, with the zones on the body.",
+            "Fix: players with Divine Padlock sometimes didn't show as having it until you logged in again. Both players need this version.",
             "Fix: changes made while the connection drops are saved again once you are back online.",
-            "Fix: on a phone held upright, the left page of the book scrolls, so every menu can be reached.",
+            "Fix: on a phone held upright, the left page of the book scrolls, so every menu can be reached, and labels are no longer squeezed by the menus next to them.",
             "Fix: someone who was untied while you were away is no longer tied up again when you see them.",
             "Fix: repairing a padlocked item no longer undoes clothes changed by someone else.",
             "Fix: clothes you don't own are kept at login when your clothes are locked."

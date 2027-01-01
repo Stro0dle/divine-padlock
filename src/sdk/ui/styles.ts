@@ -108,7 +108,7 @@ const CSS = `${BOOK_CSS}${TOAST_CSS}
 .up-row--end { justify-content: flex-end; }
 
 .up-section { display: flex; flex-direction: column; }
-.up-section__head { display: flex; align-items: flex-end; gap: 0.7em; margin-bottom: 0.2em; min-height: 1.3em; }
+.up-section__head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.7em; margin-bottom: 0.2em; min-height: 1.3em; }
 .up-section__title {
     margin: 0; font-family: var(--up-display-font); font-variant: small-caps; letter-spacing: 0.07em; font-size: 1.04em; font-weight: 600; color: var(--up-text);
 }
@@ -120,11 +120,11 @@ const CSS = `${BOOK_CSS}${TOAST_CSS}
 .up-section__description { margin: 0 0 0.3em; font-size: 0.78em; line-height: 1.4; color: var(--up-dim); white-space: pre-line; }
 .up-placeholder { padding: 1.2em 0; }
 
-.up-form-row { display: flex; align-items: center; justify-content: space-between; gap: 0.9em; min-height: 2.5em; padding: 0.5em 0; }
-.up-form-row__texts { flex: 1; min-width: 0; }
+.up-form-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35em 0.9em; min-height: 2.5em; padding: 0.5em 0; }
+.up-form-row__texts { flex: 1 1 9em; min-width: 0; }
 .up-form-row__label { margin: 0; font-size: 0.91em; overflow-wrap: anywhere; }
 .up-form-row__description { margin: 0.15em 0 0; font-size: 0.78em; line-height: 1.35; color: var(--up-dim); }
-.up-form-row__control { display: flex; align-items: center; gap: 0.4em; flex-shrink: 0; }
+.up-form-row__control { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em; min-width: 0; max-width: 100%; }
 .up-form-row__value { color: var(--up-muted); font-size: 0.92em; text-align: right; font-variant-numeric: tabular-nums; }
 .up-form-row--off .up-form-row__label, .up-form-row:has(select:disabled) .up-form-row__label { color: var(--up-dim); }
 .up-mark { display: flex; width: 1em; justify-content: center; }
@@ -217,7 +217,7 @@ textarea.up-input { line-height: 1.5; }
 select.up-input { cursor: pointer; }
 select.up-input option { background: var(--up-raised); color: var(--up-text); }
 select.up-popup {
-    width: auto; min-width: 8em; padding: 0.35em 2em 0.35em 0.7em; font-size: 0.84em; font-weight: 600; color: var(--up-gold-ink);
+    width: auto; min-width: 8em; max-width: 100%; text-overflow: ellipsis; padding: 0.35em 2em 0.35em 0.7em; font-size: 0.84em; font-weight: 600; color: var(--up-gold-ink);
     background-color: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--up-gold-leaf) 70%, transparent); appearance: none; -webkit-appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3' fill='none' stroke='%236e5018' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: right 0.65em center; background-size: 0.55em auto;

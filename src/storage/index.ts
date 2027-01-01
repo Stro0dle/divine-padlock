@@ -261,8 +261,9 @@ function sendSnapshot(target?: number): void {
     const { visibleFriends } = modStorage.padlock;
     const json = JSON.stringify([storage, owner, visibleFriends]);
     if (json === lastBroadcast) return;
+    const entering = lastBroadcast === null;
     lastBroadcast = json;
-    sendPacket(SYNC_PACKET, { storage });
+    sendPacket(SYNC_PACKET, entering ? { storage, hello: true } : { storage });
     if (visibleFriends?.length && owner !== undefined && ChatRoomCharacter.some((c) => c.MemberNumber === owner)) sendSnapshot(owner);
 }
 
@@ -390,10 +391,11 @@ export function loadStorage(): void {
     writeStorage();
     if (savedValue !== null && backupValue !== null && extensionSettings()?.[SAVE_KEY] === savedValue) dropLegacySave();
 
-    onPacket<{ storage?: unknown; answer?: unknown }>(SYNC_PACKET, null, (data, sender) => {
+    onPacket<{ storage?: unknown; answer?: unknown; hello?: unknown }>(SYNC_PACKET, null, (data, sender) => {
         const storage = sanitizeRemoteStorage(data?.storage);
         if (!storage || !sender || sender.IsPlayer()) return;
-        if (!sender.UltimatePadlock && data.answer !== true) sendSnapshot(sender.MemberNumber);
+        // Someone we know may have forgotten us: BC drops its characters on a kick.
+        if (data.hello === true || (!sender.UltimatePadlock && data.answer !== true)) sendSnapshot(sender.MemberNumber);
         sender.UltimatePadlock = storage;
         for (const listener of remoteStorageListeners) listener(sender);
     });
@@ -401,8 +403,10 @@ export function loadStorage(): void {
     // ChatRoomSync is async since BC R134: broadcast once the room is loaded.
     hook("ChatRoomSync", HookPriority.OBSERVE, (args, next) => {
         const result = next(args);
-        lastBroadcast = null;
-        void Promise.resolve(result).then(() => broadcast.schedule(0), () => undefined);
+        void Promise.resolve(result).then(() => {
+            lastBroadcast = null;
+            broadcast.schedule(0);
+        }, () => undefined);
         return result;
     });
 
