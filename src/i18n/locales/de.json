@@ -2,6 +2,7 @@
     "toasts": {
         "mod_loaded": "$name ist bereit, viel Spaß mit dem Addon :3",
         "mod_failed": "$name wurde nicht vollständig geladen. Lade die Seite neu.",
+        "mod_partial": "Ein Teil von $name funktioniert mit dieser Spielversion nicht.",
         "correct_combination": "Kombination akzeptiert, nicht verraten",
         "profile_saved": "In deinen Profilen gespeichert",
         "combination_reset": "Kombination entfernt",
@@ -565,13 +566,9 @@
     },
     "lock_slots": {
         "name": "Gesperrte Plätze",
-        "choose": "Plätze auswählen",
-        "edit": "Auswählen",
-        "view": "Ansehen",
         "description": "Solange du ein Divine Padlock trägst, kannst du nichts an diesen Plätzen abnehmen oder tauschen, auch keine Seile.",
         "who": "Wer gesperrte Plätze ändern darf",
         "members": "Mitglieder, die sie auch ändern dürfen",
-        "hint": "Wähle am Körper oder in der Liste.",
         "unpadlocked": "Ohne Schloss",
         "request": "$name möchte diese Plätze sperren, solange du ein Divine Padlock trägst: $slots.",
         "changed": "$name hat deine gesperrten Plätze geändert: $slots."

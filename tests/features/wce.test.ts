@@ -6,6 +6,9 @@ const hooks = new Map<string, Hook>();
 vi.mock("@/sdk/hooks", () => ({
     HookPriority: { OBSERVE: 0, OVERRIDE_BEHAVIOR: 10, TOP: 100 },
     hook: (name: string, _priority: number, callback: Hook) => hooks.set(name, callback),
+    hookLoose: (name: string, _priority: number, callback: Hook) => {
+        hooks.set(name, callback);
+    },
     hookOptional: (name: string, _priority: number, callback: Hook) => {
         hooks.set(name, callback);
         return true;

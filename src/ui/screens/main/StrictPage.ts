@@ -3,7 +3,6 @@ import { disablePlayerStrict, enablePlayerStrict, makePlayerStrictPermanent, pla
 import { t } from "@/i18n";
 import { confirmDialog } from "@/sdk/ui/dialogs";
 import { el } from "@/sdk/ui/dom";
-import { Screen } from "@/sdk/ui/screen";
 import { toasts } from "@/sdk/ui/toasts";
 import { findCharacter } from "@/sdk/characters";
 import { modStorage, saveStorage } from "@/storage";
@@ -11,9 +10,10 @@ import { formatDateTime, memberLabel, strictLabel } from "@/ui/components/labels
 import { playerCollarLocked, proposeCollarLock } from "@/features/padlock/strict/collarLock";
 import { playerSettingsLocked } from "@/features/padlock/strict/ownerSettings";
 import { confirmPermanentStrict } from "@/ui/components/permanentConfirm";
+import { SlotPage } from "../SlotPage";
 import { tp, tx, absenceNote, strictStatus } from "./shared";
 
-export abstract class StrictPage extends Screen {
+export abstract class StrictPage extends SlotPage {
     protected value(parent: HTMLElement, label: string, value: string): void {
         this.row({ parent, label }).append(el("span", "up-form-row__value", value));
     }

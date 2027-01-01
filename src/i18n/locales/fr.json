@@ -2,6 +2,7 @@
     "toasts": {
         "mod_loaded": "$name est prêt, amuse-toi bien avec l'addon :3",
         "mod_failed": "$name n'a pas fini de charger. Recharge la page.",
+        "mod_partial": "Une partie de $name ne marche pas avec cette version du jeu.",
         "correct_combination": "Combinaison acceptée, ne leur dis rien",
         "profile_saved": "Enregistré dans tes profils",
         "combination_reset": "Combinaison supprimée",
@@ -565,13 +566,9 @@
     },
     "lock_slots": {
         "name": "Emplacements verrouillés",
-        "choose": "Choisir les emplacements",
-        "edit": "Choisir",
-        "view": "Voir",
         "description": "Avec un Divine Padlock sur toi, tu ne peux pas retirer ni échanger ce qui s'y trouve, cordes comprises.",
         "who": "Qui peut changer ce qui est verrouillé",
         "members": "Membres qui peuvent aussi le changer",
-        "hint": "Choisis sur le corps ou dans la liste.",
         "unpadlocked": "Sans cadenas",
         "request": "$name veut verrouiller ces emplacements quand tu portes un Divine Padlock : $slots.",
         "changed": "$name a changé tes emplacements verrouillés : $slots."

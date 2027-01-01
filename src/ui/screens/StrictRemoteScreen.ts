@@ -9,8 +9,8 @@ import type { OwnerSetting, StoredOwnerSetting } from "@/core/ownerSettings";
 import { sendRemoteLockRequest } from "@/features/remoteControl/ownerLock";
 import { interactionsPermission } from "@/core/interactions";
 import { sendInteractionLevel } from "@/features/padlock/strict/interactionsLock";
-import { sendSlots, slotNames } from "@/features/padlock/strict/slotLock";
-import { SlotLockScreen } from "./SlotLockScreen";
+import { sendSlots } from "@/features/padlock/strict/slotLock";
+import { SlotPage } from "./SlotPage";
 import { sendAntiSwitch } from "@/features/padlock/strict/antiDeaf";
 import { relationshipBetween } from "@/features/padlock/relations";
 import { antiDeafPermission, BLOCK_FLAGS, type BlockKind } from "@/core/antiDeaf";
@@ -20,7 +20,6 @@ import { PUT_ROLES, PutRole, REMOTE_ROLES, RemoteRole } from "@/core/roles";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
 import { el } from "@/sdk/ui/dom";
-import { Screen } from "@/sdk/ui/screen";
 import { storageOf } from "@/storage";
 import { formatDateTime, interactionLevels, memberLabel, roleLabel, strictLabel } from "@/ui/components/labels";
 import { renderMemberNumbersEditor } from "@/ui/components/memberNumbersEditor";
@@ -34,7 +33,7 @@ function knownMember(member: number, target: Character, kept?: string): string {
     return memberLabel(member, kept ?? (target.Ownership?.MemberNumber === member ? target.Ownership.Name : Player.FriendNames?.get(member)));
 }
 
-export class StrictRemoteScreen extends Screen {
+export class StrictRemoteScreen extends SlotPage {
     public constructor(private readonly member: number, private readonly back: () => void) {
         super();
     }
@@ -77,7 +76,8 @@ export class StrictRemoteScreen extends Screen {
             items: [
                 { label: t("settings.padlock.strict_title"), load: (page) => this.loadStrictPage(page) },
                 { label: tr("name"), load: (page) => this.loadRemotePage(page) },
-                { label: t("owner_settings.title"), load: (page) => this.loadSettingsPage(page) }
+                { label: t("owner_settings.title"), load: (page) => this.loadSettingsPage(page) },
+                { label: t("lock_slots.name"), load: (page) => this.loadSlotsPage(page), run: () => this.drawStage() }
             ]
         });
     }
@@ -341,9 +341,6 @@ export class StrictRemoteScreen extends Screen {
         changes.toggle("removal", "block_item_removal", !!padlock.itemRemovalOff, switchBlock("removal"));
         changes.toggle("cloth", "block_cloth_changes", !!padlock.clothChangesOff, switchBlock("cloth"));
         setting.roleMenu(changes.section, t("block_cloth_changes.who"), "clothesRole");
-        this.slotLock(changes.section, target, storage, antiDeafPermission(padlock.changesRole, relationship) === "denied");
-        setting.roleMenu(changes.section, t("lock_slots.who"), "slotsRole");
-        setting.memberList(changes.section, t("lock_slots.members"), "slotsMembers", padlock.slotsMembers ?? []);
         setting.roleMenu(changes.section, t("anti_deaf.role"), "changesRole");
 
         const friends = block("hide_friends", padlock.hideFriendsRole);
@@ -352,16 +349,24 @@ export class StrictRemoteScreen extends Screen {
         if (isOwner) setting.memberList(friends.section, t("hide_friends.exceptions"), "visibleFriends", padlock.visibleFriends ?? []);
     }
 
-    private slotLock(section: HTMLElement, target: Character, storage: ModStorage, denied: boolean): void {
-        const lock = storage.padlock.slotLock;
-        const groups = lock?.groups ?? [];
-        const setter = lock?.by && lockedNote(knownMember(lock.by.member, target, lock.by.name));
-        this.row({ parent: section, label: t("lock_slots.name") }).append(el("span", "up-form-row__value", slotNames(groups)));
-        this.button({
-            parent: this.row({ parent: section, label: t("lock_slots.choose"), description: this.settingsLockNote(target, storage) ?? setter ?? t("lock_slots.description") }),
-            text: t(denied ? "lock_slots.view" : "lock_slots.edit"),
-            onClick: () => this.open(new SlotLockScreen({ target, groups, locked: () => denied, save: (next) => void sendSlots(this.member, next) }))
+    private loadSlotsPage(page: HTMLElement): void {
+        const watched = this.watch();
+        if (!watched) return;
+        const { target, storage } = watched;
+        const { slotLock, slotsMembers, changesRole } = storage.padlock;
+        const by = slotLock?.by;
+        const denied = antiDeafPermission(changesRole, relationshipBetween(Player, target)) === "denied";
+        const side = this.loadSlots(page, {
+            target,
+            groups: slotLock?.groups ?? [],
+            note: this.settingsLockNote(target, storage) ?? (by && lockedNote(knownMember(by.member, target, by.name))),
+            locked: () => denied,
+            save: (groups) => void sendSlots(this.member, groups).then((ok) => this.reloadIfFailed(ok))
         });
+        const setting = this.settingControls(target, storage, target.IsOwnedByCharacter(Player));
+        const access = this.section({ parent: side });
+        setting.roleMenu(access, t("lock_slots.who"), "slotsRole");
+        setting.memberList(access, t("lock_slots.members"), "slotsMembers", slotsMembers ?? []);
     }
 
     protected override onExit(): void {

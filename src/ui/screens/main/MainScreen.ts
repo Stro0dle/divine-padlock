@@ -24,8 +24,7 @@ import { playerRemoteLocked } from "@/features/remoteControl/ownerLock";
 import { playerCanLockInteractions, playerInteractionsLocked } from "@/features/padlock/strict/interactionsLock";
 import { playerSettingsLocked } from "@/features/padlock/strict/ownerSettings";
 import { deafenedUnderPadlock, gaggedUnderPadlock, selfRemovalBlocked } from "@/features/padlock/antiCheat/senseGuards";
-import { playerSlotsLocked, setPlayerSlots, slotNames } from "@/features/padlock/strict/slotLock";
-import { SlotLockScreen } from "../SlotLockScreen";
+import { playerSlotsLocked, setPlayerSlots } from "@/features/padlock/strict/slotLock";
 import { BLOCK_FLAGS, blockedByOther, DEFAULT_ANTI_DEAF_ROLE, setBlock, type BlockKind } from "@/core/antiDeaf";
 import { wearsPadlocks, tp, tx, settingsLockedByLabel, settingsLockedBy, remoteLockedByLabel, remoteLockedBy } from "./shared";
 import { StrictPage } from "./StrictPage";
@@ -61,11 +60,9 @@ export class MainScreen extends StrictPage {
                 {
                     label: t("settings.padlock.name"),
                     load: (page) => this.loadPadlock(page),
-                    unload: () => {
-                        for (const list of this.padlockMembers) list.commitPending();
-                        this.padlockMembers = [];
-                    }
+                    unload: () => this.commitMembers()
                 },
+                { label: t("lock_slots.name"), load: (page) => this.loadSlotsPage(page), run: () => this.drawStage(), unload: () => this.commitMembers() },
                 { label: tp("strict_title"), load: (page) => this.loadStrict(page) },
                 { label: t("settings.profiles.name"), load: (page) => this.loadProfiles(page) },
                 {
@@ -209,26 +206,38 @@ export class MainScreen extends StrictPage {
             (section) => {
                 this.blockToggle(section, "cloth", "block_cloth_changes", wearsPadlocks);
                 this.roleMenu(section, t("block_cloth_changes.who"), "clothesRole", PutRole.PUBLIC, () => playerSettingsLocked() || !!modStorage.padlock.clothChangesOff);
-                this.slotLock(section);
             });
         this.restriction(page, "friends", "hide_friends", "hideFriendsRole", fullyBlind, (section) => {
             this.memberList(section, t("hide_friends.exceptions"), "visibleFriends", () => playerSettingsLocked() || !!modStorage.padlock.hideFriends);
         });
     }
 
-    private slotLock(section: HTMLElement): void {
-        const { padlock } = modStorage;
-        const groups = padlock.slotLock?.groups ?? [];
-        const by = padlock.slotLock?.by;
-        const held = playerSettingsLocked() ? settingsLockedBy() : by && by.member !== Player.MemberNumber ? tp("strict_status_locked", { name: memberLabel(by.member, by.name) }) : t("lock_slots.description");
-        this.value(section, t("lock_slots.name"), slotNames(groups));
-        this.button({
-            parent: this.row({ parent: section, label: t("lock_slots.choose"), description: held }),
-            text: t(playerSlotsLocked() ? "lock_slots.view" : "lock_slots.edit"),
-            onClick: () => this.open(new SlotLockScreen({ target: Player, groups, locked: playerSlotsLocked, save: setPlayerSlots }))
+    private slotsNote(): string | undefined {
+        if (playerSettingsLocked()) return settingsLockedBy();
+        const by = modStorage.padlock.slotLock?.by;
+        if (by && by.member !== Player.MemberNumber) return tp("strict_status_locked", { name: memberLabel(by.member, by.name) });
+        return playerSlotsLocked() ? t("settings.padlock.locked_while_worn") : undefined;
+    }
+
+    private loadSlotsPage(page: HTMLElement): void {
+        const side = this.loadSlots(page, {
+            target: Player,
+            groups: modStorage.padlock.slotLock?.groups ?? [],
+            note: this.slotsNote(),
+            locked: playerSlotsLocked,
+            save: (groups) => {
+                setPlayerSlots(groups);
+                this.reload();
+            }
         });
-        this.roleMenu(section, t("lock_slots.who"), "slotsRole", DEFAULT_ANTI_DEAF_ROLE, playerSlotsLocked);
-        this.memberList(section, t("lock_slots.members"), "slotsMembers", playerSlotsLocked);
+        const access = this.section({ parent: side });
+        this.roleMenu(access, t("lock_slots.who"), "slotsRole", DEFAULT_ANTI_DEAF_ROLE, playerSlotsLocked);
+        this.memberList(access, t("lock_slots.members"), "slotsMembers", playerSlotsLocked);
+    }
+
+    private commitMembers(): void {
+        for (const list of this.padlockMembers) list.commitPending();
+        this.padlockMembers = [];
     }
 
     private interactionLevel(section: HTMLElement): void {
@@ -428,7 +437,7 @@ export class MainScreen extends StrictPage {
     }
 
     public override exit(): void {
-        for (const list of this.padlockMembers) list.commitPending();
+        this.commitMembers();
         this.remoteMembers?.commitPending();
         closeModal();
         saveStorage();

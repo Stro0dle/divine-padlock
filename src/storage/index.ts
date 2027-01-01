@@ -22,7 +22,7 @@ import { isInteractionLevel } from "@/core/interactions";
 import { sanitizeSlotLock } from "@/core/slotLock";
 import { BLOCK_FLAGS, sanitizeBlockedBy } from "@/core/antiDeaf";
 import { debounce, hook, HookPriority } from "@/sdk/hooks";
-import { logger } from "@/sdk/log";
+import { logger, runStep } from "@/sdk/log";
 import { onPacket, sendPacket } from "@/sdk/messaging";
 import { clearLocalCopies, keepUnreadable, tidyLocalCopies } from "./localCopies";
 
@@ -397,7 +397,7 @@ export function loadStorage(): void {
         // Someone we know may have forgotten us: BC drops its characters on a kick.
         if (data.hello === true || (!sender.UltimatePadlock && data.answer !== true)) sendSnapshot(sender.MemberNumber);
         sender.UltimatePadlock = storage;
-        for (const listener of remoteStorageListeners) listener(sender);
+        for (const listener of remoteStorageListeners) runStep(() => listener(sender));
     });
 
     // ChatRoomSync is async since BC R134: broadcast once the room is loaded.

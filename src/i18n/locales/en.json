@@ -2,6 +2,7 @@
     "toasts": {
         "mod_loaded": "$name is ready, enjoy the addon :3",
         "mod_failed": "$name didn't fully load. Reload the page.",
+        "mod_partial": "Some of $name doesn't work with this version of the game.",
         "correct_combination": "Combination accepted, don't tell them",
         "profile_saved": "Saved to your profiles",
         "combination_reset": "Combination removed",
@@ -565,13 +566,9 @@
     },
     "lock_slots": {
         "name": "Locked slots",
-        "choose": "Choose the slots",
-        "edit": "Choose",
-        "view": "View",
         "description": "While you wear a Divine Padlock, you can't take off or swap what's in these slots, ropes included.",
         "who": "Who can change what's in the locked slots",
         "members": "Members who can change it too",
-        "hint": "Pick the slots on the body or in the list.",
         "unpadlocked": "Without padlock",
         "request": "$name wants to lock these slots while you wear a Divine Padlock: $slots.",
         "changed": "$name changed your locked slots: $slots."

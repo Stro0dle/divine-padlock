@@ -2,6 +2,7 @@
     "toasts": {
         "mod_loaded": "$name 準備好了，好好享受這個模組吧 :3",
         "mod_failed": "$name 沒有完全載入，請重新整理頁面",
+        "mod_partial": "$name 的部分功能無法在目前的遊戲版本中使用",
         "correct_combination": "密碼正確，別跟他們說喔",
         "profile_saved": "已儲存到你的設定檔",
         "combination_reset": "密碼已移除",
@@ -565,13 +566,9 @@
     },
     "lock_slots": {
         "name": "鎖定的部位",
-        "choose": "選擇部位",
-        "edit": "選擇",
-        "view": "查看",
         "description": "佩戴 Divine Padlock 時，你不能取下或更換這些部位上的物品，繩子也不行。",
         "who": "誰可以更換鎖定部位的物品",
         "members": "也可以更換的成員",
-        "hint": "在身體上或清單中選擇。",
         "unpadlocked": "沒上鎖的",
         "request": "$name 想在你佩戴 Divine Padlock 時鎖定這些部位：$slots。",
         "changed": "$name 更改了你鎖定的部位：$slots。"

@@ -9,7 +9,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
         changes: [
             "The clothes lock is no longer set on each padlock: \"Lock the outfit\" is now the general \"Block changing clothes\" option. While you wear a Divine Padlock, you can't change your clothes, and a menu sets who else can. Padlocks that had it on are converted.",
             "\"Block changing clothes\" also covers the wardrobe, whole outfits and undo.",
-            "New \"Locked slots\" option: pick slots on the body, like for sync. While you wear a Divine Padlock, what is in them can't be taken off or swapped, even items that can't take a padlock, like ropes. Only your owner and whoever set the slots can change them, or the role and the members you choose. Opening your last Divine Padlock frees them.",
+            "New \"Locked slots\" page: pick slots on the body, like for sync. While you wear a Divine Padlock, what is in them can't be taken off or swapped, even items that can't take a padlock, like ropes. Only your owner and whoever set the slots can change them, or the role and the members you choose. Opening your last Divine Padlock frees them.",
             "When a setting blocks an action, a message now names the setting and who set it.",
             "New \"Allowed interactions\" section in the padlock settings: the game's own setting, which can now be locked. You choose who else can change or lock it: your owner directly, others if you accept. Nobody can choose a level that would shut themselves out, so only your owner can set \"Owner only\".",
             "New \"Hide online friends when blind\" option, off by default: when fully blind, you only see and beep the friends you listed, WCE included. You can still answer beeps. Thanks to Bawoo.",
@@ -23,6 +23,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
             "Fix: a Divine Padlock set to the Mistress base lock needs the Mistress key to open, and only those who have the Mistress Padlock can choose it. Whoever placed it, the listed members, the owner and the lovers don't need the key.",
             "Fix: AFC lovers can put on, change and remove Divine Padlocks set to the Lovers base lock.",
             "Fix: on the Sync page, a character kneeling, on all fours or upside down stays in the frame, with the zones on the body.",
+            "An error in the mod no longer blocks the game.",
+            "A message at login tells you when part of the mod doesn't work with the current version of the game.",
             "Fix: players with Divine Padlock sometimes didn't show as having it until you logged in again. Both players need this version.",
             "Fix: changes made while the connection drops are saved again once you are back online.",
             "Fix: on a phone held upright, the left page of the book scrolls, so every menu can be reached, and labels are no longer squeezed by the menus next to them.",

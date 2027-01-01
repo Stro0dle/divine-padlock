@@ -2,6 +2,7 @@
     "toasts": {
         "mod_loaded": "$name è pronto, goditi l'addon :3",
         "mod_failed": "$name non si è caricato del tutto. Ricarica la pagina.",
+        "mod_partial": "Una parte di $name non funziona con questa versione del gioco.",
         "correct_combination": "Combinazione accettata, non dirglielo",
         "profile_saved": "Salvato nei tuoi profili",
         "combination_reset": "Combinazione rimossa",
@@ -565,13 +566,9 @@
     },
     "lock_slots": {
         "name": "Posizioni bloccate",
-        "choose": "Scegli le posizioni",
-        "edit": "Scegli",
-        "view": "Vedi",
         "description": "Finché indossi un Divine Padlock, non puoi togliere né cambiare ciò che si trova in queste posizioni, corde comprese.",
         "who": "Chi può cambiare ciò che è bloccato",
         "members": "Membri che possono cambiarlo anche loro",
-        "hint": "Scegli sul corpo o nella lista.",
         "unpadlocked": "Senza lucchetto",
         "request": "$name vuole bloccare queste posizioni finché indossi un Divine Padlock: $slots.",
         "changed": "$name ha cambiato le tue posizioni bloccate: $slots."

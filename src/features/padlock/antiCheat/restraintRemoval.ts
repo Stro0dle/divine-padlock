@@ -1,6 +1,6 @@
 import { colorsEqual } from "@/core/items";
 import { remoteControlState } from "@/features/remoteControl/state";
-import { createScopeFlag, hookOptional, HookPriority } from "@/sdk/hooks";
+import { createScopeFlag, hookLoose, HookPriority } from "@/sdk/hooks";
 import { hadRecentTrustedClick, isExternalContext } from "../guards";
 import { slotHeld, slotLockedFor } from "../registry";
 import { explainBlock, type ExplainedBlock } from "./explainBlock";
@@ -54,13 +54,13 @@ function struggleBlockedBy(target: Character, item: Item | null): ExplainedBlock
 
 function registerStruggleRefusal(): void {
     for (const fn of ["DialogStruggleStart", "StruggleMinigameStart"]) {
-        hookOptional(fn, HookPriority.TOP, (args, next) => {
+        hookLoose(fn, HookPriority.TOP, (args, next) => {
             const [target, action, worn, added] = args as [Character, string, Item | null, DialogInventoryItem | null];
             const reason = action === "LockPick" || added?.Asset.IsLock ? null : struggleBlockedBy(target, worn);
             return reason ? explainBlock(reason, target) : next(args);
         });
     }
-    hookOptional("StruggleChatRoomStart", HookPriority.TOP, (args, next) => {
+    hookLoose("StruggleChatRoomStart", HookPriority.TOP, (args, next) => {
         const reason = removalBlockedBy(Player, args[0] as Item);
         return reason ? explainBlock(reason) : next(args);
     });
@@ -68,7 +68,7 @@ function registerStruggleRefusal(): void {
 
 function registerSwapGuards(): void {
     // BC removes the worn item before putting the new one on: a refused removal there would leave both.
-    hookOptional("CharacterAppearanceSetItem", HookPriority.TOP, (args, next) => {
+    hookLoose("CharacterAppearanceSetItem", HookPriority.TOP, (args, next) => {
         const [target, group, asset] = args as [Character, AssetGroupName, Asset | null];
         if (!asset) return next(args);
         const reason = swapBlockedBy(target, group, asset.Name);
@@ -82,7 +82,7 @@ function registerSwapGuards(): void {
         }
         return allowedRemoval.run(() => next(args));
     });
-    hookOptional("InventoryWearItems", HookPriority.TOP, (args, next) => {
+    hookLoose("InventoryWearItems", HookPriority.TOP, (args, next) => {
         const [target, added, ...rest] = args as [Character, Item | readonly Item[], ...unknown[]];
         const items = [added].flat() as Item[];
         const reasons = items.map((item) => (item?.Asset ? swapBlockedBy(target, item.Asset.Group.Name, item.Asset.Name) : null));
@@ -96,7 +96,7 @@ function registerSwapGuards(): void {
 
 // "Player.Appearance = ..." and outfit loads end here. BC empties the appearance, then calls InventoryWearItems: that call must not be judged again.
 function registerAppearanceGuard(): void {
-    hookOptional("InventoryReplaceAppearance", HookPriority.TOP, (args, next) => {
+    hookLoose("InventoryReplaceAppearance", HookPriority.TOP, (args, next) => {
         const [target, items, ...rest] = args as [Character, readonly Item[], ...unknown[]];
         const dressed = keepsClothes(target) ? withWornClothes(target, items) : items;
         const lost = guardsSelf(target) ? target.Appearance.filter((worn) => !items.some((item) => item.Asset === worn.Asset) && removalBlockedBy(target, worn)) : [];
@@ -111,5 +111,5 @@ export function registerRestraintRemovalGuards(): void {
     registerStruggleRefusal();
     registerSwapGuards();
     registerAppearanceGuard();
-    hookOptional("TimerInventoryRemove", HookPriority.TOP, (args, next) => allowedRemoval.run(() => next(args)));
+    hookLoose("TimerInventoryRemove", HookPriority.TOP, (args, next) => allowedRemoval.run(() => next(args)));
 }

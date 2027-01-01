@@ -1,12 +1,16 @@
-import { hook, HookPriority } from "./mod";
+import { everyHookWorks, hook, HookPriority } from "./mod";
 import { logger } from "./log";
 
-export { hook, HookPriority };
+export { everyHookWorks, hook, HookPriority };
 
 type LooseHook = (args: any[], next: (args: any[]) => any) => any;
 
 function resolveGlobal(path: string): unknown {
     return path.split(".").reduce<unknown>((obj, key) => (obj as Record<string, unknown> | undefined)?.[key], globalThis);
+}
+
+export function hookLoose(functionName: string, priority: HookPriority, callback: LooseHook): void {
+    hook(functionName as never, priority, callback as never);
 }
 
 export function hookOptional(functionName: string, priority: HookPriority, callback: LooseHook): boolean {

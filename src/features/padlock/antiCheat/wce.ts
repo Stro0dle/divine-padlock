@@ -3,7 +3,7 @@ import { t } from "@/i18n";
 import { callOriginal } from "@/sdk/mod";
 import { modStorage } from "@/storage";
 import { toasts } from "@/sdk/ui/toasts";
-import { hook, hookOptional, HookPriority } from "@/sdk/hooks";
+import { hook, hookLoose, HookPriority } from "@/sdk/hooks";
 import { hideMessengerFriends } from "../integration/wceFriends";
 import { hasProtectedPadlock, isGroupProtected } from "./protection";
 
@@ -48,20 +48,20 @@ function fromPlayerInput(): boolean {
 }
 
 function registerStruggleGuards(): void {
-    hookOptional("StruggleLockPickDraw", HookPriority.TOP, (args, next) =>
+    hookLoose("StruggleLockPickDraw", HookPriority.TOP, (args, next) =>
         struggleBlocked() ? callOriginal("StruggleLockPickDraw", args as [Character]) : next(args));
 
-    hookOptional("StruggleFlexibilityCheck", HookPriority.TOP, (args, next) =>
+    hookLoose("StruggleFlexibilityCheck", HookPriority.TOP, (args, next) =>
         struggleBlocked() ? callOriginal("StruggleFlexibilityCheck", []) : next(args));
 
     for (const fn of ["StruggleStrengthProcess", "StruggleDexterityProcess"]) {
-        hookOptional(fn, HookPriority.TOP, (args, next) =>
+        hookLoose(fn, HookPriority.TOP, (args, next) =>
             struggleBlocked() && !fromPlayerInput() ? undefined : next(args));
     }
 }
 
 function registerLayeringGuard(): void {
-    hookOptional("Layering.Load", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
+    hookLoose("Layering.Load", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         if (!Layering.Readonly || !strictKeeps(Layering.Item, Layering.Character)) return next(args);
         const restore = () => {
             Layering.Readonly = true;

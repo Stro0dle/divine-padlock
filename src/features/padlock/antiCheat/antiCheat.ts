@@ -1,6 +1,6 @@
 import { BLOCKED_CHEAT_COMMANDS } from "@/config";
 import { modStorage, repairSave, saveWasEdited } from "@/storage";
-import { hook, hookOptional, HookPriority } from "@/sdk/hooks";
+import { hook, hookLoose, hookOptional, HookPriority } from "@/sdk/hooks";
 import { pulse } from "@/sdk/pulse";
 import { announce, repeated } from "../announce";
 import { logPadlockEvent } from "../eventLog";
@@ -46,7 +46,7 @@ function registerRemovalGuards(): void {
         return removable.length ? next([target, removable, ...args.slice(2)]) : [];
     };
     if (!hookOptional("InventoryRemoveItems", HookPriority.OVERRIDE_BEHAVIOR, removalHook)) {
-        hookOptional("InventoryRemove", HookPriority.OVERRIDE_BEHAVIOR, removalHook);
+        hookLoose("InventoryRemove", HookPriority.OVERRIDE_BEHAVIOR, removalHook);
     }
 }
 
@@ -83,10 +83,10 @@ function registerWearGuards(): void {
 
 function registerExitGuards(): void {
     const strict = () => modStorage.padlock.strict === true;
-    hookOptional("DialogCanCallMaids", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => !strict() && next(args));
-    hookOptional("DialogCallMaids", HookPriority.TOP, (args, next) => (strict() ? undefined : bcExit.run(() => next(args))));
+    hookLoose("DialogCanCallMaids", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => !strict() && next(args));
+    hookLoose("DialogCallMaids", HookPriority.TOP, (args, next) => (strict() ? undefined : bcExit.run(() => next(args))));
     for (const fn of ["WheelFortuneIsolationCell", "ServerHandleLeashBeep", "ChatSearchResponse", "ChatRoomSync", "ChatRoomSyncRoomProperties"]) {
-        hookOptional(fn, HookPriority.TOP, (args, next) => bcExit.run(() => next(args)));
+        hookLoose(fn, HookPriority.TOP, (args, next) => bcExit.run(() => next(args)));
     }
 
     hook("ChatRoomLeave", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
@@ -112,7 +112,7 @@ function registerOwnerGuards(): void {
         }
         return next(args);
     });
-    hookOptional("PreferenceSubscreenDifficultyConfirm", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
+    hookLoose("PreferenceSubscreenDifficultyConfirm", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         if (PreferenceDifficultyLevel !== null && PreferenceDifficultyLevel < Player.GetDifficulty() && playerCheatsBlocked()) {
             return refuseForPadlock();
         }
@@ -166,7 +166,7 @@ function registerCommandGuard(): void {
 export function registerAntiCheat(): void {
     installTrustedClickTracker();
     for (const fn of ["ChatRoomSafewordRevert", "ChatRoomSafewordRelease"]) {
-        hookOptional(fn, HookPriority.TOP, (args, next) => {
+        hookLoose(fn, HookPriority.TOP, (args, next) => {
             forgetPausedSlots();
             return safewordAction.run(() => next(args));
         });

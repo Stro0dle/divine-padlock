@@ -20,7 +20,7 @@ export function runStep(step: () => void): boolean {
         step();
         return true;
     } catch (error) {
-        logger.error(`${step.name || "Start-up step"} failed:`, error);
+        logger.error(`${step.name || "A step"} failed:`, error);
         return false;
     }
 }

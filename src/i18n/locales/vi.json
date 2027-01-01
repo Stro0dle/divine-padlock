@@ -2,6 +2,7 @@
     "toasts": {
         "mod_loaded": "$name đã sẵn sàng, chơi addon vui nha :3",
         "mod_failed": "$name chưa tải xong. Tải lại trang nha.",
+        "mod_partial": "Một phần của $name không chạy được với phiên bản game này.",
         "correct_combination": "Mã khóa đúng, đừng nói cho ai biết nha",
         "profile_saved": "Đã lưu vào hồ sơ",
         "combination_reset": "Đã xóa mã khóa",
@@ -565,13 +566,9 @@
     },
     "lock_slots": {
         "name": "Vị trí bị khóa",
-        "choose": "Chọn vị trí",
-        "edit": "Chọn",
-        "view": "Xem",
         "description": "Khi đang đeo Divine Padlock, bạn không thể tháo hay đổi đồ ở các vị trí này, kể cả dây thừng.",
         "who": "Ai có thể đổi đồ ở vị trí bị khóa",
         "members": "Thành viên cũng có thể đổi",
-        "hint": "Chọn trên cơ thể hoặc trong danh sách.",
         "unpadlocked": "Không có ổ khóa",
         "request": "$name muốn khóa các vị trí này khi bạn đeo Divine Padlock: $slots.",
         "changed": "$name đã đổi các vị trí bị khóa của bạn: $slots."

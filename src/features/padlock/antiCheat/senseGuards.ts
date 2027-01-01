@@ -1,6 +1,6 @@
 import { WARDROBE_GUARD_IGNORED_GROUPS } from "@/config";
 import { modStorage } from "@/storage";
-import { hook, hookOptional, HookPriority } from "@/sdk/hooks";
+import { hook, hookLoose, HookPriority } from "@/sdk/hooks";
 import { hasKeyToPadlock, outfitLockedFor } from "../registry";
 import { Group, protectedGroups } from "./protection";
 
@@ -72,7 +72,7 @@ function lockUngarbledSetting(): void {
 export function registerSenseGuards(): void {
     lockUngarbledSetting();
     // MPA removes "deafen" from the effects at priority 10 and garbles with the original ignoreOOC.
-    hookOptional("SpeechTransformProcess", HookPriority.TOP, (args, next) => {
+    hookLoose("SpeechTransformProcess", HookPriority.TOP, (args, next) => {
         const [character, text, effects] = args as [Character, unknown, unknown];
         if (typeof text !== "string" || !Array.isArray(effects) || !effects.includes("deafen") || !deafOocIsLocked()) return next(args);
         return next([character, muffleOoc(text), effects, true]);

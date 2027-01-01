@@ -18,7 +18,7 @@ const ANSWER = "lockSlotsAnswer";
 const answers = pendingAnswers<string, string>();
 const asking = new Set<number>();
 
-export const slotNames = (groups: readonly Group[]): string =>
+const slotNames = (groups: readonly Group[]): string =>
     groups.map((group) => AssetGroupGet(Player.AssetFamily, group)?.Description ?? group).join(", ") || "—";
 
 export function playerSlotsLocked(): boolean {

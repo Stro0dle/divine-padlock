@@ -1,6 +1,6 @@
 import { PADLOCK_ASSET_NAME } from "@/config";
 import { onRemoteStorage, saveStorage } from "@/storage";
-import { createScopeFlag, hook, hookOptional, HookPriority } from "@/sdk/hooks";
+import { createScopeFlag, hook, hookLoose, hookOptional, HookPriority } from "@/sdk/hooks";
 import { BaseLock } from "@/core/roles";
 import { sentOpens, type SentItem } from "@/core/sent";
 import { isPadlockAsset, PADLOCK_IMAGE } from "../asset";
@@ -293,7 +293,7 @@ function registerSyncHooks(): void {
         });
     });
 
-    hookOptional("ChatRoomSyncMemberJoin", HookPriority.OBSERVE, (args, next) => {
+    hookLoose("ChatRoomSyncMemberJoin", HookPriority.OBSERVE, (args, next) => {
         const result = serverSync.run(() => next(args));
         markAllRemoteLocks();
         return result;
@@ -313,7 +313,7 @@ function registerSyncHooks(): void {
     });
 
     // R135 routes the server's ChatRoomSyncSingle event to ChatRoomSyncCharacter and never calls ChatRoomSyncSingle.
-    hookOptional("ChatRoomSyncCharacter", HookPriority.OBSERVE, onCharacterSync);
+    hookLoose("ChatRoomSyncCharacter", HookPriority.OBSERVE, onCharacterSync);
     hookOptional("ChatRoomSyncSingle", HookPriority.OBSERVE, onCharacterSync);
 
     hook("ChatRoomCharacterItemUpdate", HookPriority.ADD_BEHAVIOR, (args, next) => {

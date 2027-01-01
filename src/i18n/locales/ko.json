@@ -2,6 +2,7 @@
     "toasts": {
         "mod_loaded": "$name 준비 완료, 애드온 즐겨 :3",
         "mod_failed": "$name 로딩이 완료되지 않았어. 페이지를 새로고침해 줘",
+        "mod_partial": "$name 일부 기능이 이 게임 버전에서 작동하지 않아",
         "correct_combination": "암호 맞음. 다른 사람한텐 비밀이야",
         "profile_saved": "프로필에 저장했어",
         "combination_reset": "암호 삭제됨",
@@ -565,13 +566,9 @@
     },
     "lock_slots": {
         "name": "잠긴 부위",
-        "choose": "부위 선택",
-        "edit": "선택",
-        "view": "보기",
         "description": "Divine Padlock을 착용한 동안에는 이 부위의 물건을 벗거나 바꿀 수 없습니다. 밧줄도 마찬가지입니다.",
         "who": "잠긴 부위를 바꿀 수 있는 사람",
         "members": "함께 바꿀 수 있는 회원",
-        "hint": "몸이나 목록에서 고르세요.",
         "unpadlocked": "자물쇠 없음",
         "request": "$name 님이 Divine Padlock을 착용한 동안 이 부위를 잠그려고 합니다: $slots.",
         "changed": "$name 님이 잠긴 부위를 바꿨습니다: $slots."

@@ -5,6 +5,7 @@ import { loadPadlockFeature } from "@/features/padlock";
 import { loadRemoteControl } from "@/features/remoteControl";
 import { t } from "@/i18n";
 import { bootstrap } from "@/sdk/bootstrap";
+import { everyHookWorks } from "@/sdk/hooks";
 import { logger, runStep } from "@/sdk/log";
 import { toasts } from "@/sdk/ui/toasts";
 import { loadStorage } from "@/storage";
@@ -43,6 +44,7 @@ async function initialize(): Promise<void> {
     } else {
         toasts.error({ title: t("toasts.mod_failed", { name: MOD_NAME }), message: MOD_VERSION, duration: 10000 });
     }
+    if (!everyHookWorks()) toasts.warning({ title: t("toasts.mod_partial", { name: MOD_NAME }), message: MOD_VERSION, duration: 10000 });
     runStep(announceUpdateIfNeeded);
     runStep(announceSaveResetIfNeeded);
     runStep(watchForNewVersion);

@@ -2,6 +2,7 @@
     "toasts": {
         "mod_loaded": "$name jest gotowy, baw się dobrze z dodatkiem :3",
         "mod_failed": "$name nie załadował się w pełni. Odśwież stronę.",
+        "mod_partial": "Część $name nie działa z tą wersją gry.",
         "correct_combination": "Kombinacja przyjęta, tylko nikomu nie mów",
         "profile_saved": "Zapisano w twoich profilach",
         "combination_reset": "Kombinacja usunięta",
@@ -565,13 +566,9 @@
     },
     "lock_slots": {
         "name": "Zablokowane miejsca",
-        "choose": "Wybierz miejsca",
-        "edit": "Wybierz",
-        "view": "Zobacz",
         "description": "Gdy nosisz Divine Padlock, nie możesz zdjąć ani zamienić tego, co jest w tych miejscach, także lin.",
         "who": "Kto może zmieniać zablokowane miejsca",
         "members": "Członkowie, którzy też mogą je zmieniać",
-        "hint": "Wybierz na ciele lub na liście.",
         "unpadlocked": "Bez kłódki",
         "request": "$name chce zablokować te miejsca, gdy nosisz Divine Padlock: $slots.",
         "changed": "$name zmienia twoje zablokowane miejsca: $slots."

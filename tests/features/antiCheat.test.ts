@@ -21,6 +21,10 @@ vi.mock("@/sdk/hooks", () => ({
         if (name === "ServerSend" && priority < 0) approveHooks.push(callback);
         hooks.set(name, callback);
     },
+    hookLoose: (name: string, priority: number, callback: Hook) => {
+        hooks.set(name, callback);
+        priorities.set(name, priority);
+    },
     hookOptional: (name: string, priority: number, callback: Hook) => {
         hooks.set(name, callback);
         priorities.set(name, priority);

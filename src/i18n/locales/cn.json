@@ -2,6 +2,7 @@
     "toasts": {
         "mod_loaded": "$name 已就绪，好好享受这个插件吧 :3",
         "mod_failed": "$name 没有完全加载，请刷新页面",
+        "mod_partial": "$name 的部分功能无法在当前游戏版本中使用",
         "correct_combination": "密码正确，可别告诉他们哦",
         "profile_saved": "已保存到你的配置",
         "combination_reset": "密码已移除",
@@ -565,13 +566,9 @@
     },
     "lock_slots": {
         "name": "锁定的部位",
-        "choose": "选择部位",
-        "edit": "选择",
-        "view": "查看",
         "description": "佩戴 Divine Padlock 时，你不能取下或更换这些部位上的物品，绳子也不行。",
         "who": "谁可以更换锁定部位的物品",
         "members": "也可以更换的成员",
-        "hint": "在身体上或列表中选择。",
         "unpadlocked": "没上锁的",
         "request": "$name 想在你佩戴 Divine Padlock 时锁定这些部位：$slots。",
         "changed": "$name 更改了你锁定的部位：$slots。"

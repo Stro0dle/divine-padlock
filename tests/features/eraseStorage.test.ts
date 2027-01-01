@@ -8,6 +8,7 @@ vi.mock("@/sdk/hooks", () => ({
     debounce: () => ({ schedule: vi.fn(), cancel: vi.fn(), flush: vi.fn() })
 }));
 
+const storage = await import("@/storage");
 const local = new Map<string, string>([[`Vq7Lb${(4242).toString(36)}`, "old local copy"]]);
 const player = {
     MemberNumber: 4242,
@@ -37,7 +38,6 @@ beforeAll(() => {
 
 describe("storage copies", () => {
     it("keeps one backup, in OnlineSettings", async () => {
-        const storage = await import("@/storage");
         storage.loadStorage();
         expect(local.size).toBe(0);
         expect(player.ExtensionSettings[SAVE_BACKUP_KEY]).toBeNull();
@@ -51,7 +51,6 @@ describe("storage copies", () => {
     });
 
     it("ends the old permanent mode everywhere, and keeps the confirmed one", async () => {
-        const storage = await import("@/storage");
         expect(player.OnlineSharedSettings).not.toHaveProperty(STRICT_MARK_KEY);
         Object.assign(storage.modStorage.padlock, { strict: true, strictSince: 5, strictPermanent: true });
         storage.saveStorage();
@@ -71,7 +70,6 @@ describe("storage copies", () => {
     });
 
     it("preserves hidden-friend settings through an account save and reload", async () => {
-        const storage = await import("@/storage");
         const options = { hideFriends: true, visibleFriends: [100, 200], blockedBy: { friends: { member: 300, name: "Owner" } } };
         Object.assign(storage.modStorage.padlock, options);
         storage.saveStorage();
@@ -83,7 +81,6 @@ describe("storage copies", () => {
     });
 
     it("targets the friend list exceptions to the owner, never the room", async () => {
-        const storage = await import("@/storage");
         const { sendPacket } = await import("@/sdk/messaging");
         const send = vi.mocked(sendPacket);
         send.mockClear();
@@ -107,7 +104,6 @@ describe("storage copies", () => {
     });
 
     it("erase clears every copy and writes nothing afterwards", async () => {
-        const storage = await import("@/storage");
         storage.modStorage.padlock.profiles = [{ name: "Night" }];
         storage.modStorage.padlock.log = [{ t: 1000, kind: "locked", group: "ItemArms", by: 7 }];
         storage.modStorage.padlock.eraseAt = 5000;

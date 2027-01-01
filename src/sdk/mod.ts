@@ -1,4 +1,5 @@
 import bcModSdkImport, { type GetDotedPathType, type ModSDKGlobalAPI, type ModSDKModAPI, type PatchHook } from "bondage-club-mod-sdk";
+import { guarded } from "./guarded";
 import { logger } from "./log";
 
 function resolveSdk(imported: unknown): ModSDKGlobalAPI {
@@ -55,14 +56,21 @@ function requireApi(): ModSDKModAPI {
     return api;
 }
 
+const missingHooks: string[] = [];
+
+export function everyHookWorks(): boolean {
+    return missingHooks.length === 0;
+}
+
 export function hook<TFunctionName extends string>(
     functionName: TFunctionName,
     priority: HookPriority,
     callback: PatchHook<GetDotedPathType<typeof globalThis, TFunctionName>>
 ): () => void {
     try {
-        return requireApi().hookFunction(functionName, priority, callback);
+        return requireApi().hookFunction(functionName, priority, guarded(functionName, callback));
     } catch (error) {
+        missingHooks.push(functionName);
         logger.error(`Could not hook ${functionName}:`, error);
         return () => undefined;
     }

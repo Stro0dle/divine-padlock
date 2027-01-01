@@ -257,6 +257,11 @@ select.up-popup {
 .up-sync { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2em; }
 .up-sync__side { display: flex; flex-direction: column; gap: 1em; min-height: 0; }
 .up-sync__zones { flex: 1; min-height: 0; }
+.up-sync__side--scroll { overflow-y: auto; }
+.up-sync__side--scroll > * { flex-shrink: 0; }
+.up-sync__side--scroll > .up-sync__zones { flex: 1 0 14em; }
+.up-sync__side--scroll .up-members .up-row { flex-wrap: wrap; }
+.up-sync__side--scroll .up-members .up-input { flex: 1 0 100% !important; }
 .up-sync__zones > .up-section__body { flex: 1; min-height: 0; }
 .up-sync__list { flex: 1; min-height: 4em; overflow-y: auto; display: flex; flex-direction: column; margin: 0 !important; }
 .up-sync__list > * { flex-shrink: 0; }

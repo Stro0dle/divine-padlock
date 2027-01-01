@@ -1,7 +1,7 @@
 import { t } from "@/i18n";
 import { toasts } from "@/sdk/ui/toasts";
 import { modStorage } from "@/storage";
-import { hookOptional, HookPriority } from "@/sdk/hooks";
+import { hookLoose, HookPriority } from "@/sdk/hooks";
 import { runInternal } from "../guards";
 import { logPadlockEvent } from "../eventLog";
 import { putWornBack, wornState, type WornState } from "../worn";
@@ -19,7 +19,7 @@ function putBack(state: WornState): void {
 
 export function registerStrictSafeword(): void {
     for (const fn of ["ChatRoomSafewordRevert", "ChatRoomSafewordRelease"]) {
-        hookOptional(fn, HookPriority.OBSERVE, (args, next) => {
+        hookLoose(fn, HookPriority.OBSERVE, (args, next) => {
             if (modStorage.padlock.strict !== true) return next(args);
             const before = wornState();
             try {

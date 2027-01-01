@@ -2,6 +2,7 @@
     "toasts": {
         "mod_loaded": "$name está pronto, aproveite o addon :3",
         "mod_failed": "$name não carregou por completo. Recarregue a página.",
+        "mod_partial": "Uma parte de $name não funciona com esta versão do jogo.",
         "correct_combination": "Combinação aceita, não conta pra ninguém",
         "profile_saved": "Salvo nos seus perfis",
         "combination_reset": "Combinação removida",
@@ -565,13 +566,9 @@
     },
     "lock_slots": {
         "name": "Espaços bloqueados",
-        "choose": "Escolher os espaços",
-        "edit": "Escolher",
-        "view": "Ver",
         "description": "Enquanto usas um Divine Padlock, não podes tirar nem trocar o que está nestes espaços, cordas incluídas.",
         "who": "Quem pode mudar o que está bloqueado",
         "members": "Membros que também podem mudar",
-        "hint": "Escolhe no corpo ou na lista.",
         "unpadlocked": "Sem cadeado",
         "request": "$name quer bloquear estes espaços enquanto usas um Divine Padlock: $slots.",
         "changed": "$name mudou os teus espaços bloqueados: $slots."
