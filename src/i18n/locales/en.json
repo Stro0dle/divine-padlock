@@ -277,7 +277,14 @@
             "log_page": "Page $current of $total",
             "online_timer_label": "Only while online",
             "online_timer_description": "Time offline doesn't count. Only when you're online.",
-            "remove_on_timer_label": "Remove the item when the timer ends"
+            "remove_on_timer_label": "Remove the item when the timer ends",
+            "time_left": "in $time",
+            "online_time": "Online time",
+            "real_time": "Real time",
+            "real_time_description": "A second timer that also runs offline.",
+            "timers_open": "Opens when",
+            "timers_either": "The first one ends",
+            "timers_both": "Both have ended"
         },
         "main": {
             "show_room_indicator": "Show the Divine Padlock icon above players",
@@ -390,7 +397,8 @@
         "changed": "$name set \"$option\" to $value.",
         "locked": "$name locked your settings.",
         "unlocked": "$name unlocked your settings.",
-        "wearer_locked": "Locked by your owner $name."
+        "wearer_locked": "Locked by your owner $name.",
+        "outdated": "$name's Divine Padlock is too old for this."
     },
     "cleanse": {
         "uninstall": "BC Cleanse doesn't work with Divine Padlock. Please uninstall it.",
@@ -422,7 +430,6 @@
     },
     "remote": {
         "updating": "Sending your changes…",
-        "member_number": "Member number: $number",
         "applied": "Changes applied",
         "not_applied": "Changes are not applied",
         "invalid_target": "Target invalid",
@@ -577,6 +584,7 @@
     "blocked_by": {
         "own": "Blocked by your \"$option\" setting.",
         "own_by": "Blocked by your \"$option\" setting, set by $name.",
-        "other": "Blocked by $name's \"$option\" setting."
+        "other": "Blocked by $name's \"$option\" setting.",
+        "other_by": "Blocked by $name's \"$option\" setting, set by $by."
     }
 }

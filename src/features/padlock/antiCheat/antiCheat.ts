@@ -2,6 +2,7 @@ import { BLOCKED_CHEAT_COMMANDS } from "@/config";
 import { modStorage, repairSave, saveWasEdited } from "@/storage";
 import { hook, hookLoose, hookOptional, HookPriority } from "@/sdk/hooks";
 import { pulse } from "@/sdk/pulse";
+import { fromServer } from "@/sdk/serverEvents";
 import { announce, repeated } from "../announce";
 import { logPadlockEvent } from "../eventLog";
 import { penalizeCheatAttempt } from "../enforcement/penalty";
@@ -10,7 +11,7 @@ import { getPadlockSettings, outfitLockedFor, playerCheatsBlocked, playerLockGro
 import { blockedCommand } from "@/core/commands";
 import { t } from "@/i18n";
 import { findRoomCharacter, nickname } from "@/sdk/characters";
-import { isGroupProtected, hasProtectedPadlock, stripsProtectedLockInBundle, block, ownerRuleMessage, bcExit, consoleCheat, refuseForPadlock, removesOwnerCollar, keepDifficulty } from "./protection";
+import { isGroupProtected, hasProtectedPadlock, stripsProtectedLockInBundle, block, ownerRuleMessage, roomAction, bcExit, consoleCheat, refuseForPadlock, removesOwnerCollar, keepDifficulty } from "./protection";
 import { explainBlock } from "./explainBlock";
 import { forgetPausedSlots } from "../enforcement/slotLock";
 import { registerUpdateGuards, guardSocket } from "./socketGuards";
@@ -99,12 +100,17 @@ function registerExitGuards(): void {
     });
 }
 
-function registerOwnerGuards(): void {
+function registerRoomActions(): void {
     hook("ChatRoomMessage", HookPriority.OBSERVE, (args, next) => {
         const data = args[0];
         const rule = data?.Type === "Hidden" && typeof data.Content === "string" && data.Content.startsWith("OwnerRule");
-        return rule ? ownerRuleMessage.run(() => next(args)) : next(args);
+        const receive = () => (rule ? ownerRuleMessage.run(() => next(args)) : next(args));
+        return data?.Sender !== Player.MemberNumber && fromServer(data) ? roomAction.run(receive) : receive();
     });
+    hookLoose("ChatRoomGameResponse", HookPriority.OBSERVE, (args, next) => (fromServer(args[0]) ? roomAction.run(() => next(args)) : next(args)));
+}
+
+function registerOwnerGuards(): void {
     hook("LogAdd", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         const [name, group] = args;
         if (name === "ReleasedCollar" && group === "OwnerRule" && !ownerRuleMessage.active && Player.IsOwned() && playerCheatsBlocked()) {
@@ -179,6 +185,7 @@ export function registerAntiCheat(): void {
     registerCommandGuard();
     registerSenseGuards();
     registerOwnerGuards();
+    registerRoomActions();
     guardSocket();
     watchConsoleTampering();
 }

@@ -42,14 +42,14 @@ beforeEach(async () => {
 afterEach(() => vi.useRealTimers());
 
 describe("single key requests", () => {
-    it("don't ask again for 10 minutes after a yes, but still tell the room", async () => {
+    it("don't ask again for 10 minutes after a yes, and tell the room only once", async () => {
         await ask(REMI, "ItemArms");
         expect(locks.ItemArms!.soleKey).toBeUndefined();
         await press(1);
         await ask(REMI, "ItemLegs");
         expect(showModal).toHaveBeenCalledTimes(1);
         expect(locks.ItemLegs!.soleKey).toBe(true);
-        expect(sendAction).toHaveBeenCalledTimes(2);
+        expect(sendAction).toHaveBeenCalledTimes(1);
     });
 
     it("ask again once the 10 minutes are over", async () => {

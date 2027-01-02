@@ -3,29 +3,25 @@ import { icon } from "@/sdk/ui/icons";
 import { LIMITS } from "@/config";
 import type { CombinationType } from "@/core/combination";
 import { allowsMemberNumbers, BASE_LOCKS, BaseLock, KEY_HOLDER_ROLES, KeyHolderRole, isRoleCompatibleWithBaseLock, minimumRoleForBaseLock } from "@/core/roles";
-import { PADLOCK_FLAGS } from "@/core/types";
-import { PENALTY_CHOICES, parsePenaltyInput, shiftedUnlockTime } from "@/core/timerRules";
-import { eventTime } from "@/features/padlock/clock";
+import { PENALTY_CHOICES, parsePenaltyInput, timerEnd } from "@/core/timerRules";
 import type { StrictState } from "@/core/strict";
 import { canSetKeyHolderRoleOn, canUseBaseLockOn, isSelfPlaced, selfSetupEndsAt } from "@/features/padlock/registry";
 import { t } from "@/i18n";
-import { findCharacter, nickname } from "@/sdk/characters";
 import { el } from "@/sdk/ui/dom";
 import { toasts } from "@/sdk/ui/toasts";
 import { storageOf } from "@/storage";
 import { renderMemberNumbersEditor } from "@/ui/components/memberNumbersEditor";
-import { baseLockLabel, formatDateTime, roleLabel } from "@/ui/components/labels";
+import { baseLockLabel, formatDateTime, memberLabel, roleLabel } from "@/ui/components/labels";
 import { combinationTypeLabel, penaltyLabel, tx } from "./shared";
-import { EditorState } from "./EditorState";
+import { EditorTimer } from "./EditorTimer";
 
-export abstract class EditorPages extends EditorState {
+export abstract class EditorPages extends EditorTimer {
     protected loadOverviewPage(page: HTMLElement): void {
         this.pageHead(tx("tabs.general"));
-        const { status, owner } = this.statusSection(page);
-        if (this.soleKey) this.kv(status, tx("sole_key_title"), owner ? nickname(owner) : `#${this.settings.owner}`);
+        const status = this.statusSection(page);
+        if (this.soleKey) this.kv(status, tx("sole_key_title"), this.whoLabel(this.settings.owner));
         else this.kv(status, tx("minimum_role"), roleLabel(this.settings.minimumRole ?? KeyHolderRole.PUBLIC));
-        this.kv(status, tx("unlock_time"), this.timerHidden ? tx("timer_hidden")
-            : this.settings.unlockTime ? formatDateTime(this.settings.unlockTime) : tx("no_timer"));
+        this.timerStatus(status);
         this.kv(status, tx("combination"), this.settings.combination?.type ? combinationTypeLabel(this.settings.combination.type) : tx("no_combination"));
         const strict = storageOf(this.target)?.padlock;
         if (this.isInspect && strict?.strict) this.kv(status, t("settings.padlock.strict_title"), this.strictLabel(strict));
@@ -41,7 +37,7 @@ export abstract class EditorPages extends EditorState {
         const ways = this.section({ parent: page, title: tx("padlock_can_be_unlocked") });
         const methods: [boolean, string][] = [
             [true, tx("unlock_by_key_note")],
-            [!!this.settings.unlockTime, tx("unlock_by_timer_note")],
+            [timerEnd(this.settings) !== null, tx("unlock_by_timer_note")],
             [!!this.settings.combination?.type && !this.soleKey, tx("unlock_by_code_note")]
         ];
         for (const [on, text] of methods) {
@@ -58,7 +54,7 @@ export abstract class EditorPages extends EditorState {
 
     protected loadOpaquePage(page: HTMLElement): void {
         this.pageHead(tx("tabs.general"));
-        const { status } = this.statusSection(page);
+        const status = this.statusSection(page);
         this.text({ parent: status, text: tx("opaque_option"), tone: "muted" });
         const note = this.settings.note?.trim();
         if (note) this.text({ parent: this.section({ parent: page, title: tx("tabs.note") }), text: note });
@@ -67,10 +63,7 @@ export abstract class EditorPages extends EditorState {
 
     private strictLabel(state: StrictState): string {
         if (state.strictPermanent) return t("settings.padlock.strict_permanent_short");
-        if (state.strictLockedBy !== undefined) {
-            const locker = findCharacter(state.strictLockedBy);
-            return tx("strict_locked_by", { name: locker ? nickname(locker) : state.strictLockedByName ?? `#${state.strictLockedBy}` });
-        }
+        if (state.strictLockedBy !== undefined) return tx("strict_locked_by", { name: memberLabel(state.strictLockedBy, state.strictLockedByName, this.target) });
         return t("common.on");
     }
 
@@ -117,14 +110,7 @@ export abstract class EditorPages extends EditorState {
         });
         this.combinationControls(combinationSection, disabled);
 
-        const timerSection = this.section({
-            parent: page, title: tx("unlock_time"), description: tx("timer_description")
-        });
-        if (this.timerHidden) {
-            this.text({ parent: timerSection, text: tx("timer_hidden"), tone: "muted" });
-        } else {
-            this.timerControls(timerSection, disabled);
-        }
+        this.timerSections(page, disabled);
     }
 
     private combinationControls(combinationSection: HTMLElement, disabled: () => boolean): void {
@@ -192,50 +178,6 @@ export abstract class EditorPages extends EditorState {
         hint.hidden = hintText() === "";
     }
 
-    private timerControls(timerSection: HTMLElement, disabled: () => boolean): void {
-        const toLocal = (iso: string | undefined) => {
-            if (!iso) return "";
-            const date = new Date(iso);
-            return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-        };
-        const timerRow = this.container({ parent: timerSection, className: "up-row", style: { flexWrap: "nowrap" } });
-        const unlockTime = this.input({
-            parent: timerRow,
-            type: "datetime-local",
-            value: toLocal(this.settings.unlockTime),
-            disabled,
-            onChange: (value) => {
-                this.settings.unlockTime = value ? new Date(value).toISOString() : "";
-            }
-        });
-        this.button({
-            parent: timerRow, text: tx("clear"), variant: "ghost",
-            disabled,
-            onClick: () => {
-                this.settings.unlockTime = "";
-                unlockTime.value = "";
-                toasts.success({ message: t("toasts.timer_reset"), duration: 3500 });
-            }
-        });
-
-        const HOUR = 3_600_000;
-        const steps: [string, number][] = [["timer_minus_day", -24 * HOUR], ["timer_minus_hour", -HOUR], ["timer_plus_hour", HOUR], ["timer_plus_day", 24 * HOUR]];
-        const stepRow = this.container({ parent: timerSection, className: "up-row" });
-        for (const [label, delta] of steps) {
-            this.button({
-                parent: stepRow, text: tx(label), variant: "ghost",
-                disabled,
-                onClick: () => {
-                    this.settings.unlockTime = shiftedUnlockTime(this.settings.unlockTime, delta, eventTime());
-                    unlockTime.value = toLocal(this.settings.unlockTime);
-                }
-            });
-        }
-        this.flagToggle(timerSection, "hideTimer", tx("hide_timer_label"), tx("hide_timer_description"), disabled);
-        this.flagToggle(timerSection, "onlineTimer", tx("online_timer_label"), tx("online_timer_description"), disabled);
-        this.flagToggle(timerSection, "removeOnTimer", tx("remove_on_timer_label"), undefined, disabled);
-    }
-
     protected loadKeyHoldersPage(page: HTMLElement): void {
         this.pageHead(tx("tabs.key_holders"));
         const soleSection = this.section({ parent: page, description: tx("sole_key_description") });
@@ -287,7 +229,8 @@ export abstract class EditorPages extends EditorState {
                     this.settings.memberNumbers = numbers;
                 },
                 disabled: !this.canEdit() || !allowsMemberNumbers(this.settings.baseLock ?? BaseLock.EXCLUSIVE),
-                disabledReason: tx("member_numbers_exclusive_only")
+                disabledReason: tx("member_numbers_exclusive_only"),
+                target: this.target
             });
         };
         mountMembers();
@@ -321,17 +264,6 @@ export abstract class EditorPages extends EditorState {
         updateCounter();
         const row = this.container({ parent: section, className: "up-row up-row--end" });
         row.append(counter);
-    }
-
-    private flagToggle(parent: HTMLElement, flag: typeof PADLOCK_FLAGS[number], label: string, description: string | undefined, disabled: () => boolean, forced = () => false): void {
-        this.toggle({
-            parent, label, description,
-            checked: () => !!this.settings[flag] || forced(),
-            disabled: () => disabled() || forced(),
-            onChange: (checked) => {
-                this.settings[flag] = checked;
-            }
-        });
     }
 
     protected loadProtectionPage(page: HTMLElement): void {

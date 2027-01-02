@@ -28,7 +28,7 @@ type Entry = Record<string, unknown> & { item: { name: string } };
 type ItemExists = (group: string, name: string) => boolean;
 
 const isEntry = (value: unknown): value is Entry => isRecord(value) && isRecord(value.item) && typeof value.item.name === "string";
-const ONE_WAY = ["soleKey", "preventCheatCommands", "preventCheatButtons", "onlineTimer"] as const;
+const ONE_WAY = ["soleKey", "preventCheatCommands", "preventCheatButtons", "onlineTimer", "bothTimers"] as const;
 const numbers = (entries: readonly Entry[], key: string): number[] =>
     entries.map((entry) => entry[key]).filter((value): value is number => typeof value === "number" && Number.isFinite(value));
 

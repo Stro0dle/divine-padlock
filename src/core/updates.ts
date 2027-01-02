@@ -1,7 +1,7 @@
 import { LIMITS } from "@/config";
 import { BaseLock, allowsMemberNumbers, isBaseLock, KeyHolderRole, minimumRoleForBaseLock, type SoleKeyPermission } from "./roles";
 import { CombinationType, isCombinationReset, isCombinationType, isValidCombination } from "./combination";
-import { isPenaltyMinutes } from "./timerRules";
+import { isPenaltyMinutes, TIMER_KEYS } from "./timerRules";
 import { OPTION_FLAGS } from "./types";
 
 export interface PadlockUpdate {
@@ -16,6 +16,8 @@ export interface PadlockUpdate {
     unlockTime?: string
     hideTimer?: boolean
     onlineTimer?: boolean
+    realTime?: string
+    bothTimers?: boolean
     removeOnTimer?: boolean
     penaltyMinutes?: number
     combinationToLock?: {
@@ -98,8 +100,9 @@ export function sanitizePadlockUpdate(update: PadlockUpdate, ctx: UpdateContext)
     if (update.memberNumbers !== undefined) {
         data.memberNumbers = sanitizeMemberNumbers(update.memberNumbers);
     }
-    if (update.unlockTime !== undefined && isValidUnlockTime(update.unlockTime)) {
-        data.unlockTime = update.unlockTime.trim();
+    for (const key of TIMER_KEYS) {
+        const time = update[key];
+        if (isValidUnlockTime(time)) data[key] = time.trim();
     }
     if (update.baseLock !== undefined && isBaseLock(update.baseLock) && ctx.canUseBaseLock(update.baseLock)) {
         data.baseLock = update.baseLock;

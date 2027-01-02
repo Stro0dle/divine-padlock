@@ -83,6 +83,10 @@ export class PadlockUpdateDto implements PadlockUpdate {
 
     @IsOptional()
     @IsBoolean()
+    bothTimers?: boolean;
+
+    @IsOptional()
+    @IsBoolean()
     removeOnTimer?: boolean;
 
     @IsOptional()
@@ -92,6 +96,10 @@ export class PadlockUpdateDto implements PadlockUpdate {
     @IsOptional()
     @ValidateWith((dto: PadlockUpdateDto) => isValidUnlockTime(dto.unlockTime))
     unlockTime?: string;
+
+    @IsOptional()
+    @ValidateWith((dto: PadlockUpdateDto) => isValidUnlockTime(dto.realTime))
+    realTime?: string;
 
     @IsOptional()
     @Type(() => CombinationDto)

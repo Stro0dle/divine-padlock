@@ -277,7 +277,14 @@
             "log_page": "第 $current 页，共 $total 页",
             "online_timer_label": "仅在线时计时",
             "online_timer_description": "离线时间不计入，只算在线时间。",
-            "remove_on_timer_label": "计时结束时移除物品"
+            "remove_on_timer_label": "计时结束时移除物品",
+            "time_left": "还剩 $time",
+            "online_time": "在线时间",
+            "real_time": "现实时间",
+            "real_time_description": "第二个计时器，离线时也会走。",
+            "timers_open": "开锁条件",
+            "timers_either": "任一计时器结束",
+            "timers_both": "两个计时器都结束"
         },
         "main": {
             "show_room_indicator": "在玩家头顶显示 Divine Padlock 图标",
@@ -390,7 +397,8 @@
         "changed": "$name 把「$option」改成了 $value。",
         "locked": "$name 锁定了你的设置。",
         "unlocked": "$name 解锁了你的设置。",
-        "wearer_locked": "已被你的主人 $name 锁定。"
+        "wearer_locked": "已被你的主人 $name 锁定。",
+        "outdated": "$name 的 Divine Padlock 版本太旧，无法使用。"
     },
     "cleanse": {
         "uninstall": "BC Cleanse 与 Divine Padlock 不兼容，请卸载它。",
@@ -422,7 +430,6 @@
     },
     "remote": {
         "updating": "正在发送你的更改…",
-        "member_number": "会员编号：$number",
         "applied": "更改已应用",
         "not_applied": "更改未应用",
         "invalid_target": "目标无效",
@@ -577,6 +584,7 @@
     "blocked_by": {
         "own": "被你的“$option”设置阻止。",
         "own_by": "被你的“$option”设置阻止，由 $name 设置。",
-        "other": "被 $name 的“$option”设置阻止。"
+        "other": "被 $name 的“$option”设置阻止。",
+        "other_by": "被 $name 的“$option”设置阻止，由 $by 设置。"
     }
 }

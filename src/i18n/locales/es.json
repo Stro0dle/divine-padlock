@@ -277,7 +277,14 @@
             "log_page": "Página $current de $total",
             "online_timer_label": "Solo con conexión",
             "online_timer_description": "El tiempo sin conexión no cuenta. Solo cuando estás en línea.",
-            "remove_on_timer_label": "Quitar el objeto cuando acabe el temporizador"
+            "remove_on_timer_label": "Quitar el objeto cuando acabe el temporizador",
+            "time_left": "en $time",
+            "online_time": "Tiempo en línea",
+            "real_time": "Tiempo real",
+            "real_time_description": "Un segundo temporizador que también avanza sin conexión.",
+            "timers_open": "Se abre cuando",
+            "timers_either": "Termina el primero",
+            "timers_both": "Terminan los dos"
         },
         "main": {
             "show_room_indicator": "Mostrar el icono de Divine Padlock sobre los jugadores",
@@ -390,7 +397,8 @@
         "changed": "$name puso «$option» en $value.",
         "locked": "$name bloqueó tus ajustes.",
         "unlocked": "$name desbloqueó tus ajustes.",
-        "wearer_locked": "Bloqueado por tu dueño $name."
+        "wearer_locked": "Bloqueado por tu dueño $name.",
+        "outdated": "El Divine Padlock de $name es demasiado antiguo para esto."
     },
     "cleanse": {
         "uninstall": "BC Cleanse no es compatible con Divine Padlock. Desinstálalo.",
@@ -422,7 +430,6 @@
     },
     "remote": {
         "updating": "Enviando tus cambios…",
-        "member_number": "Número de miembro: $number",
         "applied": "Cambios aplicados",
         "not_applied": "Los cambios no se aplicaron",
         "invalid_target": "Objetivo no válido",
@@ -577,6 +584,7 @@
     "blocked_by": {
         "own": "Bloqueado por tu ajuste «$option».",
         "own_by": "Bloqueado por tu ajuste «$option», puesto por $name.",
-        "other": "Bloqueado por el ajuste «$option» de $name."
+        "other": "Bloqueado por el ajuste «$option» de $name.",
+        "other_by": "Bloqueado por el ajuste «$option» de $name, puesto por $by."
     }
 }

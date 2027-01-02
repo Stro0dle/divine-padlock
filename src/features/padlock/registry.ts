@@ -1,5 +1,5 @@
 import { cloneDeep } from "lodash-es";
-import { canPutPadlock, canSetKeyHolderRole, canUseBaseLock, hasKeyByRole, KeyHolderRole, meetsRole, minimumRoleForBaseLock, BaseLock, PutRole, type Relationship } from "@/core/roles";
+import { canPutPadlock, canSetKeyHolderRole, canUseBaseLock, hasKeyByRole, isBaseLockApplicable, KeyHolderRole, meetsRole, minimumRoleForBaseLock, BaseLock, PutRole, type Relationship } from "@/core/roles";
 import { DEFAULT_ANTI_DEAF_ROLE } from "@/core/antiDeaf";
 import { findSyncedConfig, isGroupSyncedWith, pruneSyncedConfigs, withGroupsAssigned, withoutGroups } from "@/core/syncGroups";
 import type { RemovalKind } from "@/core/eventLog";
@@ -150,7 +150,8 @@ export function canSetKeyHolderRoleOn(actor: Character, wearer: Character, role:
 
 export function canUseBaseLockOn(actor: Character, wearer: Character, padlockOwner: number, baseLock: BaseLock): boolean {
     if (baseLock === BaseLock.MISTRESS && actor.IsPlayer() && !InventoryAvailable(Player, BaseLock.MISTRESS, "ItemMisc")) return false;
-    return canUseBaseLock(baseLock, baseLockChangeContext(actor, wearer, padlockOwner));
+    const context = baseLockChangeContext(actor, wearer, padlockOwner);
+    return isBaseLockApplicable(baseLock, context) && canUseBaseLock(baseLock, context);
 }
 
 export function isGroupSyncedWithConfig(target: Character, group: Group, config: PadlockConfig): boolean {

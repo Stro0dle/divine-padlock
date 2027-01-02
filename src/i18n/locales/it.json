@@ -277,7 +277,14 @@
             "log_page": "Pagina $current di $total",
             "online_timer_label": "Solo mentre sei online",
             "online_timer_description": "Il tempo offline non conta. Solo quando sei online.",
-            "remove_on_timer_label": "Togli l'oggetto quando il timer finisce"
+            "remove_on_timer_label": "Togli l'oggetto quando il timer finisce",
+            "time_left": "tra $time",
+            "online_time": "Tempo online",
+            "real_time": "Tempo reale",
+            "real_time_description": "Un secondo timer che avanza anche offline.",
+            "timers_open": "Si apre quando",
+            "timers_either": "Finisce il primo",
+            "timers_both": "Finiscono entrambi"
         },
         "main": {
             "show_room_indicator": "Mostra l'icona del Divine Padlock sopra i giocatori",
@@ -390,7 +397,8 @@
         "changed": "$name ha impostato «$option» su $value.",
         "locked": "$name ha bloccato le tue impostazioni.",
         "unlocked": "$name ha sbloccato le tue impostazioni.",
-        "wearer_locked": "Bloccato dal tuo proprietario $name."
+        "wearer_locked": "Bloccato dal tuo proprietario $name.",
+        "outdated": "Il Divine Padlock di $name è troppo vecchio per questo."
     },
     "cleanse": {
         "uninstall": "BC Cleanse non è compatibile con Divine Padlock. Disinstallalo.",
@@ -422,7 +430,6 @@
     },
     "remote": {
         "updating": "Invio delle modifiche…",
-        "member_number": "Numero membro: $number",
         "applied": "Modifiche applicate",
         "not_applied": "Modifiche non applicate",
         "invalid_target": "Bersaglio non valido",
@@ -577,6 +584,7 @@
     "blocked_by": {
         "own": "Bloccato dalla tua impostazione \"$option\".",
         "own_by": "Bloccato dalla tua impostazione \"$option\", messa da $name.",
-        "other": "Bloccato dall'impostazione \"$option\" di $name."
+        "other": "Bloccato dall'impostazione \"$option\" di $name.",
+        "other_by": "Bloccato dall'impostazione \"$option\" di $name, messa da $by."
     }
 }

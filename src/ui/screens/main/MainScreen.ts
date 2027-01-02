@@ -5,6 +5,7 @@ import { MOD_NAME, MOD_REPOSITORY_URL, MOD_VERSION } from "@/config";
 import { showChangelog } from "@/ui/components/changelogWindow";
 import { availableVersion } from "@/updateNotice";
 import { PUT_ROLES, PutRole, REMOTE_ROLES, RemoteRole } from "@/core/roles";
+import { setTimers } from "@/core/timerRules";
 import type { PadlockProfile } from "@/core/types";
 import { isLanguage, LANGUAGES, t } from "@/i18n";
 import { confirmDialog } from "@/sdk/ui/dialogs";
@@ -193,8 +194,7 @@ export class MainScreen extends StrictPage {
             }
         });
 
-        this.value(this.section({ parent: page, title: t("owner_settings.title") }), tx("strict_locker"),
-            modStorage.padlock.settingsLockedBy !== undefined ? settingsLockedByLabel() : "—");
+        this.value(this.section({ parent: page, title: t("owner_settings.title") }), tx("strict_locker"), settingsLockedByLabel());
 
         this.restriction(page, "interactions", "lock_interactions", "interactionsRole", wearsPadlocks, (section) => this.interactionLevel(section));
         this.restriction(page, "garble", "anti_garble", "antiGarbleRole", gaggedUnderPadlock);
@@ -268,7 +268,8 @@ export class MainScreen extends StrictPage {
             },
             disabled: locked(),
             disabledReason: t("hide_friends.exceptions_locked"),
-            wearer: Player.MemberNumber
+            wearer: Player.MemberNumber,
+            target: Player
         }));
     }
 
@@ -331,7 +332,7 @@ export class MainScreen extends StrictPage {
         if (profile.combination?.value) {
             parts.push(profile.combination.type === "pin" ? t("settings.padlock_editor.pin_placeholder") : t("settings.padlock_editor.password_placeholder"));
         }
-        if (profile.unlockTime) parts.push(formatDateTime(profile.unlockTime));
+        for (const key of setTimers(profile)) parts.push(formatDateTime(profile[key]!));
         return parts.join(" · ");
     }
 
@@ -384,7 +385,7 @@ export class MainScreen extends StrictPage {
 
     private loadRemoteControl(page: HTMLElement): void {
         this.pageHead(t("settings.remote_control.name"), t("settings.remote_control.description"));
-        this.value(this.section({ parent: page }), tx("strict_locker"), modStorage.remoteControl.lockedBy !== undefined ? remoteLockedByLabel() : "—");
+        this.value(this.section({ parent: page }), tx("strict_locker"), remoteLockedByLabel());
         const access = this.section({ parent: page });
         this.toggle({
             parent: access,
@@ -432,7 +433,8 @@ export class MainScreen extends StrictPage {
                 modStorage.remoteControl.memberNumbers = numbers;
             },
             disabled: playerRemoteLocked(),
-            disabledReason: playerRemoteLocked() ? remoteLockedBy() : ""
+            disabledReason: playerRemoteLocked() ? remoteLockedBy() : "",
+            target: Player
         });
     }
 

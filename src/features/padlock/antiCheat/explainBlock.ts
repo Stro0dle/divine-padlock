@@ -1,5 +1,5 @@
 import { t } from "@/i18n";
-import { nickname } from "@/sdk/characters";
+import { memberName, nickname } from "@/sdk/characters";
 import { toasts } from "@/sdk/ui/toasts";
 import { storageOf } from "@/storage";
 
@@ -11,10 +11,12 @@ let lastShown = -GAP_MS;
 
 function blockMessage(kind: ExplainedBlock, wearer: Character): string {
     const option = t(OPTION_NAMES[kind]);
-    if (!wearer.IsPlayer()) return t("blocked_by.other", { name: nickname(wearer), option });
+    const name = nickname(wearer);
     const padlock = storageOf(wearer)?.padlock;
-    const by = kind === "slots" ? padlock?.slotLock?.by : padlock?.blockedBy?.[kind];
-    return by && by.member !== wearer.MemberNumber ? t("blocked_by.own_by", { option, name: by.name }) : t("blocked_by.own", { option });
+    const setter = kind === "slots" ? padlock?.slotLock?.by : padlock?.blockedBy?.[kind];
+    const by = setter && setter.member !== wearer.MemberNumber ? memberName(setter.member, setter.name) : undefined;
+    if (wearer.IsPlayer()) return by ? t("blocked_by.own_by", { option, name: by }) : t("blocked_by.own", { option });
+    return by ? t("blocked_by.other_by", { option, name, by }) : t("blocked_by.other", { option, name });
 }
 
 export function explainBlock(kind: ExplainedBlock, wearer: Character = Player): void {

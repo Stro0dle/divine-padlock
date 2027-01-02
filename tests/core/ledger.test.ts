@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dropLost, keepPlacedBy, LEDGER_EXPIRY_MS, markLost, observeWearer, openWearer, pruneLedger, sanitizeLedger, SEEN_REFRESH_MS, touchWearer, type LedgerState } from "@/core/ledger";
+import { dropLost, keepPlacedBy, LEDGER_EXPIRY_MS, markLost, observeWearer, openWearer, pruneLedger, sanitizeLedger, SEEN_REFRESH_MS, tighterConfig, touchWearer, type LedgerState } from "@/core/ledger";
 import { sentOpens } from "@/core/sent";
 import { BaseLock, KeyHolderRole } from "@/core/roles";
 import { CLOCK_MARGIN, findPossibleRemoval, type PadlockEvent } from "@/core/eventLog";
@@ -240,5 +240,25 @@ describe("sentOpens", () => {
     it("ignores the other slots of a packet about one item", () => {
         expect(sentOpens([{ Group: "ItemLegs" }], "ItemArms", "Cuffs", "ExclusivePadlock", "ItemLegs")).toBe(false);
         expect(sentOpens([{ Group: "ItemArms" }], "ItemArms", "Cuffs", "ExclusivePadlock", "ItemArms")).toBe(true);
+    });
+});
+
+describe("tighterConfig with two timers", () => {
+    const [early, late] = ["2026-01-02T00:00:00.000Z", "2026-01-08T00:00:00.000Z"];
+
+    it("keeps both timers when one of them was removed or the switch turned off", () => {
+        const old = { unlockTime: early, realTime: late, onlineTimer: true, bothTimers: true };
+        expect(tighterConfig(old, { unlockTime: early })).toEqual(old);
+        expect(tighterConfig(old, { ...old, realTime: early })).toEqual(old);
+    });
+
+    it("drops a second timer that would open it sooner", () => {
+        const old = { unlockTime: late, onlineTimer: true };
+        expect(tighterConfig(old, { ...old, realTime: early })).toEqual(old);
+    });
+
+    it("leaves no timer when the first one is gone", () => {
+        const old = { unlockTime: late, realTime: late, onlineTimer: true };
+        expect(tighterConfig(old, { realTime: early, onlineTimer: true })).toEqual({ onlineTimer: true });
     });
 });

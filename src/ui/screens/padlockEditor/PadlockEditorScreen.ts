@@ -12,7 +12,7 @@ import { fetchRemoteEventLog, hasRemoteSync, queuePadlockSync } from "@/features
 import { sendPadlockSync } from "@/features/padlock/network/network";
 import { canSetKeyHolderRoleOn, canUseBaseLockOn, hasKeyToPadlock, isGroupSyncedWithConfig, isUltimatePadlock } from "@/features/padlock/registry";
 import { t } from "@/i18n";
-import { assetDisplayName, findCharacter, nickname } from "@/sdk/characters";
+import { assetDisplayName } from "@/sdk/characters";
 import { el } from "@/sdk/ui/dom";
 import type { NavItem } from "@/sdk/ui/options";
 import { toasts } from "@/sdk/ui/toasts";
@@ -74,10 +74,7 @@ export class PadlockEditorScreen extends EditorPages {
             const group = AssetGroupGet(this.target.AssetFamily, event.group as AssetGroupName);
             parts.push(group?.Description ?? event.group);
         }
-        if (event.by !== undefined) {
-            const who = findCharacter(event.by);
-            parts.push(who ? `${nickname(who)} (${event.by})` : `#${event.by}`);
-        }
+        if (event.by !== undefined) parts.push(this.whoLabel(event.by));
         if (event.kind === "config_changed") {
             const fields = (event.detail ?? "").split(",").filter(isConfigField);
             if (fields.length > 0) parts.push(fields.map((field) => tx(FIELD_LABELS[field])).join(", "));
@@ -136,6 +133,7 @@ export class PadlockEditorScreen extends EditorPages {
             preventCheatButtons: config.preventCheatButtons,
             penaltyMinutes: config.penaltyMinutes ?? 0,
             unlockTime: config.unlockTime,
+            realTime: config.realTime,
             combinationToUnlock: this.unlock.value || undefined
         };
         for (const flag of OPTION_FLAGS) update[flag] = !!config[flag];
@@ -255,7 +253,7 @@ export class PadlockEditorScreen extends EditorPages {
         const group = t("settings.profiles.name");
         const profiles = playerProfiles();
         if (profiles.length === 0) return [{ value: "\0none", label: tx("sync_no_profiles"), group, disabled: true }];
-        return profiles.map((profile) => ({ value: profile.name, label: profile.name, group }));
+        return profiles.map((profile) => ({ value: profile.name, label: profile.name, group, disabled: !!profile.onlineTimer && !!profile.realTime && !this.knowsTwoTimers }));
     }
 
     private syncButtonLabel(): string {

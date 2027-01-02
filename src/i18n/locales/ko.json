@@ -277,7 +277,14 @@
             "log_page": "$current / $total 페이지",
             "online_timer_label": "온라인일 때만",
             "online_timer_description": "오프라인 시간은 세지 않아. 온라인일 때만.",
-            "remove_on_timer_label": "타이머가 끝나면 아이템 제거"
+            "remove_on_timer_label": "타이머가 끝나면 아이템 제거",
+            "time_left": "$time 남음",
+            "online_time": "온라인 시간",
+            "real_time": "실제 시간",
+            "real_time_description": "오프라인에서도 흐르는 두 번째 타이머.",
+            "timers_open": "열리는 때",
+            "timers_either": "먼저 끝나는 타이머",
+            "timers_both": "두 타이머 모두 끝나면"
         },
         "main": {
             "show_room_indicator": "플레이어 위에 Divine Padlock 아이콘 표시",
@@ -390,7 +397,8 @@
         "changed": "$name 님이 '$option'을(를) $value(으)로 바꿨어.",
         "locked": "$name 님이 네 설정을 잠갔어.",
         "unlocked": "$name 님이 네 설정 잠금을 풀었어.",
-        "wearer_locked": "주인 $name 님이 잠금."
+        "wearer_locked": "주인 $name 님이 잠금.",
+        "outdated": "$name의 Divine Padlock이 너무 오래돼서 쓸 수 없어."
     },
     "cleanse": {
         "uninstall": "BC Cleanse는 Divine Padlock과 호환되지 않습니다. 삭제해 주세요.",
@@ -422,7 +430,6 @@
     },
     "remote": {
         "updating": "변경 사항 보내는 중…",
-        "member_number": "회원 번호: $number",
         "applied": "변경 사항 적용됨",
         "not_applied": "변경 사항이 적용되지 않음",
         "invalid_target": "잘못된 대상",
@@ -577,6 +584,7 @@
     "blocked_by": {
         "own": "내 \"$option\" 설정 때문에 할 수 없습니다.",
         "own_by": "$name 님이 설정한 \"$option\" 때문에 할 수 없습니다.",
-        "other": "$name 님의 \"$option\" 설정 때문에 할 수 없습니다."
+        "other": "$name 님의 \"$option\" 설정 때문에 할 수 없습니다.",
+        "other_by": "$by 님이 설정한 $name 님의 \"$option\" 때문에 할 수 없습니다."
     }
 }

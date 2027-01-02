@@ -1,6 +1,6 @@
 import { canMakeStrictPermanent, canUnlockStrict, keyholderCanLockStrict, keyholderCanTurnOnStrict, ownerCanLiftPermanent, ownerCanLockStrict, ownerCanSetStrict, strictHeldByOwner, wearerStrictBlock, type StrictBlock, type StrictContext, type StrictState } from "@/core/strict";
 import { t } from "@/i18n";
-import { findCharacter, nickname } from "@/sdk/characters";
+import { findCharacter, memberName, nickname } from "@/sdk/characters";
 import { onPacket, onRequest, request, sendAction, sendLocal, sendPacket } from "@/sdk/messaging";
 import { toasts } from "@/sdk/ui/toasts";
 import { modStorage, saveStorage, storageOf, unmarkPermanentStrict } from "@/storage";
@@ -240,8 +240,7 @@ export async function sendStrictRequest(target: number, action: StrictAction): P
         return false;
     }
     if (result === "pending") {
-        const name = other ? nickname(other) : `#${target}`;
-        if (!(await awaitAnswer(answer, name))) return false;
+        if (!(await awaitAnswer(answer, memberName(target)))) return false;
         noteOwnAction(target);
     } else if (result !== "ok") {
         toasts.error({ message: t("strict_control.refused"), duration: 6000 });

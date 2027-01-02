@@ -236,6 +236,6 @@ export async function applyRemotePadlockChanges(raw: unknown, rawSyncs: unknown,
         if (consent.length > 0 && by) askSoleKeyConsent(by, consent);
         if (synced) changed = configured = true;
     }
-    if (configured) announceConfigChangeBy(controller, name);
+    if (configured) announceConfigChangeBy(name);
     return changed;
 }

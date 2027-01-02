@@ -277,7 +277,14 @@
             "log_page": "Seite $current von $total",
             "online_timer_label": "Nur während online",
             "online_timer_description": "Offline-Zeit zählt nicht. Nur wenn du online bist.",
-            "remove_on_timer_label": "Gegenstand abnehmen, wenn der Timer abläuft"
+            "remove_on_timer_label": "Gegenstand abnehmen, wenn der Timer abläuft",
+            "time_left": "in $time",
+            "online_time": "Online-Zeit",
+            "real_time": "Echtzeit",
+            "real_time_description": "Ein zweiter Timer, der auch offline läuft.",
+            "timers_open": "Öffnet sich, wenn",
+            "timers_either": "Der erste endet",
+            "timers_both": "Beide abgelaufen sind"
         },
         "main": {
             "show_room_indicator": "Divine-Padlock-Symbol über Spielern anzeigen",
@@ -390,7 +397,8 @@
         "changed": "$name hat „$option“ auf $value gesetzt.",
         "locked": "$name hat deine Einstellungen gesperrt.",
         "unlocked": "$name hat deine Einstellungen entsperrt.",
-        "wearer_locked": "Gesperrt von deinem Besitzer $name."
+        "wearer_locked": "Gesperrt von deinem Besitzer $name.",
+        "outdated": "Divine Padlock von $name ist dafür zu alt."
     },
     "cleanse": {
         "uninstall": "BC Cleanse ist nicht mit Divine Padlock kompatibel. Bitte deinstalliere es.",
@@ -422,7 +430,6 @@
     },
     "remote": {
         "updating": "Deine Änderungen werden gesendet…",
-        "member_number": "Mitgliedsnummer: $number",
         "applied": "Änderungen übernommen",
         "not_applied": "Änderungen nicht übernommen",
         "invalid_target": "Ungültiges Ziel",
@@ -577,6 +584,7 @@
     "blocked_by": {
         "own": "Blockiert durch deine Einstellung „$option“.",
         "own_by": "Blockiert durch deine Einstellung „$option“, gesetzt von $name.",
-        "other": "Blockiert durch die Einstellung „$option“ von $name."
+        "other": "Blockiert durch die Einstellung „$option“ von $name.",
+        "other_by": "Blockiert durch die Einstellung „$option“ von $name, gesetzt von $by."
     }
 }

@@ -17,7 +17,7 @@ export interface SavedItem {
     property?: ItemPropertiesMinimized
 }
 
-export const OPTION_FLAGS = ["opaque", "hideTimer", "onlineTimer", "removeOnTimer", "soleKey"] as const;
+export const OPTION_FLAGS = ["opaque", "hideTimer", "onlineTimer", "bothTimers", "removeOnTimer", "soleKey"] as const;
 export const PADLOCK_FLAGS = ["preventCheatCommands", "preventCheatButtons", ...OPTION_FLAGS] as const;
 
 export interface PadlockConfig {
@@ -31,6 +31,8 @@ export interface PadlockConfig {
     unlockTime?: string
     hideTimer?: boolean
     onlineTimer?: boolean
+    realTime?: string
+    bothTimers?: boolean
     removeOnTimer?: boolean
     soleKey?: boolean
     penaltyMinutes?: number

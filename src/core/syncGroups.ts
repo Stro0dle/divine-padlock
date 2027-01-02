@@ -72,6 +72,7 @@ function comparableConfig(config: PadlockConfig): PadlockConfig {
         memberNumbers: [...(config.memberNumbers ?? [])].sort((a, b) => a - b),
         note: config.note ?? "",
         unlockTime: config.unlockTime || undefined,
+        realTime: config.realTime || undefined,
         penaltyMinutes: config.penaltyMinutes ?? 0
     };
     for (const flag of PADLOCK_FLAGS) comparable[flag] = config[flag] === true;

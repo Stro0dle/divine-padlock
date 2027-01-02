@@ -22,8 +22,8 @@ export function strictStatus(): string {
     const padlock = modStorage.padlock;
     switch (playerStrictBlock()) {
         case "permanent": return tp("strict_status_permanent");
-        case "forced": return tp("strict_status_forced", { name: memberLabel(padlock.strictBy) });
-        case "locked": return tp("strict_status_locked", { name: memberLabel(padlock.strictLockedBy) });
+        case "forced": return tp("strict_status_forced", { name: memberLabel(padlock.strictBy, padlock.strictByName) });
+        case "locked": return tp("strict_status_locked", { name: memberLabel(padlock.strictLockedBy, padlock.strictLockedByName) });
         case "minimum": return tp("strict_status_minimum", { date: formatDateTime(strictMinimumEndsAt(padlock)!) });
         case "worn": return tp("strict_tooltip");
         default: return tp("strict_status_free");

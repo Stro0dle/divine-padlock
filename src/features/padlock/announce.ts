@@ -42,12 +42,21 @@ export function announce(key: string, render: Render, minutes = 0): void {
 
 export const repeated = (times: number) => (times > 1 ? ` (×${times})` : "");
 
-export function announceConfigChange(by: Character): void {
-    if (by.IsPlayer()) announce(`config:${by.MemberNumber}`, () => t("room.config_self", { name: nickname(Player) }));
-    else announceConfigChangeBy(by.MemberNumber!, nickname(by));
+const SAME_TEXT_MS = 2 * 60_000;
+const lastSaid = new Map<string, number>();
+
+export function announceOnce(text: string): void {
+    const now = performance.now();
+    if (now - (lastSaid.get(text) ?? -Infinity) < SAME_TEXT_MS) return;
+    lastSaid.set(text, now);
+    sendAction(text);
 }
 
-export function announceConfigChangeBy(member: number, name: string): void {
-    const text = t("room.config_other", { name, wearer: nickname(Player) });
-    announce(`config:${member}`, () => text);
+export function announceConfigChange(by: Character): void {
+    if (by.IsPlayer()) announceOnce(t("room.config_self", { name: nickname(Player) }));
+    else announceConfigChangeBy(nickname(by));
+}
+
+export function announceConfigChangeBy(name: string): void {
+    announceOnce(t("room.config_other", { name, wearer: nickname(Player) }));
 }

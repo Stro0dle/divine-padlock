@@ -35,7 +35,7 @@ export function registerUpdateGuards(): void {
 
     hook("ServerSend", HookPriority.OVERRIDE_BEHAVIOR, (args, next) => {
         const [command, data] = args as [string, unknown];
-        if (command === "AccountUpdate") guardAccount(data, false);
+        if (command === "AccountUpdate") guardAccount(data, "send");
         else if (command === "AccountDifficulty" && lowersDifficulty(data)) return restoreDifficulty();
         else if (command === "ChatRoomChat" && fakeCollarRelease(data)) return;
         else if (isExternalContext() && blockedPacket(command, data, "direct")) return;
@@ -45,7 +45,7 @@ export function registerUpdateGuards(): void {
     hook("ServerSend", APPROVE_PRIORITY, (args, next) => {
         const [command, data] = args as [unknown, unknown];
         if (typeof command === "string" && SOCKET_GUARDED.has(command) && typeof data === "object" && data !== null) {
-            approved.set(data, { command, json: JSON.stringify(data) });
+            approve(command, data);
         }
         return next(args);
     });
@@ -57,15 +57,26 @@ const SOCKET_MARK = Symbol("divinePadlockSocket");
 export const approved = new WeakMap<object, { command: string; json: string }>();
 export const cleared = new Map<string, number>();
 
-function approvedAs(message: string, data: object): boolean {
+function approve(command: string, data: object): void {
+    approved.set(data, { command, json: JSON.stringify(data) });
+}
+
+function isApproved(message: string, data: object): boolean {
     const approval = approved.get(data);
-    if (!approval) return false;
+    return approval?.command === message && JSON.stringify(data) === approval.json;
+}
+
+function approvedAs(message: string, data: object): boolean {
+    const unchanged = isApproved(message, data);
     approved.delete(data);
-    if (approval.command !== message || JSON.stringify(data) !== approval.json) return false;
+    if (unchanged) clearFrame(message, data);
+    return unchanged;
+}
+
+function clearFrame(message: string, data: object): void {
     const frame = JSON.stringify([message, data]);
     if (cleared.size > 50) cleared.clear();
     cleared.set(frame, (cleared.get(frame) ?? 0) + 1);
-    return true;
 }
 
 function takeClearance(frame: string): boolean {
@@ -97,8 +108,15 @@ function keepPadlocksInAccount(data: unknown): boolean {
     return true;
 }
 
-function guardAccount(data: unknown, direct: boolean): void {
-    if (keepPadlocksInAccount(data) && direct) block("account appearance bypass", Player);
+// BC holds packets back when many are sent, or while offline: a real save may leave after a newer one was made.
+function refreshHeldAccount(data: object): void {
+    guardAccount(data, "held");
+    approve("AccountUpdate", data);
+    clearFrame("AccountUpdate", data);
+}
+
+function guardAccount(data: unknown, via: "send" | "held" | "socket"): void {
+    if (keepPadlocksInAccount(data) && via === "socket") block("account appearance bypass", Player);
     const { saveEdited, backupDropped, markDropped } = guardAccountUpdate(data, {
         key: SAVE_KEY,
         saved: lastSavedValue(),
@@ -111,6 +129,7 @@ function guardAccount(data: unknown, direct: boolean): void {
     if (backupDropped && !saveEdited) keepSavedValue();
     if (!saveEdited) return;
     keepSavedValue();
+    if (via === "held") return;
     if (playerLockGroups().length > 0 || modStorage.padlock.strict === true) block("save edit", Player);
 }
 
@@ -150,8 +169,12 @@ function refusesOutgoing(message: unknown, data: unknown): boolean {
         return true;
     }
     if (typeof message !== "string" || !SOCKET_GUARDED.has(message) || typeof data !== "object" || data === null) return false;
-    if (message === "AccountUpdate") guardAccount(data, true);
-    if (approvedAs(message, data) || message === "AccountUpdate") return false;
+    if (message === "AccountUpdate") {
+        if (isApproved(message, data)) refreshHeldAccount(data);
+        else guardAccount(data, "socket");
+        return false;
+    }
+    if (approvedAs(message, data)) return false;
     if (message === "AccountOwnership") return (data as { Action?: unknown }).Action === "Break" && !!breakRefusal();
     return blockedPacket(message, data, "socket");
 }

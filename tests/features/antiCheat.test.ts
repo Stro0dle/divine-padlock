@@ -124,6 +124,17 @@ describe("restraint guards", () => {
         expect(notifyBypassAttempt).toHaveBeenCalledWith("remove item button", player);
     });
 
+    it("blocks what someone else does through the room without accusing anyone", () => {
+        const unlock = vi.fn();
+        const during = (event: string, data: object) => hooks.get(event)!([data], () => hooks.get("InventoryUnlock")!([player, "ItemArms"], unlock));
+        during("ChatRoomMessage", { Type: "Hidden", Content: "PortalLinkFunctionUnlock", Sender: 2 });
+        during("ChatRoomGameResponse", { Sender: 1 });
+        expect(notifyBypassAttempt).not.toHaveBeenCalled();
+        during("ChatRoomMessage", { Type: "Hidden", Content: "PortalLinkFunctionUnlock", Sender: 1 });
+        expect(notifyBypassAttempt).toHaveBeenCalledExactlyOnceWith("unlock button", player);
+        expect(unlock).not.toHaveBeenCalled();
+    });
+
     it("leaves removals without a d-locked item alone", () => {
         const next = vi.fn(() => [rope]);
         hooks.get("InventoryRemoveItems")!([player, [rope]], next);
@@ -446,6 +457,51 @@ describe("account update guard", () => {
         socket.packet({ type: 2, data: ["AccountUpdate", { ExtensionSettings: { Other: "x" } }] });
         save.value = null;
         expect(JSON.parse(wire[0]!.slice(2))[1].ExtensionSettings).toEqual({ Other: "x", [SAVE_KEY]: "saved" });
+    });
+
+    describe("with a save the game held back until a newer one was made", () => {
+        const key = `ExtensionSettings.${SAVE_KEY}`;
+        const sentSave = (frame: string) => JSON.parse(frame.slice(2))[1][key];
+        const queued = (value: string) => {
+            const update: Record<string, unknown> = { [key]: value };
+            save.value = value;
+            approveHooks[0]!(["AccountUpdate", update], () => undefined);
+            return update;
+        };
+        afterEach(() => { save.value = null; });
+
+        it("sends the newer one without calling it cheating", () => {
+            const [first, second] = [queued("first"), queued("second")];
+            socket.emit("AccountUpdate", first);
+            socket.emit("AccountUpdate", second);
+            expect(wire.map(sentSave)).toEqual(["second", "second"]);
+            expect(notifyBypassAttempt).not.toHaveBeenCalled();
+        });
+
+        it("does the same when it leaves again after a reconnection", () => {
+            const update = queued("first");
+            socket.emit("AccountUpdate", update);
+            queued("second");
+            socket.packet({ type: 2, data: ["AccountUpdate", update] });
+            expect(sentSave(wire[1]!)).toBe("second");
+            expect(notifyBypassAttempt).not.toHaveBeenCalled();
+        });
+
+        it("does the same for clothes sent before the padlock went on", () => {
+            const update = { Appearance: [body] };
+            approveHooks[0]!(["AccountUpdate", update], () => undefined);
+            socket.emit("AccountUpdate", update);
+            expect(sent().map((entry) => entry.Group)).toEqual(["BodyUpper", "ItemArms"]);
+            expect(notifyBypassAttempt).not.toHaveBeenCalled();
+        });
+
+        it("still blocks one edited after the mod saw it", () => {
+            const update = queued("first");
+            update[key] = "edited";
+            socket.emit("AccountUpdate", update);
+            expect(sentSave(wire[0]!)).toBe("first");
+            expect(notifyBypassAttempt).toHaveBeenCalledWith("save edit", player);
+        });
     });
 
     it("leaves it when the item is already off, as after a safeword", () => {

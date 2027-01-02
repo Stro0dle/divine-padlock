@@ -73,6 +73,20 @@ const refreshedSeenAt = (previous: number | undefined, now: number): number =>
 
 const rank = (role: unknown): number => KEY_HOLDER_ROLES.indexOf(role as never);
 
+const laterTime = (a: string, b: string): string => (Date.parse(a) > Date.parse(b) ? a : b);
+
+function tightenTimers(config: PadlockConfig, old: PadlockConfig, next: PadlockConfig): void {
+    if (old.onlineTimer && old.bothTimers) config.onlineTimer = config.bothTimers = true;
+    const needed = config.bothTimers ? old.realTime ?? next.realTime : undefined;
+    const realTime = old.realTime && next.realTime ? laterTime(old.realTime, next.realTime) : needed;
+    const unlockTime = old.unlockTime && next.unlockTime ? laterTime(old.unlockTime, next.unlockTime) : undefined;
+    delete config.unlockTime;
+    delete config.realTime;
+    if (!unlockTime) return;
+    config.unlockTime = unlockTime;
+    if (realTime) config.realTime = realTime;
+}
+
 export function tighterConfig(old: PadlockConfig, next: PadlockConfig): PadlockConfig {
     const config: PadlockConfig = { ...next };
     if (old.soleKey) config.soleKey = true;
@@ -80,10 +94,7 @@ export function tighterConfig(old: PadlockConfig, next: PadlockConfig): PadlockC
     if (members.length > 0) config.memberNumbers = members;
     else delete config.memberNumbers;
     if (!old.combination) delete config.combination;
-    const oldEnd = old.unlockTime ? Date.parse(old.unlockTime) : NaN;
-    const nextEnd = next.unlockTime ? Date.parse(next.unlockTime) : NaN;
-    if (!Number.isFinite(oldEnd) || !Number.isFinite(nextEnd)) delete config.unlockTime;
-    else if (oldEnd > nextEnd) config.unlockTime = old.unlockTime;
+    tightenTimers(config, old, next);
     if (rank(old.minimumRole) > rank(next.minimumRole)) config.minimumRole = old.minimumRole;
     return config;
 }

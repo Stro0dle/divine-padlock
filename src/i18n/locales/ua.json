@@ -277,7 +277,14 @@
             "log_page": "Сторінка $current з $total",
             "online_timer_label": "Лише в мережі",
             "online_timer_description": "Час поза мережею не рахується. Лише коли ти в мережі.",
-            "remove_on_timer_label": "Зняти предмет, коли таймер закінчиться"
+            "remove_on_timer_label": "Зняти предмет, коли таймер закінчиться",
+            "time_left": "через $time",
+            "online_time": "Час у мережі",
+            "real_time": "Реальний час",
+            "real_time_description": "Другий таймер, який іде й поза мережею.",
+            "timers_open": "Відімкнеться, коли",
+            "timers_either": "Закінчиться перший",
+            "timers_both": "Закінчаться обидва"
         },
         "main": {
             "show_room_indicator": "Показувати значок Divine Padlock над гравцями",
@@ -390,7 +397,8 @@
         "changed": "$name встановив(ла) «$option»: $value.",
         "locked": "$name заблокував(ла) твої налаштування.",
         "unlocked": "$name розблокував(ла) твої налаштування.",
-        "wearer_locked": "Заблоковано твоїм власником $name."
+        "wearer_locked": "Заблоковано твоїм власником $name.",
+        "outdated": "Divine Padlock у $name застарий для цього."
     },
     "cleanse": {
         "uninstall": "BC Cleanse несумісний з Divine Padlock. Видаліть його.",
@@ -422,7 +430,6 @@
     },
     "remote": {
         "updating": "Надсилання змін…",
-        "member_number": "Номер учасника: $number",
         "applied": "Зміни застосовано",
         "not_applied": "Зміни не застосовано",
         "invalid_target": "Неправильна ціль",
@@ -577,6 +584,7 @@
     "blocked_by": {
         "own": "Заблоковано вашим налаштуванням «$option».",
         "own_by": "Заблоковано вашим налаштуванням «$option», його встановлює $name.",
-        "other": "Заблоковано налаштуванням «$option» гравця $name."
+        "other": "Заблоковано налаштуванням «$option» гравця $name.",
+        "other_by": "Заблоковано налаштуванням «$option» гравця $name, його встановлює $by."
     }
 }

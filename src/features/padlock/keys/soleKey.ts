@@ -1,8 +1,9 @@
 import { t } from "@/i18n";
 import { itemDisplayName, nickname } from "@/sdk/characters";
-import { onPacket, sendAction, sendPacket } from "@/sdk/messaging";
+import { onPacket, sendPacket } from "@/sdk/messaging";
 import { showModal } from "@/sdk/ui/modal";
 import { toasts } from "@/sdk/ui/toasts";
+import { announceOnce } from "../announce";
 import { applyPlayerUpdate } from "../network/actions";
 import { SoleKeyAnswerMessage } from "../dto";
 import { getPadlockSettings, playerLocks } from "../registry";
@@ -83,7 +84,7 @@ async function accept(sender: Character, ids: Map<Group, string>): Promise<void>
         done = true;
     }
     answer(member, done ? "accepted" : "refused");
-    if (done) sendAction(t("room.sole_key_given", { name: nickname(Player), holder: nickname(sender) }));
+    if (done) announceOnce(t("room.sole_key_given", { name: nickname(Player), holder: nickname(sender) }));
 }
 
 export function registerSoleKeyPackets(): void {

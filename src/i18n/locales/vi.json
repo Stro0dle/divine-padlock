@@ -277,7 +277,14 @@
             "log_page": "Trang $current / $total",
             "online_timer_label": "Chỉ khi online",
             "online_timer_description": "Thời gian offline không tính. Chỉ tính khi bạn online.",
-            "remove_on_timer_label": "Tháo vật phẩm khi hẹn giờ kết thúc"
+            "remove_on_timer_label": "Tháo vật phẩm khi hẹn giờ kết thúc",
+            "time_left": "còn $time",
+            "online_time": "Thời gian online",
+            "real_time": "Thời gian thực",
+            "real_time_description": "Bộ hẹn giờ thứ hai, chạy cả khi offline.",
+            "timers_open": "Mở khi",
+            "timers_either": "Một bộ kết thúc",
+            "timers_both": "Cả hai kết thúc"
         },
         "main": {
             "show_room_indicator": "Hiện biểu tượng Divine Padlock trên đầu người chơi",
@@ -390,7 +397,8 @@
         "changed": "$name đã đặt \"$option\" thành $value.",
         "locked": "$name đã khóa cài đặt của bạn.",
         "unlocked": "$name đã mở khóa cài đặt của bạn.",
-        "wearer_locked": "Bị chủ nhân $name khóa."
+        "wearer_locked": "Bị chủ nhân $name khóa.",
+        "outdated": "Divine Padlock của $name quá cũ để dùng tính năng này."
     },
     "cleanse": {
         "uninstall": "BC Cleanse không tương thích với Divine Padlock. Hãy gỡ cài đặt nó.",
@@ -422,7 +430,6 @@
     },
     "remote": {
         "updating": "Đang gửi thay đổi của bạn…",
-        "member_number": "Số thành viên: $number",
         "applied": "Đã áp dụng thay đổi",
         "not_applied": "Thay đổi chưa được áp dụng",
         "invalid_target": "Mục tiêu không hợp lệ",
@@ -577,6 +584,7 @@
     "blocked_by": {
         "own": "Bị chặn bởi cài đặt \"$option\" của bạn.",
         "own_by": "Bị chặn bởi cài đặt \"$option\" của bạn, do $name đặt.",
-        "other": "Bị chặn bởi cài đặt \"$option\" của $name."
+        "other": "Bị chặn bởi cài đặt \"$option\" của $name.",
+        "other_by": "Bị chặn bởi cài đặt \"$option\" của $name, do $by đặt."
     }
 }

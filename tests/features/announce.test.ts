@@ -4,7 +4,7 @@ vi.mock("@/sdk/messaging", () => ({ sendAction: vi.fn() }));
 vi.mock("@/i18n", () => ({ t: (key: string) => key }));
 vi.mock("@/sdk/characters", () => ({ nickname: () => "Tester" }));
 
-const { announce, repeated } = await import("@/features/padlock/announce");
+const { announce, announceOnce, repeated } = await import("@/features/padlock/announce");
 const { sendAction } = await import("@/sdk/messaging");
 
 const escape = (times: number, minutes: number) => `escape +${minutes}${repeated(times)}`;
@@ -40,5 +40,16 @@ describe("announce", () => {
         announce("a", () => "a");
         announce("b", () => "b");
         expect(vi.mocked(sendAction).mock.calls).toEqual([["a"], ["b"]]);
+    });
+
+    it("says the same text once in two minutes", () => {
+        announceOnce("once");
+        vi.advanceTimersByTime(60_000);
+        announceOnce("once");
+        announceOnce("other");
+        expect(vi.mocked(sendAction).mock.calls).toEqual([["once"], ["other"]]);
+        vi.advanceTimersByTime(60_000);
+        announceOnce("once");
+        expect(sendAction).toHaveBeenCalledTimes(3);
     });
 });

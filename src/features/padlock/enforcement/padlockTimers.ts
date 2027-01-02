@@ -1,3 +1,4 @@
+import { timerEnd } from "@/core/timerRules";
 import { scheduleSave } from "@/storage";
 import { runInternal } from "../guards";
 import { scheduleAppearancePush } from "../lockItem";
@@ -35,9 +36,9 @@ export function expireTimers(onExpire: (group: Group) => void): void {
     const unlocked: Group[] = [];
     for (const group of playerLockGroups()) {
         const settings = getPadlockSettings(Player, group);
-        const unlockTime = settings?.unlockTime;
+        const end = settings && timerEnd(settings);
         const item = InventoryGet(Player, group);
-        if (!item || !unlockTime || new Date(unlockTime).getTime() > now) continue;
+        if (!item || !settings || typeof end !== "number" || end > now) continue;
         if (settings.onlineTimer && !ServerIsConnected) continue;
         const remove = !!settings.removeOnTimer;
         announceUnlocked(itemDisplayName(item), remove);

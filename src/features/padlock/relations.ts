@@ -1,5 +1,6 @@
 import { BaseLock, resolveSafeBaseLock, wornLock, type BaseLockChangeContext, type Relationship, type WearerLockState } from "@/core/roles";
 import { afcLoverNumbers } from "@/core/afcLovers";
+import { knowsFeature } from "@/core/featureVersions";
 
 function isAfcLoverOf(wearer: Character, member: number | undefined): boolean {
     return typeof member === "number" && afcLoverNumbers(wearer.OnlineSharedSettings).includes(member);
@@ -50,10 +51,14 @@ function loverMemberNumbers(character: Character): number[] {
     return [...numbers];
 }
 
+function knowsAfcLoversLock(wearer: Character): boolean {
+    return wearer.IsPlayer() || !wearer.UltimatePadlock || knowsFeature(wearer.UltimatePadlock.version, "afcLoversLock");
+}
+
 export function wearerLockState(wearer: Character): WearerLockState {
     return {
         hasLovers: loverMemberNumbers(wearer).length > 0,
-        hasAfcLovers: afcLoverNumbers(wearer.OnlineSharedSettings).length > 0,
+        hasAfcLovers: knowsAfcLoversLock(wearer) && afcLoverNumbers(wearer.OnlineSharedSettings).length > 0,
         isOwned: typeof wearer.Ownership?.MemberNumber === "number"
     };
 }
@@ -76,12 +81,13 @@ export function effectiveLockMemberNumber(wearer: Character, owner: number, base
 }
 
 export function baseLockChangeContext(actor: Character, wearer: Character, padlockOwner: number): BaseLockChangeContext {
+    const { isLover, isAfcLover } = relationshipBetween(actor, wearer);
     return {
         ...wearerLockState(wearer),
         isSelf: actor.MemberNumber === wearer.MemberNumber,
         actorIsPadlockOwner: actor.MemberNumber === padlockOwner,
         actorOwnsWearer: wearer.IsOwnedByCharacter(actor),
-        isLoverPair: relationshipBetween(actor, wearer).isLover
+        isLoverPair: isLover && (!isAfcLover || knowsAfcLoversLock(wearer))
     };
 }
 

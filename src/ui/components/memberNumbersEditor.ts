@@ -1,7 +1,7 @@
 import { parseMemberNumbersInput, sanitizeMemberNumbers } from "@/core/updates";
 import { t } from "@/i18n";
 import { toasts } from "@/sdk/ui/toasts";
-import { nickname } from "@/sdk/characters";
+import { memberLabel } from "@/ui/components/labels";
 import { blockAutofill, el } from "@/sdk/ui/dom";
 
 interface MemberNumbersEditorOptions {
@@ -10,6 +10,7 @@ interface MemberNumbersEditorOptions {
     disabled: boolean
     disabledReason: string
     wearer?: number
+    target: Character
 }
 
 export interface MemberNumbersEditor {
@@ -29,18 +30,18 @@ function button(className: string, text: string, onClick: () => void): HTMLButto
     return node;
 }
 
-function memberChips(numbers: readonly number[], disabled: boolean, onRemove: (member: number) => void): HTMLElement {
+function memberChips(numbers: readonly number[], target: Character, disabled: boolean, onRemove: (member: number) => void): HTMLElement {
     const chips = el("div", "up-members__chips");
     if (numbers.length === 0) {
         chips.append(el("div", "up-members__empty", disabled ? t2("member_numbers_disabled") : t2("member_numbers_empty")));
     }
     for (const memberNumber of numbers) {
         const chip = el("div", "up-members__chip");
-        const roomCharacter = ChatRoomCharacter?.find((c) => c.MemberNumber === memberNumber);
-        chip.append(el("span", "", roomCharacter ? `${nickname(roomCharacter)} · ${memberNumber}` : String(memberNumber)));
+        const label = memberLabel(memberNumber, undefined, target);
+        chip.append(el("span", "", label));
         if (!disabled) {
             const remove = button("up-members__remove", "×", () => onRemove(memberNumber));
-            remove.title = t("settings.padlock_editor.remove_member", { number: memberNumber });
+            remove.title = t("settings.padlock_editor.remove_member", { number: label });
             remove.setAttribute("aria-label", remove.title);
             chip.append(remove);
         }
@@ -114,7 +115,7 @@ export function renderMemberNumbersEditor(container: HTMLElement, options: Membe
         clear.disabled = disabled || numbers.length === 0;
         row.append(input, addButton, clear);
 
-        container.append(row, memberChips(numbers, disabled, (member) => {
+        container.append(row, memberChips(numbers, options.target, disabled, (member) => {
             options.setNumbers(options.getNumbers().filter((n) => n !== member));
             render();
         }));

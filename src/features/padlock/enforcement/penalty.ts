@@ -1,7 +1,7 @@
 import type { PadlockConfig } from "@/core/types";
-import { penalizedUnlockTime } from "@/core/timerRules";
+import { penalizedUnlockTime, setTimers } from "@/core/timerRules";
 import { t } from "@/i18n";
-import { findCharacter, nickname } from "@/sdk/characters";
+import { memberName, nickname } from "@/sdk/characters";
 import { toasts } from "@/sdk/ui/toasts";
 import { saveStorage } from "@/storage";
 import { eventTime } from "../clock";
@@ -20,10 +20,12 @@ function applyPenalty(groups: readonly AssetGroupItemName[]): number {
         const config = storedTimerConfig(group);
         if (!config || done.has(config)) continue;
         done.add(config);
-        const next = penalizedUnlockTime(config.unlockTime, config.penaltyMinutes, time);
-        if (!next) continue;
-        config.unlockTime = next;
-        added = Math.max(added, config.penaltyMinutes ?? 0);
+        for (const key of setTimers(config)) {
+            const next = penalizedUnlockTime(config[key], config.penaltyMinutes, time);
+            if (!next) continue;
+            config[key] = next;
+            added = Math.max(added, config.penaltyMinutes ?? 0);
+        }
     }
     if (added > 0) saveStorage();
     return added;
@@ -43,8 +45,7 @@ export function penalizeWrongCombination(groups: readonly AssetGroupItemName[], 
     const added = applyPenalty(groups);
     if (added === 0) return 0;
     toasts.warning({ message: t("penalty.wrong_combination", { minutes: added }), duration: 8000 });
-    const guesser = findCharacter(by);
-    const who = guesser ? nickname(guesser) : `#${by}`;
+    const who = memberName(by);
     announce(`wrong:${by}`, (times, minutes) => t("room.wrong_combination", { name: who, minutes }) + repeated(times), added);
     return added;
 }

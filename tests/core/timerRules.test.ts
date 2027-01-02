@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPenaltyMinutes, parsePenaltyInput, penalizedUnlockTime, shiftedUnlockTime, pauseOfflineTimers } from "@/core/timerRules";
+import { timerEnd, isPenaltyMinutes, parsePenaltyInput, penalizedUnlockTime, shiftedUnlockTime, pauseOfflineTimers } from "@/core/timerRules";
 
 const NOW = Date.UTC(2026, 11, 9, 12);
 const H = 3_600_000;
@@ -84,5 +84,30 @@ describe("pauseOfflineTimers", () => {
         expect(pauseOfflineTimers([config("2026-01-01T14:00:00.000Z")], now - 60_000, now)).toBe(0);
         expect(pauseOfflineTimers([config("2026-01-01T14:00:00.000Z")], undefined, now)).toBe(0);
         expect(pauseOfflineTimers([config("2026-01-01T09:00:00.000Z")], at("2026-01-01T10:00:00.000Z"), now)).toBe(0);
+    });
+});
+
+describe("timerEnd", () => {
+    const at = (iso: string) => new Date(iso).getTime();
+    const [early, late] = ["2026-01-02T00:00:00.000Z", "2026-01-08T00:00:00.000Z"];
+
+    it("opens at the first timer, or at the last one when both must end", () => {
+        for (const [unlockTime, realTime] of [[early, late], [late, early]]) {
+            expect(timerEnd({ unlockTime, realTime, onlineTimer: true })).toBe(at(early));
+            expect(timerEnd({ unlockTime, realTime, onlineTimer: true, bothTimers: true })).toBe(at(late));
+        }
+    });
+
+    it("only counts the second timer next to an online one", () => {
+        expect(timerEnd({ unlockTime: late, realTime: early })).toBe(at(late));
+        expect(timerEnd({ realTime: early })).toBeNull();
+        expect(timerEnd({ realTime: early, onlineTimer: true, bothTimers: true })).toBe(at(early));
+        expect(timerEnd({})).toBeNull();
+    });
+
+    it("pauses only the online timer while offline", () => {
+        const config = { unlockTime: early, realTime: late, onlineTimer: true, bothTimers: true };
+        pauseOfflineTimers([config], at("2026-01-01T00:00:00.000Z"), at("2026-01-03T00:00:00.000Z"));
+        expect(config).toMatchObject({ unlockTime: "2026-01-04T00:00:00.000Z", realTime: late });
     });
 });

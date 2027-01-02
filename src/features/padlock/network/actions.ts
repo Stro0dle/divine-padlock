@@ -3,6 +3,7 @@ import { cloneDeep, isEqual } from "lodash-es";
 import { AttemptLimiter, createStoredCombination, isCombinationReset, verifyCombination, type AttemptState, type StoredCombination } from "@/core/combination";
 import { changedConfigFields, type ConfigField } from "@/core/configChanges";
 import { canSetKeyHolderRole, canUseBaseLock, isBaseLockApplicable, soleKeyPermission } from "@/core/roles";
+import { TIMER_KEYS } from "@/core/timerRules";
 import { OPTION_FLAGS, type PadlockConfig } from "@/core/types";
 import { sanitizeMemberNumbers, sanitizePadlockUpdate, type PadlockUpdate, type SanitizedUpdate, type UpdateResult } from "@/core/updates";
 import { modStorage, saveStorage, schedulePersist } from "@/storage";
@@ -116,9 +117,10 @@ export async function applyPlayerUpdate(group: Group, update: SanitizedUpdate): 
     const entry = detachFromSync(group);
     if (!entry || !before) return [];
 
-    if (update.unlockTime !== undefined) {
-        if (update.unlockTime === "") delete entry.unlockTime;
-        else entry.unlockTime = update.unlockTime;
+    for (const key of TIMER_KEYS) {
+        if (update[key] === undefined) continue;
+        if (update[key] === "") delete entry[key];
+        else entry[key] = update[key];
     }
     if (update.combinationToLock !== undefined) {
         if (isCombinationReset(update.combinationToLock.value)) delete entry.combination;
@@ -167,7 +169,7 @@ function toSyncedConfig(update: SanitizedUpdate, combination: StoredCombination 
     if (update.preventCheatCommands !== undefined) config.preventCheatCommands = update.preventCheatCommands;
     if (update.preventCheatButtons !== undefined) config.preventCheatButtons = update.preventCheatButtons;
     for (const flag of OPTION_FLAGS) if (update[flag]) config[flag] = true;
-    if (update.unlockTime) config.unlockTime = update.unlockTime;
+    for (const key of TIMER_KEYS) if (update[key]) config[key] = update[key];
     if (update.penaltyMinutes) config.penaltyMinutes = update.penaltyMinutes;
     if (update.combinationToLock && !isCombinationReset(update.combinationToLock.value) && combination) {
         config.combination = { ...combination };

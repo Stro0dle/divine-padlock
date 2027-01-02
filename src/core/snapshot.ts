@@ -1,5 +1,5 @@
 import { LIMITS } from "@/config";
-import { isPenaltyMinutes } from "./timerRules";
+import { isPenaltyMinutes, TIMER_KEYS } from "./timerRules";
 import { isCombinationType } from "./combination";
 import { isBaseLock, isKeyHolderRole, isPutRole, isRemoteRole } from "./roles";
 import { sanitizeMemberNumbers, sanitizeNote } from "./updates";
@@ -23,7 +23,7 @@ function compactConfig(source: PadlockConfig): PadlockConfig {
     if (Array.isArray(source.memberNumbers) && source.memberNumbers.length > 0) config.memberNumbers = [...source.memberNumbers];
     if (source.note) config.note = source.note;
     for (const flag of PADLOCK_FLAGS) if (source[flag]) config[flag] = true;
-    if (source.unlockTime) config.unlockTime = source.unlockTime;
+    for (const key of TIMER_KEYS) if (source[key]) config[key] = source[key];
     if (source.penaltyMinutes) config.penaltyMinutes = source.penaltyMinutes;
     if (source.combination) config.combination = { type: source.combination.type };
     return config;
@@ -91,7 +91,10 @@ function sanitizeConfig(raw: Record<string, unknown>): PadlockConfig {
     if (Array.isArray(raw.memberNumbers)) config.memberNumbers = sanitizeMemberNumbers(raw.memberNumbers);
     if (typeof raw.note === "string") config.note = sanitizeNote(raw.note);
     for (const flag of PADLOCK_FLAGS) if (raw[flag] === true) config[flag] = true;
-    if (typeof raw.unlockTime === "string" && raw.unlockTime.length <= 40) config.unlockTime = raw.unlockTime;
+    for (const key of TIMER_KEYS) {
+        const time = raw[key];
+        if (typeof time === "string" && time.length <= 40) config[key] = time;
+    }
     if (isPenaltyMinutes(raw.penaltyMinutes) && raw.penaltyMinutes > 0) config.penaltyMinutes = raw.penaltyMinutes;
     if (isObject(raw.combination) && isCombinationType(raw.combination.type)) config.combination = { type: raw.combination.type };
     return config;

@@ -8,7 +8,7 @@ vi.mock("@/features/padlock/marker", () => ({ mark: vi.fn() }));
 vi.mock("@/features/padlock/registry", () => ({ detachFromSync: () => entry, getPadlockSettings: vi.fn(), getSavedItemData: vi.fn(), playerLocks: () => ({}) }));
 
 const { ensureValidatedLock } = await import("@/features/padlock/lockItem");
-const { baseLockContextWithPlayer, relationshipWithPlayer, wornLockOn } = await import("@/features/padlock/relations");
+const { baseLockContextWithPlayer, relationshipWithPlayer, wearerLockState, wornLockOn } = await import("@/features/padlock/relations");
 
 const AFC_LOVER = 7;
 let bcLovers: number[] = [];
@@ -19,7 +19,7 @@ beforeEach(() => {
     afcLovers = [{ memberNumber: AFC_LOVER }];
     entry.baseLock = BaseLock.LOVERS;
     vi.stubGlobal("Player", {
-        MemberNumber: 42, FriendList: [], WhiteList: [],
+        IsPlayer: () => true, MemberNumber: 42, FriendList: [], WhiteList: [],
         get OnlineSharedSettings() { return { AFC: { lovers: afcLovers } }; },
         GetLoversNumbers: () => bcLovers,
         IsLoverOfMemberNumber: (member: number) => bcLovers.includes(member),
@@ -53,5 +53,11 @@ describe("a Lovers padlock from an AFC lover", () => {
         expect(wornLockOn(Player, BaseLock.LOVERS)).toBe(BaseLock.LOVERS);
         bcLovers = [];
         expect(ensureValidatedLock({ Property: {} } as Item, "ItemArms", AFC_LOVER, BaseLock.LOVERS)).toBe(BaseLock.EXCLUSIVE);
+    });
+
+    it("isn't offered on someone whose version doesn't know it", () => {
+        const wearer = (version: string) => ({ ...Player, IsPlayer: () => false, UltimatePadlock: { version } }) as unknown as Character;
+        expect(wearerLockState(wearer("1.30.0")).hasAfcLovers).toBe(false);
+        expect(wearerLockState(wearer("1.31.0-dev")).hasAfcLovers).toBe(true);
     });
 });

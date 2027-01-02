@@ -1,4 +1,5 @@
 import { LATEST_VERSION_URL, MOD_NAME, MOD_VERSION } from "@/config";
+import { isNewer } from "@/core/featureVersions";
 import { t } from "@/i18n";
 import { modStorage, saveStorage, saveWasUnreadable } from "@/storage";
 import { showChangelog } from "@/ui/components/changelogWindow";
@@ -38,12 +39,6 @@ export function announceUpdateIfNeeded(): void {
     saveStorage();
     if (!previous) return;
     postWhenChatReady(t("changelog.updated", { name: MOD_NAME, version: MOD_VERSION }), showChangelog);
-}
-
-function isNewer(version: string, than: string): boolean {
-    const [left, right] = [version, than].map((text) => text.split("-")[0].split(".").map(Number));
-    const index = left.findIndex((part, i) => part !== right[i]);
-    return index >= 0 && left[index] > right[index];
 }
 
 async function publishedVersion(): Promise<string | null> {

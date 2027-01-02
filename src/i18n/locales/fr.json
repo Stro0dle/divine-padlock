@@ -277,7 +277,14 @@
             "log_page": "Page $current sur $total",
             "online_timer_label": "Seulement en ligne",
             "online_timer_description": "Le temps hors ligne ne compte pas. Seulement quand tu es en ligne.",
-            "remove_on_timer_label": "Retirer l'objet à la fin du minuteur"
+            "remove_on_timer_label": "Retirer l'objet à la fin du minuteur",
+            "time_left": "dans $time",
+            "online_time": "Temps en ligne",
+            "real_time": "Temps réel",
+            "real_time_description": "Un second minuteur, qui avance aussi hors ligne.",
+            "timers_open": "S'ouvre quand",
+            "timers_either": "Le premier finit",
+            "timers_both": "Les deux sont finis"
         },
         "main": {
             "show_room_indicator": "Afficher l'icône Divine Padlock au-dessus des joueurs",
@@ -390,7 +397,8 @@
         "changed": "$name a mis « $option » sur $value.",
         "locked": "$name a verrouillé tes réglages.",
         "unlocked": "$name a déverrouillé tes réglages.",
-        "wearer_locked": "Verrouillé par ton propriétaire $name."
+        "wearer_locked": "Verrouillé par ton propriétaire $name.",
+        "outdated": "Le Divine Padlock de $name est trop ancien pour ça."
     },
     "cleanse": {
         "uninstall": "BC Cleanse n'est pas compatible avec Divine Padlock. Désinstalle-le.",
@@ -422,7 +430,6 @@
     },
     "remote": {
         "updating": "Envoi de tes changements…",
-        "member_number": "Numéro de membre : $number",
         "applied": "Changements appliqués",
         "not_applied": "Changements non appliqués",
         "invalid_target": "Cible invalide",
@@ -577,6 +584,7 @@
     "blocked_by": {
         "own": "Bloqué par ton réglage « $option ».",
         "own_by": "Bloqué par ton réglage « $option », mis par $name.",
-        "other": "Bloqué par le réglage « $option » de $name."
+        "other": "Bloqué par le réglage « $option » de $name.",
+        "other_by": "Bloqué par le réglage « $option » de $name, mis par $by."
     }
 }

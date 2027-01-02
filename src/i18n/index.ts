@@ -41,6 +41,10 @@ export function activeLanguage(): string {
     return isLanguage(locale) ? locale : "en";
 }
 
+const LANGUAGE_TAGS: Record<string, string> = { cn: "zh-CN", tw: "zh-TW", ua: "uk" };
+
+export const languageTag = (): string => LANGUAGE_TAGS[activeLanguage()] ?? activeLanguage();
+
 function currentLocale(): string {
     const chosen = modStorage?.misc?.language;
     if (isLanguage(chosen)) return chosen;

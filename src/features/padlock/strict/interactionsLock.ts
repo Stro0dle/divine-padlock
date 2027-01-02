@@ -2,7 +2,7 @@ import { blockedByOther, setBlock } from "@/core/antiDeaf";
 import { interactionsPermission, isInteractionLevel, someoneCanInteract } from "@/core/interactions";
 import { setAllowedInteractions } from "@/features/allowedInteractions";
 import { t } from "@/i18n";
-import { nickname } from "@/sdk/characters";
+import { memberName, nickname } from "@/sdk/characters";
 import { hookOptional, HookPriority } from "@/sdk/hooks";
 import { onPacket, onRequest, sendPacket } from "@/sdk/messaging";
 import { pulse } from "@/sdk/pulse";
@@ -33,7 +33,7 @@ function rememberLevel(level: AllowedInteractions | undefined): void {
 
 function lockNotice(): string {
     const { settingsLockedBy, settingsLockedByName } = modStorage.padlock;
-    if (playerSettingsLocked()) return t("owner_settings.wearer_locked", { name: settingsLockedByName ?? `#${settingsLockedBy}` });
+    if (playerSettingsLocked()) return t("owner_settings.wearer_locked", { name: memberName(settingsLockedBy!, settingsLockedByName) });
     const blocker = blockedByOther(modStorage.padlock, "interactions", Player.MemberNumber!);
     return blocker ? t("settings.padlock.strict_status_locked", { name: blocker.name }) : t("lock_interactions.locked");
 }

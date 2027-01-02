@@ -16,7 +16,7 @@ vi.mock("@/storage", () => ({ modStorage: { padlock: state.padlock }, saveStorag
 vi.mock("@/i18n", () => ({ t: (key: string) => key }));
 vi.mock("@/sdk/ui/toasts", () => ({ toasts: { error: vi.fn() } }));
 vi.mock("@/sdk/pulse", () => ({ pulse: vi.fn() }));
-vi.mock("@/sdk/characters", () => ({ nickname: () => "X" }));
+vi.mock("@/sdk/characters", () => ({ memberName: () => "X", nickname: () => "X" }));
 vi.mock("@/sdk/messaging", () => ({ onPacket: vi.fn(), onRequest: (name: string, _: unknown, run: Handler) => state.handlers.set(name, run), sendPacket: state.send }));
 vi.mock("@/sdk/hooks", () => ({ HookPriority: { OBSERVE: 0 }, hookOptional: (name: string, _: number, run: never) => state.hooks.set(name, run) }));
 vi.mock("@/features/padlock/chatNotice", () => ({ chatNotice: vi.fn() }));

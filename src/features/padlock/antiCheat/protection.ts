@@ -56,11 +56,14 @@ export function stripsProtectedLockInBundle(target: Character, bundle: readonly 
     });
 }
 
+// Portal remotes and room games run what someone else did on our side.
+export const roomAction = createScopeFlag();
+
 export function block(label: string, target: Character, penalize = true): void {
-    notifyBypassAttempt(label, target);
+    if (!roomAction.active) notifyBypassAttempt(label, target);
     if (!target.IsPlayer()) return;
     scheduleRestore();
-    if (penalize) penalizeCheatAttempt();
+    if (penalize && !roomAction.active) penalizeCheatAttempt();
 }
 
 export function characterFromUpdatePacket(payload: Record<string, unknown>): Character | null {

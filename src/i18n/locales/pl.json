@@ -277,7 +277,14 @@
             "log_page": "Strona $current z $total",
             "online_timer_label": "Tylko online",
             "online_timer_description": "Czas offline się nie liczy. Tylko gdy jesteś online.",
-            "remove_on_timer_label": "Zdejmij przedmiot, gdy timer się skończy"
+            "remove_on_timer_label": "Zdejmij przedmiot, gdy timer się skończy",
+            "time_left": "za $time",
+            "online_time": "Czas online",
+            "real_time": "Czas rzeczywisty",
+            "real_time_description": "Drugi minutnik, który działa też offline.",
+            "timers_open": "Otwiera się, gdy",
+            "timers_either": "Skończy się pierwszy",
+            "timers_both": "Skończą się oba"
         },
         "main": {
             "show_room_indicator": "Pokazuj ikonę Divine Padlock nad graczami",
@@ -390,7 +397,8 @@
         "changed": "$name ustawił/a „$option” na $value.",
         "locked": "$name zablokował/a twoje ustawienia.",
         "unlocked": "$name odblokował/a twoje ustawienia.",
-        "wearer_locked": "Zablokowane przez twojego właściciela $name."
+        "wearer_locked": "Zablokowane przez twojego właściciela $name.",
+        "outdated": "Divine Padlock u $name jest na to za stary."
     },
     "cleanse": {
         "uninstall": "BC Cleanse nie działa z Divine Padlock. Odinstaluj go.",
@@ -422,7 +430,6 @@
     },
     "remote": {
         "updating": "Wysyłanie zmian…",
-        "member_number": "Numer członkowski: $number",
         "applied": "Zmiany zastosowane",
         "not_applied": "Zmiany nie zostały zastosowane",
         "invalid_target": "Nieprawidłowy cel",
@@ -577,6 +584,7 @@
     "blocked_by": {
         "own": "Zablokowane przez twoje ustawienie „$option”.",
         "own_by": "Zablokowane przez twoje ustawienie „$option”, ustawione przez: $name.",
-        "other": "Zablokowane przez ustawienie „$option” osoby $name."
+        "other": "Zablokowane przez ustawienie „$option” osoby $name.",
+        "other_by": "Zablokowane przez ustawienie „$option” osoby $name, ustawione przez: $by."
     }
 }

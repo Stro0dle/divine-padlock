@@ -1,6 +1,7 @@
 import { PADLOCK_ASSET_NAME } from "@/config";
 import { sanitizeLook, type LedgerItemLook, type LedgerPadlock } from "@/core/ledger";
 import { sanitizePublicConfig } from "@/core/snapshot";
+import { setTimers } from "@/core/timerRules";
 import { BaseLock } from "@/core/roles";
 import { t } from "@/i18n";
 import { findCharacter, nickname } from "@/sdk/characters";
@@ -60,7 +61,9 @@ function settingsUpdate(padlock: LedgerPadlock): PadlockUpdateDto | null {
     };
     for (const flag of PADLOCK_FLAGS) update[flag] = !!config[flag];
     if (config.baseLock) update.baseLock = config.baseLock;
-    if (config.unlockTime && new Date(config.unlockTime).getTime() > eventTime()) update.unlockTime = config.unlockTime;
+    for (const key of setTimers(config)) {
+        if (Date.parse(config[key]!) > eventTime()) update[key] = config[key];
+    }
     return update;
 }
 

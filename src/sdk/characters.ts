@@ -8,6 +8,21 @@ export function findCharacter(memberNumber: number | undefined | null): Characte
     return ChatRoomCharacter?.find((character) => character.MemberNumber === memberNumber);
 }
 
+function awayName(member: number, wearer: Character): string | undefined {
+    if (wearer.MemberNumber === member) return nickname(wearer);
+    const partners = [wearer.Ownership, ...(wearer.Lovership ?? [])];
+    return partners.find((partner) => partner?.MemberNumber === member)?.Name ?? Player.FriendNames?.get(member);
+}
+
+export function knownName(member: number, keptName?: string, wearer: Character = Player): string | undefined {
+    const character = findCharacter(member);
+    return character ? nickname(character) : keptName || awayName(member, wearer);
+}
+
+export function memberName(member: number, keptName?: string): string {
+    return knownName(member, keptName) ?? `#${member}`;
+}
+
 export function findRoomCharacter(query: string): Character | undefined {
     const lower = query.trim().toLowerCase();
     if (!lower) return undefined;

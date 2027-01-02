@@ -20,6 +20,21 @@ export function parsePenaltyInput(input: string): number | null {
     return minutes >= 1 && isPenaltyMinutes(minutes) ? minutes : null;
 }
 
+export const TIMER_KEYS = ["unlockTime", "realTime"] as const;
+export type TimerKey = typeof TIMER_KEYS[number];
+type Timers = Pick<PadlockConfig, TimerKey | "onlineTimer" | "bothTimers">;
+
+// The second timer only counts next to an online one.
+export function setTimers(config: Timers): TimerKey[] {
+    return TIMER_KEYS.filter((key) => !!config[key] && (key === "unlockTime" || !!config.onlineTimer));
+}
+
+export function timerEnd(config: Timers): number | null {
+    const ends = setTimers(config).map((key) => Date.parse(config[key]!));
+    if (ends.length === 0) return null;
+    return config.bothTimers ? Math.max(...ends) : Math.min(...ends);
+}
+
 const MINUTE = 60_000;
 const iso = (time: number) => new Date(time).toISOString();
 

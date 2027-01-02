@@ -33,7 +33,7 @@ export abstract class StrictPage extends SlotPage {
             const minimum = strictMinimumEndsAt(padlock);
             if (minimum !== null && !padlock.strictPermanent) this.value(status, tx("strict_minimum"), formatDateTime(minimum));
             if (!padlock.strictPermanent) {
-                this.value(status, tx("strict_locker"), padlock.strictLockedBy !== undefined ? memberLabel(padlock.strictLockedBy, padlock.strictLockedByName) : "—");
+                this.value(status, tx("strict_locker"), memberLabel(padlock.strictLockedBy, padlock.strictLockedByName));
             }
             const note = absenceNote();
             if (note && playerStrictHeldByOwner()) this.value(status, t("owner_absence.title"), note);

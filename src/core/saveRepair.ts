@@ -1,6 +1,6 @@
 import { LIMITS } from "@/config";
 import { isCombinationType } from "./combination";
-import { isPenaltyMinutes } from "./timerRules";
+import { isPenaltyMinutes, TIMER_KEYS } from "./timerRules";
 import { isBaseLock, isKeyHolderRole, isPutRole, isRemoteRole, KeyHolderRole } from "./roles";
 import { sanitizeMemberNumbers, sanitizeNote } from "./updates";
 import { isGroupName, isRecord } from "./guards";
@@ -8,7 +8,7 @@ import { isGroupName, isRecord } from "./guards";
 type Dict = Record<string, unknown>;
 
 
-const TIGHT_FLAGS = ["preventCheatCommands", "preventCheatButtons", "soleKey", "onlineTimer"] as const;
+const TIGHT_FLAGS = ["preventCheatCommands", "preventCheatButtons", "soleKey", "onlineTimer", "bothTimers"] as const;
 const PLAIN_FLAGS = ["opaque", "hideTimer", "removeOnTimer"] as const;
 
 function repairCombination(raw: unknown): Dict | undefined {
@@ -31,7 +31,10 @@ function repairConfig(config: Dict): void {
         if (typeof config.note === "string") config.note = sanitizeNote(config.note);
         else delete config.note;
     }
-    if ("unlockTime" in config && !(typeof config.unlockTime === "string" && config.unlockTime.length <= 40)) delete config.unlockTime;
+    for (const key of TIMER_KEYS) {
+        const time = config[key];
+        if (key in config && !(typeof time === "string" && time.length <= 40)) delete config[key];
+    }
     if ("penaltyMinutes" in config && !isPenaltyMinutes(config.penaltyMinutes)) delete config.penaltyMinutes;
     for (const flag of TIGHT_FLAGS) {
         if (!(flag in config)) continue;

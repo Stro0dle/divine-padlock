@@ -277,7 +277,14 @@
             "log_page": "$current / $total ページ",
             "online_timer_label": "オンライン中のみ",
             "online_timer_description": "オフラインの時間はカウントしない。オンライン中だけ。",
-            "remove_on_timer_label": "タイマー終了時にアイテムを外す"
+            "remove_on_timer_label": "タイマー終了時にアイテムを外す",
+            "time_left": "あと$time",
+            "online_time": "オンライン時間",
+            "real_time": "実時間",
+            "real_time_description": "オフライン中も進む2つ目のタイマー。",
+            "timers_open": "解錠の条件",
+            "timers_either": "先に終わった方で解錠",
+            "timers_both": "両方終わったら解錠"
         },
         "main": {
             "show_room_indicator": "プレイヤーの頭上に Divine Padlock のアイコンを表示",
@@ -390,7 +397,8 @@
         "changed": "$name が「$option」を $value にしたよ。",
         "locked": "$name があなたの設定をロックしたよ。",
         "unlocked": "$name があなたの設定のロックを解除したよ。",
-        "wearer_locked": "オーナーの $name がロック中。"
+        "wearer_locked": "オーナーの $name がロック中。",
+        "outdated": "$name の Divine Padlock は古くて使えない。"
     },
     "cleanse": {
         "uninstall": "BC Cleanse は Divine Padlock と互換性がありません。アンインストールしてください。",
@@ -422,7 +430,6 @@
     },
     "remote": {
         "updating": "変更を送信中…",
-        "member_number": "メンバー番号：$number",
         "applied": "変更を適用",
         "not_applied": "変更は適用されなかった",
         "invalid_target": "対象が無効",
@@ -577,6 +584,7 @@
     "blocked_by": {
         "own": "あなたの設定「$option」によりできません。",
         "own_by": "$name が設定した「$option」によりできません。",
-        "other": "$name の設定「$option」によりできません。"
+        "other": "$name の設定「$option」によりできません。",
+        "other_by": "$by が設定した $name の「$option」によりできません。"
     }
 }

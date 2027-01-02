@@ -4,6 +4,8 @@ import { LIMITS } from "@/config";
 import { isValidCombination, type CombinationType } from "@/core/combination";
 import { fumbles, mustWaitAfterFumble } from "@/core/fumble";
 import { BaseLock, KeyHolderRole } from "@/core/roles";
+import { timerEnd, TIMER_KEYS } from "@/core/timerRules";
+import { knowsFeature } from "@/core/featureVersions";
 import { PADLOCK_FLAGS, type PadlockProfile } from "@/core/types";
 import { isStrictCombination, type PadlockUpdate } from "@/core/updates";
 import { applyPlayerUpdate, checkPlayerCombination, combinationUnlockMessage, unlockPlayerPadlock, validatePlayerUpdate, type CombinationCheck } from "@/features/padlock/network/actions";
@@ -12,7 +14,7 @@ import { isPadlockDraft, isRemoteTarget, pendingPadlockSettings, queuePadlockRem
 import { requestCombinationCheck, sendPadlockUpdate, sendRemovePadlock } from "@/features/padlock/network/network";
 import { getPadlockSettings, hasKeyToPadlock, hasSoleKey, isSelfPlaced, selfSetupEndsAt } from "@/features/padlock/registry";
 import { t } from "@/i18n";
-import { findCharacter, itemDisplayName, nickname } from "@/sdk/characters";
+import { itemDisplayName, nickname } from "@/sdk/characters";
 import { confirmDialog } from "@/sdk/ui/dialogs";
 import { el } from "@/sdk/ui/dom";
 import { StageScreen } from "@/ui/screens/StageScreen";
@@ -20,7 +22,7 @@ import { toasts } from "@/sdk/ui/toasts";
 import { storageOf } from "@/storage";
 import { askProfileName, storeProfile } from "@/ui/components/profiles";
 import type { MemberNumbersEditor } from "@/ui/components/memberNumbersEditor";
-import { baseLockLabel } from "@/ui/components/labels";
+import { baseLockLabel, memberLabel } from "@/ui/components/labels";
 import { tx, type EditableSettings, type Group, type PadlockEditorArgs } from "./shared";
 
 export abstract class EditorState extends StageScreen {
@@ -90,7 +92,11 @@ export abstract class EditorState extends StageScreen {
 
     protected get timerHidden(): boolean {
         return this.isInspect && this.target.IsPlayer() && !!this.settings.hideTimer &&
-            !!this.settings.unlockTime && !hasKeyToPadlock(this.group!, Player, Player);
+            timerEnd(this.settings) !== null && !hasKeyToPadlock(this.group!, Player, Player);
+    }
+
+    protected get knowsTwoTimers(): boolean {
+        return this.target.IsPlayer() || knowsFeature(storageOf(this.target)?.version ?? "", "twoTimers");
     }
 
     private get selfLocked(): boolean {
@@ -180,9 +186,11 @@ export abstract class EditorState extends StageScreen {
             soleKey: s.soleKey,
             hideTimer: s.hideTimer,
             onlineTimer: s.onlineTimer,
+            bothTimers: s.bothTimers,
             removeOnTimer: s.removeOnTimer,
             penaltyMinutes: s.penaltyMinutes ?? 0,
             unlockTime: s.unlockTime ?? "",
+            realTime: s.realTime ?? "",
             combinationToUnlock: this.unlock.value || undefined,
             combinationToLock: this.lock.changed ? { type: this.lock.type, value: this.lock.value } : undefined
         };
@@ -231,7 +239,7 @@ export abstract class EditorState extends StageScreen {
         const name = await askProfileName();
         if (!name) return;
         const { owner: _owner, combination: _combination, ...config } = cloneDeep(this.settings);
-        if (this.timerHidden) delete config.unlockTime;
+        if (this.timerHidden) for (const key of TIMER_KEYS) delete config[key];
         if (storeProfile({ ...config, name })) toasts.success({ message: t("toasts.profile_saved"), duration: 3000 });
     }
 
@@ -254,11 +262,15 @@ export abstract class EditorState extends StageScreen {
         slot.append(valueElement);
     }
 
-    protected statusSection(page: HTMLElement): { status: HTMLElement; owner: Character | null } {
+    protected whoLabel(member: number): string {
+        const lock = this.group ? InventoryGet(this.target, this.group)?.Property : undefined;
+        return memberLabel(member, lock?.LockMemberNumber === member ? lock.LockMemberName : undefined, this.target);
+    }
+
+    protected statusSection(page: HTMLElement): HTMLElement {
         const status = this.section({ parent: page, title: tx("status") });
-        const owner = findCharacter(this.settings.owner) ?? null;
-        this.kv(status, tx("owner"), owner ? `${nickname(owner)} (${this.settings.owner})` : `#${this.settings.owner}`);
+        this.kv(status, tx("owner"), this.whoLabel(this.settings.owner));
         this.kv(status, tx("base_lock"), baseLockLabel(this.settings.baseLock ?? BaseLock.EXCLUSIVE));
-        return { status, owner };
+        return status;
     }
 }

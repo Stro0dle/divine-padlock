@@ -28,7 +28,8 @@ import { logger } from "@/sdk/log";
 import { showModal } from "@/sdk/ui/modal";
 import { toasts } from "@/sdk/ui/toasts";
 import { t } from "@/i18n";
-import { findCharacter, nickname } from "@/sdk/characters";
+import { findCharacter, memberName, nickname } from "@/sdk/characters";
+import { memberLabel } from "@/ui/components/labels";
 import { onRequest, request, sendLocal, type RequestSender } from "@/sdk/messaging";
 import { noteOpened, noteOwnAction } from "@/features/padlock/keys/receipts";
 
@@ -223,7 +224,7 @@ async function submitRemoteChanges(target: Character): Promise<void> {
     }
     remoteControlState.sendingUpdate = true;
     const opened = remoteControlState.opened;
-    const toastId = toasts.spinner({ title: t("remote.updating"), message: t("remote.member_number", { number: target.MemberNumber! }) });
+    const toastId = toasts.spinner({ title: t("remote.updating"), message: memberLabel(target.MemberNumber, undefined, target) });
     let applied = false;
     let unchanged = false;
     try {
@@ -323,7 +324,7 @@ async function connect(targetNumber: number): Promise<void> {
         toasts.error({ title: t("remote.invalid_target"), message: t("remote.self"), duration: 4000 });
         return;
     }
-    const toastId = toasts.spinner({ title: t("remote.connecting"), message: t("remote.member_number", { number: targetNumber }) });
+    const toastId = toasts.spinner({ title: t("remote.connecting"), message: memberLabel(targetNumber) });
     const response = await request<ConnectResponse>(REQUEST.connect, { transport: "beep", target: targetNumber });
     toasts.dismiss(toastId);
 
@@ -341,7 +342,7 @@ async function connect(targetNumber: number): Promise<void> {
     }
     const bundle = response.data.bundle;
     if (!bundle || !ServerPlayerIsInChatRoom()) return;
-    const mode = await chooseMode(bundle.Nickname || bundle.Name || `#${targetNumber}`);
+    const mode = await chooseMode(bundle.Nickname || bundle.Name || memberName(targetNumber));
     if (!mode || !ServerPlayerIsInChatRoom()) return;
     if (CurrentScreen !== "ChatRoom") await CommonSetScreen("Online", "ChatRoom");
     openRemote(targetNumber, bundle, response.data, mode);

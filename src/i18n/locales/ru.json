@@ -277,7 +277,14 @@
             "log_page": "Страница $current из $total",
             "online_timer_label": "Только в сети",
             "online_timer_description": "Время вне сети не считается. Только пока ты в сети.",
-            "remove_on_timer_label": "Снять предмет, когда таймер закончится"
+            "remove_on_timer_label": "Снять предмет, когда таймер закончится",
+            "time_left": "через $time",
+            "online_time": "Время в сети",
+            "real_time": "Реальное время",
+            "real_time_description": "Второй таймер, который идёт и вне сети.",
+            "timers_open": "Откроется, когда",
+            "timers_either": "Закончится первый",
+            "timers_both": "Закончатся оба"
         },
         "main": {
             "show_room_indicator": "Показывать значок Divine Padlock над игроками",
@@ -390,7 +397,8 @@
         "changed": "$name поставил(а) «$option»: $value.",
         "locked": "$name заблокировал(а) твои настройки.",
         "unlocked": "$name разблокировал(а) твои настройки.",
-        "wearer_locked": "Заблокировано твоим владельцем $name."
+        "wearer_locked": "Заблокировано твоим владельцем $name.",
+        "outdated": "Divine Padlock у $name слишком старый для этого."
     },
     "cleanse": {
         "uninstall": "BC Cleanse несовместим с Divine Padlock. Удалите его.",
@@ -422,7 +430,6 @@
     },
     "remote": {
         "updating": "Отправка изменений…",
-        "member_number": "Номер участника: $number",
         "applied": "Изменения применены",
         "not_applied": "Изменения не применены",
         "invalid_target": "Неверная цель",
@@ -577,6 +584,7 @@
     "blocked_by": {
         "own": "Заблокировано вашей настройкой «$option».",
         "own_by": "Заблокировано вашей настройкой «$option», её включил(а) $name.",
-        "other": "Заблокировано настройкой «$option» игрока $name."
+        "other": "Заблокировано настройкой «$option» игрока $name.",
+        "other_by": "Заблокировано настройкой «$option» игрока $name, её включил(а) $by."
     }
 }
