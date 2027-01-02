@@ -222,11 +222,11 @@ export class MainScreen extends StrictPage {
     private loadSlotsPage(page: HTMLElement): void {
         const tab = this.loadSlots(page, {
             target: Player,
-            groups: modStorage.padlock.slotLock?.groups ?? [],
+            terms: modStorage.padlock.slotLock,
             note: this.slotsNote(),
             locked: playerSlotsLocked,
-            save: (groups) => {
-                setPlayerSlots(groups);
+            save: (terms) => {
+                setPlayerSlots(terms);
                 this.reload();
             }
         });

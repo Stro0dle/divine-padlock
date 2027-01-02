@@ -161,7 +161,6 @@
             "add": "Додати",
             "member_numbers_input_placeholder": "Введи номери учасників",
             "member_numbers_exclusive_only": "Номери учасників не можна додати до замка власника чи коханих",
-            "member_numbers_disabled": "Лише з ексклюзивним базовим замком.",
             "member_numbers_empty": "Поки немає.",
             "remove_member": "Прибрати $number",
             "member_numbers_invalid": "Лише цифри.",
@@ -494,7 +493,9 @@
         "escape": "Дурнятко $name думає, що зможе втекти: +$minutes хв зверху",
         "combination_unlock": "$name розблоковує $items ($wearer), ну як смакує свобода?",
         "dlock_swap": "$name замінює замки на $target на Divine Padlock ($count)",
-        "slot_locked": "У $name заблоковані слоти, зміну скасовано"
+        "slot_locked": "У $name заблоковані слоти, зміну скасовано",
+        "slots_freed": "Таймер заблокованих слотів ($name) сплив, знову можна змінювати: $slots",
+        "slots_fell_off": "Таймер заблокованих слотів ($name) сплив, спадає: $items"
     },
     "hide_friends": {
         "title": "Друзі онлайн",
@@ -574,6 +575,11 @@
     "lock_slots": {
         "name": "Заблоковані слоти",
         "tab": "Слоти",
+        "timer": "Таймер",
+        "timer_slot": "Слот",
+        "timer_all": "Однаковий таймер для всіх слотів",
+        "timer_empty": "Спочатку виберіть слоти.",
+        "remove_description": "Предмет із замком залишається.",
         "description": "Поки на вас Divine Padlock, ви не можете зняти або замінити те, що в цих слотах, зокрема мотузки.",
         "who": "Хто може змінювати заблоковане",
         "members": "Учасники, які теж можуть змінювати",

@@ -161,7 +161,6 @@
             "add": "Aggiungi",
             "member_numbers_input_placeholder": "Inserisci i numeri membro",
             "member_numbers_exclusive_only": "Non puoi mettere numeri membro sui lucchetti del proprietario o degli amanti",
-            "member_numbers_disabled": "Solo con lucchetto base esclusivo.",
             "member_numbers_empty": "Ancora nessuno.",
             "remove_member": "Rimuovi $number",
             "member_numbers_invalid": "Solo cifre.",
@@ -494,7 +493,9 @@
         "escape": "Che ingenuità: $name pensa di poter sfuggire al lucchetto, +$minutes min in regalo",
         "combination_unlock": "$name sblocca $items di $wearer, che effetto fa la libertà?",
         "dlock_swap": "$name trasforma $count lucchetti di $target in Divine Padlock",
-        "slot_locked": "$name ha posizioni bloccate, la modifica viene annullata"
+        "slot_locked": "$name ha posizioni bloccate, la modifica viene annullata",
+        "slots_freed": "Il timer delle posizioni bloccate di $name è scaduto, si può cambiare di nuovo: $slots",
+        "slots_fell_off": "Il timer delle posizioni bloccate di $name è scaduto, cade: $items"
     },
     "hide_friends": {
         "title": "Amici online",
@@ -574,6 +575,11 @@
     "lock_slots": {
         "name": "Posizioni bloccate",
         "tab": "Posizioni",
+        "timer": "Timer",
+        "timer_slot": "Posizione",
+        "timer_all": "Stesso timer per tutte le posizioni",
+        "timer_empty": "Scegli prima le posizioni.",
+        "remove_description": "Un oggetto con un lucchetto resta.",
         "description": "Finché indossi un Divine Padlock, non puoi togliere né cambiare ciò che si trova in queste posizioni, corde comprese.",
         "who": "Chi può cambiare ciò che è bloccato",
         "members": "Membri che possono cambiarlo anche loro",

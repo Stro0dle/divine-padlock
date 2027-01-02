@@ -17,7 +17,7 @@ import { t } from "@/i18n";
 import { itemDisplayName, nickname } from "@/sdk/characters";
 import { confirmDialog } from "@/sdk/ui/dialogs";
 import { el } from "@/sdk/ui/dom";
-import { StageScreen } from "@/ui/screens/StageScreen";
+import { TimerScreen } from "@/ui/screens/TimerScreen";
 import { toasts } from "@/sdk/ui/toasts";
 import { storageOf } from "@/storage";
 import { askProfileName, storeProfile } from "@/ui/components/profiles";
@@ -25,7 +25,7 @@ import type { MemberNumbersEditor } from "@/ui/components/memberNumbersEditor";
 import { baseLockLabel, memberLabel } from "@/ui/components/labels";
 import { tx, type EditableSettings, type Group, type PadlockEditorArgs } from "./shared";
 
-export abstract class EditorState extends StageScreen {
+export abstract class EditorState extends TimerScreen {
     private readonly mode: PadlockEditorArgs["mode"];
     protected readonly target: Character;
     protected readonly group: Group | null;

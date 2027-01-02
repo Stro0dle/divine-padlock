@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { timerEnd, isPenaltyMinutes, parsePenaltyInput, penalizedUnlockTime, shiftedUnlockTime, pauseOfflineTimers } from "@/core/timerRules";
+import { sanitizeTimer, timerEnd, timerOnlyLoosens, isPenaltyMinutes, parsePenaltyInput, penalizedUnlockTime, shiftedUnlockTime, pauseOfflineTimers } from "@/core/timerRules";
 
 const NOW = Date.UTC(2026, 11, 9, 12);
 const H = 3_600_000;
@@ -109,5 +109,32 @@ describe("timerEnd", () => {
         const config = { unlockTime: early, realTime: late, onlineTimer: true, bothTimers: true };
         pauseOfflineTimers([config], at("2026-01-01T00:00:00.000Z"), at("2026-01-03T00:00:00.000Z"));
         expect(config).toMatchObject({ unlockTime: "2026-01-04T00:00:00.000Z", realTime: late });
+    });
+});
+
+describe("sanitizeTimer", () => {
+    const time = "2026-01-02T00:00:00.000Z";
+
+    it("keeps valid fields only, and nothing without an end", () => {
+        expect(sanitizeTimer({ unlockTime: time, onlineTimer: true, hideTimer: 1, realTime: "x" })).toEqual({ unlockTime: time, onlineTimer: true });
+        expect(sanitizeTimer({ unlockTime: "", removeOnTimer: true })).toEqual({});
+        expect(sanitizeTimer({ realTime: time })).toEqual({});
+    });
+});
+
+describe("timerOnlyLoosens", () => {
+    const [early, late] = ["2026-01-02T00:00:00.000Z", "2026-01-08T00:00:00.000Z"];
+
+    it.each([
+        ["a first timer", {}, { unlockTime: late, onlineTimer: true }, true],
+        ["an earlier end", { unlockTime: late }, { unlockTime: early }, true],
+        ["a later end", { unlockTime: early }, { unlockTime: late }, false],
+        ["no end", { unlockTime: early }, {}, false],
+        ["online only", { unlockTime: late }, { unlockTime: early, onlineTimer: true }, false],
+        ["a hidden end", { unlockTime: early }, { unlockTime: early, hideTimer: true }, false],
+        ["waiting for both", { unlockTime: early, realTime: late, onlineTimer: true }, { unlockTime: early, realTime: late, onlineTimer: true, bothTimers: true }, false],
+        ["losing the real time", { unlockTime: early, realTime: late, onlineTimer: true }, { unlockTime: early, onlineTimer: true }, false]
+    ])("%s", (_, old, next, loosens) => {
+        expect(timerOnlyLoosens(old, next)).toBe(loosens);
     });
 });

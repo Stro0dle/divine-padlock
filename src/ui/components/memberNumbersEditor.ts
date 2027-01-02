@@ -33,7 +33,7 @@ function button(className: string, text: string, onClick: () => void): HTMLButto
 function memberChips(numbers: readonly number[], target: Character, disabled: boolean, onRemove: (member: number) => void): HTMLElement {
     const chips = el("div", "up-members__chips");
     if (numbers.length === 0) {
-        chips.append(el("div", "up-members__empty", disabled ? t2("member_numbers_disabled") : t2("member_numbers_empty")));
+        chips.append(el("div", "up-members__empty", t2("member_numbers_empty")));
     }
     for (const memberNumber of numbers) {
         const chip = el("div", "up-members__chip");

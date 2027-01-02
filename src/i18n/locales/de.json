@@ -161,7 +161,6 @@
             "add": "Hinzufügen",
             "member_numbers_input_placeholder": "Mitgliedsnummern eingeben",
             "member_numbers_exclusive_only": "Bei Besitzer- und Liebhaberschlössern kannst du keine Mitgliedsnummern eintragen",
-            "member_numbers_disabled": "Nur mit exklusivem Basisschloss.",
             "member_numbers_empty": "Noch keine.",
             "remove_member": "$number entfernen",
             "member_numbers_invalid": "Nur Ziffern.",
@@ -494,7 +493,9 @@
         "escape": "Dummerchen $name glaubt, dem Schloss entkommen zu können: +$minutes Min. obendrauf",
         "combination_unlock": "$name entsperrt $items von $wearer, wie fühlt sich die Freiheit an?",
         "dlock_swap": "$name wandelt $count Schlösser an $target in Divine Padlocks um",
-        "slot_locked": "$name hat gesperrte Plätze, die Änderung wird rückgängig gemacht"
+        "slot_locked": "$name hat gesperrte Plätze, die Änderung wird rückgängig gemacht",
+        "slots_freed": "Der Timer der gesperrten Plätze von $name ist abgelaufen, das kann wieder geändert werden: $slots",
+        "slots_fell_off": "Der Timer der gesperrten Plätze von $name ist abgelaufen, das fällt ab: $items"
     },
     "hide_friends": {
         "title": "Online-Freunde",
@@ -574,6 +575,11 @@
     "lock_slots": {
         "name": "Gesperrte Plätze",
         "tab": "Plätze",
+        "timer": "Timer",
+        "timer_slot": "Platz",
+        "timer_all": "Gleicher Timer für alle Plätze",
+        "timer_empty": "Wähle zuerst Plätze aus.",
+        "remove_description": "Ein Gegenstand mit einem Schloss bleibt dran.",
         "description": "Solange du ein Divine Padlock trägst, kannst du nichts an diesen Plätzen abnehmen oder tauschen, auch keine Seile.",
         "who": "Wer gesperrte Plätze ändern darf",
         "members": "Mitglieder, die sie auch ändern dürfen",

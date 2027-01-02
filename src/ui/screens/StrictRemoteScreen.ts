@@ -364,10 +364,10 @@ export class StrictRemoteScreen extends SlotPage {
         const outdated = this.outdatedNote(target, storage, "slots");
         const tab = this.loadSlots(page, {
             target,
-            groups: slotLock?.groups ?? [],
+            terms: slotLock,
             note: outdated ?? this.settingsLockNote(target, storage) ?? (by && lockedNote(memberLabel(by.member, by.name, target))),
             locked: () => denied || outdated !== undefined,
-            save: (groups) => void sendSlots(this.member, groups).then((ok) => this.reloadIfFailed(ok))
+            save: (terms) => void sendSlots(this.member, terms).then((ok) => this.reloadIfFailed(ok))
         });
         const setting = this.settingControls(target, storage, target.IsOwnedByCharacter(Player));
         const access = this.section({ parent: tab });

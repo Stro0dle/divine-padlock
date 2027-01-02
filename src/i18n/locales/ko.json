@@ -161,7 +161,6 @@
             "add": "추가",
             "member_numbers_input_placeholder": "회원 번호 입력",
             "member_numbers_exclusive_only": "주인 자물쇠와 연인 자물쇠에는 회원 번호를 넣을 수 없어",
-            "member_numbers_disabled": "전용 기본 잠금에서만.",
             "member_numbers_empty": "아직 없어.",
             "remove_member": "$number 제거",
             "member_numbers_invalid": "숫자만.",
@@ -494,7 +493,9 @@
         "escape": "바보 같은 $name 님이 탈출할 수 있다고 착각: +$minutes분",
         "combination_unlock": "$name 님이 $wearer 님의 $items 잠금을 해제. 자유의 맛은 어때?",
         "dlock_swap": "$name 님이 $target 님의 자물쇠를 Divine Padlock으로 바꿈 ($count)",
-        "slot_locked": "$name 님의 부위가 잠겨 있어 변경이 취소됩니다"
+        "slot_locked": "$name 님의 부위가 잠겨 있어 변경이 취소됩니다",
+        "slots_freed": "$name 님의 잠긴 부위 타이머가 끝나서 다시 바꿀 수 있음: $slots",
+        "slots_fell_off": "$name 님의 잠긴 부위 타이머가 끝나서 떨어짐: $items"
     },
     "hide_friends": {
         "title": "온라인 친구",
@@ -574,6 +575,11 @@
     "lock_slots": {
         "name": "잠긴 부위",
         "tab": "부위",
+        "timer": "타이머",
+        "timer_slot": "부위",
+        "timer_all": "모든 부위에 같은 타이머",
+        "timer_empty": "먼저 부위를 선택하세요.",
+        "remove_description": "자물쇠가 달린 아이템은 남습니다.",
         "description": "Divine Padlock을 착용한 동안에는 이 부위의 물건을 벗거나 바꿀 수 없습니다. 밧줄도 마찬가지입니다.",
         "who": "잠긴 부위를 바꿀 수 있는 사람",
         "members": "함께 바꿀 수 있는 회원",

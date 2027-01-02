@@ -161,7 +161,6 @@
             "add": "Thêm",
             "member_numbers_input_placeholder": "Nhập số thành viên",
             "member_numbers_exclusive_only": "Không thể thêm số thành viên vào ổ khóa của chủ hoặc người yêu",
-            "member_numbers_disabled": "Chỉ với khóa gốc độc quyền.",
             "member_numbers_empty": "Chưa có ai.",
             "remove_member": "Xóa $number",
             "member_numbers_invalid": "Chỉ nhập chữ số.",
@@ -494,7 +493,9 @@
         "escape": "$name ngây thơ tưởng thoát được ổ khóa: phạt +$minutes phút",
         "combination_unlock": "$name mở khóa $items của $wearer, tự do thấy sao nào?",
         "dlock_swap": "$name đổi khóa của $target thành Divine Padlock ($count)",
-        "slot_locked": "$name có vị trí bị khóa, thay đổi bị hoàn tác"
+        "slot_locked": "$name có vị trí bị khóa, thay đổi bị hoàn tác",
+        "slots_freed": "Hẹn giờ của các vị trí bị khóa của $name đã hết, có thể thay đổi lại: $slots",
+        "slots_fell_off": "Hẹn giờ của các vị trí bị khóa của $name đã hết, các món này rơi ra: $items"
     },
     "hide_friends": {
         "title": "Bạn bè trực tuyến",
@@ -574,6 +575,11 @@
     "lock_slots": {
         "name": "Vị trí bị khóa",
         "tab": "Vị trí",
+        "timer": "Hẹn giờ",
+        "timer_slot": "Vị trí",
+        "timer_all": "Cùng hẹn giờ cho mọi vị trí",
+        "timer_empty": "Hãy chọn vị trí trước.",
+        "remove_description": "Vật phẩm có khóa vẫn giữ nguyên.",
         "description": "Khi đang đeo Divine Padlock, bạn không thể tháo hay đổi đồ ở các vị trí này, kể cả dây thừng.",
         "who": "Ai có thể đổi đồ ở vị trí bị khóa",
         "members": "Thành viên cũng có thể đổi",

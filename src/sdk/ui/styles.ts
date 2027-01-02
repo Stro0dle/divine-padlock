@@ -260,8 +260,12 @@ select.up-popup {
 .up-sync__tab { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1em; }
 .up-sync__tab--access { overflow-y: auto; }
 .up-sync__tab[hidden] { display: none; }
-.up-sync__tab .up-members .up-row { flex-wrap: wrap; }
-.up-sync__tab .up-members .up-input { flex: 1 0 100% !important; }
+.up-sync .up-seg__opt { padding-inline: 0.35em; }
+.up-sync__tab .up-row { flex-wrap: wrap !important; gap: 0.3em; }
+.up-sync__tab .up-row > .up-input { flex: 1 0 100% !important; }
+.up-sync__tab .up-row > .up-button--ghost { padding-inline: 0.4em; }
+.up-sync__tab .up-section__title { overflow-wrap: anywhere; }
+.up-sync__tab > .up-button--ghost { white-space: normal; flex-shrink: 0; }
 .up-sync__zones > .up-section__body { flex: 1; min-height: 0; }
 .up-sync__list { flex: 1; min-height: 4em; overflow-y: auto; display: flex; flex-direction: column; margin: 0 !important; }
 .up-sync__list > * { flex-shrink: 0; }

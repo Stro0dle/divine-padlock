@@ -161,7 +161,6 @@
             "add": "Ajouter",
             "member_numbers_input_placeholder": "Entre des numéros de membre",
             "member_numbers_exclusive_only": "Impossible d'ajouter des numéros de membre sur les cadenas du propriétaire ou des amants",
-            "member_numbers_disabled": "Cadenas de base exclusif uniquement.",
             "member_numbers_empty": "Aucun pour l'instant.",
             "remove_member": "Retirer $number",
             "member_numbers_invalid": "Chiffres uniquement.",
@@ -494,7 +493,9 @@
         "escape": "$name croit pouvoir échapper au cadenas, c'est mignon : +$minutes min en plus",
         "combination_unlock": "$name déverrouille $items de $wearer, alors, ça fait quoi la liberté ?",
         "dlock_swap": "$name change $count cadenas de $target en Divine Padlocks",
-        "slot_locked": "$name a des emplacements verrouillés, le changement est annulé"
+        "slot_locked": "$name a des emplacements verrouillés, le changement est annulé",
+        "slots_freed": "Le minuteur des emplacements verrouillés de $name est fini, on peut de nouveau changer : $slots",
+        "slots_fell_off": "Le minuteur des emplacements verrouillés de $name est fini, ces objets tombent : $items"
     },
     "hide_friends": {
         "title": "Amis en ligne",
@@ -574,6 +575,11 @@
     "lock_slots": {
         "name": "Emplacements verrouillés",
         "tab": "Emplacements",
+        "timer": "Minuteur",
+        "timer_slot": "Emplacement",
+        "timer_all": "Même minuteur pour tous les emplacements",
+        "timer_empty": "Choisis d'abord des emplacements.",
+        "remove_description": "Un objet qui a un cadenas reste.",
         "description": "Avec un Divine Padlock sur toi, tu ne peux pas retirer ni échanger ce qui s'y trouve, cordes comprises.",
         "who": "Qui peut changer ce qui est verrouillé",
         "members": "Membres qui peuvent aussi le changer",

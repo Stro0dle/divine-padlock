@@ -161,7 +161,6 @@
             "add": "追加",
             "member_numbers_input_placeholder": "メンバー番号を入力",
             "member_numbers_exclusive_only": "オーナー錠・恋人錠にはメンバー番号を設定できない",
-            "member_numbers_disabled": "専用ベースロックのみ。",
             "member_numbers_empty": "まだなし。",
             "remove_member": "$number を外す",
             "member_numbers_invalid": "数字のみ。",
@@ -494,7 +493,9 @@
         "escape": "おバカな $name は逃げられると思ったみたい：+$minutes 分",
         "combination_unlock": "$name が $wearer の $items のロックを外す。自由の味はどう？",
         "dlock_swap": "$name が $target のロックを Divine Padlock に変えた（$count）",
-        "slot_locked": "$name の部位はロックされているため、変更は取り消されました"
+        "slot_locked": "$name の部位はロックされているため、変更は取り消されました",
+        "slots_freed": "$name のロックした部位のタイマーが切れて、また変更できるようになった：$slots",
+        "slots_fell_off": "$name のロックした部位のタイマーが切れて、外れた：$items"
     },
     "hide_friends": {
         "title": "オンラインのフレンド",
@@ -574,6 +575,11 @@
     "lock_slots": {
         "name": "ロックした部位",
         "tab": "部位",
+        "timer": "タイマー",
+        "timer_slot": "部位",
+        "timer_all": "すべての部位を同じタイマーにする",
+        "timer_empty": "先に部位を選んでください。",
+        "remove_description": "錠の付いたアイテムは残ります。",
         "description": "Divine Padlock を着けている間、この部位の物は外すことも交換もできません。ロープも同じです。",
         "who": "ロックした部位を変更できる人",
         "members": "ほかに変更できるメンバー",

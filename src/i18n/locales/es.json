@@ -161,7 +161,6 @@
             "add": "Añadir",
             "member_numbers_input_placeholder": "Escribe números de miembro",
             "member_numbers_exclusive_only": "No puedes poner números de miembro en candados de dueño o de amantes",
-            "member_numbers_disabled": "Solo con candado base exclusivo.",
             "member_numbers_empty": "Ninguno todavía.",
             "remove_member": "Quitar $number",
             "member_numbers_invalid": "Solo números.",
@@ -494,7 +493,9 @@
         "escape": "Pobre $name, cree que puede escapar del candado: +$minutes min de regalo",
         "combination_unlock": "$name desbloquea $items de $wearer, ¿qué tal sienta la libertad?",
         "dlock_swap": "$name cambia $count candados de $target por Divine Padlocks",
-        "slot_locked": "$name tiene espacios bloqueados, el cambio se deshace"
+        "slot_locked": "$name tiene espacios bloqueados, el cambio se deshace",
+        "slots_freed": "El temporizador de los espacios bloqueados de $name se acabó, ya se puede cambiar: $slots",
+        "slots_fell_off": "El temporizador de los espacios bloqueados de $name se acabó, se cae: $items"
     },
     "hide_friends": {
         "title": "Amigos en línea",
@@ -574,6 +575,11 @@
     "lock_slots": {
         "name": "Espacios bloqueados",
         "tab": "Espacios",
+        "timer": "Temporizador",
+        "timer_slot": "Espacio",
+        "timer_all": "El mismo temporizador para todos los espacios",
+        "timer_empty": "Elige primero los espacios.",
+        "remove_description": "Un objeto con candado se queda.",
         "description": "Mientras llevas un Divine Padlock, no puedes quitar ni cambiar lo que hay en estos espacios, cuerdas incluidas.",
         "who": "Quién puede cambiar lo bloqueado",
         "members": "Miembros que también pueden cambiarlo",

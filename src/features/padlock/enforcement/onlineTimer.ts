@@ -1,5 +1,4 @@
-import { pauseOfflineTimers } from "@/core/timerRules";
-import type { PadlockConfig } from "@/core/types";
+import { pauseOfflineTimers, type TimerConfig } from "@/core/timerRules";
 import { modStorage, saveStorage, schedulePersist } from "@/storage";
 import { trustedNow } from "../clock";
 import { playerLockGroups, storedTimerConfig } from "../registry";
@@ -7,10 +6,9 @@ import { playerLockGroups, storedTimerConfig } from "../registry";
 const PERSIST_EVERY_MS = 60_000;
 let persistedAt = 0;
 
-function onlineTimerConfigs(): PadlockConfig[] {
-    const configs = new Set<PadlockConfig>();
-    for (const group of playerLockGroups()) {
-        const config = storedTimerConfig(group);
+function onlineTimerConfigs(): TimerConfig[] {
+    const configs = new Set<TimerConfig>();
+    for (const config of [...playerLockGroups().map(storedTimerConfig), ...Object.values(modStorage.padlock.slotLock?.timers ?? {})]) {
         if (config?.onlineTimer && config.unlockTime) configs.add(config);
     }
     return [...configs];

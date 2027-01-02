@@ -161,7 +161,6 @@
             "add": "Dodaj",
             "member_numbers_input_placeholder": "Wpisz numery członkowskie",
             "member_numbers_exclusive_only": "Nie można dodać numerów członkowskich do kłódek właściciela i kochanków",
-            "member_numbers_disabled": "Tylko z ekskluzywnym zamkiem bazowym.",
             "member_numbers_empty": "Jeszcze brak.",
             "remove_member": "Usuń $number",
             "member_numbers_invalid": "Tylko cyfry.",
@@ -494,7 +493,9 @@
         "escape": "Głuptas $name myśli, że wymknie się kłódce: +$minutes min kary",
         "combination_unlock": "$name odblokowuje $items ($wearer), jak smakuje wolność?",
         "dlock_swap": "$name zamienia zamki na $target na Divine Padlocki ($count)",
-        "slot_locked": "$name ma zablokowane miejsca, zmiana zostaje cofnięta"
+        "slot_locked": "$name ma zablokowane miejsca, zmiana zostaje cofnięta",
+        "slots_freed": "Timer zablokowanych miejsc ($name) się skończył, można znów zmieniać: $slots",
+        "slots_fell_off": "Timer zablokowanych miejsc ($name) się skończył, spada: $items"
     },
     "hide_friends": {
         "title": "Znajomi online",
@@ -574,6 +575,11 @@
     "lock_slots": {
         "name": "Zablokowane miejsca",
         "tab": "Miejsca",
+        "timer": "Timer",
+        "timer_slot": "Miejsce",
+        "timer_all": "Ten sam timer dla wszystkich miejsc",
+        "timer_empty": "Najpierw wybierz miejsca.",
+        "remove_description": "Przedmiot z kłódką zostaje.",
         "description": "Gdy nosisz Divine Padlock, nie możesz zdjąć ani zamienić tego, co jest w tych miejscach, także lin.",
         "who": "Kto może zmieniać zablokowane miejsca",
         "members": "Członkowie, którzy też mogą je zmieniać",

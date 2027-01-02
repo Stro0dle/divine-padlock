@@ -161,7 +161,6 @@
             "add": "Add",
             "member_numbers_input_placeholder": "Enter member numbers",
             "member_numbers_exclusive_only": "You cannot put member numbers on Owner and Lover lock",
-            "member_numbers_disabled": "Exclusive base lock only.",
             "member_numbers_empty": "None yet.",
             "remove_member": "Remove $number",
             "member_numbers_invalid": "Digits only.",
@@ -494,7 +493,9 @@
         "escape": "Silly $name thinks they can escape from the lock: +$minutes min for them",
         "combination_unlock": "$name unlocks $wearer's $items, how's the freedom feels?",
         "dlock_swap": "$name turns $count locks on $target into Divine Padlocks",
-        "slot_locked": "$name has locked slots, the change is undone"
+        "slot_locked": "$name has locked slots, the change is undone",
+        "slots_freed": "The timer on $name's locked slots ran out, these can be changed again: $slots",
+        "slots_fell_off": "The timer on $name's locked slots ran out, these come off: $items"
     },
     "hide_friends": {
         "title": "Online friends",
@@ -574,6 +575,11 @@
     "lock_slots": {
         "name": "Locked slots",
         "tab": "Slots",
+        "timer": "Timer",
+        "timer_slot": "Slot",
+        "timer_all": "Same timer for all the slots",
+        "timer_empty": "Choose slots first.",
+        "remove_description": "An item that has a lock stays on.",
         "description": "While you wear a Divine Padlock, you can't take off or swap what's in these slots, ropes included.",
         "who": "Who can change what's in the locked slots",
         "members": "Members who can change it too",

@@ -7,6 +7,7 @@ import { PENALTY_CHOICES, parsePenaltyInput, timerEnd } from "@/core/timerRules"
 import type { StrictState } from "@/core/strict";
 import { canSetKeyHolderRoleOn, canUseBaseLockOn, isSelfPlaced, selfSetupEndsAt } from "@/features/padlock/registry";
 import { t } from "@/i18n";
+import { nickname } from "@/sdk/characters";
 import { el } from "@/sdk/ui/dom";
 import { toasts } from "@/sdk/ui/toasts";
 import { storageOf } from "@/storage";
@@ -110,7 +111,11 @@ export abstract class EditorPages extends EditorTimer {
         });
         this.combinationControls(combinationSection, disabled);
 
-        this.timerSections(page, disabled);
+        this.timerSections(page, {
+            timer: this.settings, hidden: this.timerHidden, disabled,
+            outdated: this.knowsTwoTimers ? undefined : t("owner_settings.outdated", { name: nickname(this.target) }),
+            removal: { label: tx("remove_on_timer_label") }
+        });
     }
 
     private combinationControls(combinationSection: HTMLElement, disabled: () => boolean): void {

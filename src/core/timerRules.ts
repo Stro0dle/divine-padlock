@@ -24,6 +24,9 @@ export const TIMER_KEYS = ["unlockTime", "realTime"] as const;
 export type TimerKey = typeof TIMER_KEYS[number];
 type Timers = Pick<PadlockConfig, TimerKey | "onlineTimer" | "bothTimers">;
 
+const TIMER_FLAGS = ["onlineTimer", "bothTimers", "hideTimer", "removeOnTimer"] as const;
+export type TimerConfig = Pick<PadlockConfig, TimerKey | typeof TIMER_FLAGS[number]>;
+
 // The second timer only counts next to an online one.
 export function setTimers(config: Timers): TimerKey[] {
     return TIMER_KEYS.filter((key) => !!config[key] && (key === "unlockTime" || !!config.onlineTimer));
@@ -33,6 +36,26 @@ export function timerEnd(config: Timers): number | null {
     const ends = setTimers(config).map((key) => Date.parse(config[key]!));
     if (ends.length === 0) return null;
     return config.bothTimers ? Math.max(...ends) : Math.min(...ends);
+}
+
+const isDate = (value: unknown): value is string => typeof value === "string" && value.length <= 40 && Number.isFinite(Date.parse(value));
+
+export function sanitizeTimer(raw: { [key in keyof TimerConfig]?: unknown }): TimerConfig {
+    const timer: TimerConfig = {};
+    for (const key of TIMER_KEYS) {
+        const time = raw[key];
+        if (isDate(time)) timer[key] = time;
+    }
+    for (const flag of TIMER_FLAGS) if (raw[flag] === true) timer[flag] = true;
+    return setTimers(timer).length > 0 ? timer : {};
+}
+
+export function timerOnlyLoosens(old: TimerConfig, next: TimerConfig): boolean {
+    const [oldEnd, nextEnd] = [timerEnd(old), timerEnd(next)];
+    if (oldEnd === null) return true;
+    if (nextEnd === null || nextEnd > oldEnd) return false;
+    if ((["onlineTimer", "bothTimers", "hideTimer"] as const).some((flag) => next[flag] && !old[flag])) return false;
+    return !next.onlineTimer || setTimers(old).every((key) => !!next[key] && Date.parse(next[key]) <= Date.parse(old[key]!));
 }
 
 const MINUTE = 60_000;
@@ -47,7 +70,7 @@ export function penalizedUnlockTime(unlockTime: string | undefined, minutes: num
 
 const OFFLINE_GRACE_MS = 2 * 60_000;
 
-export function pauseOfflineTimers(configs: Iterable<PadlockConfig>, lastSeen: number | undefined, now: number): number {
+export function pauseOfflineTimers(configs: Iterable<TimerConfig>, lastSeen: number | undefined, now: number): number {
     if (lastSeen === undefined || now - lastSeen <= OFFLINE_GRACE_MS) return 0;
     const gap = now - lastSeen;
     let shifted = false;

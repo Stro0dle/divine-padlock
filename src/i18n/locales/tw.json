@@ -161,7 +161,6 @@
             "add": "新增",
             "member_numbers_input_placeholder": "輸入會員編號",
             "member_numbers_exclusive_only": "主人鎖和戀人鎖不能加會員編號",
-            "member_numbers_disabled": "僅限專屬基礎鎖。",
             "member_numbers_empty": "還沒有。",
             "remove_member": "移除 $number",
             "member_numbers_invalid": "只能輸入數字。",
@@ -494,7 +493,9 @@
         "escape": "傻傻的 $name 以為逃得出這把鎖：+$minutes 分鐘",
         "combination_unlock": "$name 解鎖了 $wearer 的 $items，自由的感覺如何？",
         "dlock_swap": "$name 把 $target 的鎖換成了 Divine Padlock（$count）",
-        "slot_locked": "$name 的部位已鎖定，變更已復原"
+        "slot_locked": "$name 的部位已鎖定，變更已復原",
+        "slots_freed": "$name 鎖定部位的計時結束了，可以重新更改：$slots",
+        "slots_fell_off": "$name 鎖定部位的計時結束了，掉了下來：$items"
     },
     "hide_friends": {
         "title": "線上好友",
@@ -574,6 +575,11 @@
     "lock_slots": {
         "name": "鎖定的部位",
         "tab": "部位",
+        "timer": "計時器",
+        "timer_slot": "部位",
+        "timer_all": "所有部位使用相同計時器",
+        "timer_empty": "請先選擇部位。",
+        "remove_description": "有鎖的物品會保留。",
         "description": "佩戴 Divine Padlock 時，你不能取下或更換這些部位上的物品，繩子也不行。",
         "who": "誰可以更換鎖定部位的物品",
         "members": "也可以更換的成員",
