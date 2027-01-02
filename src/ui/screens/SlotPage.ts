@@ -104,7 +104,7 @@ export abstract class SlotPage extends TimerScreen {
             this.onRefresh(() => {
                 const end = selected.has(Name) ? timerEnd(timers[Name] ?? {}) : null;
                 const left = end !== null && (hidden(Name) ? tx("timer_hidden") : leftLabel(end, eventTime()));
-                const text = [worn && itemDisplayName(worn), left].filter(Boolean).join(" · ");
+                const text = [left, worn && itemDisplayName(worn)].filter(Boolean).join(" · ");
                 if (zone.status.textContent !== text) zone.status.textContent = zone.status.title = text;
                 zone.status.hidden = text === "";
             });

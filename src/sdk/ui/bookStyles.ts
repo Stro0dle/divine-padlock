@@ -185,9 +185,9 @@ export const BOOK_CSS = `
     .up-shell .up-brand__mark { width: 2em; height: 2em; }
     .up-shell .up-page-head__title { margin-top: 0.4em; font-size: 2.1em; }
     .up-shell .up-main { gap: 0.6em; }
-    .up-shell .up-sync__side { display: block; overflow-y: auto; }
+    .up-shell .up-sync__side { display: block; overflow-y: auto; margin-right: -0.55em; padding-right: 0.55em; }
     .up-shell .up-sync__side > * { margin-bottom: 0.8em; }
-    .up-shell :is(.up-sync__list, .up-sync__tab) { overflow: visible; }
+    .up-shell :is(.up-sync__list, .up-sync__tab) { overflow: visible; margin-right: 0 !important; padding-right: 0; }
     .up-shell .up-zone-row { flex-wrap: wrap; gap: 0.2em 0.6em; }
     .up-shell .up-zone-row__name { flex-basis: 4.5em; white-space: normal; }
     .up-shell :is(.up-section__description, .up-switch__description, .up-book__foot, .up-footer__note) { font-size: 0.86em; }
